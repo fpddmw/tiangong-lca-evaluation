@@ -17,6 +17,7 @@ all prose critique notes are omitted or deleted.
 """
 
 import math
+import re
 from collections import defaultdict
 from copy import deepcopy
 from pathlib import Path
@@ -34,6 +35,141 @@ from .native import number
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES_PATH = ROOT / "standards" / "sources.json"
+
+ASPECTS_ORDER = (
+    "I_significance",
+    "II_completeness",
+    "III_data_quality",
+    "IV_modelling",
+    "V_uncertainty",
+    "VI_enterprise_consistency",
+)
+
+ASPECTS_META = {
+    "I_significance": dict(
+        id="I_significance",
+        code="I",
+        title="重要性与关键议题",
+        standards=["PEF", "ISO40", "ISO", "GB", "GHG"],
+        tools=["solve", "contribution", "pef-hotspots", "difference"],
+    ),
+    "II_completeness": dict(
+        id="II_completeness",
+        code="II",
+        title="系统边界、完整性与物理守恒",
+        standards=["PEF", "EPA", "ISO", "CFP", "GB", "GBCFP", "ILCD", "GHG", "CN"],
+        tools=["completeness", "balance", "graph-check", "omission-impact", "cutoff", "cutoff-details", "epa-completeness"],
+    ),
+    "III_data_quality": dict(
+        id="III_data_quality",
+        code="III",
+        title="数据质量、代表性与可辨识性",
+        standards=["PEF", "EPA", "ILCD", "CN", "FORMAT"],
+        tools=["pef-dnm", "pef-dqr", "dqr", "epa-dqi", "epa-review", "ilcd-dqr", "evidence", "quality", "bounds"],
+    ),
+    "IV_modelling": dict(
+        id="IV_modelling",
+        code="IV",
+        title="前景过程结构、多功能性与分配",
+        standards=["ISO", "PEF", "ILCD", "GB", "GHG", "CN", "TIDAS"],
+        tools=["multifunctionality", "allocation", "substitution", "cff", "bounds"],
+    ),
+    "V_uncertainty": dict(
+        id="V_uncertainty",
+        code="V",
+        title="不确定性、敏感性与结论稳健性",
+        standards=["ECO", "ISO", "GB", "EPD", "GHG"],
+        tools=["pedigree", "pedigree-uncertainty", "monte-carlo", "simulate", "scenarios", "flip", "morris", "sensitivity"],
+    ),
+    "VI_enterprise_consistency": dict(
+        id="VI_enterprise_consistency",
+        code="VI",
+        title="企业多产品一致性、组织总账与外部参照",
+        standards=["REVIEW", "EPD", "GHG", "CN"],
+        tools=["reconcile", "shared-process", "power", "rights", "gases", "benchmark", "compare"],
+    ),
+}
+
+ROOT_CAUSES = {
+    "foreground_evidence_gap",
+    "foreground_modeling_error",
+    "background_db_gap",
+    "unspecified",
+}
+
+_TOOL_DEFAULT_ASPECT = {}
+for _aid in ASPECTS_ORDER:
+    for _tool in ASPECTS_META[_aid]["tools"]:
+        _TOOL_DEFAULT_ASPECT.setdefault(_tool, _aid)
+
+_MULTI_IMPACT_RE = re.compile(
+    r"(?i)\b(?:ef\s*3|ef\s*2|ef\s*16|ef3\.1|recipe|traci|cml|impact\s*world|multi[-_ ]?impact|"
+    r"water|acidif|eutroph|toxic|ozone|land\s*use|particulate|resource)\b"
+)
+_CARBON_ONLY_RE = re.compile(
+    r"(?i)(?:gwp\d*[a-z]?|cfp|ghg|climate|carbon|co2e?|碳足迹|气候变化|温室气体|"
+    r"6209b35f-9447-40b5-b68c-a1099e3674a0|7fce5b3a-66b8-4ce1-91e8-a925aee1f186)"
+)
+
+_NORMATIVE_CODE_ASPECT = {
+    "ISO40": "I_significance",
+    "CFP": "II_completeness",
+    "GBCFP": "II_completeness",
+    "FORMAT": "III_data_quality",
+    "TIDAS": "IV_modelling",
+    "EPD": "VI_enterprise_consistency",
+    "REVIEW": "VI_enterprise_consistency",
+}
+
+
+def infer_tool_aspect(tool):
+    """Return the canonical aspect ID for a pure LCA calculator."""
+    return _TOOL_DEFAULT_ASPECT.get(tool, "III_data_quality")
+
+
+def _is_single_carbon_scope(indicators):
+    """True when declared indicators are non-empty and exclusively carbon-footprint / GWP metrics."""
+    if not indicators:
+        return False
+    vals = [str(x).strip() for x in indicators if str(x or "").strip()]
+    if not vals:
+        return False
+    return all(_CARBON_ONLY_RE.search(v) and not _MULTI_IMPACT_RE.search(v) for v in vals)
+
+
+def _validate_root_cause(val, label):
+    if val is None:
+        return "unspecified"
+    require(isinstance(val, str) and val in ROOT_CAUSES, f"invalid root_cause {val!r} on {label}")
+    return val
+
+
+def _conflict_root_cause(fact, entry_rc="unspecified"):
+    frc = fact.get("root_cause") if isinstance(fact, dict) else None
+    if frc and frc != "unspecified":
+        return frc
+    return entry_rc or "unspecified"
+
+
+def _infer_normative_clause_aspect(code, clause_item):
+    explicit = clause_item.get("aspect")
+    if explicit is not None:
+        require(explicit in ASPECTS_META, f"invalid normative clause aspect {explicit!r} on {code}")
+        return explicit
+    if code in _NORMATIVE_CODE_ASPECT:
+        return _NORMATIVE_CODE_ASPECT[code]
+    hay = f"{clause_item.get('clause', '')} {clause_item.get('topic', '')}".casefold()
+    if any(k in hay for k in ("分配", "分摊", "多功能", "替代", "回收", "循环", "系统扩展", "allocat", "multifunction", "substitut", "recycl", "cff", "4.3.4", "ch.9", "ch 9", "第9章", "第 9 章")):
+        return "IV_modelling"
+    if any(k in hay for k in ("不确定", "敏感性", "蒙特卡洛", "稳健", "uncertain", "sensitiv", "monte", "pedigree", "robust", "ch.10", "ch 10", "第10章", "第 10 章")):
+        return "V_uncertainty"
+    if any(k in hay for k in ("组织", "总账", "企业", "多产品", "一致性", "外部参照", "对标", "批判性审查", "临界评审", "评审", "保证", "organization", "enterprise", "reconcil", "consisten", "benchmark", "assurance", "critical review", "ch.12", "ch 12", "ch.13", "ch 13")):
+        return "VI_enterprise_consistency"
+    if any(k in hay for k in ("数据质量", "代表性", "可辨识", "溯源", "评审记录", "data quality", "dqr", "dqi", "representativ", "附件 8", "附件8", "ch.8", "ch 8")):
+        return "III_data_quality"
+    if any(k in hay for k in ("重要性", "热点", "目的与范围", "功能单位", "significan", "hotspot", "goal", "functional unit")):
+        return "I_significance"
+    return "II_completeness"
 
 FACT_TYPES = {
     "metered",
@@ -117,7 +253,7 @@ FAMILY_EXEMPT_STATUSES = {"not_applicable", "insufficient_evidence"}
 
 
 def load_standards_registry(path=None):
-    """Return authoritative standard editions and scope notes from standards/sources.json (v6 clean view)."""
+    """Return authoritative standard editions and scope notes from standards/sources.json (v7 clean view)."""
     raw = read_json(path or SOURCES_PATH)
     out = {}
     for k, v in raw.items():
@@ -153,6 +289,7 @@ def _index_facts(facts):
             )
         if "applies_to" in item and item["applies_to"] is not None:
             require(isinstance(item["applies_to"], list), f"applies_to must be a list on fact {fid}")
+        _validate_root_cause(item.get("root_cause"), f"fact {fid}")
         _fact_years(item)
         by_id[fid] = item
         for key_field in ("object", "target", "exchange", "process", "dataset"):
@@ -213,6 +350,7 @@ def _reconcile_epa_flow(entry, card_result, facts):
     conflicts = []
     override = {}
     source_missing = False
+    entry_rc = _validate_root_cause(entry.get("root_cause"), f"epa.flow {entry.get('id') or entry.get('target')}")
     card_source = entry.get("source")
     card_years = entry.get("years")
     card_geo = entry.get("geography")
@@ -223,6 +361,7 @@ def _reconcile_epa_flow(entry, card_result, facts):
     for fact in facts:
         ftype = fact["fact_type"]
         fid = fact["id"]
+        rc = _conflict_root_cause(fact, entry_rc)
         expected_src = _expected_epa_source(fact)
 
         if ftype == "missing" and card_source is not None:
@@ -234,6 +373,7 @@ def _reconcile_epa_flow(entry, card_result, facts):
                     claimed=card_source,
                     verified="missing",
                     reason=f"原件核实该流缺少观测依据（{fact.get('summary', ftype)}），不能按 {card_source} 评分",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -247,6 +387,7 @@ def _reconcile_epa_flow(entry, card_result, facts):
                     claimed=card_source,
                     verified="unknown",
                     reason=f"该流来源性质仍未知（{fact.get('summary', '')}），不能按已核实实测 verified_measure 评分",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -263,6 +404,7 @@ def _reconcile_epa_flow(entry, card_result, facts):
                         claimed=card_source,
                         verified=expected_src,
                         reason=f"原件核实为 {ftype}（对应 {expected_src}，{fact.get('summary', '')}），与原卡声称的 {card_source} 冲突",
+                        root_cause=rc,
                         refs=fact.get("refs", []),
                     )
                 )
@@ -280,6 +422,7 @@ def _reconcile_epa_flow(entry, card_result, facts):
                     claimed=card_years,
                     verified=f_years,
                     reason=f"原件核实时间差为 {f_years} 年，大于原卡声明的 {card_years} 年",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -295,6 +438,7 @@ def _reconcile_epa_flow(entry, card_result, facts):
                     claimed=card_geo,
                     verified=f_geo,
                     reason=f"原件核实地域匹配为 {f_geo}，弱于原卡声明的 {card_geo}",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -311,6 +455,7 @@ def _reconcile_epa_flow(entry, card_result, facts):
                     claimed=card_tech,
                     verified="proxy_mismatch",
                     reason=f"原件核实为行业代理（{fact.get('summary', '')}），与技术四项全匹配冲突",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -327,6 +472,7 @@ def _reconcile_epa_flow(entry, card_result, facts):
                         claimed=card_share,
                         verified=fs,
                         reason=f"原件核实代表份额 {fs} 低于原卡声明的 {card_share}",
+                        root_cause=rc,
                         refs=fact.get("refs", []),
                     )
                 )
@@ -341,6 +487,7 @@ def _reconcile_epa_flow(entry, card_result, facts):
                     claimed=True,
                     verified=False,
                     reason=f"原件核实采样周期不足（{fact.get('summary', '')}），与原卡 adequate_period=True 冲突",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -369,6 +516,7 @@ def _reconcile_epa_flow(entry, card_result, facts):
 
 def _reconcile_pef_dataset(entry, by_id, by_object):
     conflicts = []
+    entry_rc = _validate_root_cause(entry.get("root_cause"), f"pef.dataset {entry.get('id') or entry.get('process')}")
     ds_facts = _matched_facts(entry, by_id, by_object, entry.get("id"), entry.get("process"), entry.get("target"))
     matched_fact_ids = {f["id"] for f in ds_facts}
     path = entry.get("path")
@@ -377,6 +525,7 @@ def _reconcile_pef_dataset(entry, by_id, by_object):
     for fact in ds_facts:
         ftype = fact["fact_type"]
         fid = fact["id"]
+        rc = _conflict_root_cause(fact, entry_rc)
         if path == "company" and ftype in ESTIMATE_OR_PROXY:
             conflicts.append(
                 dict(
@@ -386,6 +535,7 @@ def _reconcile_pef_dataset(entry, by_id, by_object):
                     claimed="company_specific",
                     verified=ftype,
                     reason=f"原件核实为 {ftype}（{fact.get('summary', '')}），不应按企业专属数据路径评定",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -398,6 +548,7 @@ def _reconcile_pef_dataset(entry, by_id, by_object):
                     claimed="present",
                     verified="missing",
                     reason=f"关键输入缺失（{fact.get('summary', '')}），不能给出无条件 PEF 评分",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -413,6 +564,7 @@ def _reconcile_pef_dataset(entry, by_id, by_object):
             for fact in combined:
                 ftype = fact["fact_type"]
                 fid = fact["id"]
+                rc = _conflict_root_cause(fact, entry_rc)
                 # Dataset-level 'missing' is a completeness defect (already flagged above),
                 # NOT a precision downgrade on unrelated measured rows unless bound directly to this row!
                 if ftype == "missing" and fid not in row_fact_ids:
@@ -433,6 +585,7 @@ def _reconcile_pef_dataset(entry, by_id, by_object):
                             claimed="external",
                             verified="unchecked",
                             reason=f"项 {rid} 声明外部核验精度（P=1），但核实事实为 {ftype}（{fact.get('summary', '')}）",
+                            root_cause=rc,
                             refs=fact.get("refs", []),
                         )
                     )
@@ -448,6 +601,7 @@ def _reconcile_pef_dataset(entry, by_id, by_object):
                             claimed="internal_reviewed",
                             verified="unchecked",
                             reason=f"项 {rid} 声明内部核验精度（P=2），但核实事实为 {ftype}（{fact.get('summary', '')}）",
+                            root_cause=rc,
                             refs=fact.get("refs", []),
                         )
                     )
@@ -461,6 +615,7 @@ def _reconcile_pef_dataset(entry, by_id, by_object):
                             claimed="exact",
                             verified="proxy",
                             reason=f"项 {rid} 声明技术完全匹配（TeR=1），但核实事实为 {ftype}",
+                            root_cause=rc,
                             refs=fact.get("refs", []),
                         )
                     )
@@ -484,12 +639,14 @@ def _reconcile_pef_dataset(entry, by_id, by_object):
 
 def _reconcile_ilcd(entry, facts):
     conflicts = []
+    entry_rc = _validate_root_cause(entry.get("root_cause"), f"ilcd.dataset {entry.get('id') or entry.get('target')}")
     ratings = entry.get("ratings", {})
     override = dict(ratings)
     changed = False
     for fact in facts:
         ftype = fact["fact_type"]
         fid = fact["id"]
+        rc = _conflict_root_cause(fact, entry_rc)
         p_val = ratings.get("P")
         c_val = ratings.get("C")
         t_val = ratings.get("TeR")
@@ -506,6 +663,7 @@ def _reconcile_ilcd(entry, facts):
                     claimed=0,
                     verified=">=4",
                     reason=f"存在已核实缺项（{fact.get('summary', '')}），不能以 C=0（不适用）掩盖完整性缺陷",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -520,6 +678,7 @@ def _reconcile_ilcd(entry, facts):
                     claimed=0,
                     verified=">=3",
                     reason=f"存在活跃事实限制（{ftype}），不能以 P=0（不适用）排除精度维度",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -534,6 +693,7 @@ def _reconcile_ilcd(entry, facts):
                     claimed=0,
                     verified=">=3",
                     reason=f"存在代理/二手技术事实（{ftype}），不能以 TeR=0 排除技术代表性维度",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -550,6 +710,7 @@ def _reconcile_ilcd(entry, facts):
                     claimed=1,
                     verified=f">={min_p}",
                     reason=f"原件核实为 {ftype}（{fact.get('summary', '')}），与 ILCD 精度 P=1 冲突",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -564,6 +725,7 @@ def _reconcile_ilcd(entry, facts):
                     claimed=2,
                     verified=">=4",
                     reason=f"原件核实为 {ftype}（{fact.get('summary', '')}），与 ILCD 精度 P=2 冲突",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -579,6 +741,7 @@ def _reconcile_ilcd(entry, facts):
                     claimed=1,
                     verified=">=4",
                     reason=f"存在已核实缺项（{fact.get('summary', '')}），与 ILCD 完整性 C=1 冲突",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -594,6 +757,7 @@ def _reconcile_ilcd(entry, facts):
                     claimed=1,
                     verified=">=3",
                     reason=f"采用代理/二手库数据（{fact.get('summary', '')}），与 ILCD 技术代表性 TeR=1 冲突",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -611,6 +775,7 @@ def _reconcile_ilcd(entry, facts):
                     claimed=1,
                     verified=f">={min_g}",
                     reason=f"原件核实地域匹配为 {f_geo}，与 ILCD 地域代表性 GR=1 冲突",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -628,6 +793,7 @@ def _reconcile_ilcd(entry, facts):
                     claimed=1,
                     verified=f">={min_y}",
                     reason=f"原件核实时间差 {f_years} 年，与 ILCD 时间代表性 TiR=1 冲突",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -691,6 +857,7 @@ def _ecoinvent_calc(entry, ratings, exclude_overlap):
 
 def _reconcile_ecoinvent(entry, facts, overlap, add_anyway):
     conflicts = []
+    entry_rc = _validate_root_cause(entry.get("root_cause"), f"ecoinvent.exchange {entry.get('id') or entry.get('target')}")
     orig_ratings = entry["ratings"]
     override_ratings = dict(orig_ratings)
     changed = False
@@ -704,6 +871,7 @@ def _reconcile_ecoinvent(entry, facts, overlap, add_anyway):
                 claimed="pedigree_applied",
                 verified="excluded_per_table_10_4",
                 reason="ecoinvent v3 表 10.4 不对参考产品（reference_product）叠加谱系方差",
+                root_cause=entry_rc,
                 refs=entry.get("refs", []),
             )
         )
@@ -717,6 +885,7 @@ def _reconcile_ecoinvent(entry, facts, overlap, add_anyway):
     for fact in facts:
         ftype = fact["fact_type"]
         fid = fact["id"]
+        rc = _conflict_root_cause(fact, entry_rc)
         if ftype == "missing":
             conflicts.append(
                 dict(
@@ -726,6 +895,7 @@ def _reconcile_ecoinvent(entry, facts, overlap, add_anyway):
                     claimed=orig_comp,
                     verified=5,
                     reason=f"原件核实该交换缺关键证据（{fact.get('summary', '')}），谱系完整性应退至 5",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -739,6 +909,7 @@ def _reconcile_ecoinvent(entry, facts, overlap, add_anyway):
                         claimed=orig_rel,
                         verified=5,
                         reason=f"原件核实缺少观测依据（{fact.get('summary', '')}），可靠性不能为 {orig_rel}",
+                        root_cause=rc,
                         refs=fact.get("refs", []),
                     )
                 )
@@ -754,6 +925,7 @@ def _reconcile_ecoinvent(entry, facts, overlap, add_anyway):
                     claimed=1,
                     verified=">=4",
                     reason=f"来源性质未知（{fact.get('summary', '')}），不能按已核实实测 reliability=1 评定",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -779,6 +951,7 @@ def _reconcile_ecoinvent(entry, facts, overlap, add_anyway):
                     claimed=orig_rel,
                     verified=min_rel,
                     reason=f"原件核实为 {ftype}（{fact.get('summary', '')}），ecoinvent 谱系可靠性至少应为 {min_rel} 而非 {orig_rel}",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -794,6 +967,7 @@ def _reconcile_ecoinvent(entry, facts, overlap, add_anyway):
                     claimed=1,
                     verified=3,
                     reason=f"采用行业代理（{fact.get('summary', '')}），技术谱系不能为 1",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -811,6 +985,7 @@ def _reconcile_ecoinvent(entry, facts, overlap, add_anyway):
                     claimed=1,
                     verified=min_g,
                     reason=f"原件核实地域匹配为 {f_geo}，地理谱系不能为 1",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -828,6 +1003,7 @@ def _reconcile_ecoinvent(entry, facts, overlap, add_anyway):
                     claimed=1,
                     verified=min_t,
                     reason=f"原件核实时间差 {f_years} 年，时间谱系不能为 1",
+                    root_cause=rc,
                     refs=fact.get("refs", []),
                 )
             )
@@ -843,6 +1019,7 @@ def _reconcile_ecoinvent(entry, facts, overlap, add_anyway):
                 claimed=overlap,
                 verified="exclude_included_terms",
                 reason=f"基础方差已包含 {', '.join(overlap)}，重复叠加谱系方差会导致双计",
+                root_cause=entry_rc,
                 refs=entry.get("refs", []),
             )
         )
@@ -881,7 +1058,7 @@ def _missing_lifecycle_by_product(lifecycle_findings):
     return dict(caveats)
 
 
-def _eval_pef(block, by_id, by_object, product_caveats, modeled_axes_by_product=None):
+def _eval_pef(block, by_id, by_object, product_caveats, modeled_axes_by_product=None, single_carbon_scope=False):
     out = dict(
         dnm=None,
         datasets=[],
@@ -896,15 +1073,21 @@ def _eval_pef(block, by_id, by_object, product_caveats, modeled_axes_by_product=
         return out
     require(isinstance(block, dict), "standards.pef must be a JSON object")
     if block.get("dnm"):
-        out["dnm"] = dq.dnm(block["dnm"])
+        dnm_res = dq.dnm(block["dnm"])
+        if isinstance(dnm_res, dict):
+            dnm_res["aspect_id"] = "III_data_quality"
+        out["dnm"] = dnm_res
     for item in block.get("datasets", []):
         entry = deepcopy(item)
+        rc = _validate_root_cause(entry.get("root_cause"), f"pef.dataset {entry.get('id') or entry.get('process')}")
         res = dq.pef(entry)
         if "dqr" in res:
             res["band_label"] = dq.pef_band_label(res["band"])
         conflicts, conditional, matched_fact_ids = _reconcile_pef_dataset(entry, by_id, by_object)
         rec = dict(
             id=str(entry.get("id") or entry.get("process") or f"pef-ds-{len(out['datasets'])+1}").strip(),
+            aspect_id="III_data_quality",
+            root_cause=rc,
             product=entry.get("product"),
             process=entry.get("process"),
             path=entry.get("path"),
@@ -918,11 +1101,14 @@ def _eval_pef(block, by_id, by_object, product_caveats, modeled_axes_by_product=
             premise_status=_premise_status(conflicts, matched_fact_ids),
         )
         out["datasets"].append(rec)
-        out["premise_conflicts"].extend([dict(target=rec["id"], **c) for c in conflicts])
+        out["premise_conflicts"].extend(
+            [dict(target=rec["id"], product=rec["product"], aspect_id="III_data_quality", **c) for c in conflicts]
+        )
     ds_by_id = {ds["id"]: ds for ds in out["datasets"]}
     for item in block.get("study", []):
         entry = deepcopy(item)
         entry.setdefault("path", "study")
+        rc = _validate_root_cause(entry.get("root_cause"), f"pef.study {entry.get('id') or entry.get('product')}")
         product = entry.get("product") or entry.get("id")
         caveats = [
             *product_caveats.get(None, []),
@@ -957,6 +1143,7 @@ def _eval_pef(block, by_id, by_object, product_caveats, modeled_axes_by_product=
                                     f"研究级相关过程 {rid} 手填 {dim}={row[dim]} 与对应数据集 DQR 维度 "
                                     f"{ds_dims[dim]} 不一致，已按 PEF §4.6.5.8 从数据集派生"
                                 ),
+                                root_cause="foreground_modeling_error",
                                 refs=ds.get("refs", []),
                             )
                         )
@@ -1031,9 +1218,11 @@ def _eval_pef(block, by_id, by_object, product_caveats, modeled_axes_by_product=
                         refs=ds.get("refs") or entry.get("refs") or [],
                     )
                 )
+        added_ef_axes_caveat = False
         if modeled_axes_by_product and product in modeled_axes_by_product:
             axes = sorted(modeled_axes_by_product[product])
             if 0 < len(axes) < 16:
+                added_ef_axes_caveat = True
                 caveats.append(
                     dict(
                         id=f"ef-axes-{product}",
@@ -1042,6 +1231,15 @@ def _eval_pef(block, by_id, by_object, product_caveats, modeled_axes_by_product=
                         refs=entry.get("refs") or [],
                     )
                 )
+        if single_carbon_scope and not added_ef_axes_caveat:
+            caveats.append(
+                dict(
+                    id=f"ef-axes-{product or 'study'}",
+                    stage="cross_stage",
+                    summary="声明指标集仅含单碳足迹指标，非完整 EF 16 类体系，研究级 DQR 仅限已建类别范围",
+                    refs=entry.get("refs") or [],
+                )
+            )
         rows_complete = (not has_unresolved_ds) and bool(entry.get("rows")) and all(
             all(row.get(dim) is not None for dim in ("TeR", "TiR", "GeR", "P")) for row in entry.get("rows", [])
         )
@@ -1076,6 +1274,8 @@ def _eval_pef(block, by_id, by_object, product_caveats, modeled_axes_by_product=
         unconditional = not caveats and not all_conflicts and res.get("state") == "computed"
         rec = dict(
             id=str(entry.get("id") or product or f"pef-study-{len(out['study'])+1}").strip(),
+            aspect_id="III_data_quality",
+            root_cause=rc,
             product=product,
             basis=entry.get("basis") or "",
             refs=entry.get("refs") or [],
@@ -1088,21 +1288,47 @@ def _eval_pef(block, by_id, by_object, product_caveats, modeled_axes_by_product=
             unconditional_eligible=unconditional,
         )
         out["study"].append(rec)
-        out["premise_conflicts"].extend([dict(target=rec["id"], **c) for c in own_conflicts])
+        out["premise_conflicts"].extend(
+            [dict(target=rec["id"], product=rec["product"], aspect_id="III_data_quality", **c) for c in own_conflicts]
+        )
     for item in block.get("hotspots", []):
+        rc = _validate_root_cause(item.get("root_cause"), f"pef.hotspots {item.get('id', 'hotspots')}")
         res = sg.hotspots(item)
         out["hotspots"].append(
-            dict(id=item.get("id", "hotspots"), product=item.get("product"), result=res, refs=item.get("refs", []))
+            dict(
+                id=item.get("id", "hotspots"),
+                aspect_id="I_significance",
+                root_cause=rc,
+                product=item.get("product"),
+                result=res,
+                refs=item.get("refs", []),
+            )
         )
     for item in block.get("cutoffs", []):
+        rc = _validate_root_cause(item.get("root_cause"), f"pef.cutoffs {item.get('id', 'cutoff')}")
         res = measure.cutoff_details(item, item.get("units"))
         out["cutoffs"].append(
-            dict(id=item.get("id", "cutoff"), product=item.get("product"), result=res, refs=item.get("refs", []))
+            dict(
+                id=item.get("id", "cutoff"),
+                aspect_id="II_completeness",
+                root_cause=rc,
+                product=item.get("product"),
+                result=res,
+                refs=item.get("refs", []),
+            )
         )
     for item in block.get("cff", []):
+        rc = _validate_root_cause(item.get("root_cause"), f"pef.cff {item.get('id', 'cff')}")
         res = md.cff(item)
         out["cff"].append(
-            dict(id=item.get("id", "cff"), product=item.get("product"), result=res, refs=item.get("refs", []))
+            dict(
+                id=item.get("id", "cff"),
+                aspect_id="IV_modelling",
+                root_cause=rc,
+                product=item.get("product"),
+                result=res,
+                refs=item.get("refs", []),
+            )
         )
     return out
 
@@ -1114,6 +1340,7 @@ def _eval_epa(block, by_id, by_object):
     require(isinstance(block, dict), "standards.epa must be a JSON object")
     for item in block.get("flows", []):
         entry = deepcopy(item)
+        rc = _validate_root_cause(entry.get("root_cause"), f"epa.flow {entry.get('id') or entry.get('target')}")
         if "years" not in entry and entry.get("measured_year") is not None and entry.get("target_year") is not None:
             entry["years"] = abs(
                 _strict_int(entry["target_year"], "epa flow target_year")
@@ -1126,6 +1353,8 @@ def _eval_epa(block, by_id, by_object):
         conflicts, conditional = _reconcile_epa_flow(entry, card_res, matched)
         rec = dict(
             id=str(entry.get("id") or entry.get("target") or f"epa-flow-{len(out['flows'])+1}").strip(),
+            aspect_id="III_data_quality",
+            root_cause=rc,
             target=entry.get("target") or entry.get("id") or f"epa-flow-{len(out['flows'])+1}",
             product=entry.get("product"),
             process=entry.get("process"),
@@ -1144,9 +1373,12 @@ def _eval_epa(block, by_id, by_object):
             premise_status=_premise_status(conflicts, matched),
         )
         out["flows"].append(rec)
-        out["premise_conflicts"].extend([dict(target=rec["target"], **c) for c in conflicts])
+        out["premise_conflicts"].extend(
+            [dict(target=rec["target"], product=rec["product"], aspect_id="III_data_quality", **c) for c in conflicts]
+        )
 
     for item in block.get("processes", []):
+        rc = _validate_root_cause(item.get("root_cause"), f"epa.process {item.get('id') or item.get('target')}")
         res = cm.epa(item)
         matched = _matched_facts(item, by_id, by_object, item.get("target"), item.get("id"))
         p_conflicts = []
@@ -1161,11 +1393,14 @@ def _eval_epa(block, by_id, by_object):
                         claimed="100%_evaluated",
                         verified="missing_flow",
                         reason=f"原件核实过程存在缺流（{fact.get('summary', '')}），与预期流 100% 完整性声明冲突",
+                        root_cause=_conflict_root_cause(fact, rc),
                         refs=fact.get("refs", []),
                     )
                 )
         rec = dict(
             id=str(item.get("id") or item.get("target") or f"epa-proc-{len(out['processes'])+1}").strip(),
+            aspect_id="II_completeness",
+            root_cause=rc,
             target=item.get("target") or item.get("id") or f"epa-proc-{len(out['processes'])+1}",
             product=item.get("product"),
             scope=item.get("scope") or "",
@@ -1178,9 +1413,12 @@ def _eval_epa(block, by_id, by_object):
             premise_status=_premise_status(p_conflicts, matched),
         )
         out["processes"].append(rec)
-        out["premise_conflicts"].extend([dict(target=rec["target"], **c) for c in p_conflicts])
+        out["premise_conflicts"].extend(
+            [dict(target=rec["target"], product=rec["product"], aspect_id="II_completeness", **c) for c in p_conflicts]
+        )
 
     for item in block.get("reviews", []):
+        rc = _validate_root_cause(item.get("root_cause"), f"epa.review {item.get('id') or item.get('target')}")
         r_in = dict(item, _refs=item.get("refs") or item.get("_refs") or [])
         res = eq.reviewed(r_in)
         matched = _matched_facts(item, by_id, by_object, item.get("target"), item.get("id"))
@@ -1196,11 +1434,14 @@ def _eval_epa(block, by_id, by_object):
                             claimed="third_party",
                             verified="not_independently_verified",
                             reason=f"核实事实表明缺少独立第三方核查（{fact.get('summary', '')}），与表 10 第三方评审声明冲突",
+                            root_cause=_conflict_root_cause(fact, rc),
                             refs=fact.get("refs", []),
                         )
                     )
         rec = dict(
             id=str(item.get("id") or item.get("target") or f"epa-rev-{len(out['reviews'])+1}").strip(),
+            aspect_id="III_data_quality",
+            root_cause=rc,
             target=item.get("target") or item.get("id") or f"epa-rev-{len(out['reviews'])+1}",
             product=item.get("product"),
             scope=item.get("scope") or "",
@@ -1213,7 +1454,9 @@ def _eval_epa(block, by_id, by_object):
             premise_status=_premise_status(r_conflicts, matched),
         )
         out["reviews"].append(rec)
-        out["premise_conflicts"].extend([dict(target=rec["target"], **c) for c in r_conflicts])
+        out["premise_conflicts"].extend(
+            [dict(target=rec["target"], product=rec["product"], aspect_id="III_data_quality", **c) for c in r_conflicts]
+        )
     return out
 
 
@@ -1224,12 +1467,15 @@ def _eval_ilcd(block, by_id, by_object):
     require(isinstance(block, dict), "standards.ilcd must be a JSON object")
     for item in block.get("datasets", []):
         entry = deepcopy(item)
+        rc = _validate_root_cause(entry.get("root_cause"), f"ilcd.dataset {entry.get('id') or entry.get('target')}")
         res = dq.ilcd(entry)
         res["band_label"] = dq.ILCD_BAND_LABELS[res["band"]]
         matched = _matched_facts(entry, by_id, by_object, entry.get("target"), entry.get("id"), entry.get("process"))
         conflicts, conditional = _reconcile_ilcd(entry, matched)
         rec = dict(
             id=str(entry.get("id") or entry.get("target") or f"ilcd-ds-{len(out['datasets'])+1}").strip(),
+            aspect_id="III_data_quality",
+            root_cause=rc,
             target=entry.get("target") or entry.get("id") or f"ilcd-ds-{len(out['datasets'])+1}",
             product=entry.get("product"),
             ratings=entry.get("ratings", {}),
@@ -1243,7 +1489,9 @@ def _eval_ilcd(block, by_id, by_object):
             premise_status=_premise_status(conflicts, matched),
         )
         out["datasets"].append(rec)
-        out["premise_conflicts"].extend([dict(target=rec["target"], **c) for c in conflicts])
+        out["premise_conflicts"].extend(
+            [dict(target=rec["target"], product=rec["product"], aspect_id="III_data_quality", **c) for c in conflicts]
+        )
     return out
 
 
@@ -1254,6 +1502,7 @@ def _eval_ecoinvent(block, by_id, by_object):
     require(isinstance(block, dict), "standards.ecoinvent must be a JSON object")
     for item in block.get("exchanges", []):
         entry = deepcopy(item)
+        rc = _validate_root_cause(entry.get("root_cause"), f"ecoinvent.exchange {entry.get('id') or entry.get('target')}")
         add_anyway = entry.get("add_pedigree_anyway", True)
         require(type(add_anyway) is bool, "add_pedigree_anyway must be boolean")
         raw_included = entry.get("already_included", [])
@@ -1268,6 +1517,8 @@ def _eval_ecoinvent(block, by_id, by_object):
         conflicts, conditional = _reconcile_ecoinvent(entry, matched, overlap, add_anyway)
         rec = dict(
             id=str(entry.get("id") or entry.get("target") or f"eco-ex-{len(out['exchanges'])+1}").strip(),
+            aspect_id="V_uncertainty",
+            root_cause=rc,
             target=entry.get("target") or entry.get("id") or f"eco-ex-{len(out['exchanges'])+1}",
             product=entry.get("product"),
             database_version=entry.get("database_version") or "unspecified",
@@ -1284,7 +1535,9 @@ def _eval_ecoinvent(block, by_id, by_object):
             premise_status=_premise_status(conflicts, matched),
         )
         out["exchanges"].append(rec)
-        out["premise_conflicts"].extend([dict(target=rec["target"], **c) for c in conflicts])
+        out["premise_conflicts"].extend(
+            [dict(target=rec["target"], product=rec["product"], aspect_id="V_uncertainty", **c) for c in conflicts]
+        )
     return out
 
 
@@ -1318,6 +1571,13 @@ def _eval_normative(block, registry):
         for c in item.get("clauses") or []:
             state = c["state"]
             require(state in CLAUSE_STATES, f"invalid clause state {state}")
+            aspect_id = _infer_normative_clause_aspect(code, c)
+            rc = _validate_root_cause(c.get("root_cause"), f"normative {code}:{c.get('clause')}")
+            c_prods = c.get("products")
+            if c_prods is not None:
+                require(isinstance(c_prods, list) and all(isinstance(p, str) for p in c_prods), f"invalid products on {code}:{c.get('clause')}")
+            else:
+                c_prods = [c["product"]] if isinstance(c.get("product"), str) else []
             caveat = c.get("caveat") or ""
             if depth == "scope_only" and state == "supported":
                 state = "scope_checked"
@@ -1326,6 +1586,9 @@ def _eval_normative(block, registry):
                 dict(
                     clause=str(c["clause"]).strip(),
                     topic=c.get("topic") or "",
+                    aspect_id=aspect_id,
+                    root_cause=rc,
+                    products=list(c_prods),
                     state=state,
                     basis=c.get("basis") or "",
                     impact=c.get("impact") or "",
@@ -1362,6 +1625,74 @@ def _family_coverage(raw_block, evaluated_count):
     return dict(status="missing", basis="", refs=[])
 
 
+def reconcile_fact_evidence_levels(facts):
+    """Deterministically reconcile fact.evidence_level_claimed (E1-E5) against verified fact_type.
+
+    Rules aligned with docs/standards-guide.md:
+      - E1–E4 conflict with missing/unknown facts (no evidence cannot claim E1–E4).
+      - E1 (direct metered/verified primary) conflicts with allocated/calculated, unverified,
+        estimate/proxy, or missing/unknown facts.
+      - E2 (allocated/calculated from site data) conflicts with estimate/proxy or missing/unknown facts.
+    """
+    conflicts = []
+    for fact in facts or []:
+        if not isinstance(fact, dict):
+            continue
+        fid = fact.get("id")
+        ev_lvl = fact.get("evidence_level_claimed")
+        if not ev_lvl:
+            continue
+        ftype = fact.get("fact_type", "unknown")
+        prods = (
+            list(fact["products"])
+            if isinstance(fact.get("products"), list)
+            else ([fact["product"]] if isinstance(fact.get("product"), str) and fact["product"] else [])
+        )
+        rc = fact.get("root_cause") or "unspecified"
+        obj = (
+            fact.get("object")
+            or fact.get("target")
+            or fact.get("exchange")
+            or fact.get("process")
+            or fact.get("dataset")
+            or fid
+        )
+        reason = None
+        if ev_lvl in ("E1", "E2", "E3", "E4") and ftype in {"missing", "unknown"}:
+            reason = (
+                f"原件核实事实 {fid} ({obj}) 来源性质为 {ftype}（{fact.get('summary', '')}），"
+                f"缺少实证依据，不得宣称证据层级 {ev_lvl}"
+            )
+        elif ev_lvl == "E1" and ftype in (ALLOCATED_OR_CALC | ESTIMATE_OR_PROXY | UNVERIFIED_TYPES):
+            reason = (
+                f"原件核实事实 {fid} ({obj}) 来源性质为 {ftype}（{fact.get('summary', '')}），"
+                "非直接计量实测数据，与声称证据层级 E1 冲突"
+            )
+        elif ev_lvl == "E2" and ftype in ESTIMATE_OR_PROXY:
+            reason = (
+                f"原件核实事实 {fid} ({obj}) 来源性质为 {ftype}（{fact.get('summary', '')}），"
+                "属估算/行业代理/二手库数据，与声称证据层级 E2 冲突"
+            )
+        if reason is not None:
+            conflicts.append(
+                dict(
+                    family="FACT",
+                    aspect_id="III_data_quality",
+                    fact_id=fid,
+                    target=str(obj),
+                    products=prods,
+                    field="evidence_level_claimed",
+                    fact_type=ftype,
+                    claimed=ev_lvl,
+                    verified=ftype,
+                    root_cause=rc,
+                    reason=reason,
+                    refs=list(fact.get("refs") or []),
+                )
+            )
+    return conflicts
+
+
 def evaluate_standards(
     standards_input,
     *,
@@ -1369,13 +1700,18 @@ def evaluate_standards(
     lifecycle_findings=None,
     registry=None,
     modeled_axes_by_product=None,
+    indicators=None,
+    boundary=None,
 ):
-    """Run all five authoritative standard evaluations with deterministic premise reconciliation."""
+    """Run all five authoritative standard evaluations with deterministic premise reconciliation and 6-aspect tagging."""
     reg = load_standards_registry() if registry is None else registry
     by_id, by_object = _index_facts(facts)
+    fact_provenance_conflicts = reconcile_fact_evidence_levels(facts)
     product_caveats = _missing_lifecycle_by_product(lifecycle_findings)
     src = standards_input or {}
     require(isinstance(src, dict), "evaluation.standards must be a JSON object")
+
+    single_carbon = _is_single_carbon_scope(indicators)
 
     pef_raw = src.get("pef")
     epa_raw = src.get("epa")
@@ -1384,7 +1720,14 @@ def evaluate_standards(
     norm_raw = src.get("normative")
     norm_items = norm_raw.get("items", []) if isinstance(norm_raw, dict) else norm_raw
 
-    pef = _eval_pef(pef_raw, by_id, by_object, product_caveats, modeled_axes_by_product=modeled_axes_by_product)
+    pef = _eval_pef(
+        pef_raw,
+        by_id,
+        by_object,
+        product_caveats,
+        modeled_axes_by_product=modeled_axes_by_product,
+        single_carbon_scope=single_carbon,
+    )
     epa = _eval_epa(epa_raw, by_id, by_object)
     ilcd = _eval_ilcd(ilcd_raw, by_id, by_object)
     ecoinvent = _eval_ecoinvent(eco_raw, by_id, by_object)
@@ -1393,8 +1736,17 @@ def evaluate_standards(
     pef_dnm_count = 1 if (isinstance(pef["dnm"], dict) and pef["dnm"].get("processes")) else 0
     pef_count = len(pef["datasets"]) + len(pef["study"]) + len(pef["hotspots"]) + len(pef["cutoffs"]) + len(pef["cff"]) + pef_dnm_count
     epa_count = len(epa["flows"]) + len(epa["processes"]) + len(epa["reviews"])
+
+    pef_cov = _family_coverage(pef_raw, pef_count)
+    if single_carbon and pef_cov["status"] == "missing":
+        pef_cov = dict(
+            status="not_applicable",
+            basis="声明指标集仅含单碳足迹指标（如 GWP100），EU PEF 多类别环境足迹研究级 DQR 不适用",
+            refs=[],
+        )
+
     coverage = dict(
-        pef=_family_coverage(pef_raw, pef_count),
+        pef=pef_cov,
         epa=_family_coverage(epa_raw, epa_count),
         ilcd=_family_coverage(ilcd_raw, len(ilcd["datasets"])),
         ecoinvent=_family_coverage(eco_raw, len(ecoinvent["exchanges"])),
@@ -1410,7 +1762,16 @@ def evaluate_standards(
         *[dict(family="ecoinvent", **c) for c in ecoinvent["premise_conflicts"]],
     ]
     normative_conflicts = [
-        dict(family=s["code"], target=c["clause"], field="clause", reason=c["basis"], refs=c["refs"])
+        dict(
+            family=s["code"],
+            target=c["clause"],
+            aspect_id=c["aspect_id"],
+            root_cause=c["root_cause"],
+            products=c.get("products", []),
+            field="clause",
+            reason=c["basis"],
+            refs=c["refs"],
+        )
         for s in normative
         if s["applicable"]
         for c in s["clauses"]
@@ -1456,9 +1817,13 @@ def evaluate_standards(
         insufficient_families=insufficient_families,
         total_premise_conflicts=len(all_conflicts),
         total_normative_conflicts=len(normative_conflicts),
+        fact_provenance_conflicts=len(fact_provenance_conflicts),
     )
     return dict(
         registry={k: dict(edition=v["edition"], url=v.get("url", ""), depth_note=v.get("depth", "")) for k, v in reg.items()},
+        indicators=list(indicators or []),
+        boundary=boundary or "",
+        single_carbon_scope=single_carbon,
         coverage=coverage,
         pef=pef,
         epa=epa,
@@ -1467,5 +1832,6 @@ def evaluate_standards(
         normative=normative,
         premise_conflicts=all_conflicts,
         normative_conflicts=normative_conflicts,
+        fact_provenance_conflicts=fact_provenance_conflicts,
         summary=summary,
     )

@@ -1,20 +1,32 @@
 ---
 name: lca-uncertainty
-description: 评估参数与模型不确定性传播、共享参数配对抽样、多情景稳健性、结论翻转点及全局敏感性，保障比较型结论不误判。用于独立数据质量审计。
+description: 方面 Ⅴ（V_uncertainty · 不确定性、敏感性与结论稳健性）专业核查清单。依据 ecoinvent v3 谱系矩阵（§10.1–2 表 10.3–10.5，显式 propagated 标志）、ISO 14044/ISO/TS 14074 比较稳健性与 GHG 第 10 章，评估方差传播、配对抽样、多情景与翻转点，严格守卫 declared_claims 客观状态。
 ---
 
-# 不确定性传播、敏感性与比较稳健性核查清单
+# 方面 Ⅴ：不确定性、敏感性与结论稳健性核查清单 (`aspects.V_uncertainty`)
+
+本清单直接对应 `evaluation.json`（`lca-eval/7`）中的 `aspects.V_uncertainty`、标准组 `ECO`（ecoinvent v3 Pedigree §10.1–10.2 表 10.3–10.5）/ `ISO`（ISO 14044）/ `GB`（GB/T 24044）/ `EPD`（ISO/TS 14074 结果解释与比较稳健性）/ `GHG`（Ch.10）。
 
 ## 核查重点
-1. **共享参数配对传播**：比较两个产品或方案时，共享的电网因子、共用公用工程参数或背景库系数必须**配对同步抽样**，避免把独立抽样噪声当成真实差异或掩盖真实相关性。
-2. **区分参数波动与模型结构/分配不确定性**：蒙特卡洛（`monte-carlo` / `simulate`）仅刻画已建模参数的概率分布；分配方案、边界取舍与背景库版本差异必须通过多情景（`scenarios`）与联合物理约束可行域（`bounds`）独立检验。
-3. **翻转点与比较型命题守门**：若联合可行域（`HE`/`HES`）跨零、多情景处于 `unresolved`、可行翻转点（`flip`）落在物理允许范围内、或配对分布跨零且无法稳健分出胜负，则原全称优胜命题**绝不能判为 `L1`**；可构造具体可行反例判 `L4`，并按需在 `scoped_alternative` 单列窄假设下的 `L2` 结论。
-4. **方差传播完整性**：核对 ecoinvent 谱系附加方差是否真正接入矩阵重解，未接入时标明 `propagated: false` 并限制不确定性结论范围。
+1. **ecoinvent v3 谱系矩阵与方差传播状态（`standards.ecoinvent.exchanges`）**：
+   - 按表 10.3–10.5 区分**基础方差**与**五维谱系附加方差**（可靠性、完整性、时间、地域、技术），拦截对 `reference_product` 叠加谱系及 `already_included` 重复双计；注意表 10.4 脚注 6（基于实测输入的外部核验计算 `verified_calculation + independent_verified: true` 可评可靠性 1 分，共表分摊/未核实计算不得评 1 分）。
+   - **强制显式标注 `propagated: true | false`**：若谱系方差仅停留在表格而未接入全模型矩阵重解（`propagated: false`），系统自动将其纳入 `remediation_backlog.json` 并限制方面 Ⅴ 及相关主张状态。
+2. **共享参数配对传播与多维度不确定性区分**：
+   - 比较两个产品或方案时，共享的电网因子、共用公用工程参数或背景库系数必须**配对同步抽样**（`monte-carlo` / `simulate`），严禁独立抽样掩盖相关性或制造虚假显著性。
+   - 明确区分参数随机波动与模型结构/分配/背景库选择不确定性：蒙特卡洛仅刻画已建模参数分布，分配方案、边界取舍与背景库版本差异必须通过多情景（`scenarios`）、翻转点（`flip`）与联合物理约束可行域（`bounds`）独立检验。
+3. **比较型与稳健性 `declared_claims` 客观状态守门（硬不变量 2）**：
+   - **禁止判 `met`**：凡比较型生产自声明主张（`kind: "compare"` 或含 `direction`），若缺少覆盖全部待比产品的定量稳健性复算（`bounds`/`scenarios`/`flip`/`simulate`/`monte-carlo`），或联合可行域（`HE`/`H`）跨零/不可行/无界、多情景为 `unresolved`/`equivalent`/跨零、翻转点分析检出物理可达翻转点（`attainable: true`）、或配对模拟存在方向翻转/零点平局/容差等价，**程序硬性阻断 `status: "met"`**（且 `background_db_gap` 不构成任何豁免）。
+   - **判 `refuted`**：当可构造满足全部已核实物理约束的具体反例使声明方向反转或矛盾时，判为 `refuted` 并填写可复现的 `counterexample`。
+   - **判 `conditional`**：若原主张仅在显式限定的边界、分摊口径或参数阈值区间内成立，判为 `conditional` 并写明非空 `conditions` 及 `upgrade_condition`。
+   - **判 `not_met` / `unknown`**：当缺乏关键稳健性证据或未满足标准比较前提时如实判为 `not_met` 或 `unknown`，并在 `aspects.V_uncertainty.findings` 记录 `root_cause` 与 `remediation_action`。
+4. **全局与局部敏感性筛选**：
+   - 使用 `morris` 与 `sensitivity` 识别主导不确定性来源，将高敏感参数直接回链至 `remediation_backlog.json` 作为下一版本优先补测对象。
 
 ## 对应纯算子 (`bin/lca-eval calc`)
+- `pedigree` / `pedigree-uncertainty`：ecoinvent v3 谱系附加方差与交换流对数正态参数
 - `monte-carlo`：技术矩阵配对蒙特卡洛传播
 - `simulate`：显式参数配对模拟
 - `scenarios`：多情景差值区间与方向稳健性
 - `flip`：结论翻转点求解
-- `morris` / `sensitivity`：Morris 全局筛选与局部/Sobol 敏感性
-- `bounds`：联合约束区间（LP）
+- `morris` / `sensitivity`：Morris 全局筛选与局部/一阶/总效敏感性
+- `bounds`：联合物理约束可行域（LP）

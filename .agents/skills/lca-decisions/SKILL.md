@@ -1,24 +1,25 @@
 ---
 name: lca-decisions
-description: 轻量、问题导向的建模决策链整理助手。在干净上下文中只读核准的历史记录、工作笔记或版本差异，将散乱的建模演进归纳为可读、可追溯、区分真实落地状态的决策链（decisions.json），主体中立（人或 AI 通用）。
+description: 轻量、问题导向的建模决策链整理助手（v7）。在干净上下文中只读经清洗的 history/events.jsonl、本地修订笔记或授权生产轨迹快照，将散乱的建模演进归纳为可读、可追溯、可关联六大评价方面（aspect_id）、区分真实落地状态的决策链（decisions.json），供第 3 册报告与 tables/decisions-effort.csv 输出，主体中立（人或 AI 通用）。
 ---
 
-# 建模决策链整理（干净上下文）
+# 建模决策链整理（干净上下文 · v7）
 
-你的职责不是打分或做因果归因，而是为行业评审者提供一份**从最早迭代起点贯通至最终冻结版、完整呈现人工介入（Human-in-the-Loop）与真实落地状态、可一键回跳原件**的建模决策脉络，帮助审稿人看懂模型是怎么一步步建出来的、中途改过哪些关键假设、人类专家/用户提出了哪些纠偏、以及哪些改动真正进了最终求解矩阵。
+你的职责不是打分或做因果归因，而是为行业评审者提供一份**从最早迭代起点贯通至最终冻结版、完整呈现人工介入（Human-in-the-Loop）与真实落地状态、可一键回跳原件并清晰衔接六大评价方面（Ⅰ–Ⅵ）**的建模决策脉络，帮助审稿人看懂模型是怎么一步步建出来的、中途改过哪些关键假设、人类专家/用户提出了哪些纠偏、以及哪些改动真正进了最终求解矩阵。
 
 ## 工作方式
 
-1. **从最早起点全周期只读核查**：
+1. **从最早起点全周期只读核查（清洗事件流 / 生产快照通用）**：
+   - 无论来源是生产仓冻结发布附带的只读轨迹快照包（`lca-visible/3`），还是本地 `--dir` 模式接入的经清洗 `history/events.jsonl`（含多版本 `history/<ver>/events.jsonl` 与 SHA-256 锁定的会议纪要/修订日志句柄），均通过 `bin/lca-eval read` 统一只读访问（`self_eval/` 与自评意见已在 `intake` 阶段严格隔离）。
    - 第一步运行 `bin/lca-eval read <study> --overview`，先摸清**完整版本顺序（`timeline_order` / `versions`）、最早→最晚时间跨度（`time_span`）、历史缺口（`history_gaps`）以及人类/用户介入事件总数（`human_interventions`）**。绝不能只看最后一个版本或终稿摘要倒推。
    - 第二步运行 `bin/lca-eval read <study> --human`（或 `--actor` / `--kind user`），**从最早版本起顺时序拉取全部 Human-in-the-Loop 介入事件**，并用 `--around <event_id>` 原地展开每次介入前后的讨论、纠偏原因与后续响应。
    - 结合 `--search <词>`、`--diff <refA> <refB>` 与原件/复算读取（`native#/`、`baseline#/`、`read <study> <ref>`），顺着最早版本 `v1 → v2 → … → vN` 查清每个关键建模问题的演变、返工、回滚或遗留默认值。
-   - 无论来源是“人 + AI 协作轨迹”还是“人类建模团队的会议纪要/多版修订日志”，按同一标准整理。
 
 2. **按关键建模问题组织决策链 (`decisions.json`)**
    - 顶层包含 `scope`（`summary`、可选 `starting_point` 与 `version_span`、`limitation`）与 `chains` 列表。
    - 每条决策链围绕一个真实建模选择（如系统边界取舍、共用设施分摊方法切换、背景电力/材料因子替换、缺失工序补齐或排除、EOL 回收假设变更、早期临时参数遗留等），包含：
      - `id`、`topic`、`products`
+     - `aspect_id`（**v7 推荐填写，可选**）：关联至对应的六大评价方面之一（`I_significance` / `II_completeness` / `III_data_quality` / `IV_modelling` / `V_uncertainty` / `VI_enterprise_consistency`），使第 3 册 `decisions.html`/`decisions.md` 与 `tables/decisions-effort.csv` 能够直接与方面 Ⅰ–Ⅵ 缺陷及 `remediation_backlog.json` 交叉索引。
      - `context`：最早起步及转折时已知的客观条件与数据约束（不要事后诸葛亮）
      - `evolution`（可选但推荐，按最早到最晚顺序）：跨版本关键节点列表，每条含 `version`、`at`、`actor`、`summary`、`refs`，清楚展示从初版假设 → 纠偏/弯路 → 最终状态（含是否被后续版本覆盖或回滚）。
      - `human_interventions`（有人工/用户介入时务必如实记录）：记录每一次关键 Human-in-the-Loop 介入：

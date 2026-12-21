@@ -16,6 +16,8 @@
   --bad-bg: #fee2e2;
   --unk: #334155;
   --unk-bg: #e2e8f0;
+  --purple: #5b21b6;
+  --purple-bg: #ede9fe;
 }
 
 * { box-sizing: border-box; }
@@ -55,7 +57,7 @@ body {
 .topbar nav a.active { background: #2563eb; color: #fff; font-weight: 600; }
 
 main {
-  max-width: 1180px;
+  max-width: 1220px;
   margin: 24px auto 56px;
   padding: 0 20px;
 }
@@ -68,6 +70,39 @@ main {
   margin-bottom: 20px;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
+.aspect-card {
+  border-top: 4px solid #1e40af;
+}
+.aspect-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.aspect-toc a {
+  display: inline-block;
+  background: var(--accent-soft);
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 10px 0 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.meta-bar span strong { color: var(--ink); }
+
 h1 { margin: 0 0 8px; font-size: 22px; color: var(--ink); }
 h2 { margin: 0 0 14px; font-size: 17px; padding-bottom: 8px; border-bottom: 1px solid var(--line); color: var(--ink); }
 h3 { margin: 16px 0 8px; font-size: 15px; color: #1e293b; }
@@ -77,7 +112,7 @@ p { margin: 6px 0 10px; }
 
 .meta-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 12px;
   margin-top: 12px;
 }
@@ -93,11 +128,12 @@ p { margin: 6px 0 10px; }
 .banner {
   border-radius: 8px;
   padding: 12px 16px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   border-left: 4px solid var(--accent);
   background: var(--accent-soft);
   font-size: 13.5px;
 }
+.banner.info { border-left-color: #2563eb; background: var(--accent-soft); color: #1e3a8a; }
 .banner.warn { border-left-color: #d97706; background: var(--warn-bg); color: var(--warn); }
 .banner.bad { border-left-color: #dc2626; background: var(--bad-bg); color: var(--bad); }
 
@@ -109,21 +145,40 @@ p { margin: 6px 0 10px; }
   font-weight: 600;
   white-space: nowrap;
 }
-.badge.L1, .badge.ok, .badge.consistent, .badge.verified, .badge.supported, .badge.model_updated, .badge.full_text_verified { background: var(--ok-bg); color: var(--ok); }
-.badge.L2, .badge.conditional, .badge.scope_checked, .badge.document_only, .badge.public_guide, .badge.no_conflict_found { background: var(--cond-bg); color: var(--cond); }
-.badge.L3, .badge.warn, .badge.partial, .badge.incomplete, .badge.discussed_only, .badge.partially_landed, .badge.scope_only { background: var(--warn-bg); color: var(--warn); }
-.badge.L4, .badge.conflict, .badge.bad, .badge.failed, .badge.omitted, .badge.missing, .badge.reverted { background: var(--bad-bg); color: var(--bad); }
-.badge.U, .badge.unknown, .badge.undelivered, .badge.inapplicable, .badge.unconfirmed, .badge.SU, .badge.unverified { background: var(--unk-bg); color: var(--unk); }
+.badge.met, .badge.clear, .badge.ok, .badge.consistent, .badge.verified, .badge.supported, .badge.model_updated, .badge.full_text_verified, .badge.evaluated, .badge.S0, .badge.S1 {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.badge.conditional, .badge.scope_checked, .badge.document_only, .badge.public_guide, .badge.no_conflict_found {
+  background: var(--cond-bg);
+  color: var(--cond);
+}
+.badge.gaps_found, .badge.scope_only, .badge.warn, .badge.partial, .badge.incomplete, .badge.discussed_only, .badge.partially_landed, .badge.insufficient_evidence, .badge.S2, .badge.foreground_evidence_gap {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.badge.not_met, .badge.refuted, .badge.conflict, .badge.bad, .badge.failed, .badge.omitted, .badge.missing, .badge.reverted, .badge.S3, .badge.foreground_modeling_error {
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+.badge.background_db_gap {
+  background: var(--purple-bg);
+  color: var(--purple);
+}
+.badge.unknown, .badge.undelivered, .badge.inapplicable, .badge.not_applicable, .badge.not_evaluated, .badge.unconfirmed, .badge.SU, .badge.unverified, .badge.unspecified {
+  background: var(--unk-bg);
+  color: var(--unk);
+}
 
 table {
   width: 100%;
   border-collapse: collapse;
   margin: 10px 0 14px;
-  font-size: 13.5px;
+  font-size: 13px;
 }
 th, td {
   border: 1px solid var(--line);
-  padding: 8px 10px;
+  padding: 7px 9px;
   text-align: left;
   vertical-align: top;
 }
@@ -140,7 +195,7 @@ a:hover { text-decoration: underline; }
   border-radius: 4px;
   padding: 1px 6px;
   margin: 2px 4px 2px 0;
-  font-size: 12px;
+  font-size: 11.5px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 

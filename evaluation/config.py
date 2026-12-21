@@ -1,4 +1,4 @@
-"""Zero-dependency environment and .env path configuration for the v6 LCA evaluation workbench.
+"""Zero-dependency environment and .env path configuration for the v7 LCA evaluation workbench.
 
 Resolution precedence for all configurable roots:
   1. Explicit CLI flag / function argument (`--projects`, `--base`)

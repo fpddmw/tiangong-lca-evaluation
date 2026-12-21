@@ -1,9 +1,16 @@
-"""Read-only version comparison between two frozen v6 evaluation studies."""
+"""Read-only version comparison between two frozen v7 evaluation studies.
+
+Cleanly separates `(production_version, evaluator_version)` changes, detects renamed
+evidence documents, compares models with unit/demand/version guards, and diffs
+6-aspect profiles (I–VI), standard summaries, remediation backlogs, and declared claims.
+"""
 
 from collections import defaultdict
 import math
 
+from . import EVALUATOR_VERSION
 from .audit_check import check_evaluation
+from .standards_eval import ASPECTS_ORDER
 from .store import StudyStore
 
 
@@ -21,7 +28,7 @@ def _model_keys(models_dict):
 
 
 def compare_studies(before_id, after_id, *, base=None):
-    """Compare two frozen v6 studies: documents (with rename detection), models, standards, and verdicts."""
+    """Compare two frozen v7 studies across versions, documents, models, 6 aspects, standards, backlog & claims."""
     sa = StudyStore(before_id, base=base)
     sb = StudyStore(after_id, base=base)
     ia, ib = sa.load_intake(), sb.load_intake()
@@ -132,16 +139,46 @@ def compare_studies(before_id, after_id, *, base=None):
                         )
                     )
 
-    if evidence_changed and models_changed:
-        attr_tag = "model_and_evidence_changed"
-    elif models_changed:
-        attr_tag = "model_changed"
-    elif evidence_changed:
-        attr_tag = "evidence_changed"
-    else:
-        attr_tag = "reassessment_without_new_evidence"
+    versions = dict(
+        before=dict(
+            production_version=ia.get("version"),
+            evaluator_version=ia.get("evaluator_version"),
+            study_schema=ia.get("schema"),
+            branch=ia.get("branch"),
+            boundary=ia.get("boundary"),
+            indicators=list(ia.get("indicators", [])),
+        ),
+        after=dict(
+            production_version=ib.get("version"),
+            evaluator_version=ib.get("evaluator_version"),
+            study_schema=ib.get("schema"),
+            branch=ib.get("branch"),
+            boundary=ib.get("boundary"),
+            indicators=list(ib.get("indicators", [])),
+        ),
+    )
+    evaluator_changed = bool(
+        versions["before"]["evaluator_version"] != versions["after"]["evaluator_version"]
+        or versions["before"]["study_schema"] != versions["after"]["study_schema"]
+    )
 
-    verdict_changes = []
+    if evidence_changed and models_changed:
+        prod_attr = "model_and_evidence_changed"
+    elif models_changed:
+        prod_attr = "model_changed"
+    elif evidence_changed:
+        prod_attr = "evidence_changed"
+    else:
+        prod_attr = "re_evaluation_only"
+
+    if evaluator_changed:
+        attribution = "evaluator_version_changed" if prod_attr == "re_evaluation_only" else f"evaluator_version_changed+{prod_attr}"
+    else:
+        attribution = prod_attr
+
+    aspect_changes = {}
+    backlog_changes = None
+    claim_changes = []
     standards_delta = None
     eval_status = None
     ea, eb = sa.load_evaluation(), sb.load_evaluation()
@@ -150,39 +187,98 @@ def compare_studies(before_id, after_id, *, base=None):
         cb = check_evaluation(sb, eb)
         eval_status = dict(before=ca["status"], after=cb["status"])
         standards_delta = dict(before=ca["standards"]["summary"], after=cb["standards"]["summary"])
-        va = {v.get("question_id") or v["id"]: v for v in ca["verdicts"]}
-        vb = {v.get("question_id") or v["id"]: v for v in cb["verdicts"]}
-        cmp_fields = ("level", "summary", "conditions", "limitations", "counterexample", "scoped_alternative", "blockers")
-        for qid in sorted(va.keys() | vb.keys()):
-            x, y = va.get(qid), vb.get(qid)
+
+        for aid in ASPECTS_ORDER:
+            pa = ca["aspect_profiles"][aid]
+            pb = cb["aspect_profiles"][aid]
+            aspect_changes[aid] = dict(
+                code=pb["code"],
+                title=pb["title"],
+                before_status=pa["status"],
+                after_status=pb["status"],
+                changed=bool(
+                    pa["status"] != pb["status"]
+                    or pa["findings_count"] != pb["findings_count"]
+                    or len(pa["premise_conflicts"]) != len(pb["premise_conflicts"])
+                    or len(pa["normative_conflicts"]) != len(pb["normative_conflicts"])
+                    or pa["open_gaps"] != pb["open_gaps"]
+                ),
+                before_findings=pa["findings_count"],
+                after_findings=pb["findings_count"],
+                before_open_gaps=list(pa["open_gaps"]),
+                after_open_gaps=list(pb["open_gaps"]),
+                before_premise_conflicts=len(pa["premise_conflicts"]),
+                after_premise_conflicts=len(pb["premise_conflicts"]),
+                before_normative_conflicts=len(pa["normative_conflicts"]),
+                after_normative_conflicts=len(pb["normative_conflicts"]),
+            )
+
+        bla = {x["id"]: x for x in ca["remediation_backlog"]}
+        blb = {x["id"]: x for x in cb["remediation_backlog"]}
+        backlog_changes = dict(
+            before_count=len(bla),
+            after_count=len(blb),
+            closed=[
+                dict(id=k, severity=bla[k]["severity"], aspect_id=bla[k]["aspect_id"], root_cause=bla[k]["root_cause"], summary=bla[k]["summary"])
+                for k in sorted(bla.keys() - blb.keys())
+            ],
+            added=[
+                dict(id=k, severity=blb[k]["severity"], aspect_id=blb[k]["aspect_id"], root_cause=blb[k]["root_cause"], summary=blb[k]["summary"])
+                for k in sorted(blb.keys() - bla.keys())
+            ],
+            persisting=[
+                dict(
+                    id=k,
+                    before_severity=bla[k]["severity"],
+                    after_severity=blb[k]["severity"],
+                    aspect_id=blb[k]["aspect_id"],
+                    root_cause=blb[k]["root_cause"],
+                    summary=blb[k]["summary"],
+                )
+                for k in sorted(bla.keys() & blb.keys())
+            ],
+        )
+
+        cla = {c["id"]: c for c in ca["declared_claims"]}
+        clb = {c["id"]: c for c in cb["declared_claims"]}
+        cmp_fields = ("status", "summary", "conditions", "counterexample", "blockers", "mapped_aspects", "mapped_standards")
+        for cid in sorted(cla.keys() | clb.keys()):
+            x, y = cla.get(cid), clb.get(cid)
             if x and y:
                 changed_fields = [f for f in cmp_fields if x.get(f) != y.get(f)]
                 if changed_fields:
-                    verdict_changes.append(
+                    claim_changes.append(
                         dict(
-                            question_id=qid,
-                            before_level=x["level"],
-                            after_level=y["level"],
+                            claim_id=cid,
+                            before_status=x["status"],
+                            after_status=y["status"],
                             changed_fields=changed_fields,
-                            attribution=attr_tag,
+                            attribution=attribution,
                         )
                     )
             elif y:
-                verdict_changes.append(dict(question_id=qid, before_level=None, after_level=y["level"], attribution="added"))
+                claim_changes.append(dict(claim_id=cid, before_status=None, after_status=y["status"], attribution="added"))
             else:
-                verdict_changes.append(dict(question_id=qid, before_level=x["level"], after_level=None, attribution="removed"))
+                claim_changes.append(dict(claim_id=cid, before_status=x["status"], after_status=None, attribution="removed"))
 
     return dict(
-        schema="lca-diff/6",
-        before=dict(id=before_id, version=ia.get("version"), release_sha256=ia.get("release_sha256")),
-        after=dict(id=after_id, version=ib.get("version"), release_sha256=ib.get("release_sha256")),
+        schema="lca-diff/7",
+        evaluator_version=EVALUATOR_VERSION,
+        before=dict(id=before_id, version=ia.get("version"), evaluator_version=ia.get("evaluator_version"), release_sha256=ia.get("release_sha256")),
+        after=dict(id=after_id, version=ib.get("version"), evaluator_version=ib.get("evaluator_version"), release_sha256=ib.get("release_sha256")),
+        versions=versions,
+        evaluator_changed=evaluator_changed,
         evidence_changed=evidence_changed,
         models_changed=models_changed,
+        production_attribution=prod_attr,
+        attribution=attribution,
         documents=doc_changes,
         products=product_changes,
         model_lifecycle=model_lifecycle,
         model_deltas=model_deltas,
         evaluation_status=eval_status,
+        aspect_changes=aspect_changes,
         standards_delta=standards_delta,
-        verdict_changes=verdict_changes,
+        remediation_backlog=backlog_changes,
+        claim_changes=claim_changes,
     )

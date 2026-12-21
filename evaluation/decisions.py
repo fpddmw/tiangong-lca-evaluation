@@ -17,6 +17,7 @@ from .frozen import Snapshot, checked, infer_actor, is_human_event, require, sha
 from .locators import lookup, safe_resolve
 from .materials import HISTORY, OPINION, classify
 from .native import number
+from .standards_eval import ASPECTS_META
 
 TEXT_EXTS = {".txt", ".md", ".csv", ".py", ".js", ".mjs", ".json", ".sh", ".yaml", ".toml", ".ts"}
 CODE_EXTS = {".py", ".js", ".mjs", ".ts", ".sh"}
@@ -640,6 +641,20 @@ def check_decisions(store, decisions_draft, *, intake=None, baseline=None, scrip
             if not isinstance(item.get(req_field), str) or not item[req_field].strip():
                 errors.append(dict(code="missing_field", target=cid, message=f"决策链 {cid} 缺少 {req_field}"))
 
+        raw_aid = item.get("aspect_id") if item.get("aspect_id") is not None else item.get("aspect")
+        aspect_id = None
+        if raw_aid is not None:
+            if isinstance(raw_aid, str) and raw_aid in ASPECTS_META:
+                aspect_id = raw_aid
+            else:
+                errors.append(
+                    dict(
+                        code="invalid_aspect_id",
+                        target=cid,
+                        message=f"决策链 {cid} aspect_id 无效: {raw_aid!r}（须为六大评价方面编号之一）",
+                    )
+                )
+
         prods = item.get("products", [])
         if not isinstance(prods, list) or not all(isinstance(p, str) for p in prods) or not set(prods) <= valid_products:
             errors.append(dict(code="unknown_product", target=cid, message=f"决策链 {cid} 引用了未声明产品"))
@@ -809,6 +824,7 @@ def check_decisions(store, decisions_draft, *, intake=None, baseline=None, scrip
             dict(
                 id=str(cid).strip(),
                 topic=_cstr(item.get("topic")),
+                aspect_id=aspect_id,
                 products=prods,
                 context=_cstr(item.get("context")),
                 alternatives=clean_alts,

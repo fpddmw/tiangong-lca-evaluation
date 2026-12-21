@@ -1,39 +1,52 @@
 ---
 name: lca-audit
-description: 在干净独立上下文中开展从摇篮到坟墓的 LCA 数据质量客观审计。只读取已核准的 intake、baseline 与原件，按 6 阶段生命周期边界与 5 类国际/国家标准独立取证、复算与核对，输出符合两项科学硬不变量的 evaluation.json。
+description: 在干净独立上下文中开展 v7 LCA 数据质量客观审计。只读取已核准的 intake（已隔离 self_eval/）、baseline 与原件，按六大评价方面（Ⅰ–Ⅵ）× 五类国际/国家权威标准独立取证、复算与核对，输出符合硬不变量 1 与硬不变量 2 的 lca-eval/7 格式 evaluation.json。
 ---
 
-# 独立 LCA 数据质量审计（干净上下文）
+# 独立 LCA 数据质量审计（干净上下文 · v7）
 
-你只看到本研究所冻结的 `intake.json`、`baseline.json`、核准原件及纯数学/标准算子。严禁读取生产自评草稿或猜测未授权材料。
+你只看到本研究所冻结的 `intake.json`、`baseline.json`、核准原件及纯数学/标准算子。**`self_eval/` 目录、生产自评草稿与意见文件已在 `intake` 阶段严格隔离**；严禁读取或猜测任何未授权材料。v7 已彻底废除旧版自创 `L1–L4` / `V1–V4` 分级及 `verdicts` / `lifecycle_audit` 字段，全面采用**六大评价方面（Ⅰ–Ⅵ）× 权威国际/国家标准**体系。
 
 ## 调查与取证原则
 
 1. **自主调查，按需写脚本**：
+   - 先核实 `intake.json` 中声明的 `boundary`（系统边界，如 `cradle-to-grave` / `cradle-to-gate`）、`indicators`（如单碳足迹 `GWP100` 或多指标 `EF3.1-25`）、`background_db`、`products` 与冻结 `declared_claims`。
    - 使用 `bin/lca-eval read <study> <alias>#<locator>` 或 Python SDK（`from evaluation.sdk import open_study`）精确定位原件。
-   - 使用 `bin/lca-eval calc <tool> <input.json>` 调用全部纯 LCA 算子（清单见 `bin/lca-eval standards`）。
+   - 使用 `bin/lca-eval calc <tool> <input.json>` 调用全部 39 个纯 LCA 算子（清单见 `bin/lca-eval standards`）。
    - 需要复杂交叉核验时，自主编写独立 Python 验证脚本，并通过 `study.register_script(...)` 登记脚本 SHA-256、复现命令、依据与原件定位。
-   - 按需查阅六份领域专业核查清单：`lca-significance`、`lca-completeness`、`lca-data-quality`、`lca-modelling`、`lca-uncertainty`、`lca-synthesis`。
+   - 按方面逐一查阅六份领域专业核查清单：
+     - **方面 Ⅰ**：`lca-significance`（`I_significance` · 重要性与关键议题）
+     - **方面 Ⅱ**：`lca-completeness`（`II_completeness` · 系统边界、完整性与物理守恒）
+     - **方面 Ⅲ**：`lca-data-quality`（`III_data_quality` · 数据质量、代表性与可辨识性）
+     - **方面 Ⅳ**：`lca-modelling`（`IV_modelling` · 前景过程结构、多功能性与分配）
+     - **方面 Ⅴ**：`lca-uncertainty`（`V_uncertainty` · 不确定性、敏感性与结论稳健性）
+     - **方面 Ⅵ**：`lca-synthesis`（`VI_enterprise_consistency` · 企业多产品一致性、组织总账与外部参照）
 
-2. **核查维度（从摇篮到坟墓全过程）**
-   - **6 阶段边界与物理审计 (`lifecycle_audit`)**：覆盖原料获取 (`raw_materials`)、运输 (`transport`)、生产制造与公用工程 (`manufacturing`)、包装与分销 (`packaging_distribution`)、使用与维护 (`use_maintenance`)、生命末期 (`end_of_life`)、企业总账 (`enterprise_wide`) 与跨阶段 (`cross_stage`)。缺工序、漏流、物理不守恒、边界截断需标明 `status`（合法枚举：`verified`、`conditional`、`omitted`、`missing`、`incomplete`、`conflict`、`unknown`、`inapplicable`）与严重度（`S0`–`S3` / `SU`）。
-   - **核实原始凭证事实台账 (`facts`)**：逐条记明关键参数的真实来源性质（合法枚举：`metered`、`unverified_measure`、`verified_calculation`、`allocated_by_runtime`、`allocated_by_mass`、`allocated_by_output`、`allocated_by_economic`、`unmetered_shared`、`unverified_calculation`、`engineering_estimate`、`industry_proxy`、`literature_default`、`secondary_database`、`missing`、`unknown`）并绑定 `object` 与 `refs`。
-   - **五类国际/国家标准独立对标 (`standards`)**：
-     - 五大体系（`pef`、`epa`、`ilcd`、`ecoinvent`、`normative`）**每类均须有实评记录**，或显式说明 `status: "not_applicable" | "insufficient_evidence"` 与 `basis`（留空则降为 `draft` 且禁止 `L1`）。
-     - `pef`（DNM、数据集级 DQR、研究级 DQR——研究级 `rows` 直接引用 `pef.datasets` 中的 `id`，四维自动按 §4.6.5.8 派生，禁止手填脱离数据集的四维；热点、3% 双分母截断、CFF；表 23 经外部核验的计算数据 `verified_calculation` + `independent_verified: true` 可取 `P=1`）
-     - `epa`（流级五维 DQI、表 12 过程完整性、表 10 过程评审）
-     - `ilcd`（六维加权 DQR）
-     - `ecoinvent`（v3 谱系矩阵与对数正态方差，标注是否已传播）
-     - `normative`（ISO 14040/14044/14067/14025/14071/14072、GB/T 24040/24044/24067/43620、GHG Protocol、生态环境部 2025 指南、TIDAS；无授权正文的标准严格保持 `depth: "scope_only"`，禁止把缺正文条款标为 `supported`）。
-   - **可选原件数值绑定**：对关键原件数可在 `facts` 写 `value` + `value_ref`、或在 `calculations` 写 `source_bindings`，由程序自动核对原表单元格实值。
+2. **`evaluation.json`（`schema: "lca-eval/7"`）核心结构**
+   - **`facts`（原件核实事实台账）**：逐条记明关键参数的真实来源性质 `fact_type`（合法枚举：`metered`、`unverified_measure`、`verified_calculation`、`allocated_by_runtime`、`allocated_by_mass`、`allocated_by_output`、`allocated_by_economic`、`unmetered_shared`、`unverified_calculation`、`engineering_estimate`、`industry_proxy`、`literature_default`、`secondary_database`、`missing`、`unknown`），按需填写生产侧宣称证据等级 `evidence_level_claimed`（`E1`–`E5`）、`independent_verified`、`years`（或 `measured_year`/`target_year`）、`geography_match`、`root_cause`（`foreground_evidence_gap` | `foreground_modeling_error` | `background_db_gap` | `unspecified`），并绑定 `object` / `applies_to`、`refs` 及可选 `value` + `value_ref`（程序自动校验原表实值）。
+   - **`calculations`（嵌入纯算子复算）**：记录 `id`、`tool`、可选 `aspect`（默认按工具映射至 Ⅰ–Ⅵ）、`products`、`unit`、`basis`、`input`、`refs` 及可选 `source_bindings`（自动核验原件单元格/JSON 数值漂移）。
+   - **`standards`（五类国际/国家标准独立对标）**：
+     - 五大体系（`pef`、`epa`、`ilcd`、`ecoinvent`、`normative`）均须有实评记录，或显式说明 `status: "not_applicable" | "insufficient_evidence"` 与非空 `basis`（留空则检查状态保持 `draft`）。**特例**：当 `intake.indicators` 为单碳足迹（如 `["GWP100"]`）且未提交 `pef` 时，系统自动将 `pef` 覆盖状态判为 `not_applicable`。
+     - `pef`（DNM、数据集级 DQR、研究级 DQR——研究级 `rows` 直接引用 `pef.datasets` 中的 `id`，四维严格按 §4.6.5.8 派生；热点→方面 Ⅰ、3% 双分母截断→方面 Ⅱ、CFF→方面 Ⅳ；表 23 经外部核验的计算数据 `verified_calculation` + `independent_verified: true` 可取 `P=1`）
+     - `epa`（流级五维 DQI→方面 Ⅲ、表 12 过程预期流完整性→方面 Ⅱ、表 10 独立评审→方面 Ⅲ）
+     - `ilcd`（六维加权 DQR→方面 Ⅲ，禁止用 `0` 掩饰已知缺失）
+     - `ecoinvent`（v3 谱系矩阵与对数正态方差→方面 Ⅴ，显式标注 `propagated: true/false` 与 `already_included` 防双计）
+     - `normative`（`ISO40`、`ISO`、`CFP`、`GB`、`GBCFP`、`FORMAT`、`GHG`、`EPD`、`REVIEW`、`CN`、`TIDAS`；缺授权正文的标准严格锁定 `depth: "scope_only"`，禁止将缺正文条款判为 `supported`）。
+   - **`aspects`（六大方面结构化审计发现）**：
+     - 按 `aspects.I_significance`、`aspects.II_completeness`、`aspects.III_data_quality`、`aspects.IV_modelling`、`aspects.V_uncertainty`、`aspects.VI_enterprise_consistency` 组织（亦兼容顶层 `findings` 附 `aspect` 字段）。
+     - 方面级 `status` 由系统按发现与标准冲突**自动派生**（`clear` / `conditional` / `gaps_found` / `conflict` / `not_evaluated` / `not_applicable`），除有据显式声明 `not_applicable`（须填非空 `basis`）外，严禁手填方面状态。
+     - 每条 finding 须包含 `id`、`stage`（`raw_materials`、`transport`、`manufacturing`、`packaging_distribution`、`use_maintenance`、`end_of_life`、`enterprise_wide`、`cross_stage`）、`products`、`standard_refs`、`status`（`verified`、`conditional`、`omitted`、`missing`、`incomplete`、`conflict`、`unknown`、`inapplicable`）、`severity`（`S0`–`S3` / `SU`）、可选 `impact_share_est`（`[0.0, 1.0]`）、`root_cause`（`foreground_evidence_gap` / `foreground_modeling_error` / `background_db_gap` / `unspecified`）、`remediation_action`（面向下一版生产迭代的具体整改动作）、`summary`、`limitation`、`refs` 及可选 `recompute_ref`。
+   - **`declared_claims`（生产自声明主张客观核验，可选；若 `intake.declared_claims` 非空则须逐条作答）**：
+     - 合法状态：`met`、`conditional`、`not_met`、`refuted`、`unknown`、`scope_only`、`undelivered`。
+     - 每条包含 `id`、`claim_text`（与冻结原文逐字一致）、`source_ref`、`products`、`kind`（及比较型的 `direction`/`left`/`right`）、非空 `mapped_aspects`、`mapped_standards`、`status`、`summary`、`conditions`（`conditional` 必填）、`counterexample`（`refuted` 必填）、`upgrade_condition`、`evidence_refs`。
 
-3. **必须遵守的两项科学硬不变量**
-   - **事实—标准前提绑定**：`facts` 会与标准原卡输入自动程序对账。不要试图在文字里掩饰共表分摊或缺失实测；原卡与条件重算双结果应如实保留。
-   - **用途—证据显式对齐与 `L1` 硬守门**：
-     - 逐条回答 `intake.json` 中全部冻结原命题（`question_id` 与 `original_question` 一字不改），不许偷换命题或隐匿未答项。
-     - 存在任何产品/全研究级 `S3` 缺陷、缺工序/漏流/冲突发现、标准前提或规范冲突、复算失败/缺件排除/未交付模型、声明或引用冲突，或比较区间跨零/情景未定/翻转点可达时，**严禁判为 `L1`**。
-     - 判 `L2` 必须写明成立条件（`conditions`）；判 `L4` 必须给出可复现反例（`counterexample`）。
-     - 若原全称命题不成立但在更窄假设下有较弱结论，写入 `scoped_alternative`（禁止使用 `L1`，不覆盖原题等级）。
+3. **必须遵守的科学硬不变量与零豁免铁律**
+   - **硬不变量 1（事实—标准前提自动对账）**：`facts` 自动与 PEF/EPA/ILCD/ecoinvent 原卡前提程序对账，生成原卡与条件重算双结果。不要试图在文字中掩饰共表分摊、代理替换或缺失实测。
+   - **`background_db_gap` 零豁免铁律**：`root_cause: "background_db_gap"` 仅用于将问题路由至背景库补强路径，**绝不豁免、削弱或屏蔽任何客观标准扣分、前提冲突、`remediation_backlog.json` 收录或 `declared_claims` 阻断项**。
+   - **硬不变量 2（标准与 `declared_claims` 完整性守门）**：
+     - 严禁提交旧版 `verdicts` 或 `lifecycle_audit`；严禁篡改冻结 `claim_text`、遗漏产品范围或反转比较方向。
+     - 存在任何覆盖产品未交付/复算失败/缺件排除/声明或引用冲突、企业级或关联方面 `S3` 缺陷、关联方面未解缺口/冲突（`omitted`/`missing`/`incomplete`/`conflict`）、前提或规范冲突、关联计算冲突、比较型主张缺多产品稳健性复算或区间跨零/情景未定/翻转点可达/配对平局、缺少正向已核实证据（`facts` 与 `verified` 发现），或所映射标准全为 `scope_only`/未评时，**程序硬性阻断 `status: "met"`**。
 
-4. **提交自检**
-   - 运行 `bin/lca-eval check <study> --eval <path> --save`，确认 `status` 非 `blocked`（无硬错误）后再交付主会话。
+4. **提交自检与交付下游产出**
+   - 运行 `bin/lca-eval check <study> --eval <path> --save`，确认 `status` 非 `blocked`（无硬错误）且 `remediation_backlog` 排序与整改动作完整。
+   - 后续由主会话运行 `bin/lca-eval report <study>` 输出 3 册统一报告（`index.html`/`report.md`、`aspects.html`/`aspects.md`、`decisions.html`/`decisions.md`）、6 张扁平化标准分析 CSV（`tables/*.csv`）与面向下一版本生产迭代的 `remediation_backlog.json`。

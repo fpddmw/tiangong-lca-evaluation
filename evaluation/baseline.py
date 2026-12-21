@@ -1,9 +1,10 @@
-"""Deterministic one-shot baseline audit for any v6 study (release or local directory).
+"""Deterministic one-shot baseline audit for any v7 study (release or local directory).
 
-Re-solves all native matrices independently (Mx=f, g=Bx, h=Cg), verifies all physical
-byte digests BEFORE numerical error handling (so tampering always aborts loudly),
-reconciles declared values & cutoff port adjustments, inventories TIDAS processes and
-structural references, and computes disjoint product delivery denominators.
+Re-solves all native matrices independently (Mx=f, g=Bx, h=Cg) for both single-axis (e.g. GWP100)
+and multi-axis (e.g. EF 3.1 25-axis) models, verifies all physical byte digests BEFORE numerical
+error handling (so tampering always aborts loudly), reconciles declared values & cutoff port
+adjustments, inventories TIDAS processes and structural references, and computes disjoint product
+delivery denominators.
 """
 
 from collections import defaultdict
@@ -11,6 +12,7 @@ import json
 import math
 from pathlib import Path
 
+from . import EVALUATOR_VERSION
 from .analysis.measure import close_enough, contribution
 from .frozen import Snapshot, checked, require, sha
 from .inputs import Mapped, read_process
@@ -222,6 +224,12 @@ def run_baseline(store):
         try:
             scores, units, detail = native(view, prefix, item["record"], item["methods"])
             lcia_names = {}
+            prep_doc = view.get(prefix + "/output/prepared.json")
+            for ax in (prep_doc.get("numeric", {}).get("methodAxes", []) if isinstance(prep_doc, dict) else []):
+                if isinstance(ax, dict) and ax.get("id"):
+                    nm = ax.get("name") or ax.get("shortDescription")
+                    if isinstance(nm, str) and nm.strip():
+                        lcia_names[ax["id"]] = nm.strip()
             lcia_doc = view.get(prefix + "/calc_lcia.json")
             for row in (lcia_doc.get("items", []) if isinstance(lcia_doc, dict) else []):
                 if isinstance(row, dict) and row.get("id"):
@@ -250,6 +258,8 @@ def run_baseline(store):
                 status="verified",
                 unit=detail["unit"],
                 demand=detail["demand"],
+                axes=list(panels.keys()),
+                axis_count=len(panels),
                 residuals=detail["residuals"],
                 panels=panels,
                 declarations=decl_check,
@@ -343,9 +353,12 @@ def run_baseline(store):
         doc_summary[alias] = meta
 
     baseline = dict(
-        schema="lca-baseline/6",
+        schema="lca-baseline/7",
+        evaluator_version=EVALUATOR_VERSION,
         study_id=intake["id"],
         release_sha256=intake["release_sha256"],
+        boundary=intake.get("boundary", ""),
+        indicators=list(intake.get("indicators", [])),
         products=dict(
             expected=expected_products,
             delivered=sorted(ok_prods),

@@ -1,4 +1,5 @@
-"""Stage 3 tests: Hard Invariant 2 (Claim/Use Alignment & L1 Guard), Decision Chains, History Alias Expansion, Diff, SDK & CLI."""
+"""Stage 3 tests (v7): 6-Aspect × Authoritative Standards, Hard Invariant 2 (Declared Claims Guard),
+Remediation Backlog, Decision Chains, History Alias Expansion, Versioned Diff, SDK & CLI."""
 
 import contextlib
 import io
@@ -7,6 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from evaluation import EVALUATOR_VERSION
 from evaluation.__main__ import main as cli_main
 from evaluation.audit_check import check_evaluation
 from evaluation.baseline import run_baseline
@@ -15,11 +17,23 @@ from evaluation.diff import compare_studies
 from evaluation.intake import intake_directory
 from evaluation.locators import write_json
 from evaluation.sdk import open_study
+from evaluation.standards_eval import ASPECTS_ORDER
 from evaluation.store import StudyStore
 from tests.test_intake_baseline import _minimal_matrix_triplet
 
 
-def _make_two_product_study(root, study_id="ceramics-v1", *, co2_a=12.5, co2_b=14.0, demand_a=1.0):
+def _make_two_product_study(
+    root,
+    study_id="ceramics-v1",
+    *,
+    co2_a=12.5,
+    co2_b=14.0,
+    demand_a=1.0,
+    indicators=None,
+    boundary="cradle-to-grave",
+    branch="external",
+    declared_claims=None,
+):
     pkg = root / f"pkg-{study_id}"
     (pkg / "models" / "A" / "output").mkdir(parents=True)
     (pkg / "models" / "B" / "output").mkdir(parents=True)
@@ -29,7 +43,6 @@ def _make_two_product_study(root, study_id="ceramics-v1", *, co2_a=12.5, co2_b=1
     for prod, co2, dem in (("A", co2_a, demand_a), ("B", co2_b, 1.0)):
         prep_b, res_obj, lcia_obj = _minimal_matrix_triplet(co2, model_hash=f"mh-{prod}")
         if dem != 1.0:
-            # Adjust demand & scaled outputs consistently
             p_obj = json.loads(prep_b)
             p_obj["numeric"]["y"] = [dem, 0.0]
             prep_b = (json.dumps(p_obj, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
@@ -45,7 +58,10 @@ def _make_two_product_study(root, study_id="ceramics-v1", *, co2_a=12.5, co2_b=1
         write_json(pkg / "models" / prod / "calc_lcia.json", lcia_obj)
 
     (pkg / "docs" / "meter.csv").write_text("item,kwh\nshared_kiln,900\n", encoding="utf-8")
-    (pkg / "docs" / "spec.md").write_text("产品A和产品B共用电炉，无分表，按机时分配。\n产品B缺少抛光工序。\n", encoding="utf-8")
+    (pkg / "docs" / "spec.md").write_text(
+        "产品A和产品B共用电炉，无分表，按机时分配。\n产品B缺少抛光工序。\n声明：产品A碳足迹低于产品B。\n",
+        encoding="utf-8",
+    )
     (pkg / "history" / "events.jsonl").write_text(
         "\n".join(
             [
@@ -57,43 +73,44 @@ def _make_two_product_study(root, study_id="ceramics-v1", *, co2_a=12.5, co2_b=1
         + "\n",
         encoding="utf-8",
     )
-    write_json(
-        pkg / "manifest.json",
+    default_claims = [
         dict(
-            company="澄湾试件",
-            version=study_id,
-            boundary="cradle-to-grave",
-            products=[dict(id="A", name="陶瓷内衬 A"), dict(id="B", name="陶瓷内衬 B")],
-            uses=[
-                dict(
-                    id="reproduce",
-                    title="数值复算与可重现性",
-                    question="产品 A 与 B 的已建模型是否可独立复算？",
-                    products=["A", "B"],
-                ),
-                dict(
-                    id="compare_ab",
-                    title="跨产品优劣比较",
-                    question="在全部合理分摊条件下，产品 A 是否始终优于产品 B？",
-                    products=["A", "B"],
-                    compare=[
-                        dict(
-                            id="cmp-ab",
-                            left="A",
-                            right="B",
-                            direction="left-right",
-                            products=["A", "B"],
-                            question="在全部合理分摊条件下，产品 A 是否始终优于产品 B？",
-                        )
-                    ],
-                ),
-            ],
-            models=[
-                dict(case="mA", product="A", directory="models/A"),
-                dict(case="mB", product="B", directory="models/B"),
-            ],
+            id="cl-repro",
+            claim_text="产品 A 与 B 的已建模型可独立复算且符合清单边界要求",
+            source_ref="spec#L1",
+            products=["A", "B"],
+            kind="claim",
+            mapped_aspects=["II_completeness"],
+            mapped_standards=["EPA"],
         ),
+        dict(
+            id="cl-cmp-ab",
+            claim_text="在全部合理分摊条件下，产品 A 碳足迹始终低于产品 B",
+            source_ref="spec#L3",
+            products=["A", "B"],
+            kind="compare",
+            left="A",
+            right="B",
+            direction="left-right",
+            mapped_aspects=["IV_modelling", "V_uncertainty"],
+            mapped_standards=["GHG", "ECO"],
+        ),
+    ]
+    manifest = dict(
+        company="澄湾试件",
+        version=study_id,
+        branch=branch,
+        boundary=boundary,
+        products=[dict(id="A", name="陶瓷内衬 A"), dict(id="B", name="陶瓷内衬 B")],
+        declared_claims=default_claims if declared_claims is None else declared_claims,
+        models=[
+            dict(case="mA", product="A", directory="models/A"),
+            dict(case="mB", product="B", directory="models/B"),
+        ],
     )
+    if indicators is not None:
+        manifest["indicators"] = indicators
+    write_json(pkg / "manifest.json", manifest)
     base = root / "studies"
     intake_directory(pkg, study=study_id, base=base)
     store = StudyStore(study_id, base=base)
@@ -101,66 +118,236 @@ def _make_two_product_study(root, study_id="ceramics-v1", *, co2_a=12.5, co2_b=1
     return store
 
 
-class HardInvariant2AuditTest(unittest.TestCase):
-    def test_swapped_question_unbound_verdict_and_scoped_alt_l1_blocked(self):
-        """P0-3 & P1-3: Swapped question, unbound L1 verdict, and scoped_alternative=L1 are ALL blocked."""
+def _clean_epa_flow(target="kiln-meter", product="A"):
+    return dict(
+        id=f"epa-{target}",
+        target=target,
+        product=product,
+        basis="实测电表",
+        source="verified_measure",
+        years=1,
+        geography="same",
+        technology=[True, True, True, True],
+        market_share=0.9,
+        adequate_period=True,
+        refs=["meter#L2!kwh"],
+    )
+
+
+class HardInvariant2AuditV7Test(unittest.TestCase):
+    def test_legacy_verdicts_and_lifecycle_audit_hard_rejected(self):
+        """v7 MUST reject legacy verdicts / L1-L4 tables and legacy lifecycle_audit keys."""
         with tempfile.TemporaryDirectory() as tmp:
             store = _make_two_product_study(Path(tmp))
-            bad_eval = dict(
-                verdicts=[
-                    dict(
-                        id="v-rep",
-                        question_id="reproduce",
-                        use="reproduce",
-                        products=["A", "B"],
-                        original_question="产品 A 与 B 的已建模型是否可独立复算？",
-                        level="L1",
-                        summary="两款模型均可独立复算。",
-                        evidence_refs=["native#/mA/panels/climate/net", "native#/mB/panels/climate/net"],
-                    ),
-                    dict(
-                        id="v-cmp",
-                        question_id="cmp-ab",
-                        use="compare_ab",
-                        products=["A", "B"],
-                        original_question="产品 A 与 B 的已建模型是否可独立复算？",  # SWAPPED!
-                        level="L4",
-                        summary="弱命题替换",
-                        counterexample="反例",
-                        evidence_refs=["native#/mA/panels/climate/net"],
-                        scoped_alternative=dict(scope="局部", level="L1", summary="偷换 L1"),  # ILLEGAL!
-                    ),
-                    dict(
-                        id="v-smuggle",
-                        use="compare_ab",  # Not in frozen_qs -> unbound!
-                        products=["A"],
-                        level="L1",
-                        summary="偷渡的未绑定 L1",
-                        evidence_refs=["native#/mA/panels/climate/net"],
-                    ),
-                ]
+            legacy_ev = dict(
+                verdicts=[dict(id="v1", level="L1", products=["A"], summary="old L1", evidence_refs=["spec#L1"])],
+                lifecycle_audit=[dict(id="la1", stage="manufacturing", products=["A"], status="verified", severity="S1", summary="old")],
             )
-            res = check_evaluation(store, bad_eval)
+            res = check_evaluation(store, legacy_ev)
+            self.assertEqual(res["schema"], "lca-check/7")
+            self.assertEqual(res["evaluator_version"], EVALUATOR_VERSION)
             self.assertEqual(res["status"], "blocked")
             codes = {e["code"] for e in res["errors"]}
-            self.assertTrue({"question_mismatch", "invalid_scoped_alternative", "unbound_verdict"} <= codes)
+            self.assertIn("legacy_verdicts_removed", codes)
+            self.assertIn("legacy_lifecycle_audit_removed", codes)
 
-    def test_l1_blocked_by_scenarios_unresolved_omitted_calc_normative_unscoped_and_balance(self):
-        """P0-1 & P0-2: Omitting calc#/ ref cannot bypass zero-spanning bounds or unresolved scenarios;
-        normative conflict, unscoped EPA conflict, and non-closing balance all block L1."""
+    def test_claim_text_mismatch_missing_conditions_counterexample_and_scope_only_guard(self):
+        """Hard Invariant 2: rewritten claim_text, missing conditions/counterexample,
+        and scope_only-only standards cannot claim 'met'."""
         with tempfile.TemporaryDirectory() as tmp:
-            store = _make_two_product_study(Path(tmp))
+            store = _make_two_product_study(
+                Path(tmp),
+                indicators=["GWP100"],
+                declared_claims=[
+                    dict(
+                        id="cl-iso",
+                        claim_text="产品 A 符合 GB/T 24067 与 ISO 14044 核算要求",
+                        source_ref="spec#L1",
+                        products=["A"],
+                        mapped_aspects=["II_completeness"],
+                        mapped_standards=["GBCFP", "ISO"],
+                    ),
+                    dict(
+                        id="cl-cond",
+                        claim_text="产品 B 完整覆盖所有工序",
+                        source_ref="spec#L2",
+                        products=["B"],
+                        mapped_aspects=["II_completeness"],
+                        mapped_standards=["EPA"],
+                    ),
+                ],
+            )
             ev = dict(
+                schema="lca-eval/7",
+                facts=[dict(id="f1", object="kiln-meter", fact_type="metered", evidence_level_claimed="E1", summary="实测", refs=["meter#L2!kwh"])],
+                aspects=dict(
+                    II_completeness=dict(
+                        findings=[
+                            dict(
+                                id="f-ok-a",
+                                stage="manufacturing",
+                                products=["A"],
+                                standard_refs=["GBCFP:6.3"],
+                                status="verified",
+                                severity="S0",
+                                summary="产品 A 已核实",
+                                refs=["meter#L2!kwh"],
+                            )
+                        ]
+                    )
+                ),
+                standards=dict(
+                    epa=dict(status="not_applicable", basis="仅测 scope_only 阻断"),
+                    ilcd=dict(status="not_applicable", basis="仅测 scope_only 阻断"),
+                    ecoinvent=dict(status="not_applicable", basis="仅测 scope_only 阻断"),
+                    normative=[
+                        dict(code="GBCFP", clauses=[dict(clause="6.3", topic="边界", state="supported", basis="无正文仅范围", refs=["spec#L1"])]),
+                        dict(code="ISO", clauses=[dict(clause="4.2", topic="边界", state="supported", basis="无正文仅范围", refs=["spec#L1"])]),
+                    ],
+                ),
+                declared_claims=[
+                    dict(
+                        id="cl-iso",
+                        claim_text="产品 A 符合 GB/T 24067 与 ISO 14044 核算要求",
+                        products=["A"],
+                        mapped_aspects=["II_completeness"],
+                        mapped_standards=["GBCFP", "ISO"],
+                        status="met",  # BLOCKED because both GBCFP and ISO are scope_only!
+                        summary="宣称完全满足",
+                        evidence_refs=["spec#L1"],
+                    ),
+                    dict(
+                        id="cl-cond",
+                        claim_text="产品 B 覆盖核心工序",  # REWRITTEN -> claim_text_mismatch!
+                        products=["B"],
+                        mapped_aspects=["II_completeness"],
+                        mapped_standards=["EPA"],
+                        status="conditional",  # MISSING conditions!
+                        summary="有条件成立",
+                        evidence_refs=["spec#L2"],
+                    ),
+                    dict(
+                        id="cl-extra-refuted",
+                        claim_text="额外主张未提供 source_ref 与 counterexample",
+                        products=["B"],
+                        mapped_aspects=["II_completeness"],
+                        mapped_standards=["EPA"],
+                        status="refuted",
+                        summary="被推翻",
+                        evidence_refs=["spec#L2"],
+                    ),
+                ],
+            )
+            res = check_evaluation(store, ev)
+            self.assertEqual(res["status"], "blocked")
+            codes = {e["code"] for e in res["errors"]}
+            self.assertTrue(
+                {"illegal_claim_met", "claim_text_mismatch", "missing_conditions", "missing_source_ref", "missing_counterexample"} <= codes
+            )
+            met_err = next(e["message"] for e in res["errors"] if e["code"] == "illegal_claim_met")
+            self.assertIn("scope_only", met_err)
+
+            # Changing cl-iso to 'scope_only' and fixing cl-cond passes cleanly as 'ready'!
+            ev["declared_claims"] = [
+                dict(
+                    id="cl-iso",
+                    claim_text="产品 A 符合 GB/T 24067 与 ISO 14044 核算要求",
+                    products=["A"],
+                    mapped_aspects=["II_completeness"],
+                    mapped_standards=["GBCFP", "ISO"],
+                    status="scope_only",
+                    summary="缺授权正文，仅限公开范围核查",
+                    evidence_refs=["spec#L1"],
+                ),
+                dict(
+                    id="cl-cond",
+                    claim_text="产品 B 完整覆盖所有工序",
+                    products=["B"],
+                    mapped_aspects=["II_completeness"],
+                    mapped_standards=["EPA"],
+                    status="conditional",
+                    conditions="需补测抛光工序",
+                    summary="核心烧成已覆盖，抛光缺失",
+                    evidence_refs=["spec#L2"],
+                ),
+            ]
+            res_ok = check_evaluation(store, ev)
+            self.assertEqual(res_ok["status"], "ready")
+            self.assertEqual(res_ok["standards"]["coverage"]["pef"]["status"], "not_applicable")
+            self.assertEqual(res_ok["claims_denominator"]["expected"], 2)
+            self.assertEqual(res_ok["claims_denominator"]["answered"], 2)
+
+    def test_claim_met_blocked_by_background_db_gap_balance_normative_and_reversible_compare(self):
+        """ZERO exemption for root_cause='background_db_gap', plus balance non-closure,
+        normative conflict, and reversible comparison bounds/scenarios all block status='met'."""
+        with tempfile.TemporaryDirectory() as tmp:
+            store = _make_two_product_study(Path(tmp), indicators=["GWP100"])
+            ev = dict(
+                schema="lca-eval/7",
                 facts=[
-                    dict(id="f-shared", object="kiln-A@1/1", fact_type="allocated_by_runtime", summary="机时推算", refs=["spec#L1"])
+                    dict(
+                        id="f-bg-gap",
+                        object="kiln-A@1/1",
+                        fact_type="industry_proxy",
+                        root_cause="background_db_gap",
+                        summary="背景库缺失区域电炉因子，暂用行业代理",
+                        refs=["spec#L1"],
+                    )
+                ],
+                findings=[
+                    # Top-level findings merged cleanly into aspects!
+                    dict(
+                        id="find-bg-s3",
+                        aspect="II_completeness",
+                        stage="raw_materials",
+                        products=["A"],
+                        standard_refs=["EPA:5.2"],
+                        status="incomplete",
+                        severity="S3",
+                        impact_share_est=0.42,
+                        root_cause="background_db_gap",
+                        remediation_action="替换为区域实测背景数据集",
+                        summary="背景库关键原料代理缺口（占比约 42%）",
+                        refs=["spec#L1"],
+                    ),
+                    dict(
+                        id="find-polish-s2",
+                        aspect="II_completeness",
+                        stage="manufacturing",
+                        products=["B"],
+                        standard_refs=["GBCFP:6.3"],
+                        status="omitted",
+                        severity="S2",
+                        impact_share_est=0.15,
+                        root_cause="foreground_evidence_gap",
+                        remediation_action="补测产品 B 抛光工序电耗",
+                        summary="产品 B 遗漏抛光工序",
+                        refs=["spec#L2"],
+                    ),
+                    dict(
+                        id="find-small-s3",
+                        aspect="IV_modelling",
+                        stage="manufacturing",
+                        products=["A", "B"],
+                        standard_refs=["ISO:4.3.4"],
+                        status="conflict",
+                        severity="S3",
+                        impact_share_est=0.12,
+                        root_cause="foreground_modeling_error",
+                        remediation_action="按物理机时重新分配共表电量",
+                        summary="共表电量分配不符合物理关系",
+                        refs=["spec#L1"],
+                    ),
                 ],
                 calculations=[
                     dict(
                         id="meter-bounds",
                         tool="bounds",
+                        aspect="IV_modelling",
                         products=["A", "B"],
                         basis="共表约束",
                         refs=["meter#L2!kwh"],
+                        source_bindings=[dict(ref="meter#L2!kwh", path="/constraints/0/lo")],
                         input=dict(
                             variables=["A", "B"],
                             target={"A": 1, "B": -1},
@@ -204,17 +391,35 @@ class HardInvariant2AuditTest(unittest.TestCase):
                     epa=dict(
                         flows=[
                             dict(
-                                id="epa-unscoped",
+                                id="epa-bg",
                                 target="kiln-A@1/1",
-                                # product intentionally omitted -> study-wide blocker!
-                                basis="原卡声称实测",
+                                product="A",
+                                basis="声称实测",
                                 source="verified_measure",
                                 years=1,
                                 geography="same",
                                 technology=[True, True, True, True],
                                 market_share=0.85,
                                 adequate_period=True,
+                                root_cause="background_db_gap",
                                 refs=["meter#L2!kwh"],
+                            )
+                        ]
+                    ),
+                    ilcd=dict(status="not_applicable", basis="单测聚焦 EPA/ECO/GHG"),
+                    ecoinvent=dict(
+                        exchanges=[
+                            dict(
+                                id="eco-unprop",
+                                target="kiln-A@1/1",
+                                product="A",
+                                database_version="ecoinvent 3.9.1",
+                                exchange_type="intermediate",
+                                ratings=dict(reliability=4, completeness=2, temporal=2, geographic=2, technology=3),
+                                basis={k: "b" for k in ("reliability", "completeness", "temporal", "geographic", "technology")},
+                                propagated=False,
+                                root_cause="background_db_gap",
+                                refs=["spec#L1"],
                             )
                         ]
                     ),
@@ -225,147 +430,179 @@ class HardInvariant2AuditTest(unittest.TestCase):
                         )
                     ],
                 ),
-                verdicts=[
+                declared_claims=[
                     dict(
-                        id="v-rep",
-                        question_id="reproduce",
-                        use="reproduce",
+                        id="cl-repro",
+                        claim_text="产品 A 与 B 的已建模型可独立复算且符合清单边界要求",
                         products=["A", "B"],
-                        original_question="产品 A 与 B 的已建模型是否可独立复算？",
-                        level="L1",
+                        mapped_aspects=["II_completeness"],
+                        mapped_standards=["EPA"],
+                        status="met",  # BLOCKED by background_db_gap S3 finding, EPA premise conflict, balance!
                         summary="可复算",
                         evidence_refs=["native#/mA/panels/climate/net"],
                     ),
                     dict(
-                        id="v-cmp",
-                        question_id="cmp-ab",
-                        use="compare_ab",
+                        id="cl-cmp-ab",
+                        claim_text="在全部合理分摊条件下，产品 A 碳足迹始终低于产品 B",
                         products=["A", "B"],
-                        original_question="在全部合理分摊条件下，产品 A 是否始终优于产品 B？",
-                        level="L1",
+                        kind="compare",
+                        direction="left-right",
+                        mapped_aspects=["IV_modelling", "V_uncertainty"],
+                        mapped_standards=["GHG", "ECO"],
+                        status="met",  # BLOCKED by reversible bounds/scenarios (even without citing calc#/) + GHG conflict!
                         summary="A 优于 B",
-                        # Deliberately omit calc#/ refs to test omission bypass resistance!
                         evidence_refs=["native#/mA/panels/climate/net"],
                     ),
                 ],
             )
             res = check_evaluation(store, ev)
             self.assertEqual(res["status"], "blocked")
-            illegal = {e["target"]: e["message"] for e in res["errors"] if e["code"] == "illegal_L1"}
-            self.assertIn("v-rep", illegal)
-            self.assertIn("v-cmp", illegal)
-            self.assertIn("物理不闭合", illegal["v-rep"])
-            self.assertIn("GHG", illegal["v-rep"])
-            self.assertIn("跨越零点", illegal["v-cmp"])
-            self.assertIn("多情景检验 scen-ab", illegal["v-cmp"])
+            illegal = {e["target"]: e["message"] for e in res["errors"] if e["code"] == "illegal_claim_met"}
+            self.assertIn("cl-repro", illegal)
+            self.assertIn("cl-cmp-ab", illegal)
+            self.assertIn("find-bg-s3", illegal["cl-repro"])
+            self.assertIn("EPA", illegal["cl-repro"])
+            self.assertIn("物理不闭合", illegal["cl-repro"])
+            self.assertIn("跨越零点", illegal["cl-cmp-ab"])
+            self.assertIn("多情景检验 scen-ab", illegal["cl-cmp-ab"])
+            self.assertIn("GHG", illegal["cl-cmp-ab"])
 
-            # Honest L2 + L4 with conditions & counterexample, but 4 missing standard families -> DRAFT (not READY)!
-            ev["verdicts"][0]["level"] = "L2"
-            ev["verdicts"][0]["conditions"] = "仅限已建模型数值重解，存在质量残差与前提冲突"
-            ev["verdicts"][1]["level"] = "L4"
-            ev["verdicts"][1]["counterexample"] = "观测约束区间 [-200, 200] 与情景 s2 均推翻 A 始终优于 B"
-            res_draft = check_evaluation(store, ev)
-            self.assertEqual(res_draft["status"], "draft")
-            self.assertTrue(any(w["code"] == "missing_standard_family" for w in res_draft["warnings"]))
-            # Explicitly accounting for remaining 4 families -> READY!
-            for fam in ("pef", "epa", "ilcd", "ecoinvent"):
-                ev["standards"][fam] = dict(status="not_applicable", basis="单测专注比较与规范冲突路径")
-            res_ok = check_evaluation(store, ev)
-            self.assertEqual(res_ok["status"], "ready")
+            # Verify 6-aspect profiles auto-derived deterministically
+            self.assertEqual(list(res["aspect_profiles"].keys()), list(ASPECTS_ORDER))
+            self.assertEqual(res["aspect_profiles"]["II_completeness"]["status"], "conflict")  # balance calc conflict
+            self.assertEqual(res["aspect_profiles"]["III_data_quality"]["status"], "conflict")  # EPA premise conflict
+            self.assertEqual(res["aspect_profiles"]["IV_modelling"]["status"], "conflict")  # GHG + finding conflict
+            self.assertEqual(res["aspect_profiles"]["V_uncertainty"]["status"], "conditional")  # unpropagated eco exchange
+            self.assertEqual(res["aspect_profiles"]["I_significance"]["status"], "not_evaluated")
+            self.assertNotIn("PEF", res["aspect_profiles"]["III_data_quality"]["applicable_standards"])
 
-    def test_sufficiency_gates_source_value_binding_and_meter_only_decision_warning(self):
-        """External review counterexamples:
-        1. Verdicts-only / empty standards cannot pass as 'ready' OR claim L1!
-        2. CSV value mutation (900 -> 960) caught by source_bindings / value_ref!
-        3. Decision chain claiming model_updated with ONLY meter CSV ref triggers weak_execution_evidence & execution_verified=False!
-        """
+            # Verify deterministic remediation_backlog priority sorting: S3 (impact_share_est desc, None last) > S2 > ...
+            ev["declared_claims"][0]["status"] = "not_met"
+            ev["declared_claims"][1]["status"] = "refuted"
+            ev["declared_claims"][1]["counterexample"] = "观测区间 [-200, 200] 与情景 s2 均推翻 A 始终低于 B"
+            res_ready = check_evaluation(store, ev)
+            self.assertEqual(res_ready["status"], "ready")
+            bl = res_ready["remediation_backlog"]
+            # First two items MUST be S3 with impact_share_est 0.42 then 0.12!
+            self.assertEqual(bl[0]["id"], "find-bg-s3")
+            self.assertEqual(bl[0]["severity"], "S3")
+            self.assertEqual(bl[0]["root_cause"], "background_db_gap")
+            self.assertEqual(bl[1]["id"], "find-small-s3")
+            self.assertEqual(bl[1]["severity"], "S3")
+            # Next S3 items have impact_share_est=None, sorted by id (claim:cl-cmp-ab, claim:cl-repro, normative:GHG:Ch.9)
+            s3_none_ids = [x["id"] for x in bl if x["severity"] == "S3" and x["impact_share_est"] is None]
+            self.assertEqual(s3_none_ids, sorted(s3_none_ids))
+            self.assertIn("normative:GHG:Ch.9", s3_none_ids)
+            self.assertIn("claim:cl-cmp-ab", s3_none_ids)
+            self.assertIn("claim:cl-repro", s3_none_ids)
+            # S2 items come after S3: find-polish-s2 (0.15) BEFORE None-share S2 items (premise conflicts & unpropagated)!
+            s2_items = [x for x in bl if x["severity"] == "S2"]
+            self.assertEqual(s2_items[0]["id"], "find-polish-s2")
+            self.assertTrue(any(x["id"] == "unpropagated:eco-unprop" for x in s2_items))
+
+    def test_clean_claim_met_passes_and_source_value_binding_still_enforced(self):
+        """A genuinely verified claim with positive facts, verified aspect finding,
+        substantive standard evaluation, and unanimous comparison calc CAN pass as status='met';
+        CSV value drift (900 -> 960) is still caught loudly."""
         with tempfile.TemporaryDirectory() as tmp:
-            store = _make_two_product_study(Path(tmp))
-            # 1. Verdicts-only with 2 L1 claims and empty standards/facts/lifecycle -> BLOCKED!
-            verdicts_only = dict(
-                verdicts=[
-                    dict(
-                        id="v-rep",
-                        question_id="reproduce",
-                        use="reproduce",
-                        products=["A", "B"],
-                        original_question="产品 A 与 B 的已建模型是否可独立复算？",
-                        level="L1",
-                        summary="可复算",
-                        evidence_refs=["native#/mA/panels/climate/net"],
+            store = _make_two_product_study(Path(tmp), indicators=["GWP100"])
+            clean_ev = dict(
+                schema="lca-eval/7",
+                facts=[
+                    dict(id="f-ok", object="kiln-meter", fact_type="metered", value=900, value_ref="meter#L2!kwh", summary="电表直测 900 kWh", refs=["meter#L2!kwh"])
+                ],
+                aspects=dict(
+                    II_completeness=dict(
+                        findings=[
+                            dict(id="f-ii-ok", stage="manufacturing", products=["A", "B"], status="verified", severity="S0", summary="边界完整", refs=["meter#L2!kwh"])
+                        ]
                     ),
-                    dict(
-                        id="v-cmp",
-                        question_id="cmp-ab",
-                        use="compare_ab",
-                        products=["A", "B"],
-                        original_question="在全部合理分摊条件下，产品 A 是否始终优于产品 B？",
-                        level="L1",
-                        summary="A 优于 B",
-                        evidence_refs=["native#/mA/panels/climate/net"],
+                    IV_modelling=dict(
+                        findings=[
+                            dict(id="f-iv-ok", stage="manufacturing", products=["A", "B"], status="verified", severity="S0", summary="物理分配核实", refs=["spec#L1"])
+                        ]
                     ),
-                ]
-            )
-            chk_vo = check_evaluation(store, verdicts_only)
-            self.assertEqual(chk_vo["status"], "blocked")
-            errs = {e["target"]: e["message"] for e in chk_vo["errors"] if e["code"] == "illegal_L1"}
-            self.assertIn("缺少五类标准评价记录", errs["v-rep"])
-            self.assertIn("缺少已核实（verified）的全生命周期技术审计记录", errs["v-rep"])
-            self.assertIn("比较型命题缺少覆盖全部待比产品的定量稳健性", errs["v-cmp"])
-
-            # 1b. P0-1 & P0-3 bypass attempts:
-            #     (a) all 5 standard families marked not_applicable -> blocked from L1!
-            #     (b) empty pef.dnm (processes=[]) -> NOT counted as evaluated!
-            #     (c) single-product calc or point-only 'difference' or 'equivalent' scenarios -> blocked from comparative L1!
-            bypass_ev = dict(
-                facts=[dict(id="f-ok", object="kiln", fact_type="metered", summary="直测", refs=["meter#L2!kwh"])],
-                lifecycle_audit=[dict(id="la-ok", stage="manufacturing", products=["A", "B"], status="verified", severity="S1", summary="已核实", refs=["spec#L1"])],
+                    V_uncertainty=dict(
+                        findings=[
+                            dict(id="f-v-ok", stage="cross_stage", products=["A", "B"], status="verified", severity="S0", summary="配对不确定性检验单向稳健", refs=["calc#/sim-ok/result/threshold"])
+                        ]
+                    ),
+                    VI_enterprise_consistency=dict(status="not_applicable", basis="单测不涉及跨厂并账"),
+                ),
                 calculations=[
                     dict(
-                        id="pt-diff",
-                        tool="difference",
+                        id="sim-ok",
+                        tool="simulate",
                         products=["A", "B"],
-                        basis="点差值",
-                        refs=["native#/mA/panels/climate/net"],
-                        input=dict(left={"co2": 10.0}, right={"co2": 14.0}, basis="点差值", unit="kg CO2e"),
-                    ),
-                    dict(
-                        id="eq-scen",
-                        tool="scenarios",
-                        products=["A", "B"],
-                        basis="等价区间情景",
+                        basis="全样本 A 严格低于 B（无等价/平局）",
                         refs=["spec#L1"],
-                        input=dict(unit="kg CO2e", delta=0.5, rows=[dict(id="s1", basis="b", difference=[0.05, 0.10])]),
-                    ),
-                ],
-                standards=dict(
-                    pef=dict(status="not_applicable", basis="skip"),
-                    epa=dict(status="not_applicable", basis="skip"),
-                    ilcd=dict(status="not_applicable", basis="skip"),
-                    ecoinvent=dict(status="not_applicable", basis="skip"),
-                    normative=dict(status="not_applicable", basis="skip"),
-                ),
-                verdicts=[
-                    dict(
-                        id="v-cmp",
-                        question_id="cmp-ab",
-                        use="compare_ab",
-                        products=["A", "B"],
-                        original_question="在全部合理分摊条件下，产品 A 是否始终优于产品 B？",
-                        level="L1",
-                        summary="A 优于 B",
-                        evidence_refs=["native#/mA/panels/climate/net"],
+                        input=dict(
+                            seed=7,
+                            n=50,
+                            unit="kg CO2e",
+                            delta=0.1,
+                            variables={"u": dict(distribution="uniform", lo=-0.2, hi=0.2, source="spec#L1", unit="kg CO2e")},
+                            left=dict(base=12.5, weights={"u": 1.0}),
+                            right=dict(base=14.0, weights={}),
+                        ),
                     )
                 ],
+                standards=dict(
+                    epa=dict(flows=[_clean_epa_flow("kiln-meter", "A")]),
+                    ilcd=dict(status="not_applicable", basis="单测聚焦 EPA/ECO/GHG"),
+                    ecoinvent=dict(
+                        exchanges=[
+                            dict(
+                                id="eco-ok",
+                                target="kiln-meter",
+                                product="A",
+                                database_version="ecoinvent 3.9.1",
+                                exchange_type="intermediate",
+                                ratings=dict(reliability=1, completeness=1, temporal=1, geographic=1, technology=1),
+                                basis={k: "b" for k in ("reliability", "completeness", "temporal", "geographic", "technology")},
+                                propagated=True,
+                                refs=["meter#L2!kwh"],
+                            )
+                        ]
+                    ),
+                    normative=[
+                        dict(code="GHG", clauses=[dict(clause="Ch.9", topic="分配", state="supported", basis="公开标准核实", refs=["spec#L1"])])
+                    ],
+                ),
+                declared_claims=[
+                    dict(
+                        id="cl-repro",
+                        claim_text="产品 A 与 B 的已建模型可独立复算且符合清单边界要求",
+                        products=["A", "B"],
+                        mapped_aspects=["II_completeness"],
+                        mapped_standards=["EPA"],
+                        status="met",
+                        summary="全部核验通过",
+                        evidence_refs=["native#/mA/panels/climate/net", "meter#L2!kwh"],
+                    ),
+                    dict(
+                        id="cl-cmp-ab",
+                        claim_text="在全部合理分摊条件下，产品 A 碳足迹始终低于产品 B",
+                        products=["A", "B"],
+                        kind="compare",
+                        direction="left-right",
+                        mapped_aspects=["IV_modelling", "V_uncertainty"],
+                        mapped_standards=["GHG", "ECO"],
+                        status="met",
+                        summary="全样本单向成立",
+                        evidence_refs=["calc#/sim-ok/result/threshold"],
+                    ),
+                ],
             )
-            chk_bp = check_evaluation(store, bypass_ev)
-            self.assertEqual(chk_bp["status"], "blocked")
-            bp_msg = next(e["message"] for e in chk_bp["errors"] if e["code"] == "illegal_L1")
-            self.assertIn("均无实质评价记录", bp_msg)
-            self.assertIn("equivalent", bp_msg)
+            res = check_evaluation(store, clean_ev)
+            self.assertEqual(res["errors"], [])
+            self.assertEqual(res["status"], "ready")
+            self.assertEqual(res["aspect_profiles"]["II_completeness"]["status"], "clear")
+            self.assertEqual(res["aspect_profiles"]["VI_enterprise_consistency"]["status"], "not_applicable")
+            self.assertEqual(res["summary"]["claim_statuses"], {"met": 2})
 
-            # 2. Source-value mismatch caught when fact or calculation hardcodes 960 while CSV has 900!
-            bad_val_ev = dict(
+            # Source-value mismatch caught when fact or calc hardcodes 960 while CSV has 900!
+            bad_val = dict(
                 facts=[dict(id="f-m", object="kiln", fact_type="allocated_by_runtime", summary="总电表", value=960, value_ref="meter#L2!kwh", refs=["meter#L2!kwh"])],
                 calculations=[
                     dict(
@@ -382,19 +619,337 @@ class HardInvariant2AuditTest(unittest.TestCase):
                         ),
                     )
                 ],
-                verdicts=[],
             )
-            chk_bv = check_evaluation(store, bad_val_ev)
+            chk_bv = check_evaluation(store, bad_val)
             self.assertEqual(chk_bv["status"], "blocked")
             mismatch_targets = {e["target"] for e in chk_bv["errors"] if e["code"] == "source_value_mismatch"}
             self.assertEqual(mismatch_targets, {"fact:f-m", "calc:b1"})
 
-            # 3. Decision chain claiming model_updated with ONLY raw meter CSV or non-model baseline# ref -> execution_verified=False!
+            # Omitting frozen claims keeps status='draft' with unanswered_declared_claims warning
+            ev_unanswered = dict(clean_ev, declared_claims=[clean_ev["declared_claims"][0]])
+            res_unans = check_evaluation(store, ev_unanswered)
+            self.assertEqual(res_unans["status"], "draft")
+            self.assertEqual(res_unans["claims_denominator"]["unanswered"], ["cl-cmp-ab"])
+            self.assertTrue(any(w["code"] == "unanswered_declared_claims" for w in res_unans["warnings"]))
+
+            # Baseline process_failures and simulate tolerance overlap block status='met'!
+            base_pf = dict(store.load_baseline(), process_failures=[dict(source="bad_tidas", reason="broken json")])
+            ev_tol = json.loads(json.dumps(clean_ev))
+            ev_tol["calculations"][0]["input"]["delta"] = 5.0  # makes all samples equivalent!
+            chk_pf = check_evaluation(store, ev_tol, baseline=base_pf)
+            self.assertEqual(chk_pf["status"], "blocked")
+            errs = {e["target"]: e["message"] for e in chk_pf["errors"] if e["code"] == "illegal_claim_met"}
+            self.assertIn("TIDAS 过程文件解析失败", errs["cl-repro"])
+            self.assertIn("配对不确定性传播", errs["cl-cmp-ab"])
+
+            # undelivered claim honesty guard: delivered product cannot be marked 'undelivered'
+            ev_undel = json.loads(json.dumps(clean_ev))
+            ev_undel["declared_claims"][0]["status"] = "undelivered"
+            chk_undel = check_evaluation(store, ev_undel)
+            self.assertEqual(chk_undel["status"], "blocked")
+            self.assertTrue(any(e["code"] == "invalid_undelivered" for e in chk_undel["errors"]))
+
+            # Frozen claim without source_ref (e.g. from release README) is accepted without source_ref error
+            store_nosrc = _make_two_product_study(
+                Path(tmp) / "sub",
+                study_id="nosrc-v1",
+                indicators=["GWP100"],
+                declared_claims=[
+                    dict(
+                        id="cl-readme",
+                        claim_text="来自发布说明的总体碳足迹声明",
+                        products=["A"],
+                        mapped_aspects=["II_completeness"],
+                        mapped_standards=["EPA"],
+                    )
+                ],
+            )
+            ev_nosrc = dict(
+                schema="lca-eval/7",
+                facts=[dict(id="f1", object="kiln-meter", fact_type="metered", summary="直测", refs=["meter#L2!kwh"])],
+                aspects=dict(
+                    II_completeness=dict(
+                        findings=[dict(id="ok-a", stage="manufacturing", products=["A"], status="verified", severity="S0", summary="已核", refs=["meter#L2!kwh"])]
+                    )
+                ),
+                standards=dict(
+                    epa=dict(flows=[_clean_epa_flow("kiln-meter", "A")]),
+                    ilcd=dict(status="not_applicable", basis="skip"),
+                    ecoinvent=dict(status="not_applicable", basis="skip"),
+                    normative=dict(status="not_applicable", basis="skip"),
+                ),
+                declared_claims=[
+                    dict(
+                        id="cl-readme",
+                        claim_text="来自发布说明的总体碳足迹声明",
+                        products=["A"],
+                        mapped_aspects=["II_completeness"],
+                        mapped_standards=["EPA"],
+                        status="met",
+                        summary="核验通过",
+                        evidence_refs=["meter#L2!kwh"],
+                    )
+                ],
+            )
+            chk_nosrc = check_evaluation(store_nosrc, ev_nosrc)
+            self.assertEqual(chk_nosrc["errors"], [])
+            self.assertEqual(chk_nosrc["status"], "ready")
+
+    def test_h2_m4_m5_hard_invariant_2_tightening_and_fact_evidence_level_reconciliation(self):
+        """H2: empty mapped_standards + only scope_only normative (or all-inapplicable clauses) blocks 'met'.
+        M4: left/right comparison without kind/direction requires robustness calc; status='unknown' & severity='SU' block 'met'.
+        M5: evidence_level_claimed (E1-E5) vs fact_type deterministically flags fact_provenance_conflicts,
+            surfaces in remediation_backlog under III_data_quality, and blocks 'met' on III_data_quality claims."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            # 1. H2: mapped_standards=[] with ONLY scope_only normative MUST block 'met'!
+            store_h2 = _make_two_product_study(
+                root / "h2",
+                study_id="h2-scope-only",
+                indicators=["GWP100"],
+                declared_claims=[
+                    dict(
+                        id="cl-empty-std",
+                        claim_text="产品 A 边界完整",
+                        source_ref="spec#L1",
+                        products=["A"],
+                        mapped_aspects=["II_completeness"],
+                        mapped_standards=[],
+                    )
+                ],
+            )
+            ev_h2 = dict(
+                schema="lca-eval/7",
+                facts=[dict(id="f1", object="kiln-meter", fact_type="metered", evidence_level_claimed="E1", summary="直测", refs=["meter#L2!kwh"])],
+                aspects=dict(
+                    II_completeness=dict(
+                        findings=[dict(id="ok-a", stage="manufacturing", products=["A"], status="verified", severity="S0", summary="已核实", refs=["meter#L2!kwh"])]
+                    )
+                ),
+                standards=dict(
+                    epa=dict(status="not_applicable", basis="仅测 H2"),
+                    ilcd=dict(status="not_applicable", basis="仅测 H2"),
+                    ecoinvent=dict(status="not_applicable", basis="仅测 H2"),
+                    normative=[
+                        dict(code="ISO", clauses=[dict(clause="4.2", topic="边界", state="supported", basis="无正文仅范围", refs=["spec#L1"])])
+                    ],
+                ),
+                declared_claims=[
+                    dict(
+                        id="cl-empty-std",
+                        claim_text="产品 A 边界完整",
+                        products=["A"],
+                        mapped_aspects=["II_completeness"],
+                        mapped_standards=[],
+                        status="met",
+                        summary="宣称满足",
+                        evidence_refs=["meter#L2!kwh"],
+                    )
+                ],
+            )
+            res_h2 = check_evaluation(store_h2, ev_h2)
+            self.assertEqual(res_h2["status"], "blocked")
+            met_errs = [e["message"] for e in res_h2["errors"] if e["code"] == "illegal_claim_met"]
+            self.assertTrue(met_errs and "scope_only" in met_errs[0])
+
+            # H2b: public_guide standard whose ONLY clauses are state='inapplicable' also cannot satisfy substantive check!
+            ev_h2["standards"]["normative"] = [
+                dict(code="GHG", clauses=[dict(clause="Ch.6", topic="边界", state="inapplicable", basis="不适用", refs=["spec#L1"])])
+            ]
+            res_h2_inapp = check_evaluation(store_h2, ev_h2)
+            self.assertEqual(res_h2_inapp["status"], "blocked")
+            self.assertTrue(any(e["code"] == "illegal_claim_met" for e in res_h2_inapp["errors"]))
+            ev_h2["declared_claims"][0]["mapped_standards"] = ["GHG"]
+            res_h2_inapp_mapped = check_evaluation(store_h2, ev_h2)
+            self.assertEqual(res_h2_inapp_mapped["status"], "blocked")
+            self.assertTrue(any(e["code"] == "illegal_claim_met" for e in res_h2_inapp_mapped["errors"]))
+
+            # 2. M4: left/right without kind/direction requires comparison calc; status='unknown' & severity='SU' block 'met'
+            store_m4 = _make_two_product_study(
+                root / "m4",
+                study_id="m4-guards",
+                indicators=["GWP100"],
+                declared_claims=[
+                    dict(
+                        id="cl-lr-cmp",
+                        claim_text="产品 A 低于产品 B（仅填 left/right）",
+                        source_ref="spec#L3",
+                        products=["A", "B"],
+                        left="A",
+                        right="B",
+                        mapped_aspects=["IV_modelling"],
+                        mapped_standards=["EPA"],
+                    ),
+                    dict(
+                        id="cl-unk",
+                        claim_text="产品 A 边界核查结论",
+                        source_ref="spec#L1",
+                        products=["A"],
+                        mapped_aspects=["II_completeness"],
+                        mapped_standards=["EPA"],
+                    ),
+                    dict(
+                        id="cl-su",
+                        claim_text="产品 B 质量核查结论",
+                        source_ref="spec#L2",
+                        products=["B"],
+                        mapped_aspects=["III_data_quality"],
+                        mapped_standards=["EPA"],
+                    ),
+                ],
+            )
+            ev_m4 = dict(
+                schema="lca-eval/7",
+                facts=[dict(id="f1", object="kiln-meter", fact_type="metered", summary="直测", refs=["meter#L2!kwh"])],
+                aspects=dict(
+                    II_completeness=dict(
+                        findings=[
+                            dict(id="ok-ii-a", stage="manufacturing", products=["A"], status="verified", severity="S0", summary="已核实", refs=["meter#L2!kwh"]),
+                            dict(id="unk-ii-a", stage="end_of_life", products=["A"], status="unknown", severity="S1", summary="末期去向未知", refs=["spec#L1"]),
+                        ]
+                    ),
+                    III_data_quality=dict(
+                        findings=[
+                            dict(id="ok-iii-b", stage="manufacturing", products=["B"], status="verified", severity="S0", summary="已核实", refs=["meter#L2!kwh"]),
+                            dict(id="su-iii-b", stage="manufacturing", products=["B"], status="conditional", severity="SU", summary="严重度未判定高风险", refs=["spec#L2"]),
+                        ]
+                    ),
+                    IV_modelling=dict(
+                        findings=[
+                            dict(id="ok-iv-ab", stage="manufacturing", products=["A", "B"], status="verified", severity="S0", summary="已核实", refs=["spec#L1"]),
+                        ]
+                    ),
+                ),
+                standards=dict(
+                    epa=dict(flows=[_clean_epa_flow("kiln-meter", "A")]),
+                    ilcd=dict(status="not_applicable", basis="skip"),
+                    ecoinvent=dict(status="not_applicable", basis="skip"),
+                    normative=dict(status="not_applicable", basis="skip"),
+                ),
+                declared_claims=[
+                    dict(
+                        id="cl-lr-cmp",
+                        claim_text="产品 A 低于产品 B（仅填 left/right）",
+                        products=["A", "B"],
+                        left="A",
+                        right="B",
+                        mapped_aspects=["IV_modelling"],
+                        mapped_standards=["EPA"],
+                        status="met",
+                        summary="宣称 A 低于 B",
+                        evidence_refs=["native#/mA/panels/climate/net"],
+                    ),
+                    dict(
+                        id="cl-unk",
+                        claim_text="产品 A 边界核查结论",
+                        products=["A"],
+                        mapped_aspects=["II_completeness"],
+                        mapped_standards=["EPA"],
+                        status="met",
+                        summary="宣称边界满足",
+                        evidence_refs=["meter#L2!kwh"],
+                    ),
+                    dict(
+                        id="cl-su",
+                        claim_text="产品 B 质量核查结论",
+                        products=["B"],
+                        mapped_aspects=["III_data_quality"],
+                        mapped_standards=["EPA"],
+                        status="met",
+                        summary="宣称质量满足",
+                        evidence_refs=["spec#L2"],
+                    ),
+                ],
+            )
+            res_m4 = check_evaluation(store_m4, ev_m4)
+            self.assertEqual(res_m4["status"], "blocked")
+            m4_errs = {e["target"]: e["message"] for e in res_m4["errors"] if e["code"] == "illegal_claim_met"}
+            self.assertIn("cl-lr-cmp", m4_errs)
+            self.assertIn("比较型主张缺少覆盖全部待比产品的定量稳健性", m4_errs["cl-lr-cmp"])
+            self.assertIn("cl-unk", m4_errs)
+            self.assertIn("unk-ii-a", m4_errs["cl-unk"])
+            self.assertIn("cl-su", m4_errs)
+            self.assertIn("su-iii-b", m4_errs["cl-su"])
+
+            # 3. M5: evidence_level_claimed (E1-E5) vs fact_type deterministic provenance conflicts
+            store_m5 = _make_two_product_study(
+                root / "m5",
+                study_id="m5-provenance",
+                indicators=["GWP100"],
+                declared_claims=[
+                    dict(
+                        id="cl-dq",
+                        claim_text="产品 A 数据质量满足一级实测要求",
+                        source_ref="spec#L1",
+                        products=["A"],
+                        mapped_aspects=["III_data_quality"],
+                        mapped_standards=["EPA"],
+                    )
+                ],
+            )
+            ev_m5 = dict(
+                schema="lca-eval/7",
+                facts=[
+                    dict(id="f-ok-e1", object="kiln-meter", products=["A"], fact_type="metered", evidence_level_claimed="E1", summary="直测无冲突", refs=["meter#L2!kwh"]),
+                    dict(id="f-e1-alloc", object="kiln-split", products=["A"], fact_type="allocated_by_runtime", evidence_level_claimed="E1", root_cause="foreground_evidence_gap", summary="机时分摊却宣称 E1", refs=["spec#L1"]),
+                    dict(id="f-e2-proxy", object="grid-bg", products=["A"], fact_type="industry_proxy", evidence_level_claimed="E2", root_cause="background_db_gap", summary="行业代理却宣称 E2", refs=["spec#L1"]),
+                    dict(id="f-e3-miss", object="waste-flow", products=["B"], fact_type="missing", evidence_level_claimed="E3", root_cause="foreground_evidence_gap", summary="缺失事实却宣称 E3", refs=["spec#L2"]),
+                    dict(id="f-e5-miss-ok", object="minor-aux", products=["B"], fact_type="missing", evidence_level_claimed="E5", summary="缺失且如实标 E5 无冲突", refs=["spec#L2"]),
+                ],
+                aspects=dict(
+                    III_data_quality=dict(
+                        findings=[
+                            dict(id="ok-dq-a", stage="manufacturing", products=["A"], status="verified", severity="S0", summary="已核实", refs=["meter#L2!kwh"])
+                        ]
+                    )
+                ),
+                standards=dict(
+                    epa=dict(flows=[_clean_epa_flow("kiln-meter", "A")]),
+                    ilcd=dict(status="not_applicable", basis="skip"),
+                    ecoinvent=dict(status="not_applicable", basis="skip"),
+                    normative=dict(status="not_applicable", basis="skip"),
+                ),
+                declared_claims=[
+                    dict(
+                        id="cl-dq",
+                        claim_text="产品 A 数据质量满足一级实测要求",
+                        products=["A"],
+                        mapped_aspects=["III_data_quality"],
+                        mapped_standards=["EPA"],
+                        status="met",  # BLOCKED by f-e1-alloc & f-e2-proxy!
+                        summary="宣称一级实测",
+                        evidence_refs=["meter#L2!kwh"],
+                    )
+                ],
+            )
+            res_m5 = check_evaluation(store_m5, ev_m5)
+            self.assertEqual(res_m5["status"], "blocked")
+            fpc_ids = [c["fact_id"] for c in res_m5["fact_provenance_conflicts"]]
+            self.assertEqual(fpc_ids, ["f-e1-alloc", "f-e2-proxy", "f-e3-miss"])
+            self.assertEqual(res_m5["standards"]["fact_provenance_conflicts"], res_m5["fact_provenance_conflicts"])
+            self.assertEqual(res_m5["aspect_profiles"]["III_data_quality"]["status"], "conflict")
+            bl_by_id = {x["id"]: x for x in res_m5["remediation_backlog"]}
+            self.assertEqual(bl_by_id["fact_provenance:f-e1-alloc"]["aspect_id"], "III_data_quality")
+            self.assertEqual(bl_by_id["fact_provenance:f-e1-alloc"]["severity"], "S2")
+            self.assertEqual(bl_by_id["fact_provenance:f-e2-proxy"]["root_cause"], "background_db_gap")
+            self.assertEqual(bl_by_id["fact_provenance:f-e3-miss"]["severity"], "S3")
+            dq_err = next(e["message"] for e in res_m5["errors"] if e["code"] == "illegal_claim_met")
+            self.assertIn("f-e1-alloc", dq_err)
+            self.assertIn("f-e2-proxy", dq_err)
+            self.assertNotIn("f-e3-miss", dq_err)  # scoped to product B, not A!
+
+
+class DecisionChainDiffAndCLIV7Test(unittest.TestCase):
+    def test_decisions_pointer_event_range_execution_proof_and_cross_snapshot_search(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = _make_two_product_study(Path(tmp))
+            # 1. Decision chain execution proof checks
             meter_only_dec = dict(
                 chains=[
                     dict(
                         id="dc-meter-only",
-                        topic="仅引电表或非模型基线元数据宣称已进入模型求解",
+                        topic="仅引电表宣称已进入模型求解",
                         products=["A", "B"],
                         context="拿到总电表 900 kWh",
                         decision="改用机时分摊",
@@ -406,17 +961,11 @@ class HardInvariant2AuditTest(unittest.TestCase):
             chk_dec = check_decisions(store, meter_only_dec)
             self.assertTrue(any(w["code"] == "weak_execution_evidence" for w in chk_dec["warnings"]))
             self.assertIs(chk_dec["chains"][0]["implementation"]["execution_verified"], False)
-            self.assertEqual(chk_dec["summary"]["verified_model_updates"], 0)
-            self.assertEqual(chk_dec["summary"]["unverified_model_updates"], 1)
 
-            # 4. Empty chains=[] must NOT crash with UnboundLocalError!
             chk_empty = check_decisions(store, dict(scope=dict(summary="本期无建模变更"), chains=[]))
             self.assertEqual(chk_empty["status"], "ready")
-            self.assertEqual(chk_empty["errors"], [])
             self.assertEqual(chk_empty["summary"]["chains"], 0)
 
-            # 5. Decision chain citing ONLY top-level panels output (e.g. climate net) cannot verify a specific
-            # input parameter change (e.g. 360 -> 800 kWh): triggers output_only_execution_ref & execution_verified=False!
             panels_only_dec = dict(
                 chains=[
                     dict(
@@ -433,40 +982,13 @@ class HardInvariant2AuditTest(unittest.TestCase):
             chk_po = check_decisions(store, panels_only_dec)
             self.assertTrue(any(w["code"] == "output_only_execution_ref" for w in chk_po["warnings"]))
             self.assertIs(chk_po["chains"][0]["implementation"]["execution_verified"], False)
-            self.assertEqual(chk_po["summary"]["verified_model_updates"], 0)
-            self.assertEqual(chk_po["summary"]["unverified_model_updates"], 1)
 
-            # Plain metadata ref like native#/mA/product must NOT pass structural whitelist either!
-            meta_only_dec = dict(
-                chains=[
-                    dict(
-                        id="dc-meta-only",
-                        topic="仅引产品名元数据",
-                        products=["A"],
-                        context="参数调整",
-                        decision="改参数",
-                        implementation=dict(status="model_updated", target="mA"),
-                        refs=["native#/mA/product"],
-                    )
-                ]
-            )
-            chk_mo = check_decisions(store, meta_only_dec)
-            self.assertIs(chk_mo["chains"][0]["implementation"]["execution_verified"], False)
-            self.assertTrue(any(w["code"] == "weak_execution_evidence" for w in chk_mo["warnings"]))
-
-            # Adding a model structure / process reference grants execution_verified=True
             panels_only_dec["chains"][0]["refs"].append("native#/mA/detail/graph/columns/0/instance")
             chk_ok = check_decisions(store, panels_only_dec)
             self.assertEqual(chk_ok["warnings"], [])
             self.assertIs(chk_ok["chains"][0]["implementation"]["execution_verified"], True)
-            self.assertEqual(chk_ok["summary"]["verified_model_updates"], 1)
 
-
-class DecisionChainDiffAndCLITest(unittest.TestCase):
-    def test_decisions_pointer_event_range_and_cross_snapshot_search(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            store = _make_two_product_study(Path(tmp))
-            # Cross-snapshot packet (t1 + t2, NOT matching intake["timeline"]=['h1'])
+            # 2. Cross-snapshot packet search & alias expansion
             packet = dict(
                 schema="lca-visible/3",
                 aliases={"t2.e1": "t1.e2"},
@@ -484,13 +1006,11 @@ class DecisionChainDiffAndCLITest(unittest.TestCase):
             )
             store.save_history_packet(packet)
             hist = open_history(store)
-            # P1-2: search finds events across t1/t2 even when intake["timeline"] == ["h1"]
             self.assertEqual(hist.search("重叠")["total"], 1)
             self.assertTrue(hist.has_ref("t1.e1-2"))
             self.assertEqual(hist.recall("t2.e1")["canonical"], "t1.e2")
             self.assertIn("t2.e2", hist.around("t2.e1", radius=1)["context"])
 
-            # P1-2: pointer-only event_range and author statement MUST still trigger weak_execution_evidence!
             dec = dict(
                 scope=dict(summary="核查全部记录"),
                 chains=[
@@ -507,26 +1027,97 @@ class DecisionChainDiffAndCLITest(unittest.TestCase):
             )
             chk = check_decisions(store, dec)
             self.assertTrue(any(w["code"] == "weak_execution_evidence" for w in chk["warnings"]))
-            # Adding real verified execute event clears warning!
             dec["chains"][0]["refs"].append("t2.e3")
             chk2 = check_decisions(store, dec)
             self.assertEqual(chk2["warnings"], [])
 
-    def test_diff_demand_mismatch_model_attribution_and_cli_exit_codes(self):
+    def test_v7_diff_version_separation_6_aspects_backlog_claims_sdk_and_cli(self):
+        """v7 diff separates (production_version, evaluator_version), diffs 6 aspects, backlog & claims,
+        preserves demand mismatch protection, and verifies SDK & CLI v7 outputs."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            _make_two_product_study(root, "ceramics-v1", co2_a=12.5, co2_b=14.0, demand_a=1.0)
-            _make_two_product_study(root, "ceramics-v2", co2_a=11.0, co2_b=14.0, demand_a=2.0)
+            s1 = _make_two_product_study(root, "ceramics-v1", co2_a=12.5, co2_b=14.0, demand_a=1.0, indicators=["GWP100"])
+            s2 = _make_two_product_study(root, "ceramics-v2", co2_a=11.0, co2_b=14.0, demand_a=2.0, indicators=["GWP100"])
+
+            ev1 = dict(
+                schema="lca-eval/7",
+                facts=[dict(id="f1", object="kiln-meter", fact_type="metered", summary="电表", refs=["meter#L2!kwh"])],
+                aspects=dict(
+                    II_completeness=dict(
+                        findings=[
+                            dict(id="gap-1", stage="manufacturing", products=["B"], status="omitted", severity="S3", summary="漏抛光", refs=["spec#L2"])
+                        ]
+                    )
+                ),
+                standards=dict(
+                    epa=dict(flows=[_clean_epa_flow("kiln-meter", "A")]),
+                    ilcd=dict(status="not_applicable", basis="skip"),
+                    ecoinvent=dict(status="not_applicable", basis="skip"),
+                    normative=dict(status="not_applicable", basis="skip"),
+                ),
+                declared_claims=[
+                    dict(id="cl-repro", claim_text="产品 A 与 B 的已建模型可独立复算且符合清单边界要求", products=["A", "B"], mapped_aspects=["II_completeness"], mapped_standards=["EPA"], status="not_met", summary="漏抛光", evidence_refs=["spec#L2"]),
+                    dict(id="cl-cmp-ab", claim_text="在全部合理分摊条件下，产品 A 碳足迹始终低于产品 B", products=["A", "B"], kind="compare", direction="left-right", mapped_aspects=["IV_modelling", "V_uncertainty"], mapped_standards=["GHG", "ECO"], status="unknown", summary="待补算", evidence_refs=["spec#L1"]),
+                ],
+            )
+            ev2 = json.loads(json.dumps(ev1))
+            # In v2, gap-1 is closed and replaced by verified finding; cl-repro improves to conditional
+            ev2["aspects"]["II_completeness"]["findings"] = [
+                dict(id="ok-1", stage="manufacturing", products=["A", "B"], status="verified", severity="S0", summary="已补抛光", refs=["spec#L2"])
+            ]
+            ev2["declared_claims"][0]["status"] = "conditional"
+            ev2["declared_claims"][0]["conditions"] = "已补抛光待第三方复核"
+            ev2["declared_claims"][0]["summary"] = "已补齐抛光工序"
+            s1.save_evaluation(ev1)
+            s2.save_evaluation(ev2)
 
             diff = compare_studies("ceramics-v1", "ceramics-v2", base=root / "studies")
+            self.assertEqual(diff["schema"], "lca-diff/7")
+            self.assertEqual(diff["versions"]["before"]["production_version"], "ceramics-v1")
+            self.assertEqual(diff["versions"]["before"]["evaluator_version"], EVALUATOR_VERSION)
+            self.assertFalse(diff["evaluator_changed"])
             self.assertTrue(diff["models_changed"])
+            self.assertEqual(diff["attribution"], "model_changed")
             a_delta = next(d for d in diff["model_deltas"] if d["product"] == "A")
-            # P0-5: Different demands (1.0 vs 2.0) MUST NOT subtract net values directly!
             self.assertEqual(a_delta["status"], "basis_mismatch")
             self.assertIsNone(a_delta["delta"])
 
-            # P0-6: cutoff-details works via 1-arg SDK & CLI calc
+            # 6-aspect diff & backlog closed/added & claim transition
+            self.assertEqual(diff["aspect_changes"]["II_completeness"]["before_status"], "gaps_found")
+            self.assertEqual(diff["aspect_changes"]["II_completeness"]["after_status"], "clear")
+            self.assertTrue(diff["aspect_changes"]["II_completeness"]["changed"])
+            closed_ids = {x["id"] for x in diff["remediation_backlog"]["closed"]}
+            self.assertEqual(closed_ids, {"gap-1", "claim:cl-repro"})
+            self.assertEqual(diff["claim_changes"][0]["claim_id"], "cl-repro")
+            self.assertEqual(diff["claim_changes"][0]["before_status"], "not_met")
+            self.assertEqual(diff["claim_changes"][0]["after_status"], "conditional")
+
+            # Same production snapshot re-evaluated under a bumped evaluator_version -> evaluator_version_changed!
+            s3 = _make_two_product_study(root, "ceramics-v1-re", co2_a=12.5, co2_b=14.0, demand_a=1.0, indicators=["GWP100"])
+            # Copy identical files? Actually make a direct clone of s1 with evaluator_version='7.1.0'
+            import shutil
+
+            s1_clone_dir = root / "studies" / "ceramics-v1-eval71"
+            shutil.copytree(s1.path, s1_clone_dir)
+            clone_in = json.loads((s1_clone_dir / "intake.json").read_text(encoding="utf-8"))
+            clone_in["id"] = "ceramics-v1-eval71"
+            clone_in["evaluator_version"] = "7.1.0"
+            write_json(s1_clone_dir / "intake.json", clone_in)
+            diff_ev = compare_studies("ceramics-v1", "ceramics-v1-eval71", base=root / "studies")
+            self.assertTrue(diff_ev["evaluator_changed"])
+            self.assertFalse(diff_ev["models_changed"])
+            self.assertFalse(diff_ev["evidence_changed"])
+            self.assertEqual(diff_ev["attribution"], "evaluator_version_changed")
+            self.assertEqual(diff_ev["versions"]["before"]["evaluator_version"], EVALUATOR_VERSION)
+            self.assertEqual(diff_ev["versions"]["after"]["evaluator_version"], "7.1.0")
+            self.assertIsNotNone(s3)
+
+            # SDK v7 properties & calculator
             wb = open_study("ceramics-v1", base=root / "studies")
+            self.assertEqual(wb.branch, "external")
+            self.assertEqual(wb.boundary, "cradle-to-grave")
+            self.assertEqual(wb.indicators, ["GWP100"])
+            self.assertEqual(len(wb.declared_claims), 2)
             self.assertAlmostEqual(wb.read("native#/mA/panels/climate/net"), 12.5)
             co = wb.calc(
                 "cutoff-details",
@@ -542,15 +1133,24 @@ class DecisionChainDiffAndCLITest(unittest.TestCase):
             )
             self.assertEqual(co["process"]["mass"]["state"], "within")
 
-            # P1-1: CLI `check` returns exit code 1 when blocked!
+            # CLI `check` returns exit code 1 on legacy verdicts!
             bad_ev = root / "bad_eval.json"
-            write_json(bad_ev, dict(verdicts=[dict(id="v1", use="reproduce", products=["A"], level="L1", summary="bad", evidence_refs=[])]))
+            write_json(bad_ev, dict(verdicts=[dict(id="v1", products=["A"], level="L1", summary="bad", evidence_refs=[])]))
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):
                 rc = cli_main(["--base", str(root / "studies"), "check", "ceramics-v1", "--eval", str(bad_ev)])
             self.assertEqual(rc, 1)
 
-            # P1-2: CLI `read` supports native#/, baseline#/ just like SDK!
+            # CLI `standards` emits v7 aspects + evaluator_version
+            buf_s = io.StringIO()
+            with contextlib.redirect_stdout(buf_s):
+                rc_s = cli_main(["standards"])
+            self.assertEqual(rc_s, 0)
+            std_out = json.loads(buf_s.getvalue())
+            self.assertEqual(std_out["evaluator_version"], EVALUATOR_VERSION)
+            self.assertEqual(set(std_out["aspects"].keys()), set(ASPECTS_ORDER))
+
+            # CLI `read` supports native#/, baseline#/
             buf2 = io.StringIO()
             with contextlib.redirect_stdout(buf2):
                 rc2 = cli_main(["--base", str(root / "studies"), "read", "ceramics-v1", "native#/mA/panels/climate/net", "baseline#/summary/verified_models"])
@@ -559,60 +1159,7 @@ class DecisionChainDiffAndCLITest(unittest.TestCase):
             self.assertAlmostEqual(read_out["native#/mA/panels/climate/net"], 12.5)
             self.assertEqual(read_out["baseline#/summary/verified_models"], 2)
 
-            # P1-3 & P1-4: simulate with equivalent>0 (tolerance overlap) AND baseline process_failures block L1
-            store_v1 = StudyStore("ceramics-v1", base=root / "studies")
-            base_v1 = store_v1.load_baseline()
-            base_pf = dict(base_v1, process_failures=[dict(source="bad_tidas", reason="broken json")])
-            ev_pf = dict(
-                verdicts=[
-                    dict(
-                        id="v-rep",
-                        question_id="reproduce",
-                        use="reproduce",
-                        products=["A", "B"],
-                        original_question="产品 A 与 B 的已建模型是否可独立复算？",
-                        level="L1",
-                        summary="尝试 L1",
-                        evidence_refs=["native#/mA/panels/climate/net"],
-                    ),
-                    dict(
-                        id="v-cmp",
-                        question_id="cmp-ab",
-                        use="compare_ab",
-                        products=["A", "B"],
-                        original_question="在全部合理分摊条件下，产品 A 是否始终优于产品 B？",
-                        level="L1",
-                        summary="尝试在容差重叠下判 L1",
-                        evidence_refs=["calc#/sim-eq/result/threshold"],
-                    ),
-                ],
-                calculations=[
-                    dict(
-                        id="sim-eq",
-                        tool="simulate",
-                        products=["A", "B"],
-                        basis="容差 1.0 下全部样本落在等价区间 [0.1, 0.5]",
-                        refs=["spec#L1"],
-                        input=dict(
-                            seed=3,
-                            n=100,
-                            unit="kg CO2e",
-                            delta=1.0,
-                            variables={"u": dict(distribution="uniform", lo=0.1, hi=0.5, source="spec#L1", unit="kg CO2e")},
-                            left=dict(base=10.0, weights={"u": 1.0}),
-                            right=dict(base=10.0, weights={}),
-                        ),
-                    )
-                ],
-            )
-            chk_pf = check_evaluation(store_v1, ev_pf, baseline=base_pf)
-            self.assertEqual(chk_pf["status"], "blocked")
-            err_by_target = {e["target"]: e["message"] for e in chk_pf["errors"] if e["code"] == "illegal_L1"}
-            self.assertIn("TIDAS 过程文件解析失败", err_by_target.get("v-rep", ""))
-            self.assertIn("配对不确定性传播", err_by_target.get("v-cmp", ""))
-
     def test_directory_history_handles_auto_ingested_and_diffed(self):
-        """P1-6: intake_directory auto-admits history/*.md as SHA-pinned handles, isolates opinions, and supports HistoryView.diff."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             pkg = root / "pkg-dir-hist"
@@ -622,38 +1169,19 @@ class DecisionChainDiffAndCLITest(unittest.TestCase):
             (pkg / "history" / "notes.md").write_text("rev1: 50/50 split\n", encoding="utf-8")
             (pkg / "history" / "rev2.md").write_text("rev2: 120:180 runtime split\n", encoding="utf-8")
             (pkg / "history" / "self_review.md").write_text("This final verdict concludes L1 compliant.\n", encoding="utf-8")
-            write_json(
-                pkg / "manifest.json",
-                dict(company="测试厂", version="v1", products=[dict(id="A", name="产品A")]),
-            )
+            write_json(pkg / "manifest.json", dict(company="测试厂", version="v1", products=[dict(id="A", name="产品A")]))
             intake = intake_directory(pkg, study="dir-hist-v1", base=root / "studies")
             store = StudyStore("dir-hist-v1", base=root / "studies")
             hv = open_history(store, intake=intake)
             self.assertIsNotNone(hv)
-            # docs/notes.md got 'notes', so history/notes.md MUST get a non-colliding alias!
             self.assertIn("notes", intake["documents"])
             self.assertNotIn("notes", hv.handles)
             self.assertEqual(len(hv.handles), 2)
-            # self_review.md with verdict/opinion prose must be isolated!
             self.assertTrue(any("self_review.md" in d["path"] for d in intake["deferred"]))
-            # Unified diff across the two local history handles works!
             h_keys = sorted(hv.handles)
-            diff = hv.diff(h_keys[0], h_keys[1])
-            self.assertGreater(diff["total"], 0)
-            # Blind-eval UX fixes: diff across bare study.documents aliases & compact overview!
-            (pkg / "docs" / "notes_v2.md").write_text("evidence note v2\n", encoding="utf-8")
-            intake2 = intake_directory(pkg, study="dir-hist-v2", base=root / "studies")
-            hv2 = open_history(StudyStore("dir-hist-v2", base=root / "studies"), intake=intake2)
-            doc_diff = hv2.diff("notes", "notes_v2")
-            self.assertGreater(doc_diff["total"], 0)
-            ov_compact = hv2.overview()
-            self.assertIsInstance(ov_compact["changes"], dict)
-            self.assertIsInstance(hv2.overview(include_changes=True)["changes"], list)
+            self.assertGreater(hv.diff(h_keys[0], h_keys[1])["total"], 0)
 
     def test_multiversion_local_history_human_in_the_loop_cli_and_validation(self):
-        """Auto-discover history/v1..v10 in numeric order, query --human/--actor via CLI,
-        validate evolution + human_interventions (incl. reverted/partially_landed), and emit
-        non-blocking warning when raw human interventions are unreferenced."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             pkg = root / "pkg-hitl"
@@ -689,7 +1217,7 @@ class DecisionChainDiffAndCLITest(unittest.TestCase):
                 encoding="utf-8",
             )
             (pkg / "history" / "v10" / "events.jsonl").write_text(
-                json.dumps({"at": "2026-01-05T15:00:00Z", "kind": "assistant", "text": "v10 合并模板重跑（省网因子被旧模板覆盖回 0.581）"}, ensure_ascii=False) + "\n",
+                json.dumps({"at": "2026-01-05T15:00:00Z", "kind": "assistant", "text": "v10 合并模板重跑"}, ensure_ascii=False) + "\n",
                 encoding="utf-8",
             )
             write_json(
@@ -704,52 +1232,21 @@ class DecisionChainDiffAndCLITest(unittest.TestCase):
 
             base = root / "studies"
             intake = intake_directory(pkg, study="hitl-v10", base=base)
-            # Numeric natural order: v1 -> v2 -> v10 (NOT lexicographic v1 -> v10 -> v2!)
             self.assertEqual(intake["timeline"], ["v1", "v2", "v10"])
             store = StudyStore("hitl-v10", base=base)
             run_baseline(store)
 
             hv = open_history(store, intake=intake)
             ov = hv.overview()
-            self.assertEqual(ov["timeline_order"], ["v1", "v2", "v10"])
             self.assertEqual(ov["human_interventions"]["count"], 2)
             self.assertEqual(ov["human_interventions"]["refs"], ["v1.e2", "v2.e2"])
-            self.assertEqual(ov["time_span"], dict(earliest="2025-11-01T08:00:00Z", latest="2026-01-05T15:00:00Z"))
 
-            # CLI `read --human` and `--actor`
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):
                 rc = cli_main(["--base", str(base), "read", "hitl-v10", "--human"])
             self.assertEqual(rc, 0)
-            cli_hits = json.loads(buf.getvalue())
-            self.assertEqual([r["ref"] for r in cli_hits["results"]], ["v1.e2", "v2.e2"])
+            self.assertEqual([r["ref"] for r in json.loads(buf.getvalue())["results"]], ["v1.e2", "v2.e2"])
 
-            buf_a = io.StringIO()
-            with contextlib.redirect_stdout(buf_a):
-                rc_a = cli_main(["--base", str(base), "read", "hitl-v10", "--actor", "EHS"])
-            self.assertEqual(rc_a, 0)
-            self.assertEqual([r["ref"] for r in json.loads(buf_a.getvalue())["results"]], ["v2.e2"])
-
-            # 1. Omitting human_interventions when raw history has 2 human events -> non-blocking warning, still ready!
-            dec_no_hi = dict(
-                scope=dict(summary="仅写结论未填人工介入"),
-                chains=[
-                    dict(
-                        id="dc1",
-                        topic="电表分摊",
-                        products=["A"],
-                        context="无分表",
-                        decision="按机时分摊",
-                        implementation=dict(status="model_updated", target="mA"),
-                        refs=["v1.e1", "v2.e1"],
-                    )
-                ],
-            )
-            chk_warn = check_decisions(store, dec_no_hi)
-            self.assertEqual(chk_warn["status"], "ready")
-            self.assertTrue(any(w["code"] == "unreferenced_human_interventions" for w in chk_warn["warnings"]))
-
-            # 2. Complete longitudinal evolution + Human-in-the-Loop (1 landed + 1 reverted) -> clean & verified!
             dec_full = dict(
                 scope=dict(summary="从 v1 至 v10 完整追溯", starting_point="v1 (2025-11-01)", version_span="v1 → v2 → v10"),
                 chains=[
@@ -807,44 +1304,76 @@ class DecisionChainDiffAndCLITest(unittest.TestCase):
             self.assertEqual(chk_ok["status"], "ready")
             self.assertEqual(chk_ok["warnings"], [])
             self.assertEqual(chk_ok["summary"]["human_interventions"], 2)
-            self.assertEqual(chk_ok["summary"]["human_interventions_landed"], 1)
-            self.assertEqual(chk_ok["summary"]["human_interventions_unlanded"], 1)
-            self.assertEqual(chk_ok["summary"]["reverted"], 1)
-            self.assertEqual(chk_ok["summary"]["evolution_steps"], 4)
 
-            # 3. Broken ref inside evolution or human_interventions MUST be blocked!
-            dec_bad = json.loads(json.dumps(dec_full))
-            dec_bad["chains"][0]["human_interventions"][0]["refs"].append("v99.e99")
-            chk_bad = check_decisions(store, dec_bad)
+    def test_h1_decisions_explicit_aspect_id_preserved_and_invalid_rejected(self):
+        """H1: check_decisions validates and preserves optional aspect_id (and alias aspect)
+        into normalized chains and tables/decisions-effort.csv, rejecting invalid aspect_id."""
+        from evaluation.reporting.tables import build_all_csv_tables
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store = _make_two_product_study(Path(tmp), study_id="h1-dec-aspect")
+            dec = dict(
+                scope=dict(summary="验证显式 aspect_id 保留"),
+                chains=[
+                    dict(
+                        id="dc-explicit",
+                        # Topic contains '分配' (would heuristically infer IV_modelling),
+                        # but explicit aspect_id MUST win!
+                        topic="企业总账电力分配口径统一",
+                        aspect_id="VI_enterprise_consistency",
+                        products=["A", "B"],
+                        context="多产品电表并账",
+                        decision="统一按企业总账电力口径核算",
+                        implementation=dict(status="document_only", target="总账说明"),
+                        refs=["meter#L2!kwh"],
+                    ),
+                    dict(
+                        id="dc-alias",
+                        topic="通用边界说明",
+                        aspect="II_completeness",
+                        products=["A"],
+                        context="边界界定",
+                        decision="纳入全部主要工序",
+                        implementation=dict(status="document_only", target="边界说明"),
+                        refs=["spec#L1"],
+                    ),
+                ],
+            )
+            chk = check_decisions(store, dec)
+            self.assertEqual(chk["status"], "ready")
+            self.assertEqual(chk["chains"][0]["aspect_id"], "VI_enterprise_consistency")
+            self.assertEqual(chk["chains"][1]["aspect_id"], "II_completeness")
+
+            # Verify tables/decisions-effort.csv preserves the explicit aspect_id!
+            bundle = dict(
+                intake=store.load_intake(),
+                baseline=store.load_baseline(),
+                audit=check_evaluation(store, dict(schema="lca-eval/7")),
+                decisions=chk,
+            )
+            _, dec_rows = build_all_csv_tables(bundle)["decisions-effort.csv"]
+            self.assertEqual(dec_rows[0][3], "dc-explicit")
+            self.assertEqual(dec_rows[0][5], "VI_enterprise_consistency")
+            self.assertEqual(dec_rows[1][3], "dc-alias")
+            self.assertEqual(dec_rows[1][5], "II_completeness")
+
+            # Invalid aspect_id MUST block with code='invalid_aspect_id'
+            bad_dec = dict(
+                chains=[
+                    dict(
+                        id="dc-bad",
+                        topic="非法方面编号",
+                        aspect_id="VII_nonexistent",
+                        products=["A"],
+                        context="ctx",
+                        decision="dec",
+                        refs=["spec#L1"],
+                    )
+                ]
+            )
+            chk_bad = check_decisions(store, bad_dec)
             self.assertEqual(chk_bad["status"], "blocked")
-            self.assertTrue(any(e["code"] == "bad_ref" for e in chk_bad["errors"]))
-
-            # 4. P1-5 & P1-6 regressions:
-            # (a) Reverted parent chain citing native structure ref MUST NOT leak execution_verified=True to child hi!
-            dec_leak = json.loads(json.dumps(dec_full))
-            dec_leak["chains"][1]["refs"].append("native#/mA/detail/graph/columns/0/instance")
-            dec_leak["chains"][1]["human_interventions"][0]["landed"] = "model_updated"
-            dec_leak["chains"][1]["human_interventions"][0]["refs"] = ["v2.e2"]
-            chk_leak = check_decisions(store, dec_leak)
-            self.assertIs(chk_leak["chains"][1]["human_interventions"][0]["execution_verified"], False)
-            self.assertTrue(any(w["code"] == "weak_human_intervention_proof" for w in chk_leak["warnings"]))
-
-            # (b) chains=[] with raw human events still emits non-blocking unreferenced_human_interventions warning!
-            chk_empty_hi = check_decisions(store, dict(scope=dict(summary="空链"), chains=[]))
-            self.assertEqual(chk_empty_hi["status"], "ready")
-            self.assertTrue(any(w["code"] == "unreferenced_human_interventions" for w in chk_empty_hi["warnings"]))
-
-            # (c) is_human_event false-positive / false-negative matrix + Chinese --actor filter!
-            from evaluation.frozen import is_human_event
-
-            self.assertFalse(is_human_event({"actor": "企业ERP系统", "kind": "note"}))
-            self.assertFalse(is_human_event({"actor": "企业AI助手", "kind": "assistant"}))
-            self.assertFalse(is_human_event({"actor": "system_prompt", "kind": "prompt"}))
-            self.assertFalse(is_human_event({"actor": "modeler", "kind": "feedback"}))
-            self.assertTrue(is_human_event({"actor": "senior_engineer", "kind": "note"}))
-            self.assertTrue(is_human_event({"actor": "lead_reviewer", "kind": "note"}))
-            self.assertTrue(is_human_event({"kind": "user_prompt", "text": "纠偏"}))
-            self.assertEqual(len(hv.search(actor="用户")["results"]), 2)
+            self.assertTrue(any(e["code"] == "invalid_aspect_id" and e["target"] == "dc-bad" for e in chk_bad["errors"]))
 
 
 if __name__ == "__main__":

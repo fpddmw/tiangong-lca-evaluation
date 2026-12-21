@@ -1,4 +1,4 @@
-"""Publication-grade 4-part offline LCA evaluation report builder & independent verifier (v6)."""
+"""Publication-grade v7 3-book unified 6-aspect × authoritative standards report builder & independent verifier."""
 
 from .build import render_report
 from .verify import verify_report

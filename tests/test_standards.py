@@ -10,7 +10,13 @@ from evaluation.analysis import CALCULATORS, calculator
 from evaluation.analysis import data_quality as dq
 from evaluation.analysis import exchange_quality as eq
 from evaluation.locators import lookup, read_locator, validate_locator, write_json
-from evaluation.standards_eval import evaluate_standards, load_standards_registry
+from evaluation.standards_eval import (
+    ASPECTS_META,
+    ASPECTS_ORDER,
+    ROOT_CAUSES,
+    evaluate_standards,
+    load_standards_registry,
+)
 from evaluation.units import convert
 
 
@@ -807,6 +813,164 @@ class StandardsInvariantTest(unittest.TestCase):
             facts=[dict(id="fm", object="ex-m", fact_type="metered", independent_verified=False, summary="有分表但未做核验")],
         )
         self.assertEqual(res_unv_m["ecoinvent"]["exchanges"][0]["premise_status"], "conflict")
+
+    def test_v7_single_carbon_pef_auto_na_aspect_tagging_and_background_db_gap_no_exemption(self):
+        """v7 standards: 6 aspects exported, single-carbon GWP100 auto-marks PEF not_applicable,
+        all records & conflicts tagged with canonical aspect_id, and root_cause='background_db_gap'
+        NEVER exempts or weakens premise conflicts or conditional rescores."""
+        self.assertEqual(
+            ASPECTS_ORDER,
+            (
+                "I_significance",
+                "II_completeness",
+                "III_data_quality",
+                "IV_modelling",
+                "V_uncertainty",
+                "VI_enterprise_consistency",
+            ),
+        )
+        self.assertEqual(set(ASPECTS_META.keys()), set(ASPECTS_ORDER))
+        self.assertEqual(
+            ROOT_CAUSES,
+            {"foreground_evidence_gap", "foreground_modeling_error", "background_db_gap", "unspecified"},
+        )
+
+        # 1. Single-carbon GWP100 scope with empty PEF -> PEF auto-marked not_applicable while EPA/ILCD/ECO/normative evaluate cleanly
+        facts = [
+            dict(
+                id="f-bg-proxy",
+                object="bg-steel",
+                fact_type="industry_proxy",
+                root_cause="background_db_gap",
+                summary="背景库缺失区域钢材数据，暂用行业代理",
+                refs=["doc#L1"],
+            )
+        ]
+        res_gwp = evaluate_standards(
+            dict(
+                epa=dict(
+                    flows=[
+                        dict(
+                            id="epa-bg-steel",
+                            target="bg-steel",
+                            product="P1",
+                            basis="声称实测且技术四项全匹配",
+                            source="verified_measure",
+                            years=1,
+                            geography="same",
+                            technology=[True, True, True, True],
+                            market_share=0.9,
+                            adequate_period=True,
+                            root_cause="background_db_gap",
+                        )
+                    ],
+                    processes=[
+                        dict(
+                            id="epa-proc-1",
+                            target="proc-1",
+                            product="P1",
+                            scope="P1 主工艺",
+                            basis="依据 EPA 表 12 预期流核查",
+                            rows=[dict(id="inputs", weight=100, expected=5, evaluated=5, basis="全部核查")],
+                        )
+                    ],
+                ),
+                ilcd=dict(
+                    datasets=[
+                        dict(
+                            id="ilcd-bg-steel",
+                            target="bg-steel",
+                            product="P1",
+                            ratings=dict(TeR=1, GR=1, TiR=1, C=1, P=1, M=1),
+                            basis={k: "b" for k in ("TeR", "GR", "TiR", "C", "P", "M")},
+                        )
+                    ]
+                ),
+                ecoinvent=dict(
+                    exchanges=[
+                        dict(
+                            id="eco-bg-steel",
+                            target="bg-steel",
+                            product="P1",
+                            database_version="ecoinvent 3.9.1",
+                            exchange_type="intermediate",
+                            ratings=dict(reliability=1, completeness=1, temporal=1, geographic=1, technology=1),
+                            basis={k: "b" for k in ("reliability", "completeness", "temporal", "geographic", "technology")},
+                            propagated=True,
+                        )
+                    ]
+                ),
+                normative=[
+                    dict(code="ISO40", clauses=[dict(clause="4.2", topic="目标与范围", state="supported", basis="b")]),
+                    dict(code="GBCFP", clauses=[dict(clause="6.3", topic="系统边界", state="supported", basis="b")]),
+                    dict(code="CFP", clauses=[dict(clause="6.3", topic="边界", state="supported", basis="b")]),
+                    dict(code="ISO", clauses=[dict(clause="4.3.4", topic="分配", state="conflict", basis="未按物理分配", root_cause="foreground_modeling_error")]),
+                    dict(code="FORMAT", clauses=[dict(clause="5.1", topic="格式", state="supported", basis="b")]),
+                    dict(code="TIDAS", clauses=[dict(clause="3.1", topic="结构", state="supported", basis="b")]),
+                    dict(code="REVIEW", clauses=[dict(clause="4.1", topic="评审", state="supported", basis="b")]),
+                ],
+            ),
+            facts=facts,
+            indicators=["GWP100"],
+            boundary="cradle-to-gate",
+        )
+        self.assertTrue(res_gwp["single_carbon_scope"])
+        self.assertEqual(res_gwp["coverage"]["pef"]["status"], "not_applicable")
+        self.assertEqual(res_gwp["summary"]["missing_families"], [])
+
+        # Aspect tagging verified across all standard records & normative clauses
+        self.assertEqual(res_gwp["epa"]["flows"][0]["aspect_id"], "III_data_quality")
+        self.assertEqual(res_gwp["epa"]["processes"][0]["aspect_id"], "II_completeness")
+        self.assertEqual(res_gwp["ilcd"]["datasets"][0]["aspect_id"], "III_data_quality")
+        self.assertEqual(res_gwp["ecoinvent"]["exchanges"][0]["aspect_id"], "V_uncertainty")
+        norm_aspects = {s["code"]: s["clauses"][0]["aspect_id"] for s in res_gwp["normative"]}
+        self.assertEqual(norm_aspects["ISO40"], "I_significance")
+        self.assertEqual(norm_aspects["GBCFP"], "II_completeness")
+        self.assertEqual(norm_aspects["CFP"], "II_completeness")
+        self.assertEqual(norm_aspects["ISO"], "IV_modelling")
+        self.assertEqual(norm_aspects["FORMAT"], "III_data_quality")
+        self.assertEqual(norm_aspects["TIDAS"], "IV_modelling")
+        self.assertEqual(norm_aspects["REVIEW"], "VI_enterprise_consistency")
+
+        # HARD RULE: root_cause='background_db_gap' NEVER exempts or weakens EPA / ILCD / ecoinvent premise conflicts!
+        self.assertEqual(res_gwp["epa"]["flows"][0]["premise_status"], "conflict")
+        self.assertIsNotNone(res_gwp["epa"]["flows"][0]["conditional_result"])
+        self.assertEqual(res_gwp["epa"]["flows"][0]["premise_conflicts"][0]["root_cause"], "background_db_gap")
+        self.assertEqual(res_gwp["ilcd"]["datasets"][0]["premise_status"], "conflict")
+        self.assertIsNotNone(res_gwp["ilcd"]["datasets"][0]["conditional_result"])
+        self.assertEqual(res_gwp["ecoinvent"]["exchanges"][0]["premise_status"], "conflict")
+        self.assertEqual(res_gwp["ecoinvent"]["exchanges"][0]["conditional_result"]["ratings"]["reliability"], 4)
+        self.assertEqual(res_gwp["ecoinvent"]["exchanges"][0]["conditional_result"]["ratings"]["technology"], 3)
+        self.assertTrue(all(c["aspect_id"] in ASPECTS_META for c in res_gwp["premise_conflicts"]))
+
+        # 2. If PEF cards ARE explicitly submitted under GWP100, still evaluate strictly with EF16 scope caveat!
+        res_pef_gwp = evaluate_standards(
+            dict(
+                pef=dict(
+                    datasets=[
+                        dict(
+                            id="ds1",
+                            product="P1",
+                            path="company",
+                            operated=True,
+                            access=True,
+                            company_specific=True,
+                            all_ef_categories=True,
+                            complete_partition=True,
+                            total_impact=100,
+                            no_direct_basis="无",
+                            basis="b",
+                            rows=[dict(id="r1", kind="activity", impact=100, period=1, technology="exact", geography="exact", precision="external", basis="b")],
+                        )
+                    ],
+                    study=[dict(id="P1", product="P1", basis="b", single_score=True, relevant=["ds1"], rows=[dict(id="ds1", weight=100, basis="b")])],
+                )
+            ),
+            indicators=["GWP100"],
+        )
+        self.assertEqual(res_pef_gwp["coverage"]["pef"]["status"], "evaluated")
+        self.assertFalse(res_pef_gwp["pef"]["study"][0]["unconditional_eligible"])
+        self.assertTrue(any("ef-axes" in c["id"] for c in res_pef_gwp["pef"]["study"][0]["scope_caveats"]))
 
 
 if __name__ == "__main__":

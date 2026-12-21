@@ -3,10 +3,10 @@
 Exercises BOTH subject-neutral intake modes via the real `bin/lca-eval` CLI:
   1. Universal Local Directory Mode (`intake --dir`): synthetic enterprise
      "华衡精陶制造有限公司" with 3 products (complete modeled + omitted stages +
-     undelivered), 5 international/national standards, Hard Invariants 1/2/3,
-     embedded calculators, an independent registered verification script, human
-     modeling logs, decision chains, 4-book HTML/SVG/Markdown/CSV reports, and
-     independent readback verification.
+     undelivered), 6 canonical LCA evaluation aspects (I–VI), 5 international/national
+     standards, Hard Invariants 1/2/3, embedded calculators, an independent registered
+     verification script, human modeling logs, decision chains, 3-book HTML/SVG/Markdown/
+     6-CSV/remediation_backlog.json reports, and independent readback verification.
   2. Production Frozen Release Mode (`intake --company`): synthetic `lca-handoff/1` +
      `lca-release/1` revised version (`v2`), plus `diff` and read-only `archive`.
 
@@ -231,47 +231,46 @@ def _build_local_directory_package(root):
             company="华衡精陶制造有限公司",
             version="v1",
             title="华衡精陶制造有限公司 · 多产品从摇篮到坟墓 LCA 数据质量评测 (v1)",
+            branch="external",
             boundary="cradle-to-grave",
+            indicators=["EF3.1-25"],
+            background_db=dict(name="ecoinvent", version="3.9.1"),
             period="2025-Q1",
             products=[
                 dict(id="AL2O3-95", name="95% 氧化铝耐磨陶瓷内衬"),
                 dict(id="ZTA-80", name="氧化锆增韧陶瓷内衬"),
                 dict(id="SIC-HF", name="碳化硅高频阀座"),
             ],
-            uses=[
+            declared_claims=[
                 dict(
-                    id="reproduce",
-                    title="数值复算与可重现性",
-                    question="已交付产品模型在原矩阵边界内是否可独立复算且闭合？",
+                    id="cl-repro",
+                    claim_text="AL2O3-95 与 ZTA-80 已建原生模型在当前边界内可独立复算且符合清单要求",
+                    source_ref="process_spec#L1",
                     products=["AL2O3-95", "ZTA-80"],
+                    kind="claim",
+                    mapped_aspects=["II_completeness"],
+                    mapped_standards=["EPA", "GBCFP"],
                 ),
                 dict(
-                    id="hotspots",
-                    title="内部热点筛查与工艺改进",
-                    question="从摇篮到坟墓主要热点阶段与过程是否足以支撑内部改进排序？",
+                    id="cl-cmp-al-zta",
+                    claim_text="在全部物理合理分摊条件下，AL2O3-95 碳足迹始终低于 ZTA-80",
+                    source_ref="process_spec#L2",
                     products=["AL2O3-95", "ZTA-80"],
+                    kind="compare",
+                    left="AL2O3-95",
+                    right="ZTA-80",
+                    direction="left-right",
+                    mapped_aspects=["IV_modelling", "V_uncertainty"],
+                    mapped_standards=["ISO", "ECO"],
                 ),
                 dict(
-                    id="compare",
-                    title="跨产品低碳优劣断言",
-                    question="在全部物理合理分摊条件下，AL2O3-95 碳足迹是否始终低于 ZTA-80？",
-                    products=["AL2O3-95", "ZTA-80"],
-                    compare=[
-                        dict(
-                            id="cmp-al-zta",
-                            left="AL2O3-95",
-                            right="ZTA-80",
-                            direction="left-right",
-                            products=["AL2O3-95", "ZTA-80"],
-                            question="在全部物理合理分摊条件下，AL2O3-95 碳足迹是否始终低于 ZTA-80？",
-                        )
-                    ],
-                ),
-                dict(
-                    id="sic_inventory",
-                    title="SIC-HF 单产品碳足迹核算",
-                    question="SIC-HF 碳化硅高频阀座是否具备可核验的单产品生命周期核算结果？",
+                    id="cl-sic",
+                    claim_text="SIC-HF 碳化硅高频阀座具备可核验的单产品生命周期碳足迹核算结果",
+                    source_ref="process_spec#L4",
                     products=["SIC-HF"],
+                    kind="claim",
+                    mapped_aspects=["II_completeness"],
+                    mapped_standards=["GBCFP"],
                 ),
             ],
             models=[
@@ -285,11 +284,15 @@ def _build_local_directory_package(root):
 
 def _build_evaluation_and_decisions(script_id):
     evaluation = dict(
+        schema="lca-eval/7",
         facts=[
             dict(
                 id="f-kiln-meter",
                 object="kiln-al2o3@1/1",
+                products=["AL2O3-95", "ZTA-80"],
                 fact_type="allocated_by_runtime",
+                evidence_level_claimed="E2",
+                root_cause="foreground_evidence_gap",
                 summary="AL2O3-95 与 ZTA-80 共用 1 号电炉总表 900 kWh，无支路分表，按 120:180 机时分摊",
                 value=900,
                 value_ref="kiln_meter_2025#L2!total_kwh",
@@ -298,57 +301,150 @@ def _build_evaluation_and_decisions(script_id):
             dict(
                 id="f-grid-proxy",
                 object="grid-power-cn-js",
+                products=["AL2O3-95", "ZTA-80"],
                 fact_type="secondary_database",
+                evidence_level_claimed="E3",
+                root_cause="background_db_gap",
                 summary="电力排放因子采用华东区域电网二级数据库均值 0.50 kg CO2e/kWh",
                 value=0.50,
                 value_ref="kiln_meter_2025#L2!grid_factor_kg_per_kwh",
                 refs=["kiln_meter_2025#L2!grid_factor_kg_per_kwh", "process_spec#L5"],
             ),
         ],
-        lifecycle_audit=[
-            dict(
-                id="ok-al2o3-c2g",
-                product="AL2O3-95",
-                stage="manufacturing",
-                status="verified",
-                severity="S0",
-                summary="AL2O3-95 原生矩阵独立复算残差 < 1e-12，单件质量守恒残差区间跨零",
-                refs=["native#/mAL2O3/panels/climate/net", "calc#/mass-bal-al2o3/result/zero_possible"],
+        aspects=dict(
+            I_significance=dict(
+                summary="完成 AL2O3-95 与 ZTA-80 原生矩阵复算，识别烧成用电与上游粉体为主导热点。",
+                findings=[
+                    dict(
+                        id="sig-al2o3-kiln",
+                        stage="manufacturing",
+                        products=["AL2O3-95"],
+                        standard_refs=["ISO40:4.2", "ISO:4.4"],
+                        status="verified",
+                        severity="S0",
+                        root_cause="unspecified",
+                        summary="AL2O3-95 烧成用电与粉体合计贡献 84%，为主导热点环节",
+                        refs=["native#/mAL2O3/panels/climate/net"],
+                    ),
+                ],
             ),
-            dict(
-                id="warn-shared-meter",
-                products=["AL2O3-95", "ZTA-80"],
-                stage="manufacturing",
-                status="conditional",
-                severity="S2",
-                summary="1 号高温电炉无支路分表，按机时分摊引发 EPA/ecoinvent 实测前提冲突",
-                limitation="无法排除单炉批次功率波动导致的反超区间",
-                refs=["process_spec#L2", "kiln_meter_2025#L2!total_kwh", f"script:{script_id}#/summary"],
+            II_completeness=dict(
+                summary="AL2O3-95 质量守恒闭合；ZTA-80 缺失湿磨抛光及 EOL，SIC-HF 尚未交付模型。",
+                findings=[
+                    dict(
+                        id="ok-al2o3-c2g",
+                        stage="manufacturing",
+                        products=["AL2O3-95"],
+                        standard_refs=["PEF:4.6.4", "GBCFP:6.3"],
+                        status="verified",
+                        severity="S0",
+                        root_cause="unspecified",
+                        summary="AL2O3-95 原生矩阵独立复算残差 < 1e-12，单件质量守恒残差区间跨零",
+                        refs=["native#/mAL2O3/panels/climate/net", "calc#/mass-bal-al2o3/result/zero_possible"],
+                    ),
+                    dict(
+                        id="omit-zta-polish-eol",
+                        stage="end_of_life",
+                        products=["ZTA-80"],
+                        standard_refs=["EPA:T12", "GBCFP:6.3"],
+                        status="omitted",
+                        severity="S3",
+                        impact_share_est=0.14,
+                        root_cause="foreground_evidence_gap",
+                        summary="ZTA-80 缺失湿磨抛光工序、集尘泥处置及生命末期 (EOL) 阶段",
+                        remediation_action="补测 ZTA-80 湿磨抛光能耗、集尘泥处置及 EOL 清单并重算",
+                        limitation="当前结果仅为已建烧成小计，不可代表完整摇篮到坟墓足迹",
+                        refs=["process_spec#L3"],
+                    ),
+                    dict(
+                        id="undeliv-sic",
+                        stage="cross_stage",
+                        products=["SIC-HF"],
+                        standard_refs=["GBCFP:6.3"],
+                        status="missing",
+                        severity="S3",
+                        root_cause="foreground_evidence_gap",
+                        summary="SIC-HF 未交付计算模型，保留在企业预期产品分母中",
+                        remediation_action="完成 SIC-HF 试产期清单采数并交付原生计算三件套",
+                        refs=["process_spec#L4"],
+                    ),
+                ],
             ),
-            dict(
-                id="omit-zta-polish-eol",
-                product="ZTA-80",
-                stage="end_of_life",
-                status="omitted",
-                severity="S3",
-                summary="ZTA-80 缺失湿磨抛光工序、集尘泥处置及生命末期 (EOL) 阶段",
-                limitation="当前结果仅为已建烧成小计，不可代表完整摇篮到坟墓足迹",
-                refs=["process_spec#L3"],
+            III_data_quality=dict(
+                summary="1 号高温电炉无支路分表触发实测前提冲突；区域电网背景因子采用较旧二级均值。",
+                findings=[
+                    dict(
+                        id="warn-shared-meter",
+                        stage="manufacturing",
+                        products=["AL2O3-95", "ZTA-80"],
+                        standard_refs=["PEF:4.6.5", "EPA:T5", "CN:附件8"],
+                        status="conditional",
+                        severity="S2",
+                        impact_share_est=0.18,
+                        root_cause="foreground_evidence_gap",
+                        summary="1 号高温电炉无支路分表，按机时分摊引发 PEF/EPA/ecoinvent 实测前提冲突",
+                        remediation_action="加装 1 号电炉支路分表以实测计量替代机时分摊",
+                        limitation="无法排除单炉批次功率波动导致的反超区间",
+                        refs=["process_spec#L2", "kiln_meter_2025#L2!total_kwh", f"script:{script_id}#/summary"],
+                    ),
+                    dict(
+                        id="bg-grid-factor-gap",
+                        stage="manufacturing",
+                        products=["AL2O3-95", "ZTA-80"],
+                        standard_refs=["CN:附件8"],
+                        status="incomplete",
+                        severity="S2",
+                        impact_share_est=0.08,
+                        root_cause="background_db_gap",
+                        summary="华东区域电网因子使用二级数据库 2023 年均值，缺乏当年省级电网最新更新",
+                        remediation_action="更新至 2025 年最新省级区域电网因子并记录背景库版本",
+                        refs=["kiln_meter_2025#L2!grid_factor_kg_per_kwh"],
+                    ),
+                ],
             ),
-            dict(
-                id="undeliv-sic",
-                product="SIC-HF",
-                stage="cross_stage",
-                status="missing",
-                severity="S3",
-                summary="SIC-HF 未交付计算模型，保留在企业预期产品分母中",
-                refs=["process_spec#L4"],
+            IV_modelling=dict(
+                summary="共表电炉按 120:180 机时分摊，废瓷回用已按 PEF CFF 公式独立核算。",
+                findings=[
+                    dict(
+                        id="alloc-kiln-runtime",
+                        stage="manufacturing",
+                        products=["AL2O3-95", "ZTA-80"],
+                        standard_refs=["ISO:4.3.4", "PEF:4.4.8"],
+                        status="conditional",
+                        severity="S1",
+                        root_cause="foreground_modeling_error",
+                        summary="共用 1 号高温电炉尚未物理拆分，现行 120:180 机时分摊对跨产品比较敏感",
+                        remediation_action="优先采用支路分表物理细分以消除分配层级争议",
+                        refs=["process_spec#L2"],
+                    ),
+                ],
             ),
-        ],
+            V_uncertainty=dict(
+                summary="联合约束可行域、多情景分析与翻转点均表明排序可翻转，且 ecoinvent 谱系方差未传播。",
+                findings=[],
+            ),
+            VI_enterprise_consistency=dict(
+                summary="厂区 2025-Q1 电力进出总账闭合；未对外签发 EPD。",
+                findings=[
+                    dict(
+                        id="ent-power-reconcile",
+                        stage="enterprise_wide",
+                        products=["AL2O3-95", "ZTA-80"],
+                        standard_refs=["CN:附件8"],
+                        status="verified",
+                        severity="S0",
+                        root_cause="unspecified",
+                        summary="2025-Q1 厂区 900 kWh 消耗与 945 kWh 电网入厂含 45 kWh 线损总账闭合",
+                        refs=["calc#/power-check/result/factor", "kiln_meter_2025#L2!total_kwh"],
+                    ),
+                ],
+            ),
+        ),
         calculations=[
             dict(
                 id="meter-bounds",
                 tool="bounds",
+                aspect="V_uncertainty",
                 unit="kWh/批",
                 products=["AL2O3-95", "ZTA-80"],
                 basis="共表总电量 900 kWh/批（绑定原表），结合额定功率允许区间 350–550 kWh/批求批电量联合可行域",
@@ -370,6 +466,7 @@ def _build_evaluation_and_decisions(script_id):
             dict(
                 id="mass-bal-al2o3",
                 tool="balance",
+                aspect="II_completeness",
                 products=["AL2O3-95"],
                 basis="AL2O3-95 烧成单件质量平衡复核（入料 10.0 kg vs 出料与挥发 9.8–10.1 kg）",
                 refs=["process_spec#L5"],
@@ -384,6 +481,7 @@ def _build_evaluation_and_decisions(script_id):
             dict(
                 id="power-check",
                 tool="power",
+                aspect="VI_enterprise_consistency",
                 products=["AL2O3-95", "ZTA-80"],
                 basis="2025-Q1 厂区电力进出与加权排放因子核对",
                 refs=["kiln_meter_2025#L2!total_kwh"],
@@ -402,6 +500,7 @@ def _build_evaluation_and_decisions(script_id):
             dict(
                 id="alloc-scenarios",
                 tool="scenarios",
+                aspect="V_uncertainty",
                 products=["AL2O3-95", "ZTA-80"],
                 basis="基于 kiln_meter_2025.csv（900 kWh，36 vs 54 件，0.50 kg CO2e/kWh）与非电工艺差额 -1.50 kg CO2e/件精确推导各分摊情景单件差额（AL2O3-95 − ZTA-80）",
                 refs=["kiln_meter_2025#L2!total_kwh", "process_spec#L2", f"script:{script_id}#/summary"],
@@ -418,6 +517,7 @@ def _build_evaluation_and_decisions(script_id):
             dict(
                 id="alloc-flip-point",
                 tool="flip",
+                aspect="V_uncertainty",
                 products=["AL2O3-95", "ZTA-80"],
                 basis="单件差额线性响应 Δ(E_AL) = -1.5 + 0.50*E_AL/36 - 0.50*(900-E_AL)/54 = -59/6 + (5/216)*E_AL，求解 [350, 550] kWh 内排序翻转点",
                 refs=["kiln_meter_2025#L2!total_kwh", "process_spec#L2", f"script:{script_id}#/flip_al_kwh"],
@@ -694,57 +794,44 @@ def _build_evaluation_and_decisions(script_id):
                 ),
             ],
         ),
-        verdicts=[
+        declared_claims=[
             dict(
-                id="v-reproduce",
-                question_id="reproduce",
-                use="reproduce",
+                id="cl-repro",
+                claim_text="AL2O3-95 与 ZTA-80 已建原生模型在当前边界内可独立复算且符合清单要求",
                 products=["AL2O3-95", "ZTA-80"],
-                original_question="已交付产品模型在原矩阵边界内是否可独立复算且闭合？",
-                level="L2",
-                summary="两款已交付模型原生矩阵均可独立精确复算（残差 <1e-12），但存在共表前提冲突及 ZTA-80 缺工序限制。",
-                conditions="仅限对当前已建矩阵边界内的数值重现成立，不得外推为完整摇篮到坟墓无缺陷数据集。",
-                limitations="AL2O3-95 炉电为共表机时分摊；ZTA-80 缺失湿磨抛光及 EOL。",
+                kind="claim",
+                mapped_aspects=["II_completeness"],
+                mapped_standards=["EPA", "GBCFP"],
+                status="conditional",
+                summary="两款已交付模型原生矩阵均可独立精确复算（残差 <1e-12），但存在共表前提冲突及 ZTA-80 缺抛光与 EOL 限制。",
+                conditions="仅限对当前已建烧成矩阵边界内的数值重现成立，不得外推为完整摇篮到坟墓无缺陷数据集。",
                 upgrade_condition="加装 1 号电炉支路分表并补齐 ZTA-80 抛光与 EOL 过程后复评。",
                 evidence_refs=["native#/mAL2O3/panels/climate/net", "native#/mZTA/panels/climate/net", "calc#/mass-bal-al2o3/result/zero_possible"],
             ),
             dict(
-                id="v-hotspots",
-                question_id="hotspots",
-                use="hotspots",
+                id="cl-cmp-al-zta",
+                claim_text="在全部物理合理分摊条件下，AL2O3-95 碳足迹始终低于 ZTA-80",
                 products=["AL2O3-95", "ZTA-80"],
-                original_question="从摇篮到坟墓主要热点阶段与过程是否足以支撑内部改进排序？",
-                level="L2",
-                summary="AL2O3-95 烧成用电热点清晰，可用于内部节能优先排序；ZTA-80 尚缺抛光与 EOL，排序仅限已建烧成段。",
-                conditions="仅用于企业内部烧成节能筛查，不作为全生命周期对外披露热点结论。",
-                upgrade_condition="补建 ZTA-80 湿磨抛光与集尘泥处置后再做全周期热点复核。",
-                evidence_refs=["native#/mAL2O3/panels/climate/net", "process_spec#L3"],
-            ),
-            dict(
-                id="v-compare",
-                question_id="cmp-al-zta",
-                use="compare",
-                products=["AL2O3-95", "ZTA-80"],
-                original_question="在全部物理合理分摊条件下，AL2O3-95 碳足迹是否始终低于 ZTA-80？",
-                level="L4",
-                summary="原全称优胜命题被可行反例与多情景结果推翻：共表联合可行域跨零，且 ZTA-80 尚缺抛光工序不可直接断言优劣。",
+                kind="compare",
+                left="AL2O3-95",
+                right="ZTA-80",
+                direction="left-right",
+                mapped_aspects=["IV_modelling", "V_uncertainty"],
+                mapped_standards=["ISO", "ECO"],
+                status="refuted",
+                summary="原全称优胜命题被可行反例与多情景结果推翻：共表联合可行域跨零且翻转点落在 [350, 550] kWh 内，且 ZTA-80 尚缺抛光工序不可直接断言优劣。",
                 counterexample="在满足总表 900 kWh 与单线边界 350–550 kWh 的可行点 AL2O3-95=550 kWh（36 件合 15.28 kWh/件，单件电碳 7.64 + 工艺 7.5 = 15.14 kg CO2e）vs ZTA-80=350 kWh（54 件合 6.48 kWh/件，单件电碳 3.24 + 工艺 9.0 = 12.24 kg CO2e）下，AL2O3-95 单件碳足迹反超 ZTA-80（+2.90 kg CO2e）。",
                 upgrade_condition="安装并核验两产品独立支路电表，并补齐 ZTA-80 缺失工序后重新比较。",
-                evidence_refs=["calc#/meter-bounds/result/layers/HE", "calc#/alloc-scenarios/result/state", "kiln_meter_2025#L2!total_kwh"],
-                scoped_alternative=dict(
-                    scope="仅在 120:180 机时分摊假设与当前已建边界下",
-                    level="L2",
-                    summary="按现行 120:180 机时分摊账面 AL2O3-95 (12.5) 低于 ZTA-80 (14.0 kg CO2e)，但对分摊假设高度敏感。",
-                    evidence_refs=["process_spec#L2", "native#/mAL2O3/panels/climate/net"],
-                ),
+                evidence_refs=["calc#/meter-bounds/result/layers/HE", "calc#/alloc-scenarios/result/state", "calc#/alloc-flip-point/result/roots", "kiln_meter_2025#L2!total_kwh"],
             ),
             dict(
-                id="v-sic",
-                question_id="sic_inventory",
-                use="sic_inventory",
+                id="cl-sic",
+                claim_text="SIC-HF 碳化硅高频阀座具备可核验的单产品生命周期碳足迹核算结果",
                 products=["SIC-HF"],
-                original_question="SIC-HF 碳化硅高频阀座是否具备可核验的单产品生命周期核算结果？",
-                level="undelivered",
+                kind="claim",
+                mapped_aspects=["II_completeness"],
+                mapped_standards=["GBCFP"],
+                status="undelivered",
                 summary="SIC-HF 未交付计算模型，无法形成可复算的生命周期核算结果。",
                 upgrade_condition="完成试产清单采数并交付完整原生计算三件套后启动评测。",
                 evidence_refs=["process_spec#L4"],
@@ -760,6 +847,7 @@ def _build_evaluation_and_decisions(script_id):
         chains=[
             dict(
                 id="dc-kiln-alloc",
+                aspect_id="IV_modelling",
                 topic="1 号高温电炉共用总表分摊从 50/50 均分切换为 120:180 机时比例",
                 products=["AL2O3-95", "ZTA-80"],
                 context="首版建模时厂区未装支路分表，暂用 50/50 均分（各 450 kWh）；4 月 20 日获取设备部机时台账 120h:180h。",
@@ -777,6 +865,7 @@ def _build_evaluation_and_decisions(script_id):
             ),
             dict(
                 id="dc-polishing-note",
+                aspect_id="II_completeness",
                 topic="ZTA-80 湿磨抛光及集尘泥处置缺失仅在文稿说明而未补建模型",
                 products=["ZTA-80"],
                 context="建模团队知悉 ZTA-80 需经湿磨抛光并产生集尘泥，但当期未采齐抛光机能耗与危废台账。",
@@ -791,6 +880,7 @@ def _build_evaluation_and_decisions(script_id):
             ),
             dict(
                 id="dc-grid-gec",
+                aspect_id="VI_enterprise_consistency",
                 topic="讨论采用绿电凭证替换华东区域电网因子（未落地）",
                 products=["AL2O3-95", "ZTA-80"],
                 context="团队讨论在二期引入绿电采购凭证降低用电排放因子，但尚未拿到可核验的绿证序列号。",
@@ -1010,26 +1100,57 @@ def run_demo(out_root=None):
                 undelivered_products=baseline_v1["summary"]["undelivered_products"],
                 read_net_al2o3=read_check["native#/mAL2O3/panels/climate/net"],
                 history_diff_lines=diff_logs["total"],
+                eval_schema=check_v1["evaluation"]["schema"],
                 eval_status=check_v1["evaluation"]["status"],
                 premise_conflicts=check_v1["evaluation"]["standards"]["summary"]["total_premise_conflicts"],
+                remediation_backlog=check_v1["evaluation"]["summary"]["remediation_backlog"],
+                claim_statuses=check_v1["evaluation"]["summary"]["claim_statuses"],
                 decision_chains=check_v1["decisions"]["summary"]["chains"],
+                report_schema=report_v1["schema"],
                 report_edition=report_v1["edition"],
                 report_verified=verify_v1["ok"],
                 verified_tables=verify_v1["checked_tables"],
-                verified_files=verify_v1["checked_files"],
+                files_checked=verify_v1["files_checked"],
                 report_dir=str(report_dir) if out_root is not None else "<temp>",
             ),
             track2_release_mode=dict(
                 study=intake_v2["id"],
                 verified_models=baseline_v2["summary"]["verified_models"],
+                diff_schema=version_diff["schema"],
                 models_changed=version_diff["models_changed"],
                 al2o3_delta=next(d["delta"] for d in version_diff["model_deltas"] if d["product"] == "AL2O3-95"),
                 archive_schema=archive_v2.get("schema") or archive_v2.get("kind"),
             ),
         )
+        assert check_v1["evaluation"]["schema"] == "lca-check/7"
+        assert check_v1["evaluation"]["status"] == "ready"
+        assert report_v1["schema"] == "lca-report/7"
+        assert verify_v1["schema"] == "lca-verify/7"
         assert verify_v1["ok"] is True
+        for req_book in (
+            "index.html",
+            "aspects.html",
+            "decisions.html",
+            "report.md",
+            "aspects.md",
+            "decisions.md",
+            "remediation_backlog.json",
+        ):
+            assert (report_dir / req_book).is_file(), f"missing v7 report output: {req_book}"
+        for core_csv in (
+            "aspects-standards.csv",
+            "recomputation.csv",
+            "gaps-backlog.csv",
+            "facts-premises.csv",
+            "declared-claims.csv",
+            "decisions-effort.csv",
+        ):
+            assert core_csv in verify_v1["checked_tables"], f"missing core CSV: {core_csv}"
         assert summary["track1_directory_mode"]["deferred_isolated"] == 1
         assert summary["track1_directory_mode"]["premise_conflicts"] >= 2
+        assert summary["track1_directory_mode"]["remediation_backlog"] >= 1
+        assert version_diff["schema"] == "lca-diff/7"
+        assert archive_v2["schema"] == "lca-eval-study/7"
         assert abs(summary["track2_release_mode"]["al2o3_delta"] - (-1.3)) < 1e-9
         return summary
     finally:
@@ -1038,7 +1159,7 @@ def run_demo(out_root=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run v6 cradle-to-grave multi-product end-to-end demo.")
+    parser = argparse.ArgumentParser(description="Run v7 cradle-to-grave multi-product end-to-end demo.")
     parser.add_argument("--out", type=Path, default=None, help="Optional directory to keep rendered demo reports")
     args = parser.parse_args()
     print(json.dumps(run_demo(args.out), ensure_ascii=False, indent=2))

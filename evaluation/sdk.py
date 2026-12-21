@@ -1,20 +1,21 @@
-"""Minimal Python SDK for v6 LCA evaluation workbench.
+"""Minimal Python SDK for v7 LCA evaluation workbench.
 
 Shared cleanly by human researchers, independent scripts, and AI agents.
 """
 
+from . import EVALUATOR_VERSION
 from .analysis import calculator, list_calculators
 from .audit_check import check_evaluation
 from .baseline import run_baseline
 from .decisions import check_decisions, open_history
 from .diff import compare_studies
 from .locators import lookup
-from .standards_eval import load_standards_registry
+from .standards_eval import ASPECTS_META, ASPECTS_ORDER, ROOT_CAUSES, load_standards_registry
 from .store import StudyStore, archive_view
 
 
 class StudyWorkbench:
-    """Read-only data & evidence access plus clean check/save/calc operations for one v6 study."""
+    """Read-only data & evidence access plus clean check/save/calc operations for one v7 study."""
 
     def __init__(self, study_id, *, base=None):
         self.store = StudyStore(study_id, base=base)
@@ -53,6 +54,26 @@ class StudyWorkbench:
     @property
     def models(self):
         return dict(self.baseline.get("models", {}))
+
+    @property
+    def branch(self):
+        return self.intake.get("branch", "")
+
+    @property
+    def boundary(self):
+        return self.intake.get("boundary", "")
+
+    @property
+    def indicators(self):
+        return list(self.intake.get("indicators", []))
+
+    @property
+    def background_db(self):
+        return dict(self.intake.get("background_db", {}))
+
+    @property
+    def declared_claims(self):
+        return list(self.intake.get("declared_claims", []))
 
     @property
     def history(self):
@@ -124,6 +145,10 @@ def open_study(study_id, *, base=None):
 
 
 __all__ = [
+    "ASPECTS_META",
+    "ASPECTS_ORDER",
+    "EVALUATOR_VERSION",
+    "ROOT_CAUSES",
     "StudyWorkbench",
     "open_study",
     "compare_studies",

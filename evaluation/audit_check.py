@@ -1,28 +1,37 @@
-"""Lean evaluation auditor enforcing Hard Invariant 2 (Claim/Use-to-Evidence Alignment & L1 Guard).
+"""v7 LCA evaluation auditor: 6-Aspect × Authoritative Standards & Hard Invariant 2 (Claim Integrity Guard).
 
-Validates the minimal evaluation.json contract:
+Validates the v7 evaluation.json (`lca-eval/7`) contract:
+  - Explicitly rejects legacy self-invented L1–L4 `verdicts` tables (`legacy_verdicts_removed`)
   - Runs embedded deterministic LCA calculators (balances, LP bounds, allocation, ledgers, etc.)
   - Runs all 5 authoritative international/national standards paths (Hard Invariant 1)
-  - Verifies every evidence/baseline/script/calc reference resolves cleanly
-  - Preserves the frozen product x use + claim denominator
-  - Enforces Hard Invariant 2: no unbound verdicts, no question/verdict mismatch,
-    no weaker-claim overwrite, and strict programmatic blocking of L1 when fatal
-    defects, normative/premise conflicts, or reversible comparison bounds exist.
+  - Organizes and validates findings across the 6 canonical LCA evaluation aspects (I–VI)
+  - Verifies every evidence/baseline/script/calc reference and numeric source binding
+  - Enforces Hard Invariant 2 on production-declared claims (`declared_claims`):
+    no silent omission or weak rewriting of frozen claims, strict blocking of `met` on any
+    S3/unresolved defect, premise/normative/calc conflict, reversible comparison, missing
+    positive evidence, or `scope_only`-only standards — with ZERO exemption for `background_db_gap`
+  - Builds deterministic 6-aspect profiles (`aspect_profiles`) and priority-sorted `remediation_backlog`
 """
 
 import math
 import re
 
+from . import EVALUATOR_VERSION
 from .analysis import CALCULATORS, calculator
 from .frozen import require
 from .inputs import ident
 from .locators import lookup
 from .native import number
-from .standards_eval import evaluate_standards
+from .standards_eval import (
+    ASPECTS_META,
+    ASPECTS_ORDER,
+    ROOT_CAUSES,
+    evaluate_standards,
+    infer_tool_aspect,
+    reconcile_fact_evidence_levels,
+)
 from .units import ALLOWED_ERRORS
 
-VERDICT_LEVELS = {"L1", "L2", "L3", "L4", "U", "undelivered"}
-ALT_LEVELS = {"L2", "L3", "L4", "U"}
 LIFECYCLE_STAGES = {
     "raw_materials",
     "transport",
@@ -33,8 +42,34 @@ LIFECYCLE_STAGES = {
     "enterprise_wide",
     "cross_stage",
 }
-FINDING_STATUSES = {"verified", "conditional", "omitted", "missing", "incomplete", "conflict", "unknown", "inapplicable"}
+FINDING_STATUSES = {
+    "verified",
+    "conditional",
+    "omitted",
+    "missing",
+    "incomplete",
+    "conflict",
+    "unknown",
+    "inapplicable",
+}
 SEVERITIES = {"S0", "S1", "S2", "S3", "SU"}
+SEVERITY_RANK = {"S3": 0, "SU": 1, "S2": 2, "S1": 3, "S0": 4}
+EVIDENCE_LEVELS = {"E1", "E2", "E3", "E4", "E5"}
+CLAIM_STATUSES = {
+    "met",
+    "conditional",
+    "not_met",
+    "refuted",
+    "unknown",
+    "scope_only",
+    "undelivered",
+}
+QUANT_FAMILY_BY_CODE = {
+    "PEF": "pef",
+    "EPA": "epa",
+    "ILCD": "ilcd",
+    "ECO": "ecoinvent",
+}
 
 
 def _norm_text(text):
@@ -83,8 +118,8 @@ def _all_str_subset(prods, valid_products):
     return isinstance(prods, list) and all(isinstance(p, str) for p in prods) and set(prods) <= valid_products
 
 
-def _has_valid_comparison_calc(v_prod_set, calc_results):
-    """Positive quantitative robustness gate for comparative L1 verdicts (no point-only or single-product bypass)."""
+def _has_valid_comparison_calc(prod_set, calc_results):
+    """Positive quantitative robustness gate for comparative claims (no point-only or single-product bypass)."""
     for rec in calc_results.values():
         if rec.get("status") != "computed":
             continue
@@ -92,7 +127,7 @@ def _has_valid_comparison_calc(v_prod_set, calc_results):
         if tool not in ("bounds", "scenarios", "flip", "simulate", "monte-carlo"):
             continue
         c_prods = rec.get("products") or []
-        if c_prods and (not v_prod_set or not (v_prod_set <= set(c_prods))):
+        if c_prods and (not prod_set or not (prod_set <= set(c_prods))):
             continue
         res = rec.get("result") or {}
         if tool in ("simulate", "monte-carlo"):
@@ -127,12 +162,23 @@ def _run_embedded_calculations(calcs, valid_products):
         if not isinstance(refs, list):
             errors.append(dict(code="invalid_refs", target=f"calc:{cid}", message=f"计算 {cid} refs 必须为数组"))
             refs = []
+        explicit_aspect = item.get("aspect")
+        if explicit_aspect is not None:
+            if explicit_aspect in ASPECTS_META:
+                aspect = explicit_aspect
+            else:
+                errors.append(dict(code="invalid_aspect", target=f"calc:{cid}", message=f"计算 {cid} 方面编号无效: {explicit_aspect!r}"))
+                aspect = infer_tool_aspect(tool)
+        else:
+            aspect = infer_tool_aspect(tool)
+
         fn, title, group = calculator(tool)
         try:
             res = fn(item["input"])
             results[cid] = dict(
                 id=cid,
                 tool=tool,
+                aspect=aspect,
                 title=_clean_str(item.get("title") or title),
                 group=group,
                 products=prods,
@@ -147,6 +193,7 @@ def _run_embedded_calculations(calcs, valid_products):
             results[cid] = dict(
                 id=cid,
                 tool=tool,
+                aspect=aspect,
                 title=_clean_str(item.get("title") or title),
                 group=group,
                 products=prods,
@@ -158,72 +205,6 @@ def _run_embedded_calculations(calcs, valid_products):
                 error=str(exc),
             )
     return results, errors
-
-
-def _frozen_questions(intake, evaluation, valid_uses, valid_products):
-    """Build the immutable denominator of required product/use questions and commissioned claims."""
-    questions = {}
-    for use in intake.get("uses", []):
-        uid = use["id"]
-        compares = use.get("compare", [])
-        for comp in compares:
-            cid = comp["id"]
-            require(cid not in questions, f"duplicate compare claim id {cid}")
-            c_prods = list(comp.get("products") or [comp["left"], comp["right"]])
-            questions[cid] = dict(
-                id=cid,
-                kind="compare",
-                use=uid,
-                products=c_prods,
-                question=comp["question"],
-                direction=comp.get("direction", "left-right"),
-                left=comp.get("left"),
-                right=comp.get("right"),
-            )
-        # Only suppress use-level question when a single compare item has the exact same question & product set
-        single_identical = (
-            len(compares) == 1
-            and _norm_text(compares[0]["question"]) == _norm_text(use["question"])
-            and set(compares[0].get("products") or [compares[0]["left"], compares[0]["right"]]) == set(use["products"])
-        )
-        if not single_identical:
-            questions[uid] = dict(
-                id=uid,
-                kind="use",
-                use=uid,
-                products=list(use["products"]),
-                question=use["question"],
-            )
-
-    scope_obj = evaluation.get("scope")
-    extra_claims = scope_obj.get("claims", []) if isinstance(scope_obj, dict) else []
-    require(isinstance(extra_claims, list), "evaluation.scope.claims must be a list")
-    for source in (intake.get("claims", []), extra_claims):
-        for c in source or []:
-            require(isinstance(c, dict) and c.get("id"), "each claim must be an object with id")
-            cid = c["id"]
-            if cid in questions:
-                require(
-                    _norm_text(c.get("question", questions[cid]["question"])) == _norm_text(questions[cid]["question"]),
-                    f"attempt to alter frozen question text for {cid}",
-                )
-                continue
-            require(c.get("use") in valid_uses, f"claim {cid} references unknown use {c.get('use')!r}")
-            c_prods = c.get("products", [])
-            require(
-                isinstance(c_prods, list) and c_prods and set(c_prods) <= valid_products,
-                f"claim {cid} references invalid products",
-            )
-            require(isinstance(c.get("question"), str) and c["question"].strip(), f"claim {cid} missing question")
-            questions[cid] = dict(
-                id=cid,
-                kind=c.get("kind", "claim"),
-                use=c["use"],
-                products=list(c_prods),
-                question=c["question"],
-                direction=c.get("direction"),
-            )
-    return questions
 
 
 def _calc_conflict_reason(cid, rec):
@@ -281,106 +262,21 @@ def _as_finite_float(val, label):
     raise ValueError(f"{label} 无法解析为数值: {val!r}")
 
 
-def _product_blockers(product, baseline, lifecycle_findings, standards_res, calc_results, *, facts=None):
-    """Collect all deterministic blockers preventing an unconditional L1 verdict for a product."""
-    blockers = []
-    if product in baseline["products"].get("undelivered", []):
-        blockers.append(f"产品 {product} 未交付计算模型")
-    if product in baseline["products"].get("failed", []) or product in baseline["products"].get("partial_failed", []):
-        blockers.append(f"产品 {product} 存在原生模型复算失败")
-    for ex in baseline.get("excluded_models", []):
-        if product in ex.get("products", []):
-            blockers.append(f"产品 {product} 存在缺件被排除模型 ({ex.get('directory', '')}: {ex.get('reason', '')})")
-    for case, m in baseline.get("models", {}).items():
-        if m["product"] == product and m.get("declaration_conflicts"):
-            blockers.append(f"产品 {product} 模型 {case} 声明值与复算存在冲突: {', '.join(m['declaration_conflicts'])}")
-    if baseline.get("reference_conflicts"):
-        blockers.append(f"基线存在 {len(baseline['reference_conflicts'])} 项 TIDAS/过程版本引用冲突")
-    if baseline.get("process_failures"):
-        blockers.append(f"基线存在 {len(baseline['process_failures'])} 份 TIDAS 过程文件解析失败")
-
-    for f in lifecycle_findings:
-        f_prods = _extract_products(f)
-        # Unscoped findings (empty products / enterprise_wide) apply to ALL products
-        if not f_prods or product in f_prods:
-            if f.get("severity") == "S3":
-                blockers.append(f"存在 S3 严重缺陷 [{f.get('id', '')}]: {f.get('summary', '')}")
-            elif f.get("status") in ("omitted", "missing", "incomplete", "conflict"):
-                blockers.append(f"存在未解决缺口/冲突 [{f.get('id', '')}] ({f['status']}): {f.get('summary', '')}")
-
-    # Premise conflicts across PEF / EPA / ILCD / ecoinvent (unscoped product=None blocks all products!)
-    for family_key, list_key in (
-        ("pef", "datasets"),
-        ("pef", "study"),
-        ("epa", "flows"),
-        ("epa", "processes"),
-        ("epa", "reviews"),
-        ("ilcd", "datasets"),
-        ("ecoinvent", "exchanges"),
-    ):
-        for rec in standards_res.get(family_key, {}).get(list_key, []):
-            rp = rec.get("product")
-            if (rp is None or rp == product) and rec.get("premise_conflicts"):
-                blockers.append(
-                    f"在 {family_key.upper()} ({rec.get('id')}) 存在 {len(rec['premise_conflicts'])} 项事实前提冲突"
-                )
-    for st in standards_res.get("pef", {}).get("study", []):
-        sp = st.get("product")
-        if (sp is None or sp == product) and not st.get("unconditional_eligible", True):
-            if st.get("scope_caveats"):
-                blockers.append(f"产品 {product} PEF 研究 DQR 存在建模范围缺口限制")
-    for nc in standards_res.get("normative_conflicts", []):
-        blockers.append(f"规范标准 {nc['family']} 条款 {nc['target']} 存在冲突: {nc.get('reason', '')}")
-
-    # Sufficiency guard: missing/insufficient standard families or zero evaluated families block L1!
-    st_sum = standards_res.get("summary", {})
-    st_cov = standards_res.get("coverage", {})
-    missing_fam = st_sum.get("missing_families", [])
-    insuff_fam = st_sum.get("insufficient_families", [])
-    if missing_fam:
-        blockers.append(f"缺少五类标准评价记录或适用性说明: {', '.join(missing_fam)}")
-    if insuff_fam:
-        blockers.append(f"存在证据不足未能评价的标准体系: {', '.join(insuff_fam)}")
-    if st_cov and not any(v.get("status") == "evaluated" for v in st_cov.values()):
-        blockers.append("五类国际/国家标准均无实质评价记录（全部标为不适用或缺失），禁止判 L1")
-
-    # Positive evidence guard for delivered products: cannot grant L1 with zero facts or zero verified lifecycle audit!
-    if product not in baseline["products"].get("undelivered", []):
-        has_verified_finding = any(
-            f.get("status") == "verified"
-            and ((not _extract_products(f)) or (product in _extract_products(f)))
-            for f in (lifecycle_findings or [])
-        )
-        if not has_verified_finding:
-            blockers.append(f"产品 {product} 缺少已核实（verified）的全生命周期技术审计记录，禁止直接判 L1")
-        if facts is not None and not facts:
-            blockers.append(f"缺少原始凭证核实事实台账（facts），禁止无核实事实直接判 L1")
-
-    # Embedded calculations (unscoped products=[] applies to ALL products)
-    for cid, rec in calc_results.items():
-        c_prods = rec.get("products", [])
-        if not c_prods or product in c_prods:
-            reason = _calc_conflict_reason(cid, rec)
-            if reason:
-                blockers.append(reason)
-    return list(dict.fromkeys(blockers))
-
-
-def _comparison_reversible(verdict, calc_results):
+def _comparison_reversible(claim, calc_results):
     """Detect indeterminate/reversible comparisons across BOTH cited refs AND all matching comparison calcs."""
-    v_prods = set(verdict.get("products", []))
+    c_prods_set = set(claim.get("products", []))
     candidate_ids = []
-    for ref in verdict.get("evidence_refs", []):
+    for ref in claim.get("evidence_refs", []):
         if isinstance(ref, str) and ref.startswith("calc#/"):
             cid = ref.removeprefix("calc#/").split("/", 1)[0]
             if cid in calc_results and cid not in candidate_ids:
                 candidate_ids.append(cid)
-    # Also scan ALL comparison-relevant calculations covering this product set (prevents omission bypass!)
+    # Scan ALL comparison-relevant calculations covering this product set (prevents omission bypass)
     for cid, rec in calc_results.items():
         if cid in candidate_ids or rec["tool"] not in ("bounds", "scenarios", "flip", "simulate", "monte-carlo"):
             continue
-        c_prods = set(rec.get("products", []))
-        if not c_prods or (v_prods and v_prods <= c_prods) or (c_prods and c_prods <= v_prods):
+        r_prods = set(rec.get("products", []))
+        if not r_prods or (c_prods_set and c_prods_set <= r_prods) or (r_prods and r_prods <= c_prods_set):
             candidate_ids.append(cid)
 
     reasons = []
@@ -434,8 +330,444 @@ def _comparison_reversible(verdict, calc_results):
     return list(dict.fromkeys(reasons))
 
 
+def _is_substantive_normative(ns):
+    """True only when a normative standard is applicable, backed by full text or public guide,
+    and has at least one substantive (non-inapplicable) clause evaluation."""
+    return bool(
+        ns.get("applicable")
+        and ns.get("depth") in ("full_text_verified", "public_guide")
+        and any(cl.get("state") != "inapplicable" for cl in (ns.get("clauses") or []))
+    )
+
+
+def _claim_blockers(claim, baseline, all_findings, standards_res, calc_results, norm_facts):
+    """Collect all deterministic blockers preventing status='met' on a declared claim.
+
+    CRITICAL HARD RULE: root_cause=='background_db_gap' NEVER exempts, suppresses, or weakens any blocker.
+    """
+    blockers = []
+    claim_prods = list(claim.get("products") or [])
+    claim_prod_set = set(claim_prods)
+    mapped_aspect_set = set(claim.get("mapped_aspects") or [])
+    mapped_std_set = set(claim.get("mapped_standards") or [])
+    undeliv_set = set(baseline["products"].get("undelivered", []))
+    failed_set = set(baseline["products"].get("failed", [])) | set(baseline["products"].get("partial_failed", []))
+
+    # 1. Baseline & product delivery integrity
+    for p in claim_prods:
+        if p in undeliv_set:
+            blockers.append(f"产品 {p} 未交付计算模型")
+        if p in failed_set:
+            blockers.append(f"产品 {p} 存在原生模型复算失败")
+        for ex in baseline.get("excluded_models", []):
+            if p in ex.get("products", []):
+                blockers.append(f"产品 {p} 存在缺件被排除模型 ({ex.get('directory', '')}: {ex.get('reason', '')})")
+        for case, m in baseline.get("models", {}).items():
+            if m["product"] == p and m.get("declaration_conflicts"):
+                blockers.append(f"产品 {p} 模型 {case} 声明值与复算存在冲突: {', '.join(m['declaration_conflicts'])}")
+    if baseline.get("reference_conflicts"):
+        blockers.append(f"基线存在 {len(baseline['reference_conflicts'])} 项 TIDAS/过程版本引用冲突")
+    if baseline.get("process_failures"):
+        blockers.append(f"基线存在 {len(baseline['process_failures'])} 份 TIDAS 过程文件解析失败")
+
+    # 2. Findings in mapped aspects OR enterprise-wide S3/SU (zero background_db_gap exemption)
+    for f in all_findings:
+        if f.get("status") == "inapplicable":
+            continue
+        f_prods = f.get("products") or []
+        affects = (not f_prods) or bool(set(f_prods) & claim_prod_set)
+        if not affects:
+            continue
+        in_mapped = f["aspect"] in mapped_aspect_set
+        f_sev = f.get("severity")
+        f_st = f.get("status")
+        is_enterprise_severe = f_sev in ("S3", "SU") and (not f_prods or f.get("stage") == "enterprise_wide")
+        if is_enterprise_severe:
+            blockers.append(f"存在企业级 {f_sev} 严重/未知缺陷 [{f['id']}]: {f['summary']}")
+        elif in_mapped and f_sev in ("S3", "SU"):
+            blockers.append(f"关联方面 {f['aspect']} 存在 {f_sev} 严重/未知缺陷 [{f['id']}]: {f['summary']}")
+        elif in_mapped and f_st in ("omitted", "missing", "incomplete", "conflict", "unknown"):
+            blockers.append(f"关联方面 {f['aspect']} 存在未解决缺口/冲突/未知项 [{f['id']}] ({f_st}): {f['summary']}")
+
+    # 3. Standards premise conflicts & normative conflicts (zero background_db_gap exemption)
+    for family_key, std_code, list_key in (
+        ("pef", "PEF", "datasets"),
+        ("pef", "PEF", "study"),
+        ("epa", "EPA", "flows"),
+        ("epa", "EPA", "processes"),
+        ("epa", "EPA", "reviews"),
+        ("ilcd", "ILCD", "datasets"),
+        ("ecoinvent", "ECO", "exchanges"),
+    ):
+        for rec in standards_res.get(family_key, {}).get(list_key, []):
+            rp = rec.get("product")
+            matches_prod = (rp is None) or (rp in claim_prod_set)
+            if rec.get("premise_conflicts") and (matches_prod or (std_code in mapped_std_set and rp is None)):
+                blockers.append(
+                    f"在 {family_key.upper()} ({rec.get('id')}) 存在 {len(rec['premise_conflicts'])} 项事实前提冲突"
+                )
+    for st in standards_res.get("pef", {}).get("study", []):
+        sp = st.get("product")
+        if (sp is None or sp in claim_prod_set) and not st.get("unconditional_eligible", True):
+            if st.get("scope_caveats") and ("PEF" in mapped_std_set or "III_data_quality" in mapped_aspect_set):
+                blockers.append(f"PEF 研究 DQR ({st.get('id')}) 存在建模范围缺口限制")
+    for nc in standards_res.get("normative_conflicts", []):
+        nc_prods = nc.get("products") or []
+        affects_nc = (not nc_prods) or bool(set(nc_prods) & claim_prod_set)
+        if nc["family"] in mapped_std_set or (nc.get("aspect_id") in mapped_aspect_set and affects_nc):
+            blockers.append(f"规范标准 {nc['family']} 条款 {nc['target']} 存在冲突: {nc.get('reason', '')}")
+
+    fpc_list = standards_res.get("fact_provenance_conflicts")
+    if fpc_list is None:
+        fpc_list = reconcile_fact_evidence_levels(norm_facts)
+    for fc in fpc_list:
+        fc_prods = fc.get("products") or []
+        affects_fc = (not fc_prods) or bool(set(fc_prods) & claim_prod_set)
+        if "III_data_quality" in mapped_aspect_set and affects_fc:
+            blockers.append(
+                f"事实台账 [{fc['fact_id']}] 声称证据层级 {fc['claimed']} 与核实来源 {fc['fact_type']} 冲突"
+            )
+
+    # 4. Embedded calculation conflicts affecting covered products
+    for cid, rec in calc_results.items():
+        c_prods = rec.get("products", [])
+        if (not c_prods) or bool(set(c_prods) & claim_prod_set):
+            reason = _calc_conflict_reason(cid, rec)
+            if reason:
+                blockers.append(reason)
+
+    # 5. Comparative claim robustness guard
+    is_comparison = bool(claim.get("kind") == "compare" or claim.get("direction") or (claim.get("left") and claim.get("right")))
+    if is_comparison:
+        blockers.extend(_comparison_reversible(claim, calc_results))
+        if not _has_valid_comparison_calc(claim_prod_set, calc_results):
+            blockers.append("比较型主张缺少覆盖全部待比产品的定量稳健性/可行域复算（bounds/scenarios/flip/simulate/monte-carlo），禁止直接判 met")
+
+    # 6. Positive evidence guard for delivered products
+    delivered_in_claim = [p for p in claim_prods if p not in undeliv_set]
+    if delivered_in_claim:
+        if not norm_facts:
+            blockers.append("缺少原始凭证核实事实台账（facts），禁止无核实事实直接判 met")
+        for p in delivered_in_claim:
+            has_verified = any(
+                f["status"] == "verified"
+                and f["aspect"] in mapped_aspect_set
+                and ((not f["products"]) or (p in f["products"]))
+                for f in all_findings
+            )
+            if not has_verified:
+                blockers.append(
+                    f"产品 {p} 在关联方面 ({', '.join(sorted(mapped_aspect_set))}) 缺少已核实（verified）审计记录，禁止直接判 met"
+                )
+
+    # 7. Standard depth guard: mapped_standards ALL scope_only (or unevaluated) blocks 'met'
+    st_cov = standards_res.get("coverage", {})
+    norm_by_code = {s["code"]: s for s in standards_res.get("normative", [])}
+    if claim.get("mapped_standards"):
+        has_substantive = False
+        for code in claim["mapped_standards"]:
+            if code in QUANT_FAMILY_BY_CODE:
+                if st_cov.get(QUANT_FAMILY_BY_CODE[code], {}).get("status") == "evaluated":
+                    has_substantive = True
+                    break
+            elif code in norm_by_code:
+                if _is_substantive_normative(norm_by_code[code]):
+                    has_substantive = True
+                    break
+        if not has_substantive:
+            blockers.append(
+                f"关联标准 ({', '.join(claim['mapped_standards'])}) 均仅限范围核查（scope_only）或未完成实质标准评价，"
+                "禁止判为 met，须判为 scope_only 或 conditional"
+            )
+    elif st_cov:
+        any_quant_eval = any(st_cov.get(fam, {}).get("status") == "evaluated" for fam in QUANT_FAMILY_BY_CODE.values())
+        any_substantive_norm = any(_is_substantive_normative(ns) for ns in standards_res.get("normative", []))
+        if not (any_quant_eval or any_substantive_norm):
+            if st_cov.get("normative", {}).get("status") == "evaluated":
+                blockers.append(
+                    "五类国际/国家标准均仅限范围核查（scope_only）或无实质条款评价，"
+                    "禁止判为 met，须判为 scope_only 或 conditional"
+                )
+            else:
+                blockers.append("五类国际/国家标准均无实质评价记录，禁止直接判 met")
+
+    return list(dict.fromkeys(blockers))
+
+
+def _collect_standard_items_by_aspect(standards_res):
+    by_aspect = {aid: [] for aid in ASPECTS_ORDER}
+
+    pef = standards_res.get("pef", {})
+    dnm = pef.get("dnm")
+    if isinstance(dnm, dict) and dnm.get("processes"):
+        by_aspect["III_data_quality"].append(
+            dict(family="PEF", kind="dnm", id="pef-dnm", count=len(dnm["processes"]))
+        )
+    for kind, rows in (
+        ("dataset", pef.get("datasets", [])),
+        ("study", pef.get("study", [])),
+        ("hotspots", pef.get("hotspots", [])),
+        ("cutoffs", pef.get("cutoffs", [])),
+        ("cff", pef.get("cff", [])),
+    ):
+        for r in rows:
+            aid = r.get("aspect_id", "III_data_quality")
+            entry = dict(family="PEF", kind=kind, id=r.get("id"), product=r.get("product"))
+            if "premise_status" in r:
+                entry["premise_status"] = r["premise_status"]
+            if kind == "study":
+                entry["unconditional_eligible"] = r.get("unconditional_eligible", False)
+            by_aspect[aid].append(entry)
+
+    epa = standards_res.get("epa", {})
+    for kind, rows in (
+        ("flow", epa.get("flows", [])),
+        ("process", epa.get("processes", [])),
+        ("review", epa.get("reviews", [])),
+    ):
+        for r in rows:
+            aid = r.get("aspect_id", "III_data_quality")
+            by_aspect[aid].append(
+                dict(
+                    family="EPA",
+                    kind=kind,
+                    id=r.get("id"),
+                    target=r.get("target"),
+                    product=r.get("product"),
+                    premise_status=r.get("premise_status"),
+                )
+            )
+
+    for r in standards_res.get("ilcd", {}).get("datasets", []):
+        by_aspect[r.get("aspect_id", "III_data_quality")].append(
+            dict(
+                family="ILCD",
+                kind="dataset",
+                id=r.get("id"),
+                target=r.get("target"),
+                product=r.get("product"),
+                premise_status=r.get("premise_status"),
+            )
+        )
+
+    for r in standards_res.get("ecoinvent", {}).get("exchanges", []):
+        by_aspect[r.get("aspect_id", "V_uncertainty")].append(
+            dict(
+                family="ECO",
+                kind="exchange",
+                id=r.get("id"),
+                target=r.get("target"),
+                product=r.get("product"),
+                propagated=r.get("propagated", False),
+                premise_status=r.get("premise_status"),
+            )
+        )
+
+    for ns in standards_res.get("normative", []):
+        if not ns.get("applicable", True):
+            continue
+        for cl in ns.get("clauses", []):
+            aid = cl.get("aspect_id", "II_completeness")
+            by_aspect[aid].append(
+                dict(
+                    family=ns["code"],
+                    kind="clause",
+                    id=f"{ns['code']}:{cl['clause']}",
+                    clause=cl["clause"],
+                    topic=cl.get("topic", ""),
+                    state=cl["state"],
+                    depth=ns["depth"],
+                )
+            )
+    return by_aspect
+
+
+def _build_remediation_backlog(all_findings, standards_res, baseline, enriched_claims):
+    """Build deterministic priority-sorted remediation backlog across all 6 aspects."""
+    items = []
+
+    # 1. Open or high-severity findings
+    for f in all_findings:
+        if f["status"] == "inapplicable":
+            continue
+        if f["status"] in ("omitted", "missing", "incomplete", "conflict", "unknown") or f["severity"] in ("S2", "S3", "SU"):
+            items.append(
+                dict(
+                    id=f["id"],
+                    aspect_id=f["aspect"],
+                    standard_refs=list(f.get("standard_refs") or []),
+                    products=list(f.get("products") or []),
+                    severity=f["severity"],
+                    impact_share_est=f.get("impact_share_est"),
+                    root_cause=f.get("root_cause", "unspecified"),
+                    issue_type=f"finding:{f['status']}",
+                    summary=f["summary"],
+                    remediation_action=f.get("remediation_action") or f.get("limitation") or "",
+                    refs=list(f.get("refs") or []),
+                )
+            )
+
+    # 2. Premise conflicts across PEF / EPA / ILCD / ecoinvent
+    for idx, c in enumerate(standards_res.get("premise_conflicts", []), 1):
+        sev = "S3" if c.get("fact_type") == "missing" else "S2"
+        items.append(
+            dict(
+                id=f"premise:{c['family']}:{c.get('target', '')}:{c.get('field', '')}:{idx}",
+                aspect_id=c.get("aspect_id", "III_data_quality"),
+                standard_refs=[c["family"]],
+                products=[c["product"]] if c.get("product") else [],
+                severity=sev,
+                impact_share_est=None,
+                root_cause=c.get("root_cause", "unspecified"),
+                issue_type="premise_conflict",
+                summary=c.get("reason", ""),
+                remediation_action=(
+                    f"按核实事实修正 {c['family']} {c.get('target', '')}.{c.get('field', '')} 评级或补充原始实测与核验依据"
+                ),
+                refs=list(c.get("refs") or []),
+            )
+        )
+
+    # 2b. Fact evidence-level provenance conflicts (E1-E5 vs fact_type)
+    for fc in standards_res.get("fact_provenance_conflicts", []):
+        sev = "S3" if fc.get("fact_type") == "missing" else "S2"
+        items.append(
+            dict(
+                id=f"fact_provenance:{fc['fact_id']}",
+                aspect_id="III_data_quality",
+                standard_refs=["E1-E5"],
+                products=list(fc.get("products") or []),
+                severity=sev,
+                impact_share_est=None,
+                root_cause=fc.get("root_cause", "unspecified"),
+                issue_type="fact_provenance_conflict",
+                summary=fc.get("reason", ""),
+                remediation_action=(
+                    f"按原件核实事实（{fc.get('fact_type', '')}）下调证据层级 {fc.get('claimed', '')}，或补充原始计量/核验依据"
+                ),
+                refs=list(fc.get("refs") or []),
+            )
+        )
+
+    # 3. Normative conflicts
+    for nc in standards_res.get("normative_conflicts", []):
+        items.append(
+            dict(
+                id=f"normative:{nc['family']}:{nc.get('target', '')}",
+                aspect_id=nc.get("aspect_id", "II_completeness"),
+                standard_refs=[f"{nc['family']}:{nc.get('target', '')}"],
+                products=list(nc.get("products") or []),
+                severity="S3",
+                impact_share_est=None,
+                root_cause=nc.get("root_cause", "unspecified"),
+                issue_type="normative_conflict",
+                summary=nc.get("reason", ""),
+                remediation_action=f"按 {nc['family']} 条款 {nc.get('target', '')} 修正模型边界、分配或披露方法",
+                refs=list(nc.get("refs") or []),
+            )
+        )
+
+    # 4. Unpropagated ecoinvent exchanges
+    for ex in standards_res.get("ecoinvent", {}).get("exchanges", []):
+        if not ex.get("propagated"):
+            items.append(
+                dict(
+                    id=f"unpropagated:{ex['id']}",
+                    aspect_id="V_uncertainty",
+                    standard_refs=["ECO"],
+                    products=[ex["product"]] if ex.get("product") else [],
+                    severity="S2",
+                    impact_share_est=None,
+                    root_cause=ex.get("root_cause", "unspecified"),
+                    issue_type="ecoinvent_unpropagated",
+                    summary=f"ecoinvent 谱系交换 {ex['id']} ({ex.get('target', '')}) 方差尚未接入全模型不确定性传播",
+                    remediation_action="将该交换基础与谱系方差接入配对不确定性传播（monte-carlo/simulate）",
+                    refs=list(ex.get("refs") or []),
+                )
+            )
+
+    # 5. Failed / excluded / undelivered models
+    for case, m in sorted(baseline.get("model_failures", {}).items()):
+        items.append(
+            dict(
+                id=f"model_failed:{case}",
+                aspect_id="II_completeness",
+                standard_refs=["TIDAS"],
+                products=[m["product"]] if m.get("product") else [],
+                severity="S3",
+                impact_share_est=None,
+                root_cause="foreground_modeling_error",
+                issue_type="model_failed",
+                summary=f"模型 {case} 原生矩阵复算失败: {m.get('reason', '')}",
+                remediation_action="修复模型矩阵求解输入与残差后重新冻结交付",
+                refs=[f"baseline#/model_failures/{case}/reason"],
+            )
+        )
+    for idx, ex in enumerate(baseline.get("excluded_models", []), 1):
+        items.append(
+            dict(
+                id=f"model_excluded:{idx}:{ex.get('directory', '')}",
+                aspect_id="II_completeness",
+                standard_refs=["TIDAS"],
+                products=list(ex.get("products") or []),
+                severity="S3",
+                impact_share_est=None,
+                root_cause="foreground_evidence_gap",
+                issue_type="model_excluded",
+                summary=f"模型目录 {ex.get('directory', '')} 缺件被排除: {ex.get('reason', '')}",
+                remediation_action="补齐缺失计算输入文件并重新冻结版本",
+                refs=[],
+            )
+        )
+    for p in baseline.get("products", {}).get("undelivered", []):
+        items.append(
+            dict(
+                id=f"undelivered:{p}",
+                aspect_id="II_completeness",
+                standard_refs=["ISO", "GB"],
+                products=[p],
+                severity="S3",
+                impact_share_est=None,
+                root_cause="foreground_evidence_gap",
+                issue_type="product_undelivered",
+                summary=f"产品 {p} 未交付计算模型",
+                remediation_action=f"完成产品 {p} 清单建模与矩阵计算并纳入冻结交付",
+                refs=[],
+            )
+        )
+
+    # 6. not_met / refuted declared claims
+    for cl in enriched_claims:
+        if cl.get("status") in ("not_met", "refuted"):
+            items.append(
+                dict(
+                    id=f"claim:{cl['id']}",
+                    aspect_id=cl["mapped_aspects"][0] if cl.get("mapped_aspects") else "I_significance",
+                    standard_refs=list(cl.get("mapped_standards") or []),
+                    products=list(cl.get("products") or []),
+                    severity="S3",
+                    impact_share_est=None,
+                    root_cause="foreground_modeling_error" if cl["status"] == "refuted" else "unspecified",
+                    issue_type=f"claim_{cl['status']}",
+                    summary=f"生产自声明主张 {cl['id']} ({cl['status']}): {cl['summary']}",
+                    remediation_action=cl.get("upgrade_condition") or "撤回或限定原自声明主张，并补齐阻断项所需核验与复算证据",
+                    refs=list(cl.get("evidence_refs") or []),
+                )
+            )
+
+    items.sort(
+        key=lambda x: (
+            SEVERITY_RANK.get(x["severity"], 9),
+            0 if x["impact_share_est"] is not None else 1,
+            -(x["impact_share_est"] if x["impact_share_est"] is not None else 0.0),
+            x["id"],
+        )
+    )
+    return items
+
+
 def check_evaluation(store, evaluation, *, baseline=None, intake=None, scripts=None):
-    """Audit evaluation.json against intake, baseline, scripts, and Hard Invariants 1 & 2."""
+    """Audit v7 evaluation.json against intake, baseline, scripts, and Hard Invariants 1 & 2."""
     inv = store.load_intake() if intake is None else intake
     base = store.load_baseline() if baseline is None else baseline
     scr = store.load_scripts() if scripts is None else scripts
@@ -446,9 +778,37 @@ def check_evaluation(store, evaluation, *, baseline=None, intake=None, scripts=N
     warnings = []
     cache = {}
     valid_products = {p["id"] for p in inv["products"]}
-    valid_uses = {u["id"] for u in inv["uses"]}
 
-    # 1. Execute embedded calculations first so findings/verdicts can cite calc#/...
+    # 0. Reject legacy v6 constructs & check optional v7 schema tag
+    if "verdicts" in ev:
+        errors.append(
+            dict(
+                code="legacy_verdicts_removed",
+                target="evaluation",
+                message=(
+                    "v7 已彻底废除自创 L1–L4 裁决表（verdicts）；请改用六方面（aspects）× 权威标准体系（standards）"
+                    "与生产自声明主张核验（declared_claims）。"
+                ),
+            )
+        )
+    if "lifecycle_audit" in ev:
+        errors.append(
+            dict(
+                code="legacy_lifecycle_audit_removed",
+                target="evaluation",
+                message="v7 请将审计发现写入 aspects.<aspect_id>.findings 或顶层 findings（附 aspect 字段），不再使用 lifecycle_audit。",
+            )
+        )
+    if ev.get("schema") is not None and ev["schema"] != "lca-eval/7":
+        errors.append(
+            dict(
+                code="invalid_schema",
+                target="evaluation",
+                message=f"evaluation.schema 须为 'lca-eval/7'，实际收到 {ev['schema']!r}",
+            )
+        )
+
+    # 1. Execute embedded calculations first so facts/findings/claims can cite calc#/...
     raw_calcs = ev.get("calculations") or []
     calc_results, calc_errors = _run_embedded_calculations(raw_calcs, valid_products)
     errors.extend(calc_errors)
@@ -493,7 +853,13 @@ def check_evaluation(store, evaluation, *, baseline=None, intake=None, scripts=N
                                 )
                             )
                     except ALLOWED_ERRORS as exc:
-                        errors.append(dict(code="source_value_mismatch", target=f"calc:{cid}", message=f"原件数值绑定核验失败 ({b_ref}): {exc}"))
+                        errors.append(
+                            dict(
+                                code="source_value_mismatch",
+                                target=f"calc:{cid}",
+                                message=f"原件数值绑定核验失败 ({b_ref}): {exc}",
+                            )
+                        )
             if bindings:
                 c["source_bindings"] = bindings
         if not bindings and any(
@@ -508,26 +874,57 @@ def check_evaluation(store, evaluation, *, baseline=None, intake=None, scripts=N
                 )
             )
 
-    # 2. Validate facts, source locators & optional source-value bindings
-    facts = ev.get("facts") or []
-    require(isinstance(facts, list), "evaluation.facts must be a list")
-    for f in facts:
-        require(isinstance(f, dict) and isinstance(f.get("id"), str) and f["id"].strip(), "each fact requires a non-empty string id")
+    # 2. Validate facts, source locators, evidence_level_claimed, root_cause & numeric value bindings
+    raw_facts = ev.get("facts") or []
+    require(isinstance(raw_facts, list), "evaluation.facts must be a list")
+    norm_facts = []
+    for raw_f in raw_facts:
+        require(isinstance(raw_f, dict) and isinstance(raw_f.get("id"), str) and raw_f["id"].strip(), "each fact requires a non-empty string id")
+        f = dict(raw_f)
         f["id"] = f["id"].strip()
         f["summary"] = _clean_str(f.get("summary"))
+        ev_lvl = f.get("evidence_level_claimed")
+        if ev_lvl is not None and ev_lvl not in EVIDENCE_LEVELS:
+            errors.append(
+                dict(
+                    code="invalid_evidence_level",
+                    target=f"fact:{f['id']}",
+                    message=f"未知证据层级 evidence_level_claimed={ev_lvl!r}（限 E1–E5）",
+                )
+            )
+        rc = f.get("root_cause")
+        if rc is None:
+            f["root_cause"] = "unspecified"
+        elif rc not in ROOT_CAUSES:
+            errors.append(
+                dict(
+                    code="invalid_root_cause",
+                    target=f"fact:{f['id']}",
+                    message=f"未知根因分类 root_cause={rc!r}",
+                )
+            )
+            f["root_cause"] = "unspecified"
+
         f_refs = f.get("refs") or []
         if not isinstance(f_refs, list):
             errors.append(dict(code="invalid_refs", target=f"fact:{f['id']}", message="fact.refs 必须为数组"))
-            continue
-        for ref in f_refs:
-            try:
-                _validate_ref(ref, store, inv, base, scr, calc_results, cache)
-            except ValueError as exc:
-                errors.append(dict(code="bad_ref", target=f"fact:{f['id']}", message=str(exc)))
+            f["refs"] = []
+        else:
+            for ref in f_refs:
+                try:
+                    _validate_ref(ref, store, inv, base, scr, calc_results, cache)
+                except ValueError as exc:
+                    errors.append(dict(code="bad_ref", target=f"fact:{f['id']}", message=str(exc)))
         if f.get("value_ref") is not None:
             v_ref = f["value_ref"]
             if f.get("value") is None:
-                errors.append(dict(code="source_value_mismatch", target=f"fact:{f['id']}", message=f"事实 {f['id']} 提供了 value_ref ({v_ref}) 但缺少对应的 value 数值"))
+                errors.append(
+                    dict(
+                        code="source_value_mismatch",
+                        target=f"fact:{f['id']}",
+                        message=f"事实 {f['id']} 提供了 value_ref ({v_ref}) 但缺少对应的 value 数值",
+                    )
+                )
             else:
                 try:
                     _validate_ref(v_ref, store, inv, base, scr, calc_results, cache)
@@ -542,7 +939,13 @@ def check_evaluation(store, evaluation, *, baseline=None, intake=None, scripts=N
                             )
                         )
                 except ALLOWED_ERRORS as exc:
-                    errors.append(dict(code="source_value_mismatch", target=f"fact:{f['id']}", message=f"事实数值绑定核验失败 ({v_ref}): {exc}"))
+                    errors.append(
+                        dict(
+                            code="source_value_mismatch",
+                            target=f"fact:{f['id']}",
+                            message=f"事实数值绑定核验失败 ({v_ref}): {exc}",
+                        )
+                    )
         elif f.get("value") is not None:
             warnings.append(
                 dict(
@@ -551,44 +954,187 @@ def check_evaluation(store, evaluation, *, baseline=None, intake=None, scripts=N
                     message=f"事实 {f['id']} 记录了数值 value={f['value']} 但未绑定 value_ref，无法自动核验原件数值漂移",
                 )
             )
+        norm_facts.append(f)
 
-    # 3. Validate lifecycle_audit findings
-    findings = ev.get("lifecycle_audit") or []
-    require(isinstance(findings, list), "evaluation.lifecycle_audit must be a list")
+    # 3. Validate 6-aspect structure & findings (merging aspects[aid].findings and top-level findings)
+    raw_aspects = ev.get("aspects")
+    if raw_aspects is not None:
+        require(isinstance(raw_aspects, dict), "evaluation.aspects must be a JSON object")
+        for key in raw_aspects:
+            if key not in ASPECTS_META:
+                errors.append(dict(code="unknown_aspect", target=f"aspect:{key}", message=f"未知评价方面 {key!r}"))
+    else:
+        raw_aspects = {}
+
+    raw_top_findings = ev.get("findings")
+    top_findings_by_aspect = {aid: [] for aid in ASPECTS_ORDER}
+    if raw_top_findings is not None:
+        require(isinstance(raw_top_findings, list), "evaluation.findings must be a list")
+        for item in raw_top_findings:
+            require(isinstance(item, dict), "each finding must be an object")
+            fa = item.get("aspect")
+            if fa not in ASPECTS_META:
+                errors.append(
+                    dict(
+                        code="invalid_aspect",
+                        target=f"finding:{item.get('id', '?')}",
+                        message=f"顶层审计发现缺少或包含无效 aspect={fa!r}",
+                    )
+                )
+                continue
+            top_findings_by_aspect[fa].append(item)
+
+    aspect_inputs = {}
+    findings_by_aspect = {aid: [] for aid in ASPECTS_ORDER}
+    all_findings = []
     seen_finding_ids = set()
-    for f in findings:
-        require(isinstance(f, dict) and isinstance(f.get("id"), str) and f["id"].strip(), "each lifecycle_audit item requires a non-empty string id")
-        f["id"] = f["id"].strip()
-        f["summary"] = _clean_str(f.get("summary"))
-        if f.get("limitation") is not None:
-            f["limitation"] = _clean_str(f["limitation"])
-        fid = f["id"]
-        if fid in seen_finding_ids:
-            errors.append(dict(code="duplicate_finding", target=fid, message=f"重复的技术审计条目 {fid}"))
-        seen_finding_ids.add(fid)
-        if f.get("stage", "cross_stage") not in LIFECYCLE_STAGES:
-            errors.append(dict(code="invalid_stage", target=fid, message=f"未知生命周期阶段 {f.get('stage')}"))
-        if f.get("status", "unknown") not in FINDING_STATUSES:
-            errors.append(dict(code="invalid_status", target=fid, message=f"未知审计状态 {f.get('status')}"))
-        if f.get("severity", "S1") not in SEVERITIES:
-            errors.append(dict(code="invalid_severity", target=fid, message=f"未知严重度 {f.get('severity')}"))
-        f_prods = _extract_products(f)
-        if not _all_str_subset(f_prods, valid_products):
-            errors.append(dict(code="unknown_product", target=fid, message=f"审计条目 {fid} 引用了未声明产品"))
-        f_refs = f.get("refs", [])
-        if not isinstance(f_refs, list):
-            errors.append(dict(code="invalid_refs", target=f"finding:{fid}", message="finding.refs 必须为数组"))
+
+    for aid in ASPECTS_ORDER:
+        raw_block = raw_aspects.get(aid)
+        if raw_block is None:
+            a_block = {}
+        elif not isinstance(raw_block, dict):
+            errors.append(dict(code="invalid_aspect_block", target=f"aspect:{aid}", message=f"方面 {aid} 必须为对象"))
+            a_block = {}
         else:
-            for ref in f_refs:
+            a_block = raw_block
+
+        explicit_status = a_block.get("status")
+        a_basis = _clean_str(a_block.get("basis"))
+        a_summary = _clean_str(a_block.get("summary"))
+        if explicit_status is not None:
+            if explicit_status == "not_applicable":
+                if not a_basis.strip():
+                    errors.append(
+                        dict(
+                            code="missing_aspect_basis",
+                            target=f"aspect:{aid}",
+                            message=f"方面 {aid} 标为 not_applicable 必须填写非空 basis 依据",
+                        )
+                    )
+            else:
+                errors.append(
+                    dict(
+                        code="invalid_aspect_status",
+                        target=f"aspect:{aid}",
+                        message=f"方面 {aid} 状态由系统自动派生，仅允许显式声明 not_applicable，不得手填 {explicit_status!r}",
+                    )
+                )
+        aspect_inputs[aid] = dict(explicit_status=explicit_status, basis=a_basis, summary=a_summary)
+
+        block_findings = a_block.get("findings") or []
+        if not isinstance(block_findings, list):
+            errors.append(dict(code="invalid_findings", target=f"aspect:{aid}", message=f"方面 {aid}.findings 必须为数组"))
+            block_findings = []
+
+        combined = [
+            *[(item, True) for item in block_findings],
+            *[(item, False) for item in top_findings_by_aspect[aid]],
+        ]
+        for raw_item, from_block in combined:
+            require(
+                isinstance(raw_item, dict) and isinstance(raw_item.get("id"), str) and raw_item["id"].strip(),
+                "each finding requires a non-empty string id",
+            )
+            fid = raw_item["id"].strip()
+            if fid in seen_finding_ids:
+                errors.append(dict(code="duplicate_finding", target=fid, message=f"重复的审计发现条目 {fid}"))
+            seen_finding_ids.add(fid)
+
+            if from_block and raw_item.get("aspect") is not None and raw_item.get("aspect") != aid:
+                errors.append(
+                    dict(
+                        code="aspect_mismatch",
+                        target=fid,
+                        message=f"审计发现 {fid} 位于 {aid} 下，但字段 aspect={raw_item.get('aspect')!r} 不一致",
+                    )
+                )
+
+            stage = raw_item.get("stage", "cross_stage")
+            if stage not in LIFECYCLE_STAGES:
+                errors.append(dict(code="invalid_stage", target=fid, message=f"未知生命周期阶段 {stage!r}"))
+
+            f_status = raw_item.get("status", "unknown")
+            if f_status not in FINDING_STATUSES:
+                errors.append(dict(code="invalid_status", target=fid, message=f"未知审计状态 {f_status!r}"))
+
+            severity = raw_item.get("severity", "S1")
+            if severity not in SEVERITIES:
+                errors.append(dict(code="invalid_severity", target=fid, message=f"未知严重度 {severity!r}"))
+
+            f_prods = _extract_products(raw_item)
+            if not _all_str_subset(f_prods, valid_products):
+                errors.append(dict(code="unknown_product", target=fid, message=f"审计发现 {fid} 引用了未声明产品"))
+                f_prods = []
+
+            std_refs = raw_item.get("standard_refs")
+            if std_refs is None:
+                std_refs = []
+            elif not (isinstance(std_refs, list) and all(isinstance(s, str) and s.strip() for s in std_refs)):
+                errors.append(dict(code="invalid_standard_refs", target=fid, message=f"审计发现 {fid} standard_refs 必须为非空字符串数组"))
+                std_refs = []
+            else:
+                std_refs = [s.strip() for s in std_refs]
+
+            share = raw_item.get("impact_share_est")
+            norm_share = None
+            if share is not None:
+                if isinstance(share, bool) or not isinstance(share, (int, float)) or not math.isfinite(share) or not (0.0 <= float(share) <= 1.0):
+                    errors.append(
+                        dict(
+                            code="invalid_impact_share",
+                            target=fid,
+                            message=f"审计发现 {fid} impact_share_est 必须为 [0.0, 1.0] 有限数值，实际为 {share!r}",
+                        )
+                    )
+                else:
+                    norm_share = float(share)
+
+            rc = raw_item.get("root_cause")
+            if rc is None:
+                norm_rc = "unspecified"
+            elif rc not in ROOT_CAUSES:
+                errors.append(dict(code="invalid_root_cause", target=fid, message=f"审计发现 {fid} 未知 root_cause={rc!r}"))
+                norm_rc = "unspecified"
+            else:
+                norm_rc = rc
+
+            f_refs = raw_item.get("refs", [])
+            if not isinstance(f_refs, list):
+                errors.append(dict(code="invalid_refs", target=f"finding:{fid}", message="finding.refs 必须为数组"))
+                f_refs = []
+            else:
+                for ref in f_refs:
+                    try:
+                        _validate_ref(ref, store, inv, base, scr, calc_results, cache)
+                    except ValueError as exc:
+                        errors.append(dict(code="bad_ref", target=f"finding:{fid}", message=str(exc)))
+
+            recomp = raw_item.get("recompute_ref")
+            if recomp:
                 try:
-                    _validate_ref(ref, store, inv, base, scr, calc_results, cache)
+                    _validate_ref(recomp, store, inv, base, scr, calc_results, cache)
                 except ValueError as exc:
                     errors.append(dict(code="bad_ref", target=f"finding:{fid}", message=str(exc)))
-        if f.get("recompute_ref"):
-            try:
-                _validate_ref(f["recompute_ref"], store, inv, base, scr, calc_results, cache)
-            except ValueError as exc:
-                errors.append(dict(code="bad_ref", target=f"finding:{fid}", message=str(exc)))
+
+            norm_f = dict(
+                id=fid,
+                aspect=aid,
+                stage=stage,
+                products=list(f_prods),
+                standard_refs=std_refs,
+                status=f_status,
+                severity=severity,
+                impact_share_est=norm_share,
+                root_cause=norm_rc,
+                remediation_action=_clean_str(raw_item.get("remediation_action")),
+                summary=_clean_str(raw_item.get("summary")),
+                limitation=_clean_str(raw_item.get("limitation")),
+                refs=list(f_refs),
+                recompute_ref=recomp,
+            )
+            findings_by_aspect[aid].append(norm_f)
+            all_findings.append(norm_f)
 
     # 4. Run 5-path authoritative standards evaluation (Hard Invariant 1) + validate product ids & refs
     modeled_axes_by_product = {}
@@ -596,9 +1142,11 @@ def check_evaluation(store, evaluation, *, baseline=None, intake=None, scripts=N
         modeled_axes_by_product.setdefault(m["product"], set()).update(m.get("panels", {}).keys())
     standards_res = evaluate_standards(
         ev.get("standards"),
-        facts=facts,
-        lifecycle_findings=findings,
+        facts=norm_facts,
+        lifecycle_findings=all_findings,
         modeled_axes_by_product=modeled_axes_by_product,
+        indicators=inv.get("indicators"),
+        boundary=inv.get("boundary"),
     )
     for fam, cov in standards_res.get("coverage", {}).items():
         for ref in cov.get("refs", []):
@@ -611,7 +1159,7 @@ def check_evaluation(store, evaluation, *, baseline=None, intake=None, scripts=N
             dict(
                 code="missing_standard_family",
                 message=(
-                    "以下权威标准体系尚未提交评价记录或适用性/缺证说明（报告状态将保持 draft 且禁止 L1）："
+                    "以下权威标准体系尚未提交评价记录或适用性/缺证说明（报告状态将保持 draft）："
                     + ", ".join(standards_res["summary"]["missing_families"])
                 ),
             )
@@ -650,6 +1198,14 @@ def check_evaluation(store, evaluation, *, baseline=None, intake=None, scripts=N
             except ValueError as exc:
                 errors.append(dict(code="bad_ref", target=f"normative:{st['code']}", message=str(exc)))
         for cl in st.get("clauses", []):
+            if cl.get("products") and not _all_str_subset(cl["products"], valid_products):
+                errors.append(
+                    dict(
+                        code="unknown_product",
+                        target=f"normative:{st['code']}:{cl['clause']}",
+                        message="规范条款引用了未声明产品",
+                    )
+                )
             c_refs = cl.get("refs", [])
             if not isinstance(c_refs, list):
                 errors.append(dict(code="invalid_refs", target=f"normative:{st['code']}:{cl['clause']}", message="refs 必须为数组"))
@@ -678,233 +1234,401 @@ def check_evaluation(store, evaluation, *, baseline=None, intake=None, scripts=N
             )
         )
 
-    # 5. Hard Invariant 2: Frozen question denominator & verdict alignment + strict L1 blocker enforcement
-    frozen_qs = _frozen_questions(inv, ev, valid_uses, valid_products)
-    raw_verdicts = ev.get("verdicts", [])
-    require(isinstance(raw_verdicts, list), "evaluation.verdicts must be a list")
+    # 5. Deterministic 6-aspect profiles
+    std_items_by_aspect = _collect_standard_items_by_aspect(standards_res)
+    premise_by_aspect = {aid: [] for aid in ASPECTS_ORDER}
+    for c in standards_res.get("premise_conflicts", []):
+        premise_by_aspect[c.get("aspect_id", "III_data_quality")].append(c)
+    for fc in standards_res.get("fact_provenance_conflicts", []):
+        premise_by_aspect[fc.get("aspect_id", "III_data_quality")].append(fc)
+    norm_conf_by_aspect = {aid: [] for aid in ASPECTS_ORDER}
+    for nc in standards_res.get("normative_conflicts", []):
+        norm_conf_by_aspect[nc.get("aspect_id", "II_completeness")].append(nc)
 
-    answered_qs = {}
-    enriched_verdicts = []
-    seen_verdict_ids = set()
+    inapplicable_norm = {s["code"] for s in standards_res.get("normative", []) if not s.get("applicable", True)}
+    st_cov = standards_res.get("coverage", {})
+    inapplicable_quant = {code for code, fam in QUANT_FAMILY_BY_CODE.items() if st_cov.get(fam, {}).get("status") == "not_applicable"}
+    excluded_stds = inapplicable_norm | inapplicable_quant
 
-    for v in raw_verdicts:
-        require(isinstance(v, dict), "each verdict must be an object")
-        vid = v.get("id") or v.get("question_id") or v.get("use")
-        require(isinstance(vid, str) and vid.strip(), "each verdict requires an id")
-        vid = vid.strip()
-        if vid in seen_verdict_ids:
-            errors.append(dict(code="duplicate_verdict", target=vid, message=f"重复裁决编号 {vid}"))
-            continue
-        seen_verdict_ids.add(vid)
+    aspect_profiles = {}
+    aspects_out = {}
+    for aid in ASPECTS_ORDER:
+        meta = ASPECTS_META[aid]
+        a_in = aspect_inputs[aid]
+        a_findings = findings_by_aspect[aid]
+        a_std_items = std_items_by_aspect[aid]
+        a_pconf = premise_by_aspect[aid]
+        a_nconf = norm_conf_by_aspect[aid]
+        a_calc_ids = sorted(cid for cid, rec in calc_results.items() if rec["aspect"] == aid)
+        a_calc_conflicts = []
+        for cid in a_calc_ids:
+            reason = _calc_conflict_reason(cid, calc_results[cid])
+            if reason:
+                a_calc_conflicts.append(
+                    dict(
+                        calc_id=cid,
+                        tool=calc_results[cid]["tool"],
+                        products=calc_results[cid]["products"],
+                        reason=reason,
+                    )
+                )
 
-        qid = v.get("question_id") or v.get("claim_id") or (v.get("use") if v.get("use") in frozen_qs else None)
-        level = v.get("level")
-        if level not in VERDICT_LEVELS:
-            errors.append(dict(code="invalid_level", target=vid, message=f"未知适用等级 {level!r}"))
-
-        v_use = v.get("use")
-        v_prods = v.get("products", [])
-        if not isinstance(v_prods, list) or not v_prods or not set(v_prods) <= valid_products:
-            errors.append(dict(code="invalid_products", target=vid, message=f"裁决 {vid} 产品范围无效"))
-            v_prods = []
-        if v_use and v_use not in valid_uses:
-            errors.append(dict(code="invalid_use", target=vid, message=f"裁决 {vid} 用途 {v_use!r} 未在委托中声明"))
-
-        # Every verdict MUST bind to a frozen question/claim (prevents unbound L1 smuggling!)
-        if not qid:
+        if a_in["explicit_status"] == "not_applicable" and (a_findings or a_pconf or a_nconf or a_calc_conflicts):
             errors.append(
-                dict(code="unbound_verdict", target=vid, message=f"裁决 {vid} 未绑定到任何冻结原问题 question_id")
+                dict(
+                    code="inconsistent_not_applicable",
+                    target=f"aspect:{aid}",
+                    message=f"方面 {aid} 声明为 not_applicable，但同时存在审计发现或标准/计算冲突",
+                )
             )
-            frozen = None
+
+        open_gaps = [
+            f["id"]
+            for f in a_findings
+            if f["status"] != "inapplicable"
+            and (
+                f["status"] in ("omitted", "missing", "incomplete", "conflict", "unknown")
+                or f["severity"] in ("S2", "S3", "SU")
+            )
+        ]
+
+        has_finding_conflict = any(f["status"] == "conflict" for f in a_findings)
+        has_gap = any(
+            f["status"] in ("omitted", "missing", "incomplete", "unknown")
+            or (f["status"] != "inapplicable" and f["severity"] in ("S2", "S3", "SU"))
+            for f in a_findings
+        )
+        has_conditional = (
+            any(f["status"] == "conditional" for f in a_findings)
+            or any(si.get("kind") == "clause" and si.get("state") in ("conditional", "scope_checked", "unknown") for si in a_std_items)
+            or any(si.get("family") == "PEF" and si.get("kind") == "study" and not si.get("unconditional_eligible", True) for si in a_std_items)
+            or any(si.get("family") == "ECO" and si.get("kind") == "exchange" and not si.get("propagated", False) for si in a_std_items)
+        )
+        has_eval_signal = bool(a_findings or a_std_items or a_calc_ids)
+
+        if a_in["explicit_status"] == "not_applicable" and not (a_findings or a_pconf or a_nconf or a_calc_conflicts):
+            a_status = "not_applicable"
+        elif a_pconf or a_nconf or a_calc_conflicts or has_finding_conflict:
+            a_status = "conflict"
+        elif has_gap:
+            a_status = "gaps_found"
+        elif has_conditional:
+            a_status = "conditional"
+        elif has_eval_signal:
+            a_status = "clear"
         else:
-            frozen = frozen_qs.get(qid)
-            if not frozen:
-                errors.append(dict(code="unknown_question", target=vid, message=f"裁决 {vid} 指向未知原问题 {qid}"))
-            else:
-                if qid in answered_qs:
-                    errors.append(dict(code="duplicate_question_answer", target=qid, message=f"原问题 {qid} 被多个裁决重复作答"))
-                answered_qs[qid] = vid
-                if v_use and v_use != frozen["use"]:
-                    errors.append(
-                        dict(code="use_mismatch", target=vid, message=f"裁决 {vid} 用途 {v_use} 与原问题 {qid} 用途 {frozen['use']} 不符")
-                    )
-                if set(frozen["products"]) - set(v_prods):
-                    errors.append(
-                        dict(code="product_omitted", target=vid, message=f"裁决 {vid} 遗漏原问题 {qid} 的产品 {sorted(set(frozen['products']) - set(v_prods))}")
-                    )
-                if "original_question" not in v or not isinstance(v["original_question"], str) or not v["original_question"].strip():
-                    errors.append(
-                        dict(code="missing_original_question", target=vid, message=f"裁决 {vid} 必须显式写出原命题 original_question 以防错配")
-                    )
-                elif _norm_text(v["original_question"]) != _norm_text(frozen["question"]):
-                    errors.append(
-                        dict(
-                            code="question_mismatch",
-                            target=vid,
-                            message=f"裁决 {vid} 绑定到 {qid}，但所答原题与冻结命题不一致（疑似答案错配或偷换弱命题）",
-                        )
-                    )
-                if frozen.get("direction") and v.get("direction") and v["direction"] != frozen["direction"]:
-                    errors.append(
-                        dict(
-                            code="direction_mismatch",
-                            target=vid,
-                            message=f"裁决 {vid} 比较方向 {v['direction']} 与冻结方向 {frozen['direction']} 相反",
-                        )
-                    )
+            a_status = "not_evaluated"
 
-        # Require meaningful summary (non-undelivered) & explicit conditions on L2
-        if level != "undelivered" and not (isinstance(v.get("summary"), str) and v["summary"].strip()):
-            errors.append(dict(code="missing_summary", target=vid, message=f"裁决 {vid} ({level}) 缺少核心结论 summary"))
-        if level == "L2" and not (isinstance(v.get("conditions"), str) and v["conditions"].strip()):
-            errors.append(dict(code="missing_conditions", target=vid, message=f"裁决 {vid} 判为 L2 有条件可用必须明确成立前提 conditions"))
+        profile = dict(
+            code=meta["code"],
+            id=aid,
+            title=meta["title"],
+            applicable_standards=[s for s in meta["standards"] if s not in excluded_stds],
+            summary_text=a_in["summary"] or (a_in["basis"] if a_status == "not_applicable" else ""),
+            basis=a_in["basis"],
+            standard_items=a_std_items,
+            premise_conflicts=a_pconf,
+            normative_conflicts=a_nconf,
+            calc_ids=a_calc_ids,
+            calc_conflicts=a_calc_conflicts,
+            findings_count=len(a_findings),
+            findings_by_status={
+                st: sum(1 for f in a_findings if f["status"] == st)
+                for st in sorted(FINDING_STATUSES)
+                if any(f["status"] == st for f in a_findings)
+            },
+            findings_by_severity={
+                sev: sum(1 for f in a_findings if f["severity"] == sev)
+                for sev in ("S3", "SU", "S2", "S1", "S0")
+                if any(f["severity"] == sev for f in a_findings)
+            },
+            open_gaps=open_gaps,
+            status=a_status,
+        )
+        aspect_profiles[aid] = profile
+        aspects_out[aid] = dict(profile, findings=a_findings)
 
-        # Validate evidence references on verdict
-        ev_refs = v.get("evidence_refs", [])
+    # 6. Hard Invariant 2: Production-declared claims verification (`declared_claims`)
+    valid_std_codes = set(standards_res["registry"].keys())
+    frozen_claims = {c["id"]: c for c in inv.get("declared_claims", [])}
+    raw_claims = ev.get("declared_claims") or []
+    require(isinstance(raw_claims, list), "evaluation.declared_claims must be a list")
+
+    answered_frozen = {}
+    enriched_claims = []
+    seen_claim_ids = set()
+
+    for raw_c in raw_claims:
+        require(isinstance(raw_c, dict), "each declared_claim must be an object")
+        cid = raw_c.get("id")
+        require(isinstance(cid, str) and cid.strip(), "each declared_claim requires a non-empty string id")
+        cid = cid.strip()
+        if cid in seen_claim_ids:
+            errors.append(dict(code="duplicate_claim", target=cid, message=f"重复的自声明主张编号 {cid}"))
+            continue
+        seen_claim_ids.add(cid)
+
+        frozen = frozen_claims.get(cid)
+        if frozen is not None:
+            answered_frozen[cid] = True
+
+        claim_text = _clean_str(raw_c.get("claim_text")).strip()
+        if not claim_text:
+            errors.append(dict(code="missing_claim_text", target=cid, message=f"自声明主张 {cid} 缺少原文 claim_text"))
+        elif frozen is not None and _norm_text(claim_text) != _norm_text(frozen["claim_text"]):
+            errors.append(
+                dict(
+                    code="claim_text_mismatch",
+                    target=cid,
+                    message=f"自声明主张 {cid} 的 claim_text 与冻结原文不一致（禁止偷换弱命题）",
+                )
+            )
+
+        # source_ref required unless matching a frozen intake claim without one
+        src_ref = raw_c.get("source_ref")
+        if src_ref is None and frozen is not None:
+            src_ref = frozen.get("source_ref")
+        if src_ref is None:
+            if frozen is None:
+                errors.append(
+                    dict(
+                        code="missing_source_ref",
+                        target=cid,
+                        message=f"自声明主张 {cid} 必须提供原件定位 source_ref",
+                    )
+                )
+        else:
+            try:
+                _validate_ref(src_ref, store, inv, base, scr, calc_results, cache)
+            except ValueError as exc:
+                errors.append(dict(code="bad_ref", target=f"claim:{cid}:source_ref", message=str(exc)))
+
+        c_prods = raw_c.get("products")
+        if c_prods is None and frozen is not None:
+            c_prods = list(frozen["products"])
+        if not (isinstance(c_prods, list) and c_prods and _all_str_subset(c_prods, valid_products)):
+            errors.append(dict(code="invalid_products", target=cid, message=f"自声明主张 {cid} 产品范围无效"))
+            c_prods = []
+        elif frozen is not None:
+            omitted_p = sorted(set(frozen["products"]) - set(c_prods))
+            if omitted_p:
+                errors.append(
+                    dict(
+                        code="claim_product_omitted",
+                        target=cid,
+                        message=f"自声明主张 {cid} 遗漏冻结产品范围 {omitted_p}",
+                    )
+                )
+
+        kind = _clean_str(raw_c.get("kind") or (frozen.get("kind") if frozen else "claim")).strip() or "claim"
+        direction = raw_c.get("direction") if raw_c.get("direction") is not None else (frozen.get("direction") if frozen else None)
+        if frozen is not None and frozen.get("direction") and raw_c.get("direction") and raw_c["direction"] != frozen["direction"]:
+            errors.append(
+                dict(
+                    code="direction_mismatch",
+                    target=cid,
+                    message=f"自声明主张 {cid} 比较方向 {raw_c['direction']} 与冻结方向 {frozen['direction']} 相反",
+                )
+            )
+        left = raw_c.get("left") if raw_c.get("left") is not None else (frozen.get("left") if frozen else None)
+        right = raw_c.get("right") if raw_c.get("right") is not None else (frozen.get("right") if frozen else None)
+
+        mapped_aspects = raw_c.get("mapped_aspects")
+        if mapped_aspects is None and frozen is not None and frozen.get("mapped_aspects"):
+            mapped_aspects = list(frozen["mapped_aspects"])
+        if not (isinstance(mapped_aspects, list) and mapped_aspects and all(a in ASPECTS_META for a in mapped_aspects)):
+            errors.append(
+                dict(
+                    code="invalid_mapped_aspects",
+                    target=cid,
+                    message=f"自声明主张 {cid} 必须声明非空有效 mapped_aspects（六方面编号）",
+                )
+            )
+            mapped_aspects = []
+        else:
+            mapped_aspects = list(dict.fromkeys(mapped_aspects))
+
+        mapped_standards = raw_c.get("mapped_standards")
+        if mapped_standards is None:
+            mapped_standards = list(frozen.get("mapped_standards", [])) if frozen is not None else []
+        if not (isinstance(mapped_standards, list) and all(isinstance(s, str) and s in valid_std_codes for s in mapped_standards)):
+            errors.append(
+                dict(
+                    code="invalid_mapped_standards",
+                    target=cid,
+                    message=f"自声明主张 {cid} mapped_standards 包含未注册标准代码",
+                )
+            )
+            mapped_standards = []
+        else:
+            mapped_standards = list(dict.fromkeys(mapped_standards))
+
+        c_status = raw_c.get("status")
+        if c_status not in CLAIM_STATUSES:
+            errors.append(dict(code="invalid_claim_status", target=cid, message=f"未知主张状态 {c_status!r}"))
+
+        c_summary = _clean_str(raw_c.get("summary"))
+        c_conditions = _clean_str(raw_c.get("conditions"))
+        c_counterexample = _clean_str(raw_c.get("counterexample"))
+        c_upgrade = _clean_str(raw_c.get("upgrade_condition"))
+
+        if c_status != "undelivered" and not c_summary.strip():
+            errors.append(dict(code="missing_summary", target=cid, message=f"自声明主张 {cid} ({c_status}) 缺少核验结论 summary"))
+        if c_status == "conditional" and not c_conditions.strip():
+            errors.append(dict(code="missing_conditions", target=cid, message=f"自声明主张 {cid} 判为 conditional 必须明确成立前提 conditions"))
+        if c_status == "refuted" and not c_counterexample.strip():
+            errors.append(dict(code="missing_counterexample", target=cid, message=f"自声明主张 {cid} 判为 refuted 必须写出直接反证 counterexample"))
+
+        ev_refs = raw_c.get("evidence_refs", [])
         if not isinstance(ev_refs, list):
-            errors.append(dict(code="invalid_refs", target=vid, message=f"裁决 {vid} evidence_refs 必须为数组"))
+            errors.append(dict(code="invalid_refs", target=f"claim:{cid}", message=f"自声明主张 {cid} evidence_refs 必须为数组"))
             ev_refs = []
-        if level != "undelivered" and not ev_refs:
-            errors.append(dict(code="missing_evidence", target=vid, message=f"裁决 {vid} ({level}) 缺少可追溯证据定位 evidence_refs"))
+        if c_status != "undelivered" and not ev_refs:
+            errors.append(dict(code="missing_evidence", target=cid, message=f"自声明主张 {cid} ({c_status}) 缺少证据定位 evidence_refs"))
         for ref in ev_refs:
             try:
                 _validate_ref(ref, store, inv, base, scr, calc_results, cache)
             except ValueError as exc:
-                errors.append(dict(code="bad_ref", target=f"verdict:{vid}", message=str(exc)))
+                errors.append(dict(code="bad_ref", target=f"claim:{cid}", message=str(exc)))
 
-        # Validate scoped_alternative (weaker scoped claim can NEVER be L1 and NEVER overwrites original level)
-        alt = v.get("scoped_alternative")
-        if alt is not None:
-            if (
-                not isinstance(alt, dict)
-                or not (isinstance(alt.get("scope"), str) and alt["scope"].strip())
-                or not (isinstance(alt.get("summary"), str) and alt["summary"].strip())
-                or alt.get("level") not in ALT_LEVELS
-            ):
-                errors.append(
-                    dict(
-                        code="invalid_scoped_alternative",
-                        target=vid,
-                        message=f"裁决 {vid} 的较弱限定结论 scoped_alternative 必须有非空 scope、summary 且 level 限于 L2/L3/L4/U",
-                    )
-                )
-            else:
-                alt_refs = alt.get("evidence_refs", [])
-                if not isinstance(alt_refs, list):
-                    errors.append(dict(code="invalid_refs", target=f"verdict:{vid}:alt", message="scoped_alternative.evidence_refs 必须为数组"))
-                else:
-                    for ref in alt_refs:
-                        try:
-                            _validate_ref(ref, store, inv, base, scr, calc_results, cache)
-                        except ValueError as exc:
-                            errors.append(dict(code="bad_ref", target=f"verdict:{vid}:alt", message=str(exc)))
-
-        # undelivered honesty: ONLY valid if ALL covered products are genuinely undelivered (NOT failed!)
-        if level == "undelivered":
+        if c_status == "undelivered":
             undeliv_set = set(base["products"].get("undelivered", []))
-            not_undeliv = sorted(set(v_prods) - undeliv_set)
+            not_undeliv = sorted(set(c_prods) - undeliv_set)
             if not_undeliv:
                 errors.append(
                     dict(
                         code="invalid_undelivered",
-                        target=vid,
-                        message=f"裁决 {vid} 标为 undelivered，但产品 {not_undeliv} 已有交付模型（含复算失败模型不可标为未交付）",
+                        target=cid,
+                        message=f"自声明主张 {cid} 标为 undelivered，但产品 {not_undeliv} 已有交付模型（含复算失败模型不可标为未交付）",
                     )
                 )
 
-        # Hard Invariant 2: Strict L1 blocker enforcement (including sufficiency & positive comparison evidence)
-        blockers = []
-        for p in v_prods:
-            blockers.extend(_product_blockers(p, base, findings, standards_res, calc_results, facts=facts))
-        is_comparison = bool(
-            (frozen and (frozen.get("kind") == "compare" or frozen.get("direction"))) or v.get("direction")
+        claim_obj = dict(
+            id=cid,
+            claim_text=frozen["claim_text"] if frozen is not None else claim_text,
+            submitted_claim_text=claim_text,
+            source_ref=src_ref,
+            products=list(c_prods),
+            kind=kind,
+            direction=direction,
+            left=left,
+            right=right,
+            mapped_aspects=mapped_aspects,
+            mapped_standards=mapped_standards,
+            status=c_status,
+            summary=c_summary,
+            conditions=c_conditions,
+            counterexample=c_counterexample,
+            upgrade_condition=c_upgrade,
+            evidence_refs=list(ev_refs),
         )
-        if is_comparison:
-            blockers.extend(_comparison_reversible(v, calc_results))
-            if not _has_valid_comparison_calc(set(v_prods), calc_results):
-                blockers.append("比较型命题缺少覆盖全部待比产品的定量稳健性/可行域复算（bounds/scenarios/flip/simulate/monte-carlo），禁止直接判 L1")
-        blockers = list(dict.fromkeys(blockers))
+        blockers = _claim_blockers(claim_obj, base, all_findings, standards_res, calc_results, norm_facts)
+        claim_obj["blockers"] = blockers
 
-        if level == "L1":
+        if c_status == "met":
             if blockers:
                 errors.append(
                     dict(
-                        code="illegal_L1",
-                        target=vid,
-                        message=f"裁决 {vid} 存在未消除阻断项，禁止判为 L1 无条件可用: {'; '.join(blockers)}",
+                        code="illegal_claim_met",
+                        target=cid,
+                        message=f"自声明主张 {cid} 存在未消除阻断项，禁止判为 met: {'; '.join(blockers)}",
                     )
                 )
-            if v.get("counterexample_unresolved") or (isinstance(v.get("counterexample"), str) and v["counterexample"].strip()):
-                errors.append(dict(code="illegal_L1", target=vid, message=f"裁决 {vid} 存在有效反例，禁止判为 L1"))
-        if level == "L4" and not (isinstance(v.get("counterexample"), str) and v["counterexample"].strip()):
-            errors.append(dict(code="missing_counterexample", target=vid, message=f"裁决 {vid} 判为 L4 必须写出直接反证/反例"))
+            if raw_c.get("counterexample_unresolved") or c_counterexample.strip():
+                errors.append(dict(code="illegal_claim_met", target=cid, message=f"自声明主张 {cid} 存在有效反例，禁止判为 met"))
 
-        clean_alt = (
+        enriched_claims.append(claim_obj)
+
+    unanswered_claims = [c for cid, c in frozen_claims.items() if cid not in answered_frozen]
+    if unanswered_claims:
+        warnings.append(
             dict(
-                level=alt["level"],
-                scope=_clean_str(alt.get("scope")),
-                summary=_clean_str(alt.get("summary")),
-                evidence_refs=alt.get("evidence_refs") or [],
-            )
-            if isinstance(alt, dict) and alt.get("level") in ALT_LEVELS and isinstance(alt.get("scope"), str) and isinstance(alt.get("summary"), str)
-            else alt
-        )
-        enriched_verdicts.append(
-            dict(
-                id=str(vid).strip(),
-                question_id=qid,
-                use=_clean_str(v_use or (frozen["use"] if frozen else "")),
-                products=v_prods,
-                direction=v.get("direction") or (frozen.get("direction") if frozen else None),
-                original_question=_clean_str(frozen["question"] if frozen else v.get("original_question")),
-                submitted_question=_clean_str(v.get("original_question")),
-                level=level,
-                summary=_clean_str(v.get("summary")),
-                conditions=_clean_str(v.get("conditions")),
-                limitations=_clean_str(v.get("limitations")),
-                counterexample=_clean_str(v.get("counterexample")),
-                upgrade_condition=_clean_str(v.get("upgrade_condition")),
-                evidence_refs=ev_refs,
-                scoped_alternative=clean_alt,
-                blockers=blockers,
+                code="unanswered_declared_claims",
+                message=f"以下冻结自声明主张尚未在 evaluation.declared_claims 中作答: {', '.join(c['id'] for c in unanswered_claims)}",
             )
         )
 
-    unanswered = [q for qid, q in frozen_qs.items() if qid not in answered_qs]
+    # 7. Deterministic priority-sorted remediation backlog
+    remediation_backlog = _build_remediation_backlog(all_findings, standards_res, base, enriched_claims)
+
     missing_families = standards_res["summary"]["missing_families"]
-    status = "blocked" if errors else ("draft" if (unanswered or missing_families) else "ready")
+    all_unevaluated = all(p["status"] in ("not_evaluated", "not_applicable") for p in aspect_profiles.values())
+    if all_unevaluated:
+        warnings.append(
+            dict(
+                code="no_evaluated_aspects",
+                message="六大评价方面均无实质审计发现、标准评价或复算记录，报告将保持 draft 状态",
+            )
+        )
+
+    status = "blocked" if errors else ("draft" if (unanswered_claims or missing_families or all_unevaluated) else "ready")
 
     return dict(
-        schema="lca-check/6",
+        schema="lca-check/7",
+        evaluator_version=EVALUATOR_VERSION,
         study_id=inv["id"],
         status=status,
         errors=errors,
         warnings=warnings,
-        denominator=dict(
-            expected=len(frozen_qs),
-            answered=len(answered_qs),
-            unanswered=[q["id"] for q in unanswered],
-            unanswered_details=unanswered,
+        production_meta=dict(
+            company=inv.get("company", ""),
+            version=inv.get("version", ""),
+            source_mode=inv.get("source_mode", ""),
+            branch=inv.get("branch", ""),
+            boundary=inv.get("boundary", ""),
+            indicators=list(inv.get("indicators", [])),
+            background_db=dict(inv.get("background_db", {})),
+            release_sha256=inv.get("release_sha256"),
         ),
-        facts=facts,
-        lifecycle_audit=findings,
+        facts=norm_facts,
+        fact_provenance_conflicts=standards_res.get("fact_provenance_conflicts", []),
+        aspects=aspects_out,
+        aspect_profiles=aspect_profiles,
+        findings=all_findings,
         calculations=calc_results,
         standards=standards_res,
-        verdicts=enriched_verdicts,
+        declared_claims=enriched_claims,
+        claims_denominator=dict(
+            expected=len(frozen_claims),
+            answered=len(answered_frozen),
+            unanswered=[c["id"] for c in unanswered_claims],
+            unanswered_details=unanswered_claims,
+            total_claims=len(enriched_claims),
+        ),
+        remediation_backlog=remediation_backlog,
         summary=dict(
             status=status,
+            evaluator_version=EVALUATOR_VERSION,
             errors=len(errors),
             warnings=len(warnings),
-            questions_expected=len(frozen_qs),
-            questions_answered=len(answered_qs),
-            facts=len(facts),
-            lifecycle_findings=len(findings),
+            facts=len(norm_facts),
+            findings=len(all_findings),
+            aspects_by_status={
+                st: sum(1 for p in aspect_profiles.values() if p["status"] == st)
+                for st in ("not_applicable", "conflict", "gaps_found", "conditional", "clear", "not_evaluated")
+                if any(p["status"] == st for p in aspect_profiles.values())
+            },
             premise_conflicts=standards_res["summary"]["total_premise_conflicts"],
             normative_conflicts=standards_res["summary"]["total_normative_conflicts"],
-            verdict_levels={
-                lvl: sum(1 for x in enriched_verdicts if x["level"] == lvl)
-                for lvl in ("L1", "L2", "L3", "L4", "U", "undelivered")
-                if any(x["level"] == lvl for x in enriched_verdicts)
+            fact_provenance_conflicts=len(standards_res.get("fact_provenance_conflicts", [])),
+            claims_expected=len(frozen_claims),
+            claims_answered=len(answered_frozen),
+            claims_total=len(enriched_claims),
+            claim_statuses={
+                st: sum(1 for x in enriched_claims if x["status"] == st)
+                for st in ("met", "conditional", "not_met", "refuted", "unknown", "scope_only", "undelivered")
+                if any(x["status"] == st for x in enriched_claims)
+            },
+            remediation_backlog=len(remediation_backlog),
+            remediation_by_severity={
+                sev: sum(1 for x in remediation_backlog if x["severity"] == sev)
+                for sev in ("S3", "SU", "S2", "S1", "S0")
+                if any(x["severity"] == sev for x in remediation_backlog)
+            },
+            remediation_by_root_cause={
+                rc: sum(1 for x in remediation_backlog if x["root_cause"] == rc)
+                for rc in ("foreground_evidence_gap", "foreground_modeling_error", "background_db_gap", "unspecified")
+                if any(x["root_cause"] == rc for x in remediation_backlog)
             },
         ),
     )

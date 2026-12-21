@@ -68,9 +68,10 @@ def write_immutable_bytes(src_bytes, dest_dir, filename):
 
 
 class StudyStore:
-    """Clean, versioned local workspace for a single v6 LCA evaluation study."""
+    """Clean, versioned local workspace for a single v7 LCA evaluation study."""
 
-    SCHEMA = "lca-eval-study/6"
+    SCHEMA = "lca-eval-study/7"
+    LEGACY_SCHEMAS = frozenset({"lca-eval-study/6"})
 
     def __init__(self, study_id, *, base=None):
         self.id = ident(study_id)
@@ -123,15 +124,29 @@ class StudyStore:
             sub.mkdir(mode=0o700, parents=True, exist_ok=True)
 
     def save_intake(self, intake):
-        require(intake.get("schema") == self.SCHEMA and intake.get("id") == self.id, "invalid v6 intake")
+        require(intake.get("schema") == self.SCHEMA and intake.get("id") == self.id, "invalid v7 intake")
         self.init_dirs()
         return write_json(self.path / "intake.json", intake)
 
     def load_intake(self):
         p = self.path / "intake.json"
+        if not p.is_file() and (self.path / "lock.json").is_file():
+            require(
+                False,
+                f"study {self.id} is a legacy v5 archive (lock.json); use archive for read-only inspection or run a fresh v7 intake",
+            )
         require(p.is_file() and not p.is_symlink(), f"study {self.id} not initialized (missing intake.json)")
         data = read_json(p)
-        require(data.get("schema") == self.SCHEMA, f"study {self.id} is not a v6 study; use archive for legacy")
+        schema = data.get("schema")
+        if schema in self.LEGACY_SCHEMAS:
+            require(
+                False,
+                f"study {self.id} is a legacy {schema} archive; use archive for read-only inspection or run a fresh v7 intake",
+            )
+        require(
+            schema == self.SCHEMA,
+            f"study {self.id} has schema {schema!r} (expected {self.SCHEMA}); use archive for legacy inspection or run a fresh v7 intake",
+        )
         return data
 
     def save_baseline(self, baseline):
@@ -278,20 +293,27 @@ def _safe_list_names(directory, *, dirs_only=False):
 
 
 def archive_view(study_id, *, base=None):
-    """Read-only inspection of either a v6 study or a historical v5 study without mutating files."""
+    """Read-only inspection of a v7 study or historical v6/v5 study without mutating files."""
     path = _safe_study_dir(study_id, base)
     require(path.is_dir(), f"study directory not found: {study_id}")
     intake_p = path / "intake.json"
     if intake_p.exists():
         require(intake_p.is_file() and not intake_p.is_symlink(), "symlinked intake.json")
         intake = read_json(intake_p)
-        return dict(
-            schema=intake.get("schema", "lca-eval-study/6"),
+        schema = intake.get("schema", "lca-eval-study/6")
+        is_legacy_v6 = schema == "lca-eval-study/6"
+        view = dict(
+            schema=schema,
             id=study_id,
             title=intake.get("title", ""),
             company=intake.get("company", ""),
             version=intake.get("version", ""),
+            evaluator_version=intake.get("evaluator_version"),
             source_mode=intake.get("source_mode", ""),
+            branch=intake.get("branch"),
+            boundary=intake.get("boundary"),
+            indicators=intake.get("indicators", []),
+            declared_claims=len(intake.get("declared_claims", [])),
             products=[p["id"] for p in intake.get("products", [])],
             documents=len(intake.get("documents", {})),
             models=len(intake.get("models", [])),
@@ -300,7 +322,13 @@ def archive_view(study_id, *, base=None):
             has_decisions=(path / "decisions.json").is_file() and not (path / "decisions.json").is_symlink(),
             versions=_safe_list_names(path / "versions", dirs_only=False),
             reports=_safe_list_names(path / "report", dirs_only=True),
+            readonly_legacy=schema != StudyStore.SCHEMA,
         )
+        if is_legacy_v6:
+            view["note"] = "只读历史归档（v6，旧 L1–L4 体系）。本工作台不改写旧研究，新评请另立研究代号执行 v7 接收。"
+        elif schema != StudyStore.SCHEMA:
+            view["note"] = f"只读历史归档（{schema}）。本工作台不改写旧研究，新评请另立研究代号执行 v7 接收。"
+        return view
     # Read-only legacy v5 archive view
     lock_p = path / "lock.json"
     require(lock_p.is_file() and not lock_p.is_symlink(), f"unrecognized study format in {study_id}")
@@ -321,5 +349,6 @@ def archive_view(study_id, *, base=None):
         products=[p["id"] for p in inv.get("products", [])] if isinstance(inv.get("products"), list) else [],
         documents=len(inv.get("documents", {})) if isinstance(inv.get("documents"), dict) else 0,
         reports=_safe_list_names(path / "report", dirs_only=True),
+        readonly_legacy=True,
         note="只读历史归档（v5）。本工作台不改写旧研究，新评请另立研究代号。",
     )

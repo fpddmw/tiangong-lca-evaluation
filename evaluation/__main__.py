@@ -1,16 +1,16 @@
-"""Clean 10-command CLI for the v6 LCA Data Quality Evaluation & Decision-Chain Workbench.
+"""Clean 10-command CLI for the v7 LCA Data Quality Evaluation & Decision-Chain Workbench.
 
 Commands:
   intake    - Receive a frozen production release (--company) or local dataset folder (--dir)
   baseline  - Run deterministic matrix re-solve, TIDAS check, and delivery denominator audit
   calc      - Run any pure LCA mathematical or international/national standard calculator
   read      - Read authorized evidence locators or search/expand/diff isolated history
-  check     - Validate evaluation.json and/or decisions.json against scientific invariants
-  report    - Render the 4-part publication-grade HTML/Markdown/CSV/SVG report suite
+  check     - Validate evaluation.json (v7 6-aspect × standards + declared_claims) and/or decisions.json
+  report    - Render the 3-book publication-grade HTML/Markdown/CSV/SVG report suite
   verify    - Independently parse and verify a sealed report directory against raw records
-  diff      - Compare two frozen study versions (evidence, model deltas, standards, verdicts)
-  archive   - Read-only inspection of any v6 study or legacy v5 archive
-  standards - List authoritative international/national standard editions and pure calculators
+  diff      - Compare two frozen study versions (versions, evidence, model deltas, 6 aspects, standards, backlog, claims)
+  archive   - Read-only inspection of any v7 study or legacy v6/v5 archive
+  standards - List authoritative international/national standard editions, 6 aspects, and pure calculators
 """
 
 import argparse
@@ -20,6 +20,7 @@ import os
 from pathlib import Path
 import sys
 
+from . import EVALUATOR_VERSION
 from .analysis import CALCULATORS, calculator
 from .audit_check import check_evaluation
 from .baseline import run_baseline
@@ -28,7 +29,7 @@ from .diff import compare_studies
 from .intake import intake_directory, intake_release
 from .locators import encode, read_json
 from .sdk import open_study
-from .standards_eval import load_standards_registry
+from .standards_eval import ASPECTS_META, ROOT_CAUSES, load_standards_registry
 from .store import StudyStore, archive_view
 
 
@@ -38,7 +39,7 @@ def _emit(obj):
 
 def main(argv=None):
     os.umask(0o077)
-    parser = argparse.ArgumentParser(prog="lca-eval", description="从摇篮到坟墓 LCA 数据质量评测与决策链工作台 (v6)")
+    parser = argparse.ArgumentParser(prog="lca-eval", description=f"LCA 数据质量评测与决策链工作台 (v{EVALUATOR_VERSION})")
     parser.add_argument(
         "--base",
         type=Path,
@@ -99,27 +100,27 @@ def main(argv=None):
     p_chk.add_argument("--save", action="store_true", help="校验无硬错误时保存版本快照")
 
     # 6. report
-    p_rep = sub.add_parser("report", help="生成行业级 4 册离线评测报告（HTML + Markdown + CSV + SVG）")
+    p_rep = sub.add_parser("report", help="生成行业级 3 册离线评测报告（HTML + Markdown + CSV + SVG）")
     p_rep.add_argument("study")
     p_rep.add_argument("--eval", dest="eval_file", type=Path, help="可选：使用指定 evaluation.json")
     p_rep.add_argument("--decisions", dest="dec_file", type=Path, help="可选：使用指定 decisions.json")
     p_rep.add_argument("--out", dest="out_dir", type=Path, help="可选：自定义输出目录")
 
     # 7. verify
-    p_ver = sub.add_parser("verify", help="独立反向回读核验离线报告的一致性、分档与完整性")
+    p_ver = sub.add_parser("verify", help="独立反向回读核验离线报告的一致性、硬不变量与完整性")
     p_ver.add_argument("report_dir", type=Path)
 
     # 8. diff
-    p_diff = sub.add_parser("diff", help="对照两个冻结版本的研究数据、标准分与结论变化")
+    p_diff = sub.add_parser("diff", help="对照两个冻结版本的研究数据、六方面画像、标准分、整改清单与主张变化")
     p_diff.add_argument("before")
     p_diff.add_argument("after")
 
     # 9. archive
-    p_arc = sub.add_parser("archive", help="只读查看任意 v6 研究或旧版 v5 历史归档")
+    p_arc = sub.add_parser("archive", help="只读查看任意 v7 研究或旧版 v6/v5 历史归档")
     p_arc.add_argument("study")
 
     # 10. standards
-    sub.add_parser("standards", help="列出内置国际/国家标准注册表与全部纯计算算子")
+    sub.add_parser("standards", help="列出内置国际/国家标准注册表、六方面框架与全部纯计算算子")
 
     args = parser.parse_args(argv)
     cmd = args.cmd
@@ -128,6 +129,9 @@ def main(argv=None):
     if cmd == "standards":
         _emit(
             dict(
+                evaluator_version=EVALUATOR_VERSION,
+                aspects=ASPECTS_META,
+                root_causes=sorted(ROOT_CAUSES),
                 standards=load_standards_registry(),
                 calculators={k: dict(title=t, group=g) for k, (_, t, g) in sorted(CALCULATORS.items())},
             )
@@ -154,11 +158,17 @@ def main(argv=None):
             )
         _emit(
             dict(
+                schema=out["schema"],
+                evaluator_version=out["evaluator_version"],
                 id=out["id"],
                 source_mode=out["source_mode"],
+                branch=out["branch"],
+                boundary=out["boundary"],
+                indicators=out["indicators"],
                 company=out["company"],
                 version=out["version"],
                 products=[p["id"] for p in out["products"]],
+                declared_claims=out["declared_claims"],
                 models=len(out["models"]),
                 documents=len(out["documents"]),
                 deferred=len(out["deferred"]),

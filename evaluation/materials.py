@@ -9,7 +9,7 @@ from pathlib import Path, PurePosixPath
 from .frozen import require
 
 HISTORY = re.compile(
-    r"(?i)root[-_ ]?cause|(^|[/_.-])(audit|review|critique|judge|evaluation|verdict|distillation|handoff|gate|retrospective|self[-_]?check)([/_.-]|$)|根因|复盘|评审|自评|裁决|旧评|整改"
+    r"(?i)root[-_ ]?cause|(^|[/_.-])(audit|review|critique|judge|evaluation|verdict|distillation|handoff|gate|retrospective|self[-_]?check|self[-_]?eval)([/_.-]|$)|根因|复盘|评审|自评|裁决|旧评|整改"
 )
 # Objective process-review metadata records (e.g. EPA Table 10 / ISO 14071 critical/internal review logs)
 # matched strictly on filename (never parent directories), excluding opinion/report/self-review filenames.
@@ -17,7 +17,7 @@ PROCESS_REVIEW_RECORD = re.compile(
     r"(?i)(^|[_.-])(?:(?:critical|peer|internal|external|third[-_ ]?party|iso[-_ ]?14071|process)[-_ ]?)?review[-_ ]?(?:record|log|cert(?:ificate)?|attestation)([_.-]|$)|(?:内部|外部|第三方|临界|同行)?评审(?:记录|台账|证明|回执)"
 )
 HARD_HISTORY = re.compile(
-    r"(?i)root[-_ ]?cause|(^|[/_.-])(audit|critique|judge|evaluation|verdict|distillation|handoff|gate|retrospective|self[-_]?check|self[-_]?review|opinion|findings|conclusion)([/_.-]|$)|根因|复盘|自评|裁决|旧评|整改|评议|意见|结论"
+    r"(?i)root[-_ ]?cause|(^|[/_.-])(audit|critique|judge|evaluation|verdict|distillation|handoff|gate|retrospective|self[-_]?check|self[-_]?review|self[-_]?eval|opinion|findings|conclusion)([/_.-]|$)|根因|复盘|自评|裁决|旧评|整改|评议|意见|结论"
 )
 REVIEW_REPORT_NAME = re.compile(r"(?i)(^|[_.-])report([_.-]|$)|报告")
 DECLARATION = re.compile(
@@ -29,6 +29,8 @@ OPINION_KEYS = {
     "judge",
     "review_findings",
     "self_assessment",
+    "self_eval",
+    "self_evaluation",
     "adjudication",
     "prior_findings",
     "corrected_answer",
@@ -39,12 +41,18 @@ OPINION_KEYS = {
     "evaluation_results",
 }
 OPINION = re.compile(
-    r"(?i)root[._ -]cause[._ -]analysis|prior[._ -]verdict|final[._ -]verdict|self[._ -]assessment|self[._ -]review|judge[._ -]score|audit[._ -]conclusion|"
-    r"\b(?:verdict|rating|recommended[._ -]level)\s*[:=]\s*L[1-4]\b|\bL[1-4][._ -]compliant\b|\bISO\s*1404[04]\s*compliant\b|\bPEF\s*compliant\b|"
+    r"(?i)root[._ -]cause[._ -]analysis|prior[._ -]verdict|final[._ -]verdict|self[._ -]assessment|self[._ -]review|self[._ -]eval(?:uation)?|judge[._ -]score|audit[._ -]conclusion|"
+    r"\b(?:verdict|rating|recommended[._ -]level)\s*[:=]\s*[LV][1-4]\b|\b[LV][1-4][._ -]compliant\b|\bISO\s*1404[04]\s*compliant\b|\bPEF\s*compliant\b|"
     r"生产自评|自评(?:草稿|结论|报告|意见|结果|声明)|内部[^\n]{0,12}自评|历史评语|根因分析|旧评语|评议结论|"
-    r"(?:已)?(?:通过|满足|达到)\s*L[1-4]\s*(?:级别|级)?(?:核验|评审|认证|要求|结论|标准)|"
-    r"评审结论[*_`\"'】\s]{0,6}[：:]\s*(?:已)?(?:通过[^\n]{0,16}(?:核验|合规|L[1-4]|要求)|不通过|合规|完全满足|建议评定|L[1-4])"
+    r"(?:已)?(?:通过|满足|达到)\s*[LV][1-4]\s*(?:级别|级)?(?:核验|评审|认证|要求|结论|标准)|"
+    r"评审结论[*_`\"'】\s]{0,6}[：:]\s*(?:已)?(?:通过[^\n]{0,16}(?:核验|合规|[LV][1-4]|要求)|不通过|合规|完全满足|建议评定|[LV][1-4])"
 )
+
+
+def is_self_eval_path(path):
+    """Return True if ANY path segment is literally self_eval or self-eval (case-insensitive)."""
+    parts = PurePosixPath(str(path).replace("\\", "/")).parts
+    return any(p.casefold() in ("self_eval", "self-eval") for p in parts)
 
 
 def _decode_text_for_scan(raw):
@@ -76,6 +84,8 @@ def structured(obj):
 
 
 def role(path):
+    if is_self_eval_path(path):
+        return "deferred"
     if HISTORY.search(path):
         p = PurePosixPath(path)
         parent = p.parent.as_posix()
@@ -92,10 +102,16 @@ def role(path):
 
 
 def _numeric_values_ledger(path, raw):
-    """Allow strict pure-numeric values JSONs even if the parent run folder name matches HISTORY."""
-    if not (path.startswith("runs/") and "/work/" in path and path.endswith(".json")):
+    """Allow strict pure-numeric values JSONs even if a parent folder name matches HISTORY."""
+    if not path.endswith(".json"):
         return False
-    if HISTORY.search(path.split("/work/", 1)[1]):
+    if path.startswith("runs/") and "/work/" in path:
+        if HISTORY.search(path.split("/work/", 1)[1]):
+            return False
+    elif path.startswith("models/"):
+        if HISTORY.search(PurePosixPath(path).name):
+            return False
+    else:
         return False
     try:
         data = json.loads(raw)
@@ -128,15 +144,17 @@ def _numeric_values_ledger(path, raw):
 
 
 def classify(doc, raw):
-    kind = doc.get("role", role(doc["path"]))
+    path = doc["path"]
+    if is_self_eval_path(path):
+        return "deferred"
+    kind = doc.get("role", role(path))
     require(kind in ("deferred", "evidence", "declaration"), "invalid document role")
     if kind == "deferred":
         return "deferred"
-    if role(doc["path"]) == "deferred":
-        if kind == "declaration" and _numeric_values_ledger(doc["path"], raw):
+    if role(path) == "deferred":
+        if kind == "declaration" and _numeric_values_ledger(path, raw):
             return "declaration"
         return "deferred"
-    path = doc["path"]
     suffix = Path(path).suffix.lower()
     if suffix == ".json":
 

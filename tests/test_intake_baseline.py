@@ -6,11 +6,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from evaluation import EVALUATOR_VERSION
 from evaluation.baseline import run_baseline
 from evaluation.frozen import sha
 from evaluation.config import resolve_studies_base
 from evaluation.intake import intake_directory, intake_release, resolve_projects_root
 from evaluation.locators import write_json
+from evaluation.materials import classify, is_self_eval_path, role
 from evaluation.store import StudyStore, archive_view
 
 
@@ -324,6 +326,13 @@ class Stage2DualIntakeTest(unittest.TestCase):
             self.assertEqual(intake["documents"]["values-mA"]["role"], "declaration")
             self.assertEqual(intake["warnings"], ["demo-warning"])
             self.assertEqual(intake["timeline_limitation"], "仅保留主会话摘要")
+            self.assertEqual(intake["schema"], "lca-eval-study/7")
+            self.assertEqual(intake["evaluator_version"], EVALUATOR_VERSION)
+            self.assertEqual(intake["branch"], "workbench-icml")
+            self.assertEqual(intake["boundary"], "cradle-to-grave")
+            self.assertEqual(intake["indicators"], ["GWP100"])
+            self.assertEqual(intake["declared_claims"], [])
+            self.assertNotIn("uses", intake)
 
             store = StudyStore("acme-v1", base=base)
             baseline = run_baseline(store)
@@ -422,12 +431,45 @@ class Stage2DualIntakeTest(unittest.TestCase):
                 )
             )
             self.assertEqual(entry["outputs"]["x"], 10)
-            self.assertEqual(archive_view("ok-study", base=base)["schema"], "lca-eval-study/6")
+            v7_view = archive_view("ok-study", base=base)
+            self.assertEqual(v7_view["schema"], "lca-eval-study/7")
+            self.assertEqual(v7_view["evaluator_version"], EVALUATOR_VERSION)
+            self.assertFalse(v7_view["readonly_legacy"])
+
+            # Legacy v6 study is read-only viewable via archive_view, and load_intake rejects with clear guidance
+            legacy_v6 = base / "old-v6"
+            legacy_v6.mkdir(parents=True)
+            write_json(
+                legacy_v6 / "intake.json",
+                dict(
+                    schema="lca-eval-study/6",
+                    id="old-v6",
+                    title="旧版 v6 研究",
+                    company="旧企业",
+                    version="v1",
+                    source_mode="directory",
+                    products=[dict(id="A", name="产品A")],
+                    documents={},
+                    models=[],
+                ),
+            )
+            v6_view = archive_view("old-v6", base=base)
+            self.assertEqual(v6_view["schema"], "lca-eval-study/6")
+            self.assertTrue(v6_view["readonly_legacy"])
+            self.assertIn("v6", v6_view["note"])
+            with self.assertRaises(ValueError) as ctx_v6:
+                StudyStore("old-v6", base=base).load_intake()
+            self.assertIn("archive", str(ctx_v6.exception))
 
             legacy = base / "old-v5"
             legacy.mkdir(parents=True)
             write_json(legacy / "lock.json", {"title": "旧研究", "release_sha256": "a" * 64})
-            self.assertEqual(archive_view("old-v5", base=base)["schema"], "legacy-v5-readonly")
+            v5_view = archive_view("old-v5", base=base)
+            self.assertEqual(v5_view["schema"], "legacy-v5-readonly")
+            self.assertTrue(v5_view["readonly_legacy"])
+            with self.assertRaises(ValueError) as ctx_v5:
+                StudyStore("old-v5", base=base).load_intake()
+            self.assertIn("archive", str(ctx_v5.exception))
 
     def test_tidas_formatting_vs_semantic_conflicts_and_ef31_names(self):
         """Blind-eval fixes: 1-byte newline duplicate -> formatting_duplicates (not reference_conflicts);
@@ -679,6 +721,283 @@ class Stage2DualIntakeTest(unittest.TestCase):
             )
             (eval_root / ".env").unlink()
             self.assertEqual(resolve_studies_base(None, root=eval_root, env={}), eval_root / ".local" / "studies")
+
+    def test_v7_self_eval_isolation_gwp100_metadata_and_raw_session_sha(self):
+        """v7 core: self_eval/ isolation (auto + explicit manifest rejection), V1-V4 opinion scan,
+        no fabricated DEFAULT_USES, GWP100 1-axis intake/baseline, and raw_session_sha256 preservation."""
+        # 1. materials.py role & classify hard isolation on self_eval / self-eval & V1-V4 / L1-L4 regex
+        for p in ("self_eval/note.md", "runs/t1/self_eval/meter.csv", "a/self-eval/values.json"):
+            self.assertTrue(is_self_eval_path(p))
+            self.assertEqual(role(p), "deferred")
+            self.assertEqual(classify(dict(path=p, role="evidence"), b"item,val\na,1\n"), "deferred")
+            self.assertEqual(classify(dict(path=p, role="declaration"), b'{"a":{"amount":1,"unit":"kg","version":"1"}}'), "deferred")
+        self.assertEqual(classify(dict(path="docs/note.md"), b"recommended_level: V1\n"), "deferred")
+        self.assertEqual(classify(dict(path="docs/note.md"), "已通过 V2 级别核验\n".encode("utf-8")), "deferred")
+        self.assertEqual(classify(dict(path="docs/note.md"), b"rating: L1\n"), "deferred")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pkg = root / "gwp-pkg"
+            (pkg / "models" / "P1" / "output").mkdir(parents=True)
+            (pkg / "docs").mkdir(parents=True)
+            (pkg / "self_eval").mkdir(parents=True)
+            (pkg / "runs" / "t1" / "self-eval").mkdir(parents=True)
+            (pkg / "history").mkdir(parents=True)
+
+            # Single-axis GWP100 model (cradle-to-gate)
+            prep_b, res_obj, lcia_obj = _minimal_matrix_triplet(8.25, model_hash="mh-gwp")
+            p_obj = json.loads(prep_b)
+            p_obj["numeric"]["methodAxes"] = [dict(id="GWP100", name="IPCC AR6 GWP100", version="AR6", unit="kg CO2e")]
+            prep_b = (json.dumps(p_obj, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+            res_obj["preparedArtifactSha256"] = sha(prep_b)
+            lcia_obj = [dict(id="GWP100", name="IPCC AR6 GWP100", version="AR6", unit="kg CO2e", amount=8.25)]
+            (pkg / "models" / "P1" / "output" / "prepared.json").write_bytes(prep_b)
+            write_json(pkg / "models" / "P1" / "output" / "result.json", res_obj)
+            write_json(pkg / "models" / "P1" / "calc_lcia.json", lcia_obj)
+
+            (pkg / "docs" / "bom.csv").write_text("item,kg\nsteel,10\n", encoding="utf-8")
+            (pkg / "docs" / "readme.md").write_text("产品 P1 碳足迹满足 GB/T 24067 要求。\n", encoding="utf-8")
+            (pkg / "self_eval" / "draft.md").write_text("完全正常无敏感词但位于 self_eval 目录\n", encoding="utf-8")
+            (pkg / "runs" / "t1" / "self-eval" / "leak.csv").write_text("a,b\n1,2\n", encoding="utf-8")
+            (pkg / "history" / "events.jsonl").write_text(
+                json.dumps({"at": "2026-02-01T09:00:00Z", "kind": "note", "text": "冻结 GWP100 模型"}, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+            raw_sha = "b" * 64
+            write_json(
+                pkg / "manifest.json",
+                dict(
+                    company="碳核科技",
+                    version="v1",
+                    branch="external-gwp",
+                    boundary="cradle-to-gate",
+                    background_db=dict(name="CLCD-China", version="2024"),
+                    products=[dict(id="P1", name="单碳产品 P1", boundary="cradle-to-gate")],
+                    models=[dict(case="m1", product="P1", directory="models/P1", stage="cradle-to-gate")],
+                    declared_claims=[
+                        dict(
+                            id="cl-gbcfp",
+                            claim_text="产品 P1 碳足迹满足 GB/T 24067 要求",
+                            source_ref="readme#L1",
+                            products=["P1"],
+                            mapped_aspects=["II_completeness"],
+                            mapped_standards=["GBCFP"],
+                        )
+                    ],
+                    history=dict(raw_session_sha256=raw_sha),
+                ),
+            )
+            base = root / "studies"
+            intake = intake_directory(pkg, study="gwp-v1", base=base)
+            self.assertEqual(intake["schema"], "lca-eval-study/7")
+            self.assertEqual(intake["evaluator_version"], EVALUATOR_VERSION)
+            self.assertNotIn("uses", intake)
+            self.assertEqual(intake["branch"], "external-gwp")
+            self.assertEqual(intake["boundary"], "cradle-to-gate")
+            # Auto-inferred single-carbon indicator from 1-axis GWP100 model!
+            self.assertEqual(intake["indicators"], ["GWP100"])
+            self.assertEqual(intake["background_db"], dict(name="CLCD-China", version="2024"))
+            self.assertEqual(len(intake["declared_claims"]), 1)
+            self.assertEqual(intake["declared_claims"][0]["id"], "cl-gbcfp")
+
+            # self_eval/ files MUST be skipped before admission with exact reason
+            self.assertNotIn("draft", intake["documents"])
+            self.assertNotIn("leak", intake["documents"])
+            self_eval_def = {d["path"]: d["reason"] for d in intake["deferred"] if "self" in d["path"]}
+            self.assertEqual(self_eval_def.get("self_eval/draft.md"), "self_eval_directory_isolated")
+            self.assertEqual(self_eval_def.get("runs/t1/self-eval/leak.csv"), "self_eval_directory_isolated")
+
+            # raw_session_sha256 preserved inside history/packet.json
+            store = StudyStore("gwp-v1", base=base)
+            pkt = store.load_history_packet()
+            self.assertEqual(pkt["raw_session_sha256"], raw_sha)
+
+            # 1-axis GWP100 baseline solves cleanly
+            b = run_baseline(store)
+            self.assertEqual(b["schema"], "lca-baseline/7")
+            self.assertEqual(b["evaluator_version"], EVALUATOR_VERSION)
+            self.assertEqual(b["indicators"], ["GWP100"])
+            self.assertEqual(b["models"]["m1"]["axis_count"], 1)
+            self.assertEqual(b["models"]["m1"]["axes"], ["GWP100"])
+            self.assertEqual(b["models"]["m1"]["panels"]["GWP100"]["name"], "IPCC AR6 GWP100")
+            self.assertAlmostEqual(b["models"]["m1"]["panels"]["GWP100"]["net"], 8.25)
+
+            # Explicit manifest.documents pointing into self_eval/ MUST be rejected!
+            pkg_bad_se = root / "pkg-bad-se"
+            (pkg_bad_se / "self_eval").mkdir(parents=True)
+            (pkg_bad_se / "self_eval" / "smuggle.csv").write_text("k,v\na,1\n", encoding="utf-8")
+            write_json(pkg_bad_se / "manifest.json", dict(documents=dict(smuggle="self_eval/smuggle.csv")))
+            with self.assertRaises(ValueError) as ctx_se:
+                intake_directory(pkg_bad_se, study="bad-se", base=base)
+            self.assertIn("self_eval", str(ctx_se.exception))
+
+    def test_c1_delivery_pkg_dict_raw_session_sha256_with_and_without_history(self):
+        """C1: lca-delivery-pkg/1 manifest.history.raw_session_sha256 accepts dict[str, str]
+        both with include_history=True and include_history=False, while rejecting invalid shapes."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pkg = root / "delivery-pkg-1"
+            (pkg / "models" / "A" / "output").mkdir(parents=True)
+            (pkg / "history").mkdir(parents=True)
+
+            prep_b, res_obj, lcia_obj = _minimal_matrix_triplet(12.5, model_hash="mh-c1")
+            (pkg / "models" / "A" / "output" / "prepared.json").write_bytes(prep_b)
+            write_json(pkg / "models" / "A" / "output" / "result.json", res_obj)
+            write_json(pkg / "models" / "A" / "calc_lcia.json", lcia_obj)
+            (pkg / "history" / "events.jsonl").write_text(
+                json.dumps({"at": "2026-03-01T10:00:00Z", "kind": "note", "text": "交付包轨迹事件"}, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+
+            sha_map = {"t1": "a" * 64, "t2": "b" * 64}
+            manifest = dict(
+                schema="lca-delivery-pkg/1",
+                company="交付包试件",
+                version="v1",
+                products=[dict(id="A", name="产品 A")],
+                models=[dict(case="mA", product="A", directory="models/A")],
+                history=dict(raw_session_sha256=sha_map),
+            )
+            write_json(pkg / "manifest.json", manifest)
+            base = root / "studies"
+
+            # 1. With history enabled: dict preserved cleanly in history/packet.json
+            in_with = intake_directory(pkg, study="pkg-with-hist", base=base, include_history=True)
+            self.assertTrue(in_with["has_history"])
+            pkt = StudyStore("pkg-with-hist", base=base).load_history_packet()
+            self.assertEqual(pkt["raw_session_sha256"], sha_map)
+
+            # 2. With --no-history (include_history=False): must NOT fail on valid dict!
+            in_no = intake_directory(pkg, study="pkg-no-hist", base=base, include_history=False)
+            self.assertFalse(in_no["has_history"])
+            self.assertIsNone(StudyStore("pkg-no-hist", base=base).load_history_packet())
+
+            # 3. Invalid raw_session_sha256 shapes rejected cleanly
+            for idx, bad_sha in enumerate([{}, {"t1": ""}, {"": "a" * 64}, {"t1": 123}, "   ", ["a" * 64]], 1):
+                manifest["history"]["raw_session_sha256"] = bad_sha
+                write_json(pkg / "manifest.json", manifest)
+                with self.assertRaises(ValueError):
+                    intake_directory(pkg, study=f"pkg-bad-sha-{idx}", base=base)
+
+    def test_h3_directory_intake_binds_values_json_and_baseline_reconciles(self):
+        """H3: intake_directory binds models/<case>/values.json (auto-detected & explicit) as
+        declarations without admitting it as generic evidence, and run_baseline reconciles matching & conflicting values."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = root / "studies"
+
+            # Case 1: Auto-detected models/cradle-to-gate/values.json (matching) + explicit values (conflicting)
+            pkg = root / "pkg-vals"
+            (pkg / "models" / "cradle-to-gate" / "output").mkdir(parents=True)
+            (pkg / "models" / "B" / "output").mkdir(parents=True)
+            (pkg / "custom_vals").mkdir(parents=True)
+
+            prep_a, res_a, lcia_a = _minimal_matrix_triplet(12.5, model_hash="mh-val-a")
+            pa_obj = json.loads(prep_a)
+            pa_obj["model"]["instances"][0]["exchanges"].append(
+                dict(id="9", direction="Input", unit="kg", flow=dict(id="scrap", version="01.00.000"), amount=1.0)
+            )
+            pa_obj["model"]["cutoffs"].append(dict(port=dict(instanceId="inst-root", exchangeId="9")))
+            prep_a = (json.dumps(pa_obj, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+            res_a["preparedArtifactSha256"] = sha(prep_a)
+            (pkg / "models" / "cradle-to-gate" / "output" / "prepared.json").write_bytes(prep_a)
+            write_json(pkg / "models" / "cradle-to-gate" / "output" / "result.json", res_a)
+            write_json(pkg / "models" / "cradle-to-gate" / "calc_lcia.json", lcia_a)
+            # Auto-detected values.json with valid cutoff adjustment term (12.5 + 1.5 = 14.0)
+            write_json(
+                pkg / "models" / "cradle-to-gate" / "values.json",
+                {
+                    "climate": {
+                        "amount": 14.0,
+                        "unit": "kg CO2e",
+                        "version": "EF3.1",
+                        "terms": [{"id": "scrap_adj", "port": "inst-root/9", "amount": 1.5}],
+                    }
+                },
+            )
+
+            prep_b, res_b, lcia_b = _minimal_matrix_triplet(10.0, model_hash="mh-val-b")
+            (pkg / "models" / "B" / "output" / "prepared.json").write_bytes(prep_b)
+            write_json(pkg / "models" / "B" / "output" / "result.json", res_b)
+            write_json(pkg / "models" / "B" / "calc_lcia.json", lcia_b)
+            # Explicit values file with conflicting declared value (15.0 != 10.0)
+            write_json(
+                pkg / "custom_vals" / "b_decl.json",
+                {"climate": {"amount": 15.0, "unit": "kg CO2e", "version": "EF3.1"}},
+            )
+
+            write_json(
+                pkg / "manifest.json",
+                dict(
+                    company="声明对账试件",
+                    version="v1",
+                    products=[dict(id="A", name="产品 A"), dict(id="B", name="产品 B")],
+                    models=[
+                        dict(case="mA", product="A", directory="models/cradle-to-gate"),
+                        dict(case="mB", product="B", directory="models/B", values="custom_vals/b_decl.json"),
+                    ],
+                ),
+            )
+
+            intake = intake_directory(pkg, study="vals-dir-v1", base=base)
+            # Claimed exclusively as declaration documents, NEVER duplicated as generic evidence!
+            self.assertEqual(intake["documents"]["values-mA"]["role"], "declaration")
+            self.assertEqual(intake["documents"]["values-mA"]["file"], "values-mA.json")
+            self.assertEqual(intake["documents"]["values-mB"]["role"], "declaration")
+            self.assertEqual(intake["documents"]["values-mB"]["file"], "values-mB.json")
+            self.assertNotIn("values", intake["documents"])
+            self.assertNotIn("b_decl", intake["documents"])
+
+            m_by_case = {m["case"]: m for m in intake["models"]}
+            self.assertEqual(m_by_case["mA"]["declarations"]["climate"]["source"], "values-mA#/climate/amount")
+            self.assertEqual(m_by_case["mB"]["declarations"]["climate"]["source"], "values-mB#/climate/amount")
+
+            store = StudyStore("vals-dir-v1", base=base)
+            baseline = run_baseline(store)
+            self.assertEqual(baseline["summary"]["verified_models"], 2)
+            self.assertTrue(baseline["models"]["mA"]["declarations"]["climate"]["matched"])
+            self.assertEqual(baseline["models"]["mA"]["declaration_conflicts"], [])
+            self.assertFalse(baseline["models"]["mB"]["declarations"]["climate"]["matched"])
+            self.assertEqual(baseline["models"]["mB"]["declaration_conflicts"], ["climate"])
+            self.assertEqual(baseline["summary"]["declaration_conflicts"], 1)
+
+            # Case 2: self_eval/ values path MUST be rejected
+            pkg_se = root / "pkg-vals-se"
+            (pkg_se / "models" / "A" / "output").mkdir(parents=True)
+            (pkg_se / "self_eval").mkdir(parents=True)
+            (pkg_se / "models" / "A" / "output" / "prepared.json").write_bytes(prep_b)
+            write_json(pkg_se / "models" / "A" / "output" / "result.json", res_b)
+            write_json(pkg_se / "models" / "A" / "calc_lcia.json", lcia_b)
+            write_json(pkg_se / "self_eval" / "values.json", {"climate": {"amount": 10.0, "unit": "kg CO2e", "version": "EF3.1"}})
+            write_json(
+                pkg_se / "manifest.json",
+                dict(
+                    company="se",
+                    version="v1",
+                    products=[dict(id="A", name="A")],
+                    models=[dict(case="mA", product="A", directory="models/A", values="self_eval/values.json")],
+                ),
+            )
+            with self.assertRaises(ValueError) as ctx_vse:
+                intake_directory(pkg_se, study="vals-se-bad", base=base)
+            self.assertIn("self_eval", str(ctx_vse.exception))
+
+            # Case 3: unit mismatch / extra prose key in values.json MUST be rejected
+            pkg_bad = root / "pkg-vals-bad"
+            (pkg_bad / "models" / "A" / "output").mkdir(parents=True)
+            (pkg_bad / "models" / "A" / "output" / "prepared.json").write_bytes(prep_b)
+            write_json(pkg_bad / "models" / "A" / "output" / "result.json", res_b)
+            write_json(pkg_bad / "models" / "A" / "calc_lcia.json", lcia_b)
+            write_json(
+                pkg_bad / "models" / "A" / "values.json",
+                {"climate": {"amount": 10.0, "unit": "g CO2e", "version": "EF3.1"}},
+            )
+            write_json(
+                pkg_bad / "manifest.json",
+                dict(company="bad", version="v1", products=[dict(id="A", name="A")], models=[dict(case="mA", product="A", directory="models/A")]),
+            )
+            with self.assertRaises(ValueError):
+                intake_directory(pkg_bad, study="vals-bad-unit", base=base)
 
 
 if __name__ == "__main__":

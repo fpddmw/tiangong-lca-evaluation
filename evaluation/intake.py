@@ -15,12 +15,15 @@ import re
 import tempfile
 import unicodedata
 
+from . import EVALUATOR_VERSION
+from .baseline import resolve_axis_name
 from .config import resolve_projects_root
 from .frozen import Snapshot, checked, infer_actor, is_human_event, require, sha
 from .inputs import Mapped, digest, evidence_blob, ident, timeline
 from .locators import read_json, safe_resolve, safe_resolve_dir
-from .materials import classify, role, structured
+from .materials import classify, is_self_eval_path, role, structured
 from .native import cutoffs, number
+from .standards_eval import ASPECTS_META, load_standards_registry
 from .store import StudyStore, write_immutable_bytes
 
 
@@ -86,13 +89,9 @@ def inspect_release(entry, expected):
     )
 
 
-def bind_values(snap, delivered, path, alias, axes):
-    """Admit the numeric declaration subset only. No free text, scripts, or assessments."""
-    require(path.endswith(".json") and path.startswith("runs/") and "/work/" in path, "invalid values file")
-    doc = dict(label=delivered["label"], path=path, role="declaration", delivered_sha256=delivered["sha"])
-    require(snap.files[path] == doc["delivered_sha256"], "wrong values digest")
-    raw = evidence_blob(snap, path)
-    require(classify(doc, raw) == "declaration", "reserved material in numeric delivery")
+def _parse_values_declarations(raw, path, alias, axes):
+    """Verify and parse the strict numeric declaration subset only (no free text, scripts, or assessments)."""
+    require(classify(dict(path=path, role="declaration"), raw) == "declaration", "reserved material in numeric delivery")
 
     def unique_pairs(pairs):
         obj = dict(pairs)
@@ -100,13 +99,18 @@ def bind_values(snap, delivered, path, alias, axes):
         return obj
 
     values = json.loads(raw, object_pairs_hook=unique_pairs)
+    require(isinstance(values, dict), "numeric delivery must be an object")
     require(set(values) == {a["id"] for a in axes}, "numeric delivery axis coverage")
     declarations = {}
     for axis in axes:
         key = ident(axis["id"])
         v = values[key]
+        require(isinstance(v, dict), "numeric delivery axis entry must be an object")
         require(
             set(v) <= {"amount", "unit", "version", "terms"}
+            and "amount" in v
+            and "unit" in v
+            and "version" in v
             and v["unit"] == axis["unit"]
             and v["version"] == axis["version"],
             "numeric delivery keys/unit/version",
@@ -118,13 +122,19 @@ def bind_values(snap, delivered, path, alias, axes):
         ids = set()
         for t in terms:
             require(
-                set(t) <= {"id", "port", "amount"} and ident(t["id"]) not in ids,
+                isinstance(t, dict)
+                and set(t) <= {"id", "port", "amount"}
+                and "id" in t
+                and "amount" in t
+                and ident(t["id"]) not in ids,
                 "invalid or repeated adjustment",
             )
             ids.add(t["id"])
             if "port" in t:
                 require(
-                    len(t["port"].split("/")) == 2 and all(ident(x) for x in t["port"].split("/")),
+                    isinstance(t["port"], str)
+                    and len(t["port"].split("/")) == 2
+                    and all(ident(x) for x in t["port"].split("/")),
                     "invalid adjustment port",
                 )
             number(t["amount"])
@@ -136,6 +146,16 @@ def bind_values(snap, delivered, path, alias, axes):
             ports=[t.get("port") for t in terms],
             term_ids=[t["id"] for t in terms],
         )
+    return declarations
+
+
+def bind_values(snap, delivered, path, alias, axes):
+    """Admit the numeric declaration subset only. No free text, scripts, or assessments."""
+    require(path.endswith(".json") and path.startswith("runs/") and "/work/" in path, "invalid values file")
+    doc = dict(label=delivered["label"], path=path, role="declaration", delivered_sha256=delivered["sha"])
+    require(snap.files[path] == doc["delivered_sha256"], "wrong values digest")
+    raw = evidence_blob(snap, path)
+    declarations = _parse_values_declarations(raw, path, alias, axes)
     return doc, declarations
 
 ALLOWED_EVIDENCE_EXTS = {".json", ".csv", ".xlsx", ".pdf", ".md", ".txt", ".png", ".jpg", ".jpeg", ".webp"}
@@ -144,28 +164,10 @@ RESERVED_ALIASES = frozenset(
     {"native", "baseline", "standards", "decisions", "evaluation", "commission", "survey", "science", "calc", "script", "history"}
 )
 
-DEFAULT_USES = [
-    dict(
-        id="inventory",
-        title="单产品足迹核算与内部估计",
-        question="从摇篮到坟墓各产品清单与足迹结果在何种边界、单位和精度条件下可用于内部核算？",
-    ),
-    dict(
-        id="hotspots",
-        title="内部热点筛查与改进优先级",
-        question="主要环境影响过程与阶段热点是否清晰稳健，足以支撑内部筛查与改进排序？",
-    ),
-    dict(
-        id="reuse",
-        title="单位过程复用与数据库入库",
-        question="哪些单元过程数据集可按国际/国家标准复用，存在哪些代表性或方法限制？",
-    ),
-    dict(
-        id="enterprise",
-        title="企业多产品一致性与总账对账",
-        question="多产品共用设施分摊与企业厂期总账是否闭合，跨产品结论是否稳健？",
-    ),
-]
+_CLIMATE_AXIS_RE = re.compile(
+    r"(?i)(?:climate|gwp\d*[a-z]?|carbon|cfp|ghg|co2e?|碳足迹|气候变化|全球变暖|"
+    r"6209b35f-9447-40b5-b68c-a1099e3674a0|7fce5b3a-66b8-4ce1-91e8-a925aee1f186)"
+)
 
 
 def _normalized(text):
@@ -301,56 +303,143 @@ def _is_tidas_process(raw):
     return structured(obj) == "process"
 
 
-def _default_uses(products, custom_uses=None):
-    pids = [p["id"] for p in products]
-    if custom_uses is not None:
-        require(isinstance(custom_uses, list) and custom_uses, "uses must be a non-empty list")
+def _axis_is_climate(axis):
+    ax_id = str(axis.get("id") or "")
+    ax_name = resolve_axis_name(ax_id, axis.get("name") or axis.get("shortDescription"))
+    ax_unit = str(axis.get("unit") or "")
+    return bool(_CLIMATE_AXIS_RE.search(f"{ax_id} {ax_name} {ax_unit}"))
+
+
+def _normalize_indicators(raw_indicators, model_axis_specs):
+    if raw_indicators is not None:
+        require(isinstance(raw_indicators, list) and raw_indicators, "indicators must be a non-empty list of strings")
         out = []
         seen = set()
-        for u in custom_uses:
-            require(isinstance(u, dict), "each use must be an object")
-            uid = ident(u["id"])
-            require(uid not in seen, f"duplicate use id {uid}")
-            seen.add(uid)
-            u_prods = u.get("products") if u.get("products") is not None else list(pids)
-            require(
-                isinstance(u_prods, list)
-                and u_prods
-                and len(u_prods) == len(set(u_prods))
-                and set(u_prods) <= set(pids),
-                f"invalid products on use {uid}",
-            )
-            require(isinstance(u.get("question"), str) and u["question"].strip(), f"missing question on use {uid}")
-            raw_comp = u.get("compare", [])
-            require(isinstance(raw_comp, list), f"compare must be a list on use {uid}")
-            norm_comp = []
-            for comp in raw_comp:
-                require(isinstance(comp, dict) and comp.get("id") and comp.get("left") and comp.get("right"), f"invalid compare entry on use {uid}")
-                require(isinstance(comp.get("question"), str) and comp["question"].strip(), f"missing question on compare {comp.get('id')}")
-                c_prods = comp.get("products") or [comp["left"], comp["right"]]
-                require(isinstance(c_prods, list) and set(c_prods) <= set(pids), f"invalid compare products on {comp.get('id')}")
-                norm_comp.append(
-                    dict(
-                        id=ident(comp["id"]),
-                        left=comp["left"],
-                        right=comp["right"],
-                        direction=comp.get("direction", "left-right"),
-                        products=c_prods,
-                        question=comp["question"],
-                    )
-                )
-            out.append(
-                dict(
-                    id=uid,
-                    title=u.get("title") or uid,
-                    question=u["question"],
-                    products=u_prods,
-                    requires_model=bool(u.get("requires_model", True)),
-                    compare=norm_comp,
-                )
-            )
+        for item in raw_indicators:
+            require(isinstance(item, str) and item.strip(), f"invalid indicator entry {item!r}")
+            cleaned = item.strip()
+            if cleaned not in seen:
+                seen.add(cleaned)
+                out.append(cleaned)
         return out
-    return [dict(u, products=list(pids), requires_model=True, compare=[]) for u in DEFAULT_USES]
+    if model_axis_specs and all(len(axes) == 1 and _axis_is_climate(axes[0]) for axes in model_axis_specs):
+        return ["GWP100"]
+    return ["EF3.1-25"]
+
+
+def _normalize_background_db(raw_bg):
+    if raw_bg is None:
+        return {}
+    require(isinstance(raw_bg, dict), "background_db must be a JSON object")
+    return dict(raw_bg)
+
+
+def _normalize_branch(raw_branch, default):
+    val = default if raw_branch is None else raw_branch
+    require(isinstance(val, str) and val.strip(), f"invalid branch {val!r}")
+    return val.strip()
+
+
+def _normalize_boundary(raw_boundary, default="cradle-to-grave"):
+    val = default if raw_boundary is None else raw_boundary
+    require(isinstance(val, str) and val.strip(), f"invalid boundary {val!r}")
+    return val.strip()
+
+
+def _normalize_declared_claims(raw_claims, product_ids, ordered_product_ids, stage_store, documents):
+    if raw_claims is None:
+        return []
+    require(isinstance(raw_claims, list), "declared_claims must be a list")
+    reg_codes = set(load_standards_registry().keys())
+    cache = {}
+    out = []
+    seen = set()
+    for c in raw_claims:
+        require(isinstance(c, dict), "each declared_claim must be an object")
+        cid = ident(c.get("id"))
+        require(cid not in seen, f"duplicate declared_claim id {cid}")
+        seen.add(cid)
+        claim_text = c.get("claim_text")
+        require(isinstance(claim_text, str) and claim_text.strip(), f"missing claim_text on declared_claim {cid}")
+        claim_text = claim_text.strip()
+
+        source_ref = c.get("source_ref")
+        if source_ref is not None:
+            require(isinstance(source_ref, str) and source_ref.strip() and "#" in source_ref, f"invalid source_ref on declared_claim {cid}: {source_ref!r}")
+            source_ref = source_ref.strip()
+            prefix = source_ref.partition("#")[0]
+            if prefix not in ("native", "baseline", "calc") and not prefix.startswith("script:"):
+                stage_store.validate_evidence_ref(source_ref, cache, intake={"documents": documents})
+
+        if c.get("products") is not None:
+            c_prods = c["products"]
+            require(
+                isinstance(c_prods, list)
+                and c_prods
+                and len(c_prods) == len(set(c_prods))
+                and set(c_prods) <= product_ids,
+                f"invalid products on declared_claim {cid}",
+            )
+            c_prods = list(c_prods)
+        elif c.get("product") is not None:
+            require(isinstance(c["product"], str) and c["product"] in product_ids, f"invalid product on declared_claim {cid}")
+            c_prods = [c["product"]]
+        else:
+            c_prods = list(ordered_product_ids)
+
+        kind = c.get("kind") or "claim"
+        require(isinstance(kind, str) and kind.strip(), f"invalid kind on declared_claim {cid}")
+        kind = kind.strip()
+
+        direction = c.get("direction")
+        if direction is not None:
+            require(isinstance(direction, str) and direction.strip(), f"invalid direction on declared_claim {cid}")
+            direction = direction.strip()
+
+        left = c.get("left")
+        right = c.get("right")
+        if left is not None:
+            require(isinstance(left, str) and left in product_ids, f"invalid left product on declared_claim {cid}")
+        if right is not None:
+            require(isinstance(right, str) and right in product_ids, f"invalid right product on declared_claim {cid}")
+
+        mapped_aspects = c.get("mapped_aspects")
+        if mapped_aspects is not None:
+            require(
+                isinstance(mapped_aspects, list) and all(isinstance(a, str) and a in ASPECTS_META for a in mapped_aspects),
+                f"invalid mapped_aspects on declared_claim {cid}",
+            )
+            mapped_aspects = list(dict.fromkeys(mapped_aspects))
+        else:
+            mapped_aspects = []
+
+        mapped_standards = c.get("mapped_standards")
+        if mapped_standards is not None:
+            require(
+                isinstance(mapped_standards, list) and all(isinstance(s, str) and s in reg_codes for s in mapped_standards),
+                f"invalid mapped_standards on declared_claim {cid}",
+            )
+            mapped_standards = list(dict.fromkeys(mapped_standards))
+        else:
+            mapped_standards = []
+
+        entry = dict(
+            id=cid,
+            claim_text=claim_text,
+            source_ref=source_ref,
+            products=c_prods,
+            kind=kind,
+            mapped_aspects=mapped_aspects,
+            mapped_standards=mapped_standards,
+        )
+        if direction is not None:
+            entry["direction"] = direction
+        if left is not None:
+            entry["left"] = left
+        if right is not None:
+            entry["right"] = right
+        out.append(entry)
+    return out
 
 
 def _normalize_products(raw_products):
@@ -380,6 +469,7 @@ def _is_eligible_release_evidence_path(path):
         and not p.is_absolute()
         and str(p) == path
         and all(not k.startswith(".") for k in parts)
+        and not is_self_eval_path(path)
         and not set(parts).intersection({"trajectory", "evaluation", "distillation"})
         and (
             parts[:2] == ("enterprise", "sources")
@@ -396,10 +486,13 @@ def intake_release(
     study=None,
     projects=None,
     base=None,
-    uses=None,
+    branch=None,
+    boundary=None,
+    indicators=None,
+    declared_claims=None,
     include_history=True,
 ):
-    """Receive a pinned production release (lca-handoff/1 + lca-release/1) atomically into a clean v6 study."""
+    """Receive a pinned production release (lca-handoff/1 + lca-release/1) atomically into a clean v7 study."""
     proj_root = resolve_projects_root(projects)
     project_name, versions = discover_release(company, projects=proj_root)
     ver = version or latest_version(versions)
@@ -422,12 +515,15 @@ def intake_release(
     series = digest([str(proj_root.resolve()), project_name])[:10]
     study_id = ident(study or f"{_slug(project_name, 'proj', 40)}-{_slug(ver, 'v1', 20)}-{series}")
     final_store = StudyStore(study_id, base=base)
-    require(not final_store.occupied(), f"study path already exists (v6 or legacy archive): {study_id}")
+    require(not final_store.occupied(), f"study path already exists (v7 or legacy archive): {study_id}")
     _check_non_overlap(root, final_store.path)
 
     products = _normalize_products(plan.get("products"))
-    product_ids = {p["id"] for p in products}
-    final_uses = _default_uses(products, uses)
+    ordered_product_ids = [p["id"] for p in products]
+    product_ids = set(ordered_product_ids)
+    final_branch = _normalize_branch(branch if branch is not None else plan.get("branch"), "workbench-icml")
+    final_boundary = _normalize_boundary(boundary if boundary is not None else plan.get("boundary"), "cradle-to-grave")
+    final_bg_db = _normalize_background_db(plan.get("background_db"))
 
     # Validate unique expected_models & unique delivered models before touching disk
     raw_expected = plan.get("expected_models", [])
@@ -459,6 +555,7 @@ def intake_release(
         used_aliases = set()
         seen_cases = set()
         claimed_paths = set()  # (label, path) belonging to model triplets or values declarations
+        model_axis_specs = []
 
         # 1. Process models and values declarations FIRST so they are never duplicated into generic evidence
         models = []
@@ -493,6 +590,7 @@ def intake_release(
             prepared = view.get(prefix + "/output/prepared.json")
             result = view.get(prefix + "/output/result.json")
             calc = view.get(prefix + "/calc_lcia.json")
+            model_axis_specs.append(list(prepared["numeric"]["methodAxes"]))
 
             declarations = None
             val_path = exp.get("values")
@@ -577,7 +675,8 @@ def intake_release(
         for lbl, paths in rel_info["held"].items():
             for p in sorted(paths):
                 if (lbl, p) not in claimed_paths:
-                    deferred.append(dict(label=lbl, path=p, reason="isolated_by_path_role"))
+                    reason = "self_eval_directory_isolated" if is_self_eval_path(p) else "isolated_by_path_role"
+                    deferred.append(dict(label=lbl, path=p, reason=reason))
 
         for lbl, paths in rel_info["candidates"].items():
             snap = snaps[lbl]
@@ -737,15 +836,29 @@ def intake_release(
                 stage_store.save_history_packet(packet)
                 has_history = True
 
+        final_indicators = _normalize_indicators(
+            indicators if indicators is not None else plan.get("indicators"),
+            model_axis_specs,
+        )
+        final_claims = _normalize_declared_claims(
+            declared_claims if declared_claims is not None else plan.get("declared_claims"),
+            product_ids,
+            ordered_product_ids,
+            stage_store,
+            documents,
+        )
+
         intake = dict(
             schema=StudyStore.SCHEMA,
+            evaluator_version=EVALUATOR_VERSION,
             id=study_id,
             source_mode="release",
+            branch=final_branch,
             company=company,
             project_code=project_name,
             project_root=str(root),
             version=ver,
-            title=f"{company} · 从摇篮到坟墓生命周期数据质量评测 ({ver})",
+            title=f"{company} · 生命周期数据质量评测 ({ver})",
             release_sha256=expected_sha,
             lock=d["lock"],
             history_lock=history_lock,
@@ -753,10 +866,12 @@ def intake_release(
             warnings=d.get("warnings", []),
             timeline_limitation="；".join(p for p in (plan.get("timeline_limitation"), *history_gaps) if p) or None,
             scope=plan.get("scope", ""),
-            boundary=plan.get("boundary", "cradle-to-grave"),
+            boundary=final_boundary,
+            indicators=final_indicators,
+            background_db=final_bg_db,
             period=plan.get("period", ""),
             products=products,
-            uses=final_uses,
+            declared_claims=final_claims,
             documents=documents,
             tidas_processes=tidas_processes,
             deferred=deferred,
@@ -801,6 +916,7 @@ def _detect_matrix_triplet(directory):
         ("native", ("output/prepared.json", "output/result.json", "calc_lcia.json")),
         ("flat", ("prepared.json", "result.json", "lcia_25.json")),
         ("flat", ("prepared.json", "result.json", "calc_lcia.json")),
+        ("flat", ("prepared.json", "result.json", "lcia.json")),
     ]
     for layout, rels in candidates:
         resolved = []
@@ -823,9 +939,13 @@ def intake_directory(
     company=None,
     title=None,
     base=None,
+    branch=None,
+    boundary=None,
+    indicators=None,
+    declared_claims=None,
     include_history=True,
 ):
-    """Receive any frozen local LCA dataset folder atomically into a clean v6 study."""
+    """Receive any frozen local LCA dataset folder atomically into a clean v7 study."""
     src = Path(source_dir)
     all_files = _walk_safe_files(src)
     manifest_path = src / "manifest.json"
@@ -846,10 +966,14 @@ def intake_directory(
     )
     study_id = ident(study or f"{_slug(comp, 'dataset', 40)}-{_slug(ver, 'v1', 20)}-{raw_digest[:8]}")
     final_store = StudyStore(study_id, base=base)
-    require(not final_store.occupied(), f"study path already exists (v6 or legacy archive): {study_id}")
+    require(not final_store.occupied(), f"study path already exists (v7 or legacy archive): {study_id}")
     _check_non_overlap(src, final_store.path)
 
-    # Resolve model specs first (auto-discover if omitted)
+    final_branch = _normalize_branch(branch if branch is not None else manifest.get("branch"), "external")
+    final_boundary = _normalize_boundary(boundary if boundary is not None else manifest.get("boundary"), "cradle-to-grave")
+    final_bg_db = _normalize_background_db(manifest.get("background_db"))
+
+    # Resolve model specs first (auto-discover if omitted, strictly skipping self_eval/)
     model_specs = manifest.get("models")
     if model_specs is not None:
         require(isinstance(model_specs, list), "manifest.models must be a list")
@@ -857,6 +981,9 @@ def intake_directory(
         model_specs = []
         seen_dirs = set()
         for f in all_files:
+            rel_f = f.relative_to(src).as_posix()
+            if is_self_eval_path(rel_f):
+                continue
             if f.name == "prepared.json":
                 cand_dir = f.parent.parent if (f.parent != src and f.parent.name == "output") else f.parent
                 if cand_dir not in seen_dirs:
@@ -876,8 +1003,8 @@ def intake_directory(
         )
     else:
         products = _normalize_products([dict(id="P1", name=comp)])
-    product_ids = {p["id"] for p in products}
-    final_uses = _default_uses(products, manifest.get("uses"))
+    ordered_product_ids = [p["id"] for p in products]
+    product_ids = set(ordered_product_ids)
 
     final_store.base.mkdir(mode=0o700, parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=f".stage-{study_id}-", dir=str(final_store.base)) as stage_root:
@@ -885,8 +1012,15 @@ def intake_directory(
         stage_store = StudyStore(study_id, base=stage_root)
         stage_store.init_dirs()
 
+        documents = {}
+        deferred = []
+        tidas_processes = []
+        used_aliases = set()
+        admitted_doc_files = set()
         claimed_model_files = set()
+        used_values_files = set()
         models = []
+        model_axis_specs = []
         seen_cases = set()
         for idx, m in enumerate(model_specs, 1):
             require(isinstance(m, dict), "each model spec must be an object")
@@ -895,6 +1029,7 @@ def intake_directory(
             seen_cases.add(case_id)
             require(m.get("product") in product_ids, f"model {case_id} references undeclared product {m.get('product')!r}")
             rel_dir = m["directory"]
+            require(not is_self_eval_path(rel_dir), f"self_eval model directory rejected: {rel_dir!r}")
             m_dir = safe_resolve_dir(src, rel_dir)
             layout, triplet = _detect_matrix_triplet(m_dir)
             require(layout is not None, f"incomplete or unsafe matrix triplet in {rel_dir}")
@@ -911,6 +1046,48 @@ def intake_directory(
             result = read_json(dest_case / "result.json")
             calc_raw = read_json(dest_case / "calc_lcia.json")
             calc = {"items": calc_raw, "count": len(calc_raw)} if isinstance(calc_raw, list) else calc_raw
+            model_axis_specs.append(list(prepared["numeric"]["methodAxes"]))
+
+            declarations = None
+            val_spec = m.get("values")
+            values_path = None
+            if val_spec is not None:
+                _check_safe_rel_path(val_spec, "models.values")
+                require(not is_self_eval_path(val_spec), f"self_eval path rejected in models.values: {val_spec!r}")
+                require(val_spec.endswith(".json"), f"invalid values file {val_spec!r}")
+                values_path = safe_resolve(src, val_spec)
+            else:
+                auto_val = m_dir / "values.json"
+                if auto_val.exists() or auto_val.is_symlink():
+                    values_path = safe_resolve(m_dir, "values.json")
+            if values_path is not None:
+                val_res = values_path.resolve()
+                require(val_res not in used_values_files, "duplicate delivery values binding")
+                used_values_files.add(val_res)
+                val_rel = values_path.relative_to(src).as_posix()
+                require(not is_self_eval_path(val_rel), f"self_eval path rejected in models.values: {val_rel!r}")
+                claimed_model_files.add(val_res)
+                admitted_doc_files.add(val_res)
+                val_alias = ident("values-" + case_id)
+                require(
+                    val_alias.casefold() not in RESERVED_ALIASES and val_alias.casefold() not in used_aliases,
+                    f"values alias collision {val_alias}",
+                )
+                used_aliases.add(val_alias.casefold())
+                val_raw = values_path.read_bytes()
+                declarations = _parse_values_declarations(val_raw, val_rel, val_alias, prepared["numeric"]["methodAxes"])
+                val_file = val_alias + ".json"
+                write_immutable_bytes(val_raw, stage_store.evidence_dir, val_file)
+                documents[val_alias] = dict(
+                    alias=val_alias,
+                    file=val_file,
+                    role="declaration",
+                    sha256=sha(val_raw),
+                    bytes=len(val_raw),
+                    source_path=val_rel,
+                    tidas_process=False,
+                )
+
             root_links = [
                 dict(
                     flow_uuid=x["flow"].split("@")[0],
@@ -940,6 +1117,7 @@ def intake_directory(
                     revision=m.get("revision", ver),
                     methods=m.get("methods") or {a["id"]: a["id"] for a in prepared["numeric"]["methodAxes"]},
                     record=record,
+                    declarations=declarations,
                     input_digests=input_digests,
                 )
             )
@@ -1059,6 +1237,7 @@ def intake_directory(
                 v_ev_rel = vspec.get("events")
                 if v_ev_rel is not None:
                     _check_safe_rel_path(v_ev_rel, "history.versions.events")
+                    require(not is_self_eval_path(v_ev_rel), f"self_eval path rejected in history.versions.events: {v_ev_rel!r}")
                 v_ev_path = safe_resolve(src, v_ev_rel) if v_ev_rel is not None else None
                 v_notes = vspec.get("notes", [])
                 require(isinstance(v_notes, list), f"manifest.history.versions[{lbl}].notes must be a list")
@@ -1078,6 +1257,8 @@ def intake_directory(
             if explicit_hist_rel is None:
                 for f in all_files:
                     rp = f.relative_to(src).parts
+                    if is_self_eval_path(f.relative_to(src).as_posix()):
+                        continue
                     if len(rp) == 3 and rp[0] == "history" and rp[2] == "events.jsonl":
                         sub_event_files.append((rp[1], f))
                 sub_event_files.sort(key=lambda item: _natural_label_key(item[0]))
@@ -1101,6 +1282,7 @@ def intake_directory(
                 hist_path = None
                 if explicit_hist_rel is not None:
                     _check_safe_rel_path(explicit_hist_rel, "history.events")
+                    require(not is_self_eval_path(explicit_hist_rel), f"self_eval path rejected in history.events: {explicit_hist_rel!r}")
                     hist_path = safe_resolve(src, explicit_hist_rel)
                 elif (src / "history" / "events.jsonl").exists():
                     hist_path = safe_resolve(src, "history/events.jsonl")
@@ -1110,11 +1292,6 @@ def intake_directory(
                     _ingest_local_stream("h1", hist_path, notes_list=raw_notes, ver_tag=None)
 
         # Admit evidence documents
-        documents = {}
-        deferred = []
-        tidas_processes = []
-        used_aliases = set()
-        admitted_doc_files = set()
         explicit_docs = manifest.get("documents")
         require(explicit_docs is None or isinstance(explicit_docs, dict), "manifest.documents must be an object")
 
@@ -1158,11 +1335,21 @@ def intake_directory(
         if explicit_docs is not None:
             for alias, rel in explicit_docs.items():
                 require(isinstance(rel, str) and not any(p.startswith(".") for p in PurePosixPath(rel).parts), f"unsafe doc path {rel!r}")
+                require(not is_self_eval_path(rel), f"self_eval path rejected in manifest.documents: {rel!r}")
                 target = safe_resolve(src, rel)
                 admit_one(target, forced_alias=alias, rel_override=rel)
+            # Still record any discovered self_eval/ files transparently in deferred
+            for f in all_files:
+                rel = f.relative_to(src).as_posix()
+                if is_self_eval_path(rel):
+                    deferred.append(dict(path=rel, reason="self_eval_directory_isolated"))
         else:
             for f in all_files:
                 res_f = f.resolve()
+                rel = f.relative_to(src).as_posix()
+                if is_self_eval_path(rel):
+                    deferred.append(dict(path=rel, reason="self_eval_directory_isolated"))
+                    continue
                 if res_f == manifest_path.resolve() or res_f in claimed_model_files or res_f in history_files:
                     continue
                 if f.relative_to(src).parts[0] == "history":
@@ -1179,6 +1366,10 @@ def intake_directory(
             if rel_parts[0] != "history" or res_f in history_files or res_f in claimed_model_files or res_f in admitted_doc_files:
                 continue
             rel = f.relative_to(src).as_posix()
+            if is_self_eval_path(rel):
+                if not any(d.get("path") == rel for d in deferred):
+                    deferred.append(dict(path=rel, reason="self_eval_directory_isolated"))
+                continue
             ext = f.suffix.lower()
             if ext not in local_hist_exts or ext in SCRIPT_EXTS:
                 continue
@@ -1201,8 +1392,37 @@ def intake_directory(
                 h_desc["label"] = rel_parts[1]
             history_handles[h_alias] = h_desc
 
+        raw_session_sha = raw_hist.get("raw_session_sha256")
+        if raw_session_sha is not None:
+            if isinstance(raw_session_sha, str):
+                require(
+                    bool(raw_session_sha.strip()),
+                    "manifest.history.raw_session_sha256 must be a non-empty string or non-empty mapping of strings",
+                )
+                raw_session_sha = raw_session_sha.strip()
+            elif isinstance(raw_session_sha, dict):
+                require(
+                    bool(raw_session_sha)
+                    and all(
+                        isinstance(k, str) and bool(k.strip()) and isinstance(v, str) and bool(v.strip())
+                        for k, v in raw_session_sha.items()
+                    ),
+                    "manifest.history.raw_session_sha256 must be a non-empty string or non-empty mapping of strings",
+                )
+                norm_sha_map = {k.strip(): v.strip() for k, v in raw_session_sha.items()}
+                require(
+                    len(norm_sha_map) == len(raw_session_sha),
+                    "duplicate keys in manifest.history.raw_session_sha256",
+                )
+                raw_session_sha = norm_sha_map
+            else:
+                require(
+                    False,
+                    "manifest.history.raw_session_sha256 must be a non-empty string or non-empty mapping of strings",
+                )
+
         has_history = False
-        if include_history and (history_events or history_statements or history_handles):
+        if include_history and (history_events or history_statements or history_handles or raw_session_sha):
             if not history_coverage:
                 timeline_labels = ["h1"]
                 history_coverage = dict(
@@ -1221,25 +1441,43 @@ def intake_directory(
             )
             if raw_hist.get("limitation"):
                 packet["limitation"] = raw_hist["limitation"]
+            if raw_session_sha is not None:
+                packet["raw_session_sha256"] = raw_session_sha
             stage_store.save_history_packet(packet)
             has_history = True
 
+        final_indicators = _normalize_indicators(
+            indicators if indicators is not None else manifest.get("indicators"),
+            model_axis_specs,
+        )
+        final_claims = _normalize_declared_claims(
+            declared_claims if declared_claims is not None else manifest.get("declared_claims"),
+            product_ids,
+            ordered_product_ids,
+            stage_store,
+            documents,
+        )
+
         intake = dict(
             schema=StudyStore.SCHEMA,
+            evaluator_version=EVALUATOR_VERSION,
             id=study_id,
             source_mode="directory",
+            branch=final_branch,
             company=comp,
             project_root=str(src.resolve()),
             version=ver,
-            title=title or manifest.get("title") or f"{comp} · 从摇篮到坟墓生命周期数据质量评测 ({ver})",
+            title=title or manifest.get("title") or f"{comp} · 生命周期数据质量评测 ({ver})",
             release_sha256=raw_digest,
             warnings=[],
             timeline_limitation=raw_hist.get("limitation"),
             scope=manifest.get("scope", ""),
-            boundary=manifest.get("boundary", "cradle-to-grave"),
+            boundary=final_boundary,
+            indicators=final_indicators,
+            background_db=final_bg_db,
             period=manifest.get("period", ""),
             products=products,
-            uses=final_uses,
+            declared_claims=final_claims,
             documents=documents,
             tidas_processes=tidas_processes,
             deferred=deferred,
