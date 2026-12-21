@@ -44,7 +44,7 @@
 
 ## 三、双模式数据接收（人类与 AI 通用）
 
-- **模式 A：生产仓冻结发布（`--company`）**：完整兼容 `lca-handoff/1` 与 `lca-release/1` 格式，强制校验发布清单与快照 SHA-256，自动分离模型三件套（`prepared.json`/`result.json`/`calc_lcia.json`）、数值声明与原件证据，拒绝重复入库并隔离自评意见。
+- **模式 A：生产仓冻结发布（`--company`）**：完整兼容 `lca-handoff/1` 与 `lca-release/1` 格式，强制校验发布清单与快照 SHA-256，自动分离模型三件套（`prepared.json`/`result.json`/`calc_lcia.json`）、数值声明与原件证据，拒绝重复入库并隔离自评意见。生产仓 `projects/` 路径按 `--projects` > 环境变量 `TIANGONG_LCA_PROJECTS_DIR`（或 `LCA_PROJECTS_DIR`）> 本仓 `.env`（参见 `.env.example`）> 相邻含 `projects/.release-index` 仓库自动发现的优先级解析，无需硬编码目录名。
 - **模式 B：通用本地目录（`--dir`）**：面向人类团队或第三方提交的任意冻结文件夹，通过 `manifest.json` 声明企业名、产品清单、评价用途及模型目录（无 `manifest.json` 时亦可自动发现原生矩阵与凭证文档），并支持将 `history/` 下的会议纪要/修订日志纳入 SHA-256 锁定的本地历史句柄。
 
 ---

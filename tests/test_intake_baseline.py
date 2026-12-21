@@ -8,7 +8,7 @@ from pathlib import Path
 
 from evaluation.baseline import run_baseline
 from evaluation.frozen import sha
-from evaluation.intake import intake_directory, intake_release
+from evaluation.intake import intake_directory, intake_release, resolve_projects_root
 from evaluation.locators import write_json
 from evaluation.store import StudyStore, archive_view
 
@@ -605,6 +605,67 @@ class Stage2DualIntakeTest(unittest.TestCase):
             write_json(pkg_hid / "manifest.json", dict(company="hid", version="v1", products=[dict(id="A", name="A")], history=dict(events=".hidden/events.jsonl")))
             with self.assertRaises(ValueError):
                 intake_directory(pkg_hid, study="hid-hist", base=base)
+
+    def test_resolve_projects_root_env_dotenv_and_discovery(self):
+        """Projects root resolves via --projects > env var > .env > zero-hardcode sibling discovery."""
+        with tempfile.TemporaryDirectory() as td:
+            parent = Path(td)
+            eval_root = parent / "tiangong-lca-evaluation"
+            eval_root.mkdir()
+            explicit = parent / "explicit-proj"
+            env_dir = parent / "env-proj"
+            alias_dir = parent / "alias-proj"
+            dotenv_dir = parent / "dotenv-proj"
+            sibling_prod = parent / "my-lca-prod" / "projects"
+
+            # 1. Explicit --projects beats env and .env
+            (eval_root / ".env").write_text(f"TIANGONG_LCA_PROJECTS_DIR={dotenv_dir}\n", encoding="utf-8")
+            self.assertEqual(
+                resolve_projects_root(explicit, root=eval_root, env={"TIANGONG_LCA_PROJECTS_DIR": str(env_dir)}),
+                explicit,
+            )
+
+            # 2. TIANGONG_LCA_PROJECTS_DIR beats LCA_PROJECTS_DIR and .env
+            self.assertEqual(
+                resolve_projects_root(
+                    None,
+                    root=eval_root,
+                    env={"TIANGONG_LCA_PROJECTS_DIR": str(env_dir), "LCA_PROJECTS_DIR": str(alias_dir)},
+                ),
+                env_dir,
+            )
+
+            # 3. LCA_PROJECTS_DIR alias works when primary env var absent
+            self.assertEqual(
+                resolve_projects_root(None, root=eval_root, env={"LCA_PROJECTS_DIR": str(alias_dir)}),
+                alias_dir,
+            )
+
+            # 4. .env supports quoted and relative paths when env vars unset
+            self.assertEqual(resolve_projects_root(None, root=eval_root, env={}), dotenv_dir)
+            (eval_root / ".env").write_text(
+                '# comment\nexport TIANGONG_LCA_PROJECTS_DIR="../rel-prod/projects"\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                resolve_projects_root(None, root=eval_root, env={}).resolve(),
+                (parent / "rel-prod" / "projects").resolve(),
+            )
+
+            # 5. Zero-hardcode sibling discovery finds any sibling with projects/.release-index
+            (eval_root / ".env").unlink()
+            with self.assertRaises(ValueError) as ctx:
+                resolve_projects_root(None, root=eval_root, env={})
+            self.assertIn("TIANGONG_LCA_PROJECTS_DIR", str(ctx.exception))
+
+            (sibling_prod / ".release-index").mkdir(parents=True)
+            self.assertEqual(resolve_projects_root(None, root=eval_root, env={}), sibling_prod)
+
+            # 6. Ambiguous multiple siblings without tiangong-lca-workbench raises clear guidance
+            (parent / "other-prod" / "projects" / ".release-index").mkdir(parents=True)
+            with self.assertRaises(ValueError) as ctx2:
+                resolve_projects_root(None, root=eval_root, env={})
+            self.assertIn("TIANGONG_LCA_PROJECTS_DIR", str(ctx2.exception))
 
 
 if __name__ == "__main__":

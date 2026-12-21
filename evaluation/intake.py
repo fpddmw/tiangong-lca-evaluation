@@ -137,12 +137,83 @@ def bind_values(snap, delivered, path, alias, axes):
         )
     return doc, declarations
 
-PROJECTS = ROOT.parent / "tiangong-lca-workbench-icml" / "projects"
+PROJECTS_ENV_KEYS = ("TIANGONG_LCA_PROJECTS_DIR", "LCA_PROJECTS_DIR")
 ALLOWED_EVIDENCE_EXTS = {".json", ".csv", ".xlsx", ".pdf", ".md", ".txt", ".png", ".jpg", ".jpeg", ".webp"}
 SCRIPT_EXTS = {".py", ".sh", ".js", ".mjs", ".ts", ".bat", ".ps1"}
 RESERVED_ALIASES = frozenset(
     {"native", "baseline", "standards", "decisions", "evaluation", "commission", "survey", "science", "calc", "script", "history"}
 )
+
+
+def _read_dotenv_value(env_path, keys=PROJECTS_ENV_KEYS):
+    """Read the first matching key from a local .env file without external dependencies."""
+    path = Path(env_path)
+    if not path.is_file() or path.is_symlink():
+        return None
+    found = {}
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("export "):
+            line = line[7:].strip()
+        if "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k = k.strip()
+        v = v.strip()
+        if len(v) >= 2 and v[0] == v[-1] and v[0] in ("'", '"'):
+            v = v[1:-1]
+        elif " #" in v:
+            v = v.split(" #", 1)[0].strip()
+        if k in keys and v:
+            found[k] = v
+    for k in keys:
+        if k in found:
+            return found[k]
+    return None
+
+
+def resolve_projects_root(projects=None, *, root=ROOT, env=None):
+    """Resolve production projects root via: --projects > env var > .env > sibling auto-discovery."""
+    base_root = Path(root)
+    if projects is not None:
+        return Path(projects).expanduser()
+
+    env_map = os.environ if env is None else env
+    raw = next((env_map.get(k, "").strip() for k in PROJECTS_ENV_KEYS if env_map.get(k, "").strip()), None)
+    if not raw:
+        raw = _read_dotenv_value(base_root / ".env")
+    if raw:
+        candidate = Path(raw).expanduser()
+        return candidate if candidate.is_absolute() else (base_root / candidate)
+
+    # Zero-hardcode fallback: discover a sibling repo containing projects/.release-index
+    parent = base_root.parent
+    candidates = []
+    if parent.is_dir():
+        for sibling in sorted(parent.iterdir()):
+            if sibling == base_root or sibling.is_symlink() or not sibling.is_dir():
+                continue
+            proj = sibling / "projects"
+            idx = proj / ".release-index"
+            if proj.is_dir() and not proj.is_symlink() and idx.is_dir() and not idx.is_symlink():
+                candidates.append(proj)
+    if len(candidates) == 1:
+        return candidates[0]
+    preferred = [p for p in candidates if p.parent.name == "tiangong-lca-workbench"]
+    if len(preferred) == 1:
+        return preferred[0]
+    if len(candidates) > 1:
+        names = ", ".join(p.parent.name for p in candidates)
+        raise ValueError(
+            f"发现多个包含 projects/.release-index 的相邻仓库 ({names})，请通过环境变量 "
+            "TIANGONG_LCA_PROJECTS_DIR、本仓 .env 或 --projects 明确指定生产仓 projects 目录"
+        )
+    raise ValueError(
+        "未配置生产仓 projects 目录：请通过环境变量 TIANGONG_LCA_PROJECTS_DIR（或 LCA_PROJECTS_DIR）、"
+        "本仓 .env 或 --projects 指定"
+    )
 
 DEFAULT_USES = [
     dict(
@@ -191,7 +262,7 @@ def _check_non_overlap(src_root, dest_path):
 
 def discover_release(company, *, projects=None):
     """Look up verified release receipts in <projects>/.release-index (lca-handoff/1)."""
-    proj_root = Path(projects) if projects is not None else PROJECTS
+    proj_root = resolve_projects_root(projects)
     index = proj_root / ".release-index"
     require(not proj_root.is_symlink() and not index.is_symlink(), "symlinked release index")
     name = _normalized(company)
@@ -400,7 +471,7 @@ def intake_release(
     include_history=True,
 ):
     """Receive a pinned production release (lca-handoff/1 + lca-release/1) atomically into a clean v6 study."""
-    proj_root = Path(projects) if projects is not None else PROJECTS
+    proj_root = resolve_projects_root(projects)
     project_name, versions = discover_release(company, projects=proj_root)
     ver = version or latest_version(versions)
     require(ver in versions, f"version {ver} not registered for {project_name}")

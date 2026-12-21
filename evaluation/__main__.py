@@ -50,7 +50,11 @@ def main(argv=None):
     p_in.add_argument("--version", help="指定生产版本（如 v2）")
     p_in.add_argument("--study", help="自定义研究代号")
     p_in.add_argument("--title", help="自定义评测标题（--dir 模式）")
-    p_in.add_argument("--projects", type=Path, help="自定义生产 projects 目录（测试/沙盒用）")
+    p_in.add_argument(
+        "--projects",
+        type=Path,
+        help="生产仓 projects 目录（优先级：--projects > 环境变量 TIANGONG_LCA_PROJECTS_DIR > .env > 相邻仓自动发现）",
+    )
     p_in.add_argument("--no-history", action="store_true", help="接收时跳过历史轨迹包")
 
     # 2. baseline
