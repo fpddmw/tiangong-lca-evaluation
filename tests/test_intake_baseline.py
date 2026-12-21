@@ -8,6 +8,7 @@ from pathlib import Path
 
 from evaluation.baseline import run_baseline
 from evaluation.frozen import sha
+from evaluation.config import resolve_studies_base
 from evaluation.intake import intake_directory, intake_release, resolve_projects_root
 from evaluation.locators import write_json
 from evaluation.store import StudyStore, archive_view
@@ -661,11 +662,23 @@ class Stage2DualIntakeTest(unittest.TestCase):
             (sibling_prod / ".release-index").mkdir(parents=True)
             self.assertEqual(resolve_projects_root(None, root=eval_root, env={}), sibling_prod)
 
-            # 6. Ambiguous multiple siblings without tiangong-lca-workbench raises clear guidance
-            (parent / "other-prod" / "projects" / ".release-index").mkdir(parents=True)
+            # 6. Ambiguous multiple siblings always raises clear guidance (zero hardcoded repo names)
+            (parent / "tiangong-lca-workbench" / "projects" / ".release-index").mkdir(parents=True)
             with self.assertRaises(ValueError) as ctx2:
                 resolve_projects_root(None, root=eval_root, env={})
             self.assertIn("TIANGONG_LCA_PROJECTS_DIR", str(ctx2.exception))
+
+            # 7. Studies base resolves via --base > TIANGONG_LCA_STUDIES_DIR > LCA_STUDIES_DIR > .env > .local/studies
+            self.assertEqual(resolve_studies_base(explicit, root=eval_root, env={"TIANGONG_LCA_STUDIES_DIR": str(env_dir)}), explicit)
+            self.assertEqual(resolve_studies_base(None, root=eval_root, env={"TIANGONG_LCA_STUDIES_DIR": str(env_dir)}), env_dir)
+            self.assertEqual(resolve_studies_base(None, root=eval_root, env={"LCA_STUDIES_DIR": str(alias_dir)}), alias_dir)
+            (eval_root / ".env").write_text("TIANGONG_LCA_STUDIES_DIR=../custom-studies\n", encoding="utf-8")
+            self.assertEqual(
+                resolve_studies_base(None, root=eval_root, env={}).resolve(),
+                (parent / "custom-studies").resolve(),
+            )
+            (eval_root / ".env").unlink()
+            self.assertEqual(resolve_studies_base(None, root=eval_root, env={}), eval_root / ".local" / "studies")
 
 
 if __name__ == "__main__":

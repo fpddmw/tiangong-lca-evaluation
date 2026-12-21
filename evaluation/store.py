@@ -9,12 +9,22 @@ import json
 import os
 from pathlib import Path
 
+from .config import resolve_studies_base
 from .frozen import require, sha
 from .inputs import digest, ident
 from .locators import read_json, read_locator, safe_resolve, validate_locator, write_json
 
 ROOT = Path(__file__).resolve().parent.parent
-BASE = ROOT / ".local" / "studies"
+DEFAULT_BASE = ROOT / ".local" / "studies"
+BASE = DEFAULT_BASE
+
+
+def _resolved_base(base=None):
+    if base is not None:
+        return Path(base).expanduser()
+    if BASE != DEFAULT_BASE:
+        return Path(BASE)
+    return resolve_studies_base(None, root=ROOT, default_base=DEFAULT_BASE)
 
 
 def _utc_stamp():
@@ -23,8 +33,8 @@ def _utc_stamp():
 
 def _safe_study_dir(study_id, base=None):
     key = ident(study_id)
-    root = Path(base) if base is not None else BASE
-    if base is None:
+    root = _resolved_base(base)
+    if root == DEFAULT_BASE:
         require(not root.parent.is_symlink(), "symlinked .local directory")
     require(not root.is_symlink(), "symlinked studies root")
     path = root / key
@@ -64,7 +74,7 @@ class StudyStore:
 
     def __init__(self, study_id, *, base=None):
         self.id = ident(study_id)
-        self.base = Path(base) if base is not None else BASE
+        self.base = _resolved_base(base)
         self.path = _safe_study_dir(self.id, self.base)
 
     @property

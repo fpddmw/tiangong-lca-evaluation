@@ -38,7 +38,7 @@
 | `archive` | 只读查看任意 v6 研究或旧版 v5 历史归档 | `bin/lca-eval archive <study>` |
 | `standards` | 列出内置权威标准版本注册表与全部纯计算算子 | `bin/lca-eval standards` |
 
-> 所有命令支持全局选项 `--base <studies_dir>` 指定独立研究根目录（便于测试或隔离项目）。
+> 所有命令支持全局选项 `--base <studies_dir>`、环境变量 `TIANGONG_LCA_STUDIES_DIR`（或 `.env`）指定独立研究根目录（默认 `.local/studies`，便于测试或隔离项目）。
 
 ---
 

@@ -39,7 +39,11 @@ def _emit(obj):
 def main(argv=None):
     os.umask(0o077)
     parser = argparse.ArgumentParser(prog="lca-eval", description="从摇篮到坟墓 LCA 数据质量评测与决策链工作台 (v6)")
-    parser.add_argument("--base", type=Path, help="可选：自定义 studies 目录（隔离测试/沙盒用）")
+    parser.add_argument(
+        "--base",
+        type=Path,
+        help="可选：自定义 studies 存储目录（优先级：--base > 环境变量 TIANGONG_LCA_STUDIES_DIR > .env > .local/studies）",
+    )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     # 1. intake

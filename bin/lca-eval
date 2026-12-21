@@ -2,4 +2,10 @@
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export PYTHONPATH="${ROOT}${PYTHONPATH:+:$PYTHONPATH}"
-exec "${ROOT}/.venv/bin/python" -m evaluation "$@"
+if [ -n "${PYTHON:-}" ]; then
+  exec "${PYTHON}" -m evaluation "$@"
+elif [ -x "${ROOT}/.venv/bin/python" ]; then
+  exec "${ROOT}/.venv/bin/python" -m evaluation "$@"
+else
+  exec python3 -m evaluation "$@"
+fi
