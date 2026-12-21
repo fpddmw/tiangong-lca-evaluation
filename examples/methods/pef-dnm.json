@@ -1,0 +1,22 @@
+{
+  "processes": [
+    {
+      "id": "A",
+      "operated": true,
+      "basis": "合成试件 S1，独立声明的输入假设"
+    },
+    {
+      "id": "B",
+      "operated": false,
+      "access": true,
+      "option": "2",
+      "basis": "合成试件 S1，独立声明的输入假设"
+    },
+    {
+      "id": "C",
+      "operated": false,
+      "access": false,
+      "basis": "合成试件 S1，独立声明的输入假设"
+    }
+  ]
+}

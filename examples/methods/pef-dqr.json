@@ -1,0 +1,37 @@
+{
+  "basis": "合成试件 S1，独立声明的输入假设",
+  "path": "company",
+  "operated": true,
+  "company_specific": true,
+  "all_ef_categories": true,
+  "complete_partition": true,
+  "no_direct_basis": "假设无直接排放",
+  "total_impact": 100,
+  "rows": [
+    {
+      "id": "A",
+      "kind": "activity",
+      "impact": 30,
+      "period": 1,
+      "technology": "exact",
+      "geography": "exact",
+      "precision": "external",
+      "basis": "合成试件 S1，独立声明的输入假设"
+    },
+    {
+      "id": "B",
+      "kind": "activity",
+      "impact": 50,
+      "period": 2,
+      "technology": "proxy",
+      "geography": "partial",
+      "precision": "internal_reviewed",
+      "basis": "合成试件 S1，独立声明的输入假设"
+    },
+    {
+      "id": "C",
+      "kind": "activity",
+      "impact": 20
+    }
+  ]
+}

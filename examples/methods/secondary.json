@@ -1,0 +1,19 @@
+{
+  "basis": "合成试件 S1，独立声明的输入假设",
+  "path": "secondary",
+  "operated": false,
+  "access": false,
+  "aggregated": true,
+  "most_relevant": true,
+  "ef_compliant": true,
+  "original": {
+    "TeR": 1,
+    "TiR": 2,
+    "GeR": 2,
+    "P": 2
+  },
+  "publication": "2025-12-31",
+  "valid_until": "2021-12-31",
+  "technology": "mix",
+  "geography": "region"
+}

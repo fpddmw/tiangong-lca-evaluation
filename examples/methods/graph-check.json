@@ -1,0 +1,15 @@
+{
+  "root": "A",
+  "nodes": [
+    {
+      "id": "A",
+      "providers": [
+        "B"
+      ]
+    },
+    {
+      "id": "B",
+      "providers": []
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "rows": [
+    {
+      "id": "A",
+      "process": "grid",
+      "product": "A",
+      "scope": "factory",
+      "version": "1"
+    },
+    {
+      "id": "B",
+      "process": "grid",
+      "product": "B",
+      "scope": "factory",
+      "version": "1"
+    }
+  ]
+}

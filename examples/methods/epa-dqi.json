@@ -1,0 +1,14 @@
+{
+  "basis": "合成试件 S1，独立声明的输入假设",
+  "technology": [
+    true,
+    true,
+    false,
+    true
+  ],
+  "years": 6,
+  "geography": "related1",
+  "source": "verified_measure",
+  "market_share": 0.75,
+  "adequate_period": true
+}

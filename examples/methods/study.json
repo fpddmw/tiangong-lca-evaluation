@@ -1,0 +1,29 @@
+{
+  "basis": "合成试件 S1，独立声明的输入假设",
+  "path": "study",
+  "single_score": true,
+  "relevant": [
+    "a",
+    "b"
+  ],
+  "rows": [
+    {
+      "id": "a",
+      "basis": "合成试件 S1，独立声明的输入假设",
+      "weight": 3,
+      "TeR": 1,
+      "TiR": 1,
+      "GeR": 1,
+      "P": 1
+    },
+    {
+      "id": "b",
+      "basis": "合成试件 S1，独立声明的输入假设",
+      "weight": 2,
+      "TeR": 2,
+      "TiR": 2,
+      "GeR": 2,
+      "P": 2
+    }
+  ]
+}

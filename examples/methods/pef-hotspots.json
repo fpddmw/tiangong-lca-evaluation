@@ -1,0 +1,182 @@
+{
+  "basis": "合成试件 S1，独立声明的输入假设",
+  "method_version": "synthetic-4",
+  "use_stage": "use",
+  "expected_categories": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "level1": true,
+  "categories": [
+    {
+      "id": "A",
+      "unit": "pt",
+      "normalisation": 1,
+      "weight": 0.7,
+      "total": 40,
+      "processes": [
+        {
+          "stage": "factory",
+          "process": "a",
+          "impact": 70,
+          "flows": {
+            "gas": 70
+          },
+          "direct": {
+            "gas": 70
+          }
+        },
+        {
+          "stage": "factory",
+          "process": "b",
+          "impact": 20,
+          "flows": {
+            "gas": 20
+          },
+          "direct": {
+            "gas": 20
+          }
+        },
+        {
+          "stage": "factory",
+          "process": "c",
+          "impact": -50,
+          "flows": {
+            "gas": -50
+          },
+          "direct": {
+            "gas": -50
+          }
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "unit": "pt",
+      "normalisation": 1,
+      "weight": 0.2,
+      "total": 40,
+      "processes": [
+        {
+          "stage": "factory",
+          "process": "a",
+          "impact": 70,
+          "flows": {
+            "gas": 70
+          },
+          "direct": {
+            "gas": 70
+          }
+        },
+        {
+          "stage": "factory",
+          "process": "b",
+          "impact": 20,
+          "flows": {
+            "gas": 20
+          },
+          "direct": {
+            "gas": 20
+          }
+        },
+        {
+          "stage": "factory",
+          "process": "c",
+          "impact": -50,
+          "flows": {
+            "gas": -50
+          },
+          "direct": {
+            "gas": -50
+          }
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "unit": "pt",
+      "normalisation": 1,
+      "weight": 0.08,
+      "total": 40,
+      "processes": [
+        {
+          "stage": "factory",
+          "process": "a",
+          "impact": 70,
+          "flows": {
+            "gas": 70
+          },
+          "direct": {
+            "gas": 70
+          }
+        },
+        {
+          "stage": "factory",
+          "process": "b",
+          "impact": 20,
+          "flows": {
+            "gas": 20
+          },
+          "direct": {
+            "gas": 20
+          }
+        },
+        {
+          "stage": "factory",
+          "process": "c",
+          "impact": -50,
+          "flows": {
+            "gas": -50
+          },
+          "direct": {
+            "gas": -50
+          }
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "unit": "pt",
+      "normalisation": 1,
+      "weight": 0.02,
+      "total": 40,
+      "processes": [
+        {
+          "stage": "factory",
+          "process": "a",
+          "impact": 70,
+          "flows": {
+            "gas": 70
+          },
+          "direct": {
+            "gas": 70
+          }
+        },
+        {
+          "stage": "factory",
+          "process": "b",
+          "impact": 20,
+          "flows": {
+            "gas": 20
+          },
+          "direct": {
+            "gas": 20
+          }
+        },
+        {
+          "stage": "factory",
+          "process": "c",
+          "impact": -50,
+          "flows": {
+            "gas": -50
+          },
+          "direct": {
+            "gas": -50
+          }
+        }
+      ]
+    }
+  ]
+}

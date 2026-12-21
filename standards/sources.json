@@ -1,0 +1,519 @@
+{
+  "PEF": {
+    "edition": "(EU) 2021/2279 Annex I, corrigendum 2022-05-23",
+    "url": "https://eur-lex.europa.eu/eli/reco/2021/2279/corrigendum/2022-05-23/oj/eng/pdf",
+    "class": "公开方法条款",
+    "condition": "先核产品范围、PEFCR、EF 参考包和影响类别集合。单项输出限于所列条款。",
+    "consolidated": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A02021H2279-20211230",
+    "object": "产品、过程和贡献位置",
+    "clauses": "附件 I §4.4–4.6、§5、§6.3，表 20–27",
+    "exceptions": "EF 二手优先，ILCD 入门代理另核累计份额。产品规则需确认",
+    "deliverable": "热点两套视图、截断、分配与回收、DNM、逐项限值和研究 DQR",
+    "case_id": "Q2 Q3 T1 T2 T4",
+    "depth": "2022 勘误和合并文本，算法核对。产品类别规则与 EF 版本另审",
+    "checks": [
+      {
+        "id": "PEFCR",
+        "question": "产品定义、版本有效期、产品类别规则或缺少专用规则",
+        "indicators": [
+          "I01",
+          "I02"
+        ]
+      },
+      {
+        "id": "EF",
+        "question": "类别、方法包、同版清单与归一化权重，含与不含使用期",
+        "indicators": [
+          "I03",
+          "I12",
+          "II18",
+          "II25"
+        ]
+      },
+      {
+        "id": "boundary",
+        "question": "清单完整性、排除与代理缺口",
+        "indicators": [
+          "II01",
+          "II02",
+          "II20",
+          "II21",
+          "II22"
+        ]
+      },
+      {
+        "id": "allocation",
+        "question": "多功能性顺序、共产品、电力和回收适用条件",
+        "indicators": [
+          "IV09",
+          "IV10",
+          "IV15",
+          "IV17",
+          "IV18"
+        ]
+      }
+    ]
+  },
+  "EPA": {
+    "edition": "EPA/600/R-16/096 (2016)",
+    "url": "https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100R8JX.TXT",
+    "class": "机构指南",
+    "condition": "先固定目标过程、流、时期、地域和调查总体。原表分档空隙需复核。",
+    "object": "交换与单元过程",
+    "clauses": "§5.2 表 5–9、§5.3.1 表 10–11、§5.3.2 图 1–2、表 12–13",
+    "exceptions": "不适用流型单列，原表分档空隙待复核",
+    "deliverable": "流级 DQI 与过程原始点数、分子分母和评分",
+    "case_id": "method-epa",
+    "depth": "所列公开段落，未做全标准审定",
+    "pdf": "https://nepis.epa.gov/Exe/ZyPDF.cgi/P100R8JX.PDF?Dockey=P100R8JX.PDF",
+    "checks": [
+      {
+        "id": "study",
+        "question": "§5.3.1 过程审查人员、范围、方法、记录与原表覆盖",
+        "indicators": [
+          "III12",
+          "III13"
+        ]
+      }
+    ]
+  },
+  "ILCD": {
+    "edition": "JRC ILCD General guide, Detailed guidance (2010)",
+    "url": "https://eplca.jrc.ec.europa.eu/uploads/ILCD-Handbook-General-guide-for-LCA-DETAILED-GUIDANCE-12March2010-ISBN-fin-v1.0-EN.pdf#page=352",
+    "class": "机构指南",
+    "condition": "引用适用的六维评分记录，0 仅用于有据不适用。",
+    "object": "LCI 数据集",
+    "clauses": "附录 A，表 5–7、式 3，第 332 页",
+    "exceptions": "0 只给能证明不适用的维度",
+    "deliverable": "六维、最弱项、DQR 与档次",
+    "case_id": "method-ilcd",
+    "depth": "所列公开段落，未做全标准审定",
+    "checks": [
+      {
+        "id": "scope",
+        "question": "数据集目标、技术地域时期与六维评级适用性",
+        "indicators": [
+          "III02",
+          "III07",
+          "III08",
+          "III09",
+          "III10",
+          "III11"
+        ]
+      }
+    ]
+  },
+  "ECO": {
+    "edition": "ecoinvent v3 Overview and methodology (2013)",
+    "url": "https://support.ecoinvent.org/hubfs/Knowledge%20Base/Database/Fundamentals/dataqualityguideline_ecoinvent_3_20130506.pdf#page=83",
+    "class": "数据库方法",
+    "condition": "使用此版方差表及独立附加项假设。核实交换类型、符号和所用数据库版本。",
+    "object": "交换",
+    "clauses": "§10.1–2 表 10.3–5",
+    "exceptions": "表 10.4 不评参考产品。仅适用版本和独立分量可叠加。对数正态使用正的量值，符号另记",
+    "deliverable": "基础及五项谱系方差、合成参数或受限原因",
+    "case_id": "method-eco",
+    "depth": "公开 2013 方法的交换级对标，不代表任意新版数据库",
+    "checks": [
+      {
+        "id": "scope",
+        "question": "目标库版、符号、参考产品、分布和相关性",
+        "indicators": [
+          "V02",
+          "V03",
+          "V05",
+          "V06"
+        ]
+      }
+    ]
+  },
+  "GHG": {
+    "edition": "GHG Protocol Product Life Cycle Accounting and Reporting Standard (2011)",
+    "url": "https://ghgprotocol.org/product-standard",
+    "class": "公开方法条款",
+    "condition": "仅对产品温室气体清单适用，需核共产品、回收和实际功能。",
+    "object": "仅对产品温室气体清单适用，需核共产品、回收和实际功能",
+    "clauses": "第 6 至 13 章，另查附录与适用产品规则",
+    "exceptions": "按适用版及授权正文逐条判定",
+    "deliverable": "使用版本、适用结论、原件定位及未核条款",
+    "case_id": "scope-ghg",
+    "depth": "公开原文，按适用章节核对",
+    "pdf": "https://ghgprotocol.org/sites/default/files/standards/Product-Life-Cycle-Accounting-Reporting-Standard_041613.pdf",
+    "checks": [
+      {
+        "id": "scope",
+        "question": "第 6–7 章，产品、分析单位与清单边界",
+        "indicators": [
+          "I01",
+          "I02",
+          "II01"
+        ]
+      },
+      {
+        "id": "quality",
+        "question": "第 8–10 章，数据质量、分配和不确定性",
+        "indicators": [
+          "III18",
+          "IV15",
+          "V12"
+        ]
+      },
+      {
+        "id": "report",
+        "question": "第 11–13 章，温室气体核算、保证与披露",
+        "indicators": [
+          "II18",
+          "II24",
+          "VI13"
+        ]
+      }
+    ]
+  },
+  "ISO": {
+    "edition": "ISO 14044:2006 + Amd 1:2017, Amd 2:2020",
+    "url": "https://www.iso.org/standard/38498.html",
+    "class": "仅范围",
+    "condition": "逐条审核需取得适用正文。",
+    "references": [
+      "https://www.iso.org/standard/38498.html",
+      "https://www.iso.org/standard/72357.html",
+      "https://www.iso.org/standard/76122.html"
+    ],
+    "object": "逐条审核需取得适用正文",
+    "clauses": "原规范 §11.1 所列官方目录或摘要",
+    "exceptions": "按适用版及授权正文逐条判定",
+    "deliverable": "使用版本、适用结论、原件定位及未核条款",
+    "case_id": "scope-iso",
+    "depth": "仅范围",
+    "checks": [
+      {
+        "id": "life_cycle",
+        "question": "ISO 14044 清单和影响、分配与一致性",
+        "indicators": [
+          "II02",
+          "II18",
+          "IV09",
+          "IV15"
+        ]
+      },
+      {
+        "id": "comparison",
+        "question": "敏感性、限制、比较及评审条件",
+        "indicators": [
+          "I02",
+          "V14",
+          "V22",
+          "VI12"
+        ]
+      }
+    ]
+  },
+  "CFP": {
+    "edition": "ISO 14067:2018",
+    "url": "https://www.iso.org/standard/71206.html",
+    "class": "仅范围",
+    "condition": "碳足迹特定用途，正文待核。",
+    "object": "碳足迹特定用途，正文待核",
+    "clauses": "原规范 §11.1 所列官方目录或摘要",
+    "exceptions": "按适用版及授权正文逐条判定",
+    "deliverable": "使用版本、适用结论、原件定位及未核条款",
+    "case_id": "scope-cfp",
+    "depth": "仅范围",
+    "checks": [
+      {
+        "id": "14067",
+        "question": "ISO 14067 完整或部分足迹、功能、温室气体边界和披露",
+        "indicators": [
+          "I02",
+          "II18",
+          "II24",
+          "IV17"
+        ]
+      }
+    ]
+  },
+  "CN": {
+    "edition": "生态环境部 产品碳足迹因子数据库建设工作指引 (2025)",
+    "url": "https://www.mee.gov.cn/xxgk2018/xxgk/xxgk06/202512/W020251212360102941658.pdf",
+    "class": "公开指南",
+    "condition": "第三至四部分核数据来源、单元过程、模型、评审与可追溯性。不得把项目评分作为国标。",
+    "object": "过程、因子和来源",
+    "clauses": "正文第三、四部分和附件 1–9，尤其研制、审查与八个模块",
+    "exceptions": "数据库用途与产品研究分开核",
+    "deliverable": "定量代表性、科学性、验证范围与可追溯性",
+    "case_id": "scope-cn",
+    "depth": "所列公开段落，未做全标准审定",
+    "checks": [
+      {
+        "id": "construction",
+        "question": "指引附件 1–7，来源、单元过程、多产品模型、因子及报告",
+        "indicators": [
+          "II02",
+          "II18",
+          "III01",
+          "IV15",
+          "VI06"
+        ]
+      },
+      {
+        "id": "review",
+        "question": "附件 8，定量代表性、科学性、追溯性和评审记录",
+        "indicators": [
+          "III08",
+          "III09",
+          "III10",
+          "III13",
+          "III18"
+        ]
+      },
+      {
+        "id": "database",
+        "question": "附件 9，八个模块及唯一标识互引",
+        "indicators": [
+          "IV02",
+          "IV20"
+        ]
+      }
+    ]
+  },
+  "LOCAL": {
+    "edition": "企业多产品生命周期数据科学评价方法与指标规范 v1",
+    "class": "研究或工程计算",
+    "condition": "在给定边界和假设下使用，不能据此签发符合性。",
+    "object": "逐项对应 137 行",
+    "clauses": "项目规范及 requirements.csv",
+    "exceptions": "无法据此推断国际符合性",
+    "deliverable": "用途候选、证据、冲突、为何仍未知",
+    "case_id": "T1–6 X1–10",
+    "depth": "原规范的研究量表与工程核查，继承维度与项目改编分别标明",
+    "derivation": {
+      "R": "原规范 §3.2。参考 EPA 表 5、ecoinvent 表 10.4 的来源可靠性，按本项目核验范围改编",
+      "T": "参考 EPA 表 8、ILCD TeR 和 PEF TeR。技术八条件与关键未知处理依原规范 §3.2",
+      "G": "参考 EPA 表 7、ILCD GR 和 PEF GeR。以供给、设施、受体与区域证据映射项目档位",
+      "Y": "参考 EPA 表 6、ILCD TiR 和 PEF TiR。项目按生产周期、趋势与断点评定",
+      "P": "参考 ILCD 精度、PEF P。项目按实证误差、抽样与用途容差评定",
+      "aggregation": "原规范 III18。按同一产品、阶段、类别和用途的绝对贡献计算各维已评占比。分档覆盖、已评均值和实测误差分列"
+    }
+  },
+  "ISO40": {
+    "edition": "ISO 14040:2006 · Amd 1:2020",
+    "url": "https://www.iso.org/standard/14040",
+    "references": [
+      "https://www.iso.org/standard/14040",
+      "https://www.iso.org/standard/76121.html"
+    ],
+    "class": "仅范围",
+    "condition": "目的、功能、边界及解释。按评价对象所用版本和适用条文另核。",
+    "object": "目的、功能、边界及解释",
+    "clauses": "原规范 §11.1 所列官方目录或摘要",
+    "exceptions": "按适用版及授权正文逐条判定",
+    "deliverable": "使用版本、适用结论、原件定位及未核条款",
+    "case_id": "scope-iso40",
+    "depth": "仅范围",
+    "checks": [
+      {
+        "id": "scope",
+        "question": "ISO 14040 目标、功能、边界与解释",
+        "indicators": [
+          "I01",
+          "I02",
+          "II01",
+          "VI16"
+        ]
+      }
+    ]
+  },
+  "GB": {
+    "edition": "GB/T 24040-2008 · GB/T 24044-2008",
+    "url": "https://std.samr.gov.cn/gb/search/gbDetailed?id=71F772D7FF37D3A7E05397BE0A0AB82A",
+    "references": [
+      "https://std.samr.gov.cn/gb/search/gbDetailed?id=71F772D7FF37D3A7E05397BE0A0AB82A",
+      "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=329770D2F0539B875B094A56C308EC4E"
+    ],
+    "class": "仅范围",
+    "condition": "清单、影响评价、解释。按评价对象所用版本和适用条文另核。",
+    "object": "清单、影响评价、解释",
+    "clauses": "原规范 §11.1 所列官方目录或摘要",
+    "exceptions": "按适用版及授权正文逐条判定",
+    "deliverable": "使用版本、适用结论、原件定位及未核条款",
+    "case_id": "scope-gb",
+    "depth": "仅范围",
+    "checks": [
+      {
+        "id": "24040",
+        "question": "GB/T 24040 目标、功能和边界",
+        "indicators": [
+          "I01",
+          "II01"
+        ]
+      },
+      {
+        "id": "24044",
+        "question": "GB/T 24044 清单、影响评价、解释与审查",
+        "indicators": [
+          "II02",
+          "II18",
+          "VI16"
+        ]
+      }
+    ]
+  },
+  "FORMAT": {
+    "edition": "GB/T 43620-2023 · ISO/TS 14048:2002",
+    "url": "https://std.samr.gov.cn/gb/search/gbDetailed?id=0DF2F72AE36D403DE06397BE0A0A87C4",
+    "references": [
+      "https://std.samr.gov.cn/gb/search/gbDetailed?id=0DF2F72AE36D403DE06397BE0A0A87C4",
+      "https://www.iso.org/standard/29872.html"
+    ],
+    "class": "仅范围",
+    "condition": "交换文件的来源和技术说明。按评价对象所用版本和适用条文另核。",
+    "object": "交换文件的来源和技术说明",
+    "clauses": "原规范 §11.1 所列官方目录或摘要",
+    "exceptions": "按适用版及授权正文逐条判定",
+    "deliverable": "使用版本、适用结论、原件定位及未核条款",
+    "case_id": "scope-format",
+    "depth": "仅范围",
+    "checks": [
+      {
+        "id": "43620",
+        "question": "GB/T 43620 数据集记录与溯源",
+        "indicators": [
+          "III01",
+          "III02",
+          "IV20"
+        ]
+      },
+      {
+        "id": "14048",
+        "question": "ISO/TS 14048 过程信息、建模与管理字段",
+        "indicators": [
+          "III01",
+          "III02",
+          "IV20"
+        ]
+      }
+    ]
+  },
+  "GBCFP": {
+    "edition": "GB/T 24067-2024",
+    "url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=73912F93FD4874CC426CEBFCE2898493",
+    "references": [
+      "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=73912F93FD4874CC426CEBFCE2898493"
+    ],
+    "class": "仅范围",
+    "condition": "碳足迹核算边界与报告。按评价对象所用版本和适用条文另核。",
+    "object": "碳足迹核算边界与报告",
+    "clauses": "原规范 §11.1 所列官方目录或摘要",
+    "exceptions": "按适用版及授权正文逐条判定",
+    "deliverable": "使用版本、适用结论、原件定位及未核条款",
+    "case_id": "scope-gbcfp",
+    "depth": "仅范围",
+    "checks": [
+      {
+        "id": "24067",
+        "question": "GB/T 24067 碳足迹核算、报告、披露范围",
+        "indicators": [
+          "I02",
+          "II01",
+          "II18",
+          "II24"
+        ]
+      }
+    ]
+  },
+  "EPD": {
+    "edition": "ISO 14025:2026 · ISO/TS 14027:2017 · ISO/TS 14074:2022",
+    "url": "https://www.iso.org/standard/14025",
+    "references": [
+      "https://www.iso.org/standard/14025",
+      "https://www.iso.org/standard/66123.html",
+      "https://www.iso.org/standard/61117.html"
+    ],
+    "class": "仅范围",
+    "condition": "声明时有效的项目规则、PCR、单位、模块、核验范围和有效期。按评价对象所用版本和适用条文另核。",
+    "object": "声明时有效的项目规则、PCR、单位、模块、核验范围和有效期",
+    "clauses": "原规范 §11.1 所列官方目录或摘要",
+    "exceptions": "按适用版及授权正文逐条判定",
+    "deliverable": "使用版本、适用结论、原件定位及未核条款",
+    "case_id": "scope-epd",
+    "depth": "仅范围",
+    "checks": [
+      {
+        "id": "programme",
+        "question": "ISO 14025、声明计划和有效期、验证要求",
+        "indicators": [
+          "I01",
+          "VI11",
+          "VI12"
+        ]
+      },
+      {
+        "id": "PCR",
+        "question": "ISO/TS 14027、适用 PCR 版次、模块、声明单位与可比性",
+        "indicators": [
+          "I02",
+          "II01",
+          "VI11"
+        ]
+      },
+      {
+        "id": "interpretation",
+        "question": "ISO/TS 14074 结果解释与限制",
+        "indicators": [
+          "V14",
+          "VI16"
+        ]
+      }
+    ]
+  },
+  "REVIEW": {
+    "edition": "ISO 14071:2024 · ISO 14072:2024",
+    "url": "https://www.iso.org/standard/86264.html",
+    "references": [
+      "https://www.iso.org/standard/86264.html",
+      "https://www.iso.org/standard/86265.html"
+    ],
+    "class": "仅范围",
+    "condition": "评审资格、职责及组织边界。按评价对象所用版本和适用条文另核。",
+    "object": "评审资格、职责及组织边界",
+    "clauses": "原规范 §11.1 所列官方目录或摘要",
+    "exceptions": "按适用版及授权正文逐条判定",
+    "deliverable": "使用版本、适用结论、原件定位及未核条款",
+    "case_id": "scope-review",
+    "depth": "仅范围",
+    "checks": [
+      {
+        "id": "14071",
+        "question": "ISO 14071 审查类型、资格与独立性",
+        "indicators": [
+          "III13",
+          "VI12"
+        ]
+      },
+      {
+        "id": "14072",
+        "question": "ISO 14072 组织边界、期间与分配",
+        "indicators": [
+          "VI01",
+          "VI03",
+          "VI06"
+        ]
+      }
+    ]
+  },
+  "TIDAS": {
+    "edition": "天工数据结构说明",
+    "url": "https://tidas.tiangong.earth/zh/docs/core-modules/schema/tidas-schema-intro/",
+    "references": [
+      "https://tidas.tiangong.earth/zh/docs/core-modules/schema/tidas-schema-intro/"
+    ],
+    "class": "仅范围",
+    "condition": "实交结构版本、引用、端口、单位、求解记录。按评价对象所用版本和适用条文另核。",
+    "object": "实交结构版本、引用、端口、单位、求解记录",
+    "clauses": "原规范 §11.1 所列官方目录或摘要",
+    "exceptions": "按适用版及授权正文逐条判定",
+    "deliverable": "使用版本、适用结论、原件定位及未核条款",
+    "case_id": "scope-tidas",
+    "depth": "仅范围"
+  }
+}

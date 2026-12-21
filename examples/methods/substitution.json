@@ -1,0 +1,9 @@
+{
+  "basis": "合成试件 S1，独立声明的输入假设",
+  "unit": "kg",
+  "equivalent": true,
+  "coproduct": 2,
+  "replacement_ratio": 0.5,
+  "avoided_per_unit": 2,
+  "joint": 8
+}

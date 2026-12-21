@@ -1,0 +1,55 @@
+{
+  "basis": "EPA Table 13 重建，权重按原图比例还原",
+  "scope": "tub grinder",
+  "rows": [
+    {
+      "id": "reference",
+      "weight": 1,
+      "expected": 1,
+      "evaluated": 1,
+      "basis": "EPA Table 13"
+    },
+    {
+      "id": "co",
+      "weight": 2,
+      "expected": 1,
+      "evaluated": 1,
+      "basis": "EPA Table 13"
+    },
+    {
+      "id": "intermediate",
+      "weight": 4,
+      "expected": 3,
+      "evaluated": 2,
+      "basis": "EPA Table 13"
+    },
+    {
+      "id": "land",
+      "weight": 1,
+      "expected": 1,
+      "evaluated": 0,
+      "basis": "EPA Table 13"
+    },
+    {
+      "id": "water",
+      "weight": 1,
+      "expected": 1,
+      "evaluated": 0,
+      "basis": "EPA Table 13"
+    },
+    {
+      "id": "air",
+      "weight": 1,
+      "expected": 1,
+      "evaluated": 1,
+      "basis": "EPA Table 13"
+    },
+    {
+      "id": "evaporation",
+      "weight": 1,
+      "expected": 1,
+      "evaluated": 0,
+      "basis": "EPA Table 13"
+    }
+  ]
+}

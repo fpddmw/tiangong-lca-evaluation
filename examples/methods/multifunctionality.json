@@ -1,0 +1,17 @@
+{
+  "basis": "合成试件 S1，独立声明的输入假设",
+  "relation": "joint",
+  "selected": "physical",
+  "subdivision": {
+    "feasible": false,
+    "basis": "合成试件 S1，独立声明的输入假设"
+  },
+  "expansion": {
+    "feasible": false,
+    "basis": "合成试件 S1，独立声明的输入假设"
+  },
+  "physical": {
+    "feasible": true,
+    "basis": "合成试件 S1，独立声明的输入假设"
+  }
+}

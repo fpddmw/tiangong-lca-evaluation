@@ -1,0 +1,93 @@
+{
+  "basis": "合成试件 S1，独立声明的输入假设",
+  "unit": "kg CO2e/件",
+  "n": 256,
+  "seed": 42,
+  "left": {
+    "a": [
+      [
+        0,
+        0
+      ],
+      [
+        500,
+        0
+      ]
+    ],
+    "b": [
+      [
+        2,
+        0.4
+      ]
+    ],
+    "c": [
+      [
+        1
+      ]
+    ],
+    "y": [
+      1,
+      0
+    ],
+    "impact_index": 0,
+    "method": "climate@1",
+    "bindings": [
+      {
+        "array": "b",
+        "index": [
+          0,
+          1
+        ],
+        "variable": "grid"
+      }
+    ]
+  },
+  "right": {
+    "a": [
+      [
+        0,
+        0
+      ],
+      [
+        500,
+        0
+      ]
+    ],
+    "b": [
+      [
+        8,
+        0.4
+      ]
+    ],
+    "c": [
+      [
+        1
+      ]
+    ],
+    "y": [
+      1,
+      0
+    ],
+    "impact_index": 0,
+    "method": "climate@1",
+    "bindings": [
+      {
+        "array": "b",
+        "index": [
+          0,
+          1
+        ],
+        "variable": "grid"
+      }
+    ]
+  },
+  "delta": 1,
+  "variables": {
+    "grid": {
+      "distribution": "lognormal",
+      "mu": -0.916290731874155,
+      "sigma": 0.05,
+      "basis": "合成试件 S1，独立声明的输入假设"
+    }
+  }
+}

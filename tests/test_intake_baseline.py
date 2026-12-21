@@ -1,0 +1,611 @@
+"""Stage 2 tests: dual intake (production release + universal directory), atomic staging, security, and baseline."""
+
+import json
+import stat
+import tempfile
+import unittest
+from pathlib import Path
+
+from evaluation.baseline import run_baseline
+from evaluation.frozen import sha
+from evaluation.intake import intake_directory, intake_release
+from evaluation.locators import write_json
+from evaluation.store import StudyStore, archive_view
+
+
+def _minimal_matrix_triplet(amount_co2=12.5, model_hash="mhash-1", cutoffs_list=None):
+    """Valid minimal 2-process Tiangong native matrix triplet (root -> power)."""
+    prepared = dict(
+        modelHash=model_hash,
+        model=dict(
+            reference=dict(instanceId="inst-root", exchangeId="0"),
+            instances=[
+                dict(
+                    id="inst-root",
+                    process=dict(id="proc-root", version="01.00.000"),
+                    exchanges=[
+                        dict(id="0", direction="Output", unit="item", flow=dict(id="prod-A", version="01.00.000"), amount=1.0),
+                        dict(id="1", direction="Input", unit="kWh", flow=dict(id="power", version="01.00.000"), amount=10.0),
+                        dict(id="2", direction="Output", unit="kg", flow=dict(id="co2", version="01.00.000"), amount=amount_co2 - 5.0),
+                    ],
+                ),
+                dict(
+                    id="inst-pwr",
+                    process=dict(id="proc-pwr", version="01.00.000"),
+                    exchanges=[
+                        dict(id="0", direction="Output", unit="kWh", flow=dict(id="power", version="01.00.000"), amount=1.0),
+                        dict(id="1", direction="Output", unit="kg", flow=dict(id="co2", version="01.00.000"), amount=0.5),
+                    ],
+                ),
+            ],
+            connections=[
+                dict(
+                    supplier=dict(instanceId="inst-pwr", exchangeId="0"),
+                    consumer=dict(instanceId="inst-root", exchangeId="1"),
+                )
+            ],
+            cutoffs=cutoffs_list or [],
+        ),
+        numeric=dict(
+            reference=dict(flow=dict(id="prod-A", version="01.00.000"), unit="item"),
+            views=[
+                dict(port=dict(instanceId="inst-root", exchangeId="0")),
+                dict(port=dict(instanceId="inst-pwr", exchangeId="0")),
+            ],
+            a=[[0.0, 0.0], [10.0, 0.0]],
+            b=[[amount_co2 - 5.0, 0.5]],
+            c=[[1.0]],
+            y=[1.0, 0.0],
+            inventoryAxes=[dict(id="co2@01.00.000", unit="kg")],
+            methodAxes=[dict(id="climate", version="EF3.1", unit="kg CO2e")],
+        ),
+    )
+    prep_bytes = (json.dumps(prepared, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    result = dict(
+        modelHash=model_hash,
+        preparedArtifactSha256=sha(prep_bytes),
+        completeLciaScores=True,
+        x=[1.0, 10.0],
+        g=[amount_co2],
+        h=[amount_co2],
+    )
+    lcia = [dict(id="climate", version="EF3.1", unit="kg CO2e", amount=amount_co2)]
+    return prep_bytes, result, lcia
+
+
+def _tidas_process_doc(uuid="proc-root", version="01.00.000", name="烧成工序"):
+    return dict(
+        processDataSet=dict(
+            processInformation=dict(
+                dataSetInformation={
+                    "common:UUID": uuid,
+                    "name": {"baseName": [{"@xml:lang": "zh", "#text": name}]},
+                },
+                time={"common:referenceYear": 2025},
+                geography={"locationOfOperationSupplyOrProduction": {"@location": "CN"}},
+            ),
+            administrativeInformation={
+                "publicationAndOwnership": {"common:dataSetVersion": version}
+            },
+            exchanges=dict(
+                exchange=[
+                    {
+                        "@dataSetInternalID": "0",
+                        "exchangeDirection": "Output",
+                        "meanAmount": 1.0,
+                        "resultingAmount": 1.0,
+                        "unit": "item",
+                        "referenceToFlowDataSet": {
+                            "@refObjectId": "prod-A",
+                            "@version": "01.00.000",
+                            "common:shortDescription": [{"@xml:lang": "zh", "#text": "产品 A"}],
+                        },
+                    }
+                ]
+            ),
+        )
+    )
+
+
+def _build_release_fixture(root, *, values_payload=None, tamper_meter=False, release_owner="owner-a"):
+    proj_root = root / "projects"
+    comp_dir = proj_root / "acme-ceramics"
+    traj = comp_dir / "trajectory"
+    files_dir = traj / "_files"
+    snap_dir = traj / "t1"
+    rel_dir = comp_dir / "releases" / "v1"
+    idx_dir = proj_root / ".release-index" / "acme-ceramics"
+    for d in (files_dir, snap_dir, rel_dir, idx_dir):
+        d.mkdir(parents=True)
+
+    prep_b, res_obj, lcia_obj = _minimal_matrix_triplet(12.5)
+    res_b = (json.dumps(res_obj) + "\n").encode()
+    lcia_b = (json.dumps(lcia_obj) + "\n").encode()
+    proc_b = (json.dumps(_tidas_process_doc()) + "\n").encode()
+    meter_b = b"item,kwh\nfurnace,900\n"
+    v_obj = values_payload or {"climate": {"amount": 12.5, "unit": "kg CO2e", "version": "EF3.1"}}
+    values_b = (json.dumps(v_obj) + "\n").encode()
+    opinion_b = b"score: L1 final assessment\n"
+
+    blob_map = {
+        "runs/r1/work/case-a/output/prepared.json": prep_b,
+        "runs/r1/work/case-a/output/result.json": res_b,
+        "runs/r1/work/case-a/calc_lcia.json": lcia_b,
+        "enterprise/sources/proc-root.json": proc_b,
+        "enterprise/sources/meter.csv": meter_b,
+        "runs/r1/work/values/case-a.json": values_b,
+        "runs/r1/work/audit-report.md": opinion_b,
+    }
+    file_hashes = {}
+    for rel_path, raw in blob_map.items():
+        h = sha(raw)
+        (files_dir / h).write_bytes(raw)
+        file_hashes[rel_path] = h
+    if tamper_meter:
+        (files_dir / file_hashes["enterprise/sources/meter.csv"]).write_bytes(b"TAMPERED\n")
+
+    ev_bytes = (json.dumps({"at": "2025-06-01T10:00:00Z", "event": "assistant", "session": "s1", "text": "采用机时分摊"}) + "\n").encode()
+    (snap_dir / "events.jsonl").write_bytes(ev_bytes)
+    manifest = dict(
+        label="t1",
+        count=1,
+        events_sha256=sha(ev_bytes),
+        session="s1",
+        children=[],
+        tasks=["r1"],
+        files=file_hashes,
+    )
+    man_bytes = (json.dumps(manifest) + "\n").encode()
+    (snap_dir / "manifest.json").write_bytes(man_bytes)
+    man_sha = sha(man_bytes)
+
+    delivery = dict(
+        schema="lca-release/1",
+        lock={"t1": man_sha},
+        files={"t1": file_hashes},
+        warnings=["demo-warning"],
+        models=[dict(label="t1", directory="runs/r1/work/case-a", layout="native", products=["A"], missing=[])],
+        plan=dict(
+            release=dict(project="acme-ceramics", version="v1", owner=release_owner),
+            scope="测试发布范围",
+            timeline_limitation="仅保留主会话摘要",
+            products=[dict(id="A", name="产品 A")],
+            timeline=["t1"],
+            expected_models=[
+                dict(
+                    label="t1",
+                    directory="runs/r1/work/case-a",
+                    case="mA",
+                    product="A",
+                    values="runs/r1/work/values/case-a.json",
+                )
+            ],
+        ),
+    )
+    deliv_bytes = (json.dumps(delivery) + "\n").encode()
+    (rel_dir / "delivery.json").write_bytes(deliv_bytes)
+    deliv_sha = sha(deliv_bytes)
+    write_json(
+        idx_dir / "v1.json",
+        dict(schema="lca-handoff/1", project="acme-ceramics", version="v1", sha256=deliv_sha, aliases=["美瓷科技"]),
+    )
+    return proj_root
+
+
+class Stage2DualIntakeTest(unittest.TestCase):
+    def test_directory_intake_baseline_and_security(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pkg = root / "human-lca-pkg"
+            (pkg / "models" / "A" / "output").mkdir(parents=True)
+            (pkg / "docs").mkdir(parents=True)
+            (pkg / "history").mkdir(parents=True)
+
+            prep_b, res_obj, lcia_obj = _minimal_matrix_triplet(12.5)
+            (pkg / "models" / "A" / "output" / "prepared.json").write_bytes(prep_b)
+            write_json(pkg / "models" / "A" / "output" / "result.json", res_obj)
+            write_json(pkg / "models" / "A" / "calc_lcia.json", lcia_obj)
+
+            write_json(pkg / "docs" / "proc-root.json", _tidas_process_doc())
+            # Second TIDAS file with same UUID@version but different content -> conflict preserved without overwriting exchanges
+            write_json(pkg / "docs" / "proc-root-dup.json", _tidas_process_doc(name="烧成工序-副本"))
+            # Non-UTF-8 GBK CSV must not crash run_baseline
+            (pkg / "docs" / "meter-gbk.csv").write_bytes("项目,电量\n电炉,900\n".encode("gbk"))
+            (pkg / "docs" / "helper.py").write_text("print('hi')\n", encoding="utf-8")
+            (pkg / "docs" / "self-audit-note.md").write_text("self verdict: L1\n", encoding="utf-8")
+            (pkg / "history" / "events.jsonl").write_text(
+                json.dumps({"at": "2025-06-01T08:00:00Z", "kind": "note", "text": "改用机时分配共表电量"}, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+            write_json(
+                pkg / "manifest.json",
+                dict(
+                    company="清源陶瓷",
+                    version="v2",
+                    boundary="cradle-to-grave",
+                    products=[dict(id="A", name="陶瓷内衬 A"), dict(id="B", name="陶瓷内衬 B")],
+                    models=[dict(case="mA", product="A", directory="models/A")],
+                ),
+            )
+
+            base = root / "studies"
+            intake = intake_directory(pkg, study="qingyuan-v2", base=base)
+            self.assertEqual(intake["source_mode"], "directory")
+            self.assertEqual(len(intake["tidas_processes"]), 2)
+            self.assertNotIn("helper", intake["documents"])
+            self.assertNotIn("self-audit-note", intake["documents"])
+
+            store = StudyStore("qingyuan-v2", base=base)
+            # Check strict 0600 permissions on copied evidence
+            ev_file = store.evidence_dir / intake["documents"]["meter-gbk"]["file"]
+            self.assertEqual(stat.S_IMODE(ev_file.stat().st_mode), 0o600)
+
+            baseline = run_baseline(store)
+            self.assertEqual(baseline["summary"]["verified_models"], 1)
+            self.assertEqual(baseline["products"]["undelivered"], ["B"])
+            self.assertEqual(baseline["products"]["verified_only"], ["A"])
+            self.assertEqual(baseline["summary"]["reference_conflicts"], 1)
+            self.assertEqual(len(baseline["process_exchanges"]), 2)  # Not overwritten!
+
+            # P0-4: Tampering a copied model matrix file MUST abort run_baseline loudly, NOT swallow into model_failures!
+            (store.models_dir / "mA" / "prepared.json").write_bytes(b"{}")
+            with self.assertRaises(ValueError):
+                run_baseline(store)
+
+    def test_manifest_traversal_atomic_cleanup_and_legacy_protection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            secret = root / "outside.json"
+            secret.write_text('{"secret": 1}\n', encoding="utf-8")
+            base = root / "studies"
+
+            # P0-2: Existing legacy v5 directory MUST NOT be overwritten
+            legacy = base / "legacy-v5"
+            legacy.mkdir(parents=True)
+            write_json(legacy / "lock.json", {"title": "旧研究", "release_sha256": "a" * 64})
+            pkg_ok = root / "pkg-ok"
+            pkg_ok.mkdir()
+            (pkg_ok / "a.txt").write_text("hello\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                intake_directory(pkg_ok, study="legacy-v5", base=base)
+            self.assertFalse((legacy / "intake.json").exists())
+
+            # P0-1 & P0-2: Manifest document traversal aborts AND leaves ZERO partial directory
+            pkg_bad = root / "pkg-bad"
+            pkg_bad.mkdir()
+            write_json(pkg_bad / "manifest.json", dict(documents=dict(leak="../outside.json")))
+            with self.assertRaises(ValueError):
+                intake_directory(pkg_bad, study="bad-trav", base=base)
+            self.assertFalse((base / "bad-trav").exists())
+
+            # P0-1: Hidden-dir symlink bypass via manifest rejected
+            (pkg_bad / ".hidden").mkdir()
+            (pkg_bad / ".hidden" / "sym.json").symlink_to(secret)
+            write_json(pkg_bad / "manifest.json", dict(documents=dict(leak=".hidden/sym.json")))
+            with self.assertRaises(ValueError):
+                intake_directory(pkg_bad, study="bad-hidden", base=base)
+
+            # P0-1: History traversal rejected
+            write_json(pkg_bad / "manifest.json", dict(history=dict(events="../outside.json")))
+            with self.assertRaises(ValueError):
+                intake_directory(pkg_bad, study="bad-hist", base=base)
+
+    def test_auto_discovery_output_named_dir_and_flat_layout(self):
+        """P1-5: Flat dataset directory literally named 'output' must not walk above src."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out_dir = root / "output"
+            out_dir.mkdir()
+            prep_b, res_obj, lcia_obj = _minimal_matrix_triplet(12.5)
+            (out_dir / "prepared.json").write_bytes(prep_b)
+            write_json(out_dir / "result.json", res_obj)
+            write_json(out_dir / "lcia_25.json", lcia_obj)
+            base = root / "studies"
+            intake = intake_directory(out_dir, study="flat-out", base=base)
+            self.assertEqual(len(intake["models"]), 1)
+            self.assertEqual(intake["models"][0]["layout"], "flat")
+            baseline = run_baseline(StudyStore("flat-out", base=base))
+            self.assertEqual(baseline["summary"]["verified_models"], 1)
+
+    def test_production_release_non_duplication_tamper_and_declarations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            proj_root = _build_release_fixture(root)
+            base = root / "studies"
+            intake = intake_release("美瓷科技", projects=proj_root, study="acme-v1", base=base)
+            # P0-6: Model matrix files & values must NOT be duplicated into generic evidence
+            doc_paths = {d["source_path"] for d in intake["documents"].values()}
+            self.assertNotIn("runs/r1/work/case-a/output/prepared.json", doc_paths)
+            self.assertNotIn("runs/r1/work/case-a/output/result.json", doc_paths)
+            self.assertNotIn("runs/r1/work/case-a/calc_lcia.json", doc_paths)
+            values_docs = [k for k, d in intake["documents"].items() if d["source_path"] == "runs/r1/work/values/case-a.json"]
+            self.assertEqual(values_docs, ["values-mA"])
+            self.assertEqual(intake["documents"]["values-mA"]["role"], "declaration")
+            self.assertEqual(intake["warnings"], ["demo-warning"])
+            self.assertEqual(intake["timeline_limitation"], "仅保留主会话摘要")
+
+            store = StudyStore("acme-v1", base=base)
+            baseline = run_baseline(store)
+            self.assertEqual(baseline["summary"]["verified_models"], 1)
+            self.assertEqual(baseline["summary"]["declaration_conflicts"], 0)
+            self.assertTrue(baseline["models"]["mA"]["declarations"]["climate"]["matched"])
+
+        # P0-3: Tampered release blob MUST abort intake_release instead of moving to deferred
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            proj_root = _build_release_fixture(root, tamper_meter=True)
+            with self.assertRaises(ValueError):
+                intake_release("美瓷科技", projects=proj_root, study="acme-tamper", base=root / "studies")
+            self.assertFalse((root / "studies" / "acme-tamper").exists())
+
+        # P1-1: Blank release owner rejected
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            proj_root = _build_release_fixture(root, release_owner="   ")
+            with self.assertRaises(ValueError):
+                intake_release("美瓷科技", projects=proj_root, study="acme-owner", base=root / "studies")
+
+        # P1-3: Declaration referencing unknown cutoff port MUST flag declaration_conflict
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bad_vals = {
+                "climate": {
+                    "amount": 15.0,
+                    "unit": "kg CO2e",
+                    "version": "EF3.1",
+                    "terms": [{"id": "eol", "amount": 2.5, "port": "inst-root/99"}],
+                }
+            }
+            proj_root = _build_release_fixture(root, values_payload=bad_vals)
+            base = root / "studies"
+            intake_release("美瓷科技", projects=proj_root, study="acme-badport", base=base)
+            b = run_baseline(StudyStore("acme-badport", base=base))
+            self.assertEqual(b["summary"]["declaration_conflicts"], 1)
+            self.assertEqual(b["models"]["mA"]["declarations"]["climate"]["unknown_ports"], ["inst-root/99"])
+
+    def test_duplicate_cases_undeclared_product_and_archive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pkg = root / "pkg"
+            (pkg / "m1").mkdir(parents=True)
+            prep_b, res_obj, lcia_obj = _minimal_matrix_triplet(12.5)
+            (pkg / "m1" / "prepared.json").write_bytes(prep_b)
+            write_json(pkg / "m1" / "result.json", res_obj)
+            write_json(pkg / "m1" / "calc_lcia.json", lcia_obj)
+            base = root / "studies"
+
+            # Duplicate case_id rejected
+            write_json(
+                pkg / "manifest.json",
+                dict(
+                    products=[dict(id="A", name="A")],
+                    models=[dict(case="m1", product="A", directory="m1"), dict(case="m1", product="A", directory="m1")],
+                ),
+            )
+            with self.assertRaises(ValueError):
+                intake_directory(pkg, study="dup-case", base=base)
+
+            # Undeclared model product rejected
+            write_json(
+                pkg / "manifest.json",
+                dict(products=[dict(id="A", name="A")], models=[dict(case="m1", product="UNKNOWN", directory="m1")]),
+            )
+            with self.assertRaises(ValueError):
+                intake_directory(pkg, study="bad-prod", base=base)
+
+            # Valid intake + versioning + script registration + legacy archive read-only
+            write_json(
+                pkg / "manifest.json",
+                dict(products=[dict(id="A", name="A")], models=[dict(case="m1", product="A", directory="m1")]),
+            )
+            (pkg / "data.csv").write_text("k,v\nx,10\n", encoding="utf-8")
+            intake_directory(pkg, study="ok-study", base=base)
+            store = StudyStore("ok-study", base=base)
+            r1 = store.save_evaluation({"v": 1})
+            r2 = store.save_evaluation({"v": 2})
+            self.assertNotEqual(r1["sha256"], r2["sha256"])
+            self.assertEqual(len(list(store.versions_dir.glob("evaluation-*.json"))), 2)
+
+            (store.scripts_dir / "check.py").write_text("print(10)\n", encoding="utf-8")
+            write_json(store.scripts_dir / "out.json", {"x": 10})
+            entry = store.register_script(
+                dict(
+                    id="s1",
+                    title="独立脚本核查",
+                    basis="独立重算",
+                    reproduce="python check.py",
+                    script="check.py",
+                    result="out.json",
+                    refs=["data#L2!v"],
+                    products=["A"],
+                )
+            )
+            self.assertEqual(entry["outputs"]["x"], 10)
+            self.assertEqual(archive_view("ok-study", base=base)["schema"], "lca-eval-study/6")
+
+            legacy = base / "old-v5"
+            legacy.mkdir(parents=True)
+            write_json(legacy / "lock.json", {"title": "旧研究", "release_sha256": "a" * 64})
+            self.assertEqual(archive_view("old-v5", base=base)["schema"], "legacy-v5-readonly")
+
+    def test_tidas_formatting_vs_semantic_conflicts_and_ef31_names(self):
+        """Blind-eval fixes: 1-byte newline duplicate -> formatting_duplicates (not reference_conflicts);
+        exchanges mutation -> semantic reference_conflicts(exchanges_changed); EF 3.1 UUID -> readable name."""
+        from evaluation.baseline import resolve_axis_name
+
+        self.assertEqual(resolve_axis_name("6209b35f-9447-40b5-b68c-a1099e3674a0"), "Climate change (total)")
+        self.assertEqual(resolve_axis_name("b2ad66ce-c78d-11e6-9d9d-cec0c932ce01"), "Water use (AWARE)")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pkg = root / "pkg-tidas"
+            (pkg / "docs").mkdir(parents=True)
+            proc = dict(
+                processDataSet=dict(
+                    processInformation=dict(
+                        dataSetInformation={"common:UUID": "aaaa0000-0000-0000-0000-000000000001", "name": {"baseName": [{"@xml:lang": "zh", "#text": "过程A"}]}},
+                        time={"common:referenceYear": 2025},
+                        geography={"locationOfOperationSupplyOrProduction": {"@location": "CN"}},
+                    ),
+                    administrativeInformation={"publicationAndOwnership": {"common:dataSetVersion": "01.00.000"}},
+                    exchanges=dict(exchange=[{"@dataSetInternalID": "0", "exchangeDirection": "Output", "meanAmount": 1.0, "resultingAmount": 1.0, "unit": "kg", "referenceToFlowDataSet": {"@refObjectId": "f1", "@version": "01.00.000"}}]),
+                )
+            )
+            raw_json = json.dumps(proc, ensure_ascii=False, indent=2)
+            # Duplicate 1: identical canonical JSON, differs ONLY by trailing newline!
+            (pkg / "docs" / "p_fmt_1.json").write_text(raw_json + "\n", encoding="utf-8")
+            (pkg / "docs" / "p_fmt_2.json").write_text(raw_json, encoding="utf-8")
+            # Duplicate 2: same UUID@version with mutated exchange amount!
+            proc2 = json.loads(raw_json)
+            proc2["processDataSet"]["processInformation"]["dataSetInformation"]["common:UUID"] = "bbbb0000-0000-0000-0000-000000000002"
+            (pkg / "docs" / "p_sem_1.json").write_text(json.dumps(proc2, ensure_ascii=False), encoding="utf-8")
+            proc2["processDataSet"]["exchanges"]["exchange"][0]["meanAmount"] = 2.0
+            (pkg / "docs" / "p_sem_2.json").write_text(json.dumps(proc2, ensure_ascii=False), encoding="utf-8")
+            write_json(pkg / "manifest.json", dict(company="试件", version="v1", products=[dict(id="A", name="A")]))
+            intake_directory(pkg, study="tidas-diff", base=root / "studies")
+            b = run_baseline(StudyStore("tidas-diff", base=root / "studies"))
+            self.assertEqual(len(b["formatting_duplicates"]), 1)
+            self.assertEqual(b["formatting_duplicates"][0]["id"], "aaaa0000-0000-0000-0000-000000000001@01.00.000")
+            self.assertEqual(len(b["reference_conflicts"]), 1)
+            self.assertEqual(b["reference_conflicts"][0]["id"], "bbbb0000-0000-0000-0000-000000000002@01.00.000")
+            self.assertEqual(b["reference_conflicts"][0]["change_scope"], "exchanges_changed")
+
+    def test_release_multiversion_earliest_to_latest_history_chaining(self):
+        """Production release intake automatically chains read-only history from v1 -> v2 -> v3
+        even when v3's delivery.json only locks t3, preserving Human-in-the-Loop events and logging gaps honestly."""
+        from evaluation.decisions import open_history
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            proj_root = _build_release_fixture(root)
+            comp_dir = proj_root / "acme-ceramics"
+            traj = comp_dir / "trajectory"
+            idx_dir = proj_root / ".release-index" / "acme-ceramics"
+
+            # Add human intervention in v1/t1 by rebuilding v1 cleanly? Better: add v2 (t2) & v3 (t3) on top of v1 (t1),
+            # where v2 has a user Human-in-the-Loop event and v3 ONLY declares timeline=["t3"] in its own delivery.json!
+            v1_deliv = json.loads((comp_dir / "releases" / "v1" / "delivery.json").read_text(encoding="utf-8"))
+            t1_man = json.loads((traj / "t1" / "manifest.json").read_text(encoding="utf-8"))
+            file_hashes = t1_man["files"]
+
+            def _add_release(ver_name, snap_label, events_list, *, prev_label=None, prev_sha=None):
+                s_dir = traj / snap_label
+                s_dir.mkdir(parents=True)
+                ev_b = ("\n".join(json.dumps(e, ensure_ascii=False) for e in events_list) + "\n").encode("utf-8")
+                (s_dir / "events.jsonl").write_bytes(ev_b)
+                man = dict(
+                    label=snap_label,
+                    count=len(events_list),
+                    events_sha256=sha(ev_b),
+                    session="s1",
+                    children=[],
+                    tasks=["r1"],
+                    files=file_hashes,
+                )
+                if prev_label and prev_sha:
+                    man["related_to"] = prev_label
+                    man["predecessor_sha256"] = prev_sha
+                man_b = (json.dumps(man, ensure_ascii=False) + "\n").encode("utf-8")
+                (s_dir / "manifest.json").write_bytes(man_b)
+                man_sha = sha(man_b)
+
+                r_dir = comp_dir / "releases" / ver_name
+                r_dir.mkdir(parents=True)
+                rel = json.loads(json.dumps(v1_deliv))
+                rel["lock"] = {snap_label: man_sha}
+                rel["files"] = {snap_label: file_hashes}
+                rel["models"][0]["label"] = snap_label
+                rel["plan"]["expected_models"][0]["label"] = snap_label
+                rel["plan"]["timeline"] = [snap_label]
+                rel["plan"]["release"] = dict(project="acme-ceramics", version=ver_name, owner="owner-a")
+                rel_b = (json.dumps(rel, ensure_ascii=False) + "\n").encode("utf-8")
+                (r_dir / "delivery.json").write_bytes(rel_b)
+                write_json(
+                    idx_dir / f"{ver_name}.json",
+                    dict(schema="lca-handoff/1", project="acme-ceramics", version=ver_name, sha256=sha(rel_b), aliases=["美瓷科技"]),
+                )
+                return man_sha
+
+            t1_sha = v1_deliv["lock"]["t1"]
+            t2_sha = _add_release(
+                "v2",
+                "t2",
+                [
+                    {"at": "2025-06-05T09:00:00Z", "event": "user", "session": "s1", "text": "不要用均分，请改按机时 120:180 分摊电表"},
+                    {"at": "2025-06-05T09:05:00Z", "event": "assistant", "session": "s1", "text": "已按要求改用机时分摊并重算"},
+                ],
+                prev_label="t1",
+                prev_sha=t1_sha,
+            )
+            _add_release(
+                "v3",
+                "t3",
+                [
+                    {"at": "2025-06-10T11:00:00Z", "event": "user", "session": "s1", "text": "请补充终稿复核并冻结 v3"},
+                    {"at": "2025-06-10T11:10:00Z", "event": "assistant", "session": "s1", "text": "已冻结 v3"},
+                ],
+                prev_label="t2",
+                prev_sha=t2_sha,
+            )
+
+            base = root / "studies"
+            intake = intake_release("美瓷科技", version="v3", projects=proj_root, study="acme-v3", base=base)
+            # Automatically chained earliest -> latest: t1 (v1) -> t2 (v2) -> t3 (v3)!
+            self.assertEqual(intake["timeline"], ["t1", "t2", "t3"])
+            self.assertEqual([v["version"] for v in intake["history_versions"]], ["v1", "v2", "v3"])
+            # Target release lock remains clean (only t3) so run_baseline stays scoped to v3
+            self.assertEqual(list(intake["lock"]), ["t3"])
+            store = StudyStore("acme-v3", base=base)
+            b = run_baseline(store)
+            self.assertEqual(b["summary"]["verified_models"], 1)
+
+            hv = open_history(store, intake=intake)
+            ov = hv.overview()
+            self.assertEqual(ov["timeline_order"], ["t1", "t2", "t3"])
+            self.assertEqual(ov["human_interventions"]["count"], 2)
+            self.assertEqual(ov["human_interventions"]["refs"], ["t2.e1", "t3.e1"])
+            self.assertEqual(ov["time_span"]["earliest"], "2025-06-01T10:00:00Z")
+            self.assertEqual(ov["time_span"]["latest"], "2025-06-10T11:10:00Z")
+            h_res = hv.search(human_only=True)
+            self.assertEqual([r["ref"] for r in h_res["results"]], ["t2.e1", "t3.e1"])
+            self.assertEqual(h_res["results"][0]["entry"]["version"], "v2")
+
+            # If an earlier version's events.jsonl is missing/pruned, target v3 intake STILL succeeds
+            # and records the gap transparently instead of crashing or silently hiding v1!
+            (traj / "t1" / "events.jsonl").unlink()
+            intake_gap = intake_release("美瓷科技", version="v3", projects=proj_root, study="acme-v3-gap", base=base)
+            self.assertEqual(intake_gap["timeline"], ["t2", "t3"])
+            hv_gap = open_history(StudyStore("acme-v3-gap", base=base), intake=intake_gap)
+            self.assertTrue(any("v1" in g for g in hv_gap.overview()["history_gaps"]))
+
+            # P1-4 regressions: directory mode rejects .hidden/events.jsonl, handles Chinese subfolders & v1.2<v1.10
+            pkg_zh = root / "pkg-zh-hist"
+            (pkg_zh / "history" / "初版").mkdir(parents=True)
+            (pkg_zh / "history" / "修订版").mkdir(parents=True)
+            (pkg_zh / "history" / "初版" / "events.jsonl").write_text(
+                json.dumps({"at": "2025-11-01T09:00:00+08:00", "kind": "user", "text": "初版人工意见"}, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+            (pkg_zh / "history" / "修订版" / "events.jsonl").write_text(
+                json.dumps({"at": "2025-11-01T08:00:00Z", "kind": "assistant", "text": "UTC 08:00 晚于 +08:00 09:00"}, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+            write_json(pkg_zh / "manifest.json", dict(company="中文历史试件", version="v2", products=[dict(id="A", name="A")]))
+            in_zh = intake_directory(pkg_zh, study="zh-hist", base=base)
+            self.assertEqual(len(in_zh["timeline"]), 2)
+            ov_zh = open_history(StudyStore("zh-hist", base=base), intake=in_zh).overview()
+            # Timezone-aware ordering: 09:00+08:00 (01:00Z) MUST be earliest, 08:00Z latest!
+            self.assertEqual(ov_zh["time_span"]["earliest"], "2025-11-01T09:00:00+08:00")
+            self.assertEqual(ov_zh["time_span"]["latest"], "2025-11-01T08:00:00Z")
+
+            # Hidden-dir history events rejected!
+            pkg_hid = root / "pkg-hid-hist"
+            (pkg_hid / ".hidden").mkdir(parents=True)
+            (pkg_hid / ".hidden" / "events.jsonl").write_text('{"kind":"note","text":"secret"}\n', encoding="utf-8")
+            write_json(pkg_hid / "manifest.json", dict(company="hid", version="v1", products=[dict(id="A", name="A")], history=dict(events=".hidden/events.jsonl")))
+            with self.assertRaises(ValueError):
+                intake_directory(pkg_hid, study="hid-hist", base=base)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,23 @@
+{
+  "unit": "kg CO2e",
+  "basis": "合成试件 S1，独立声明的输入假设",
+  "quality_basis": "同质材料",
+  "A": 0.5,
+  "B": 0,
+  "R1": 0.3,
+  "R2": 0.6,
+  "R3": 0.2,
+  "Ev": 10,
+  "Erecycled": 2,
+  "ErecyclingEoL": 3,
+  "Ev_star": 10,
+  "Qin_over_Qp": 1,
+  "Qout_over_Qp": 1,
+  "Eer": 1,
+  "LHV": 10,
+  "heat": 0.5,
+  "electricity": 0.2,
+  "Eheat": 0.3,
+  "Eelectricity": 0.4,
+  "Ed": 1
+}

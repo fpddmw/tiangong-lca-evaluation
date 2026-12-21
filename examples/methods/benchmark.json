@@ -1,0 +1,21 @@
+{
+  "basis": "合成试件 S1，独立声明的输入假设",
+  "unit": "kg",
+  "rows": [
+    {
+      "id": "ref",
+      "model": 208,
+      "reference": 208,
+      "quoted": 280,
+      "locator": "合成表 1",
+      "basis": "合成试件 S1，独立声明的输入假设",
+      "function": true,
+      "boundary": true,
+      "method": true,
+      "period": true,
+      "geography": true,
+      "units": true,
+      "rules": true
+    }
+  ]
+}

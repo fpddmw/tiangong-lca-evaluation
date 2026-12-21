@@ -1,0 +1,16 @@
+{
+  "basis": {
+    "reliability": "合成试件 S1，独立声明的输入假设",
+    "completeness": "合成试件 S1，独立声明的输入假设",
+    "temporal": "合成试件 S1，独立声明的输入假设",
+    "geographic": "合成试件 S1，独立声明的输入假设",
+    "technology": "合成试件 S1，独立声明的输入假设"
+  },
+  "ratings": {
+    "reliability": 2,
+    "completeness": 2,
+    "temporal": 2,
+    "geographic": 2,
+    "technology": 2
+  }
+}
