@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全生命周期技术审计</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">星曜精密陶瓷（多版盲测） · 从摇篮到坟墓 LCA 数据质量评测报告</div>
+  <nav><a href="index.html" class="">1. 执行摘要与用途结论</a><a href="standards.html" class="">2. 国际与国家标准对标</a><a href="technical.html" class="active">3. 全生命周期技术审计</a><a href="decisions.html" class="">4. 建模决策链</a><a href="evidence/locations.html" class="">原件定位</a><a href="evidence/replay.html" class="">历史回放</a></nav>
+</header>
+<main>
+
+    <div class="card">
+      <h1>从摇篮到坟墓全生命周期技术审计</h1>
+      <p class="muted">先呈 6 阶段边界与工艺物理审计、核实事实台账、定量守恒/稳健性复算与独立脚本，后附原生矩阵独立复算摘要与完整底表入口。</p>
+    </div>
+    <div class="card">
+      <h2>1. 从摇篮到坟墓 6 阶段边界与工艺/物理审计</h2>
+      <h3>六阶段核查覆盖总览</h3>
+      <table data-table="stage-coverage"><thead><tr><th class="">生命周期阶段</th><th class="num">审计发现数</th><th class="">最高严重度</th><th class="">核查状态</th></tr></thead><tbody><tr><td class="">1. 原料获取</td><td class="num">0</td><td class=""><span class="badge unverified">—</span></td><td class=""><span class="badge unverified">未核查</span></td></tr><tr><td class="">2. 上游与厂际运输</td><td class="num">0</td><td class=""><span class="badge unverified">—</span></td><td class=""><span class="badge unverified">未核查</span></td></tr><tr><td class="">3. 生产制造与公用工程</td><td class="num">0</td><td class=""><span class="badge unverified">—</span></td><td class=""><span class="badge unverified">未核查</span></td></tr><tr><td class="">4. 包装与分销</td><td class="num">0</td><td class=""><span class="badge unverified">—</span></td><td class=""><span class="badge unverified">未核查</span></td></tr><tr><td class="">5. 使用与维护</td><td class="num">0</td><td class=""><span class="badge unverified">—</span></td><td class=""><span class="badge unverified">未核查</span></td></tr><tr><td class="">6. 生命末期 (EOL)</td><td class="num">0</td><td class=""><span class="badge unverified">—</span></td><td class=""><span class="badge unverified">未核查</span></td></tr></tbody></table>
+      <h3>审计发现明细</h3>
+      <p class="muted">本节无记录。</p>
+    </div>
+    <div class="card">
+      <h2>2. 核实原始凭证事实台账</h2>
+      <p class="muted">本节无记录。</p>
+    </div>
+    <div class="card">
+      <h2>3. 物理守恒、联合约束与稳健性复算</h2>
+      <p class="muted">本节无记录。</p>
+      
+    </div>
+    <div class="card">
+      <h2>4. 独立验证脚本留档</h2>
+      <p class="muted">本节无记录。</p>
+    </div>
+    <div class="card">
+      <h2>5. 原生矩阵独立复算（Mx=f, g=Bx, h=Cg）</h2>
+      
+      <table data-table="recomputation"><thead><tr><th class="">算例</th><th class="">产品</th><th class="">阶段边界</th><th class="">影响类别与版本</th><th class="num">净值</th><th class="">单位</th><th class="num">正贡献</th><th class="num">负信用</th><th class="num">抵消度</th><th class="">最大残差</th></tr></thead><tbody><tr><td class=""><span class='mono'>mA</span></td><td class="">SUB-A</td><td class="">cradle-to-grave</td><td class="">Climate change (total) (EF3.1)</td><td class="num">26.124</td><td class="">kg CO2e</td><td class="num">26.124</td><td class="num">0</td><td class="num">0</td><td class=""><span class='mono'>0.00e+00</span></td></tr><tr><td class=""><span class='mono'>mB</span></td><td class="">SUB-B</td><td class="">cradle-to-grave</td><td class="">Climate change (total) (EF3.1)</td><td class="num">13.15</td><td class="">kg CO2e</td><td class="num">13.15</td><td class="num">0</td><td class="num">0</td><td class=""><span class='mono'>0.00e+00</span></td></tr></tbody></table>
+      <div class="svg-wrap"><svg viewBox="0 0 720 116" width="100%" style="max-width:720px" role="img" aria-label="各产品代表基线 Climate change (total) 净值对照">
+<text x="8" y="20" font-size="13" font-weight="600" fill="#0f172a">各产品代表基线 Climate change (total) 净值对照 (kg CO2e)</text>
+<line x1="220.0" y1="30" x2="220.0" y2="102" stroke="#94a3b8" stroke-width="1"/>
+<text x="212" y="52" font-size="12" text-anchor="end" fill="#334155">SUB-A (mA)</text>
+<rect x="220.0" y="40" width="380.0" height="16" rx="3" fill="#2563eb"/>
+<text x="606.0" y="52" font-size="11.5" fill="#0f172a">26.124</text>
+<text x="212" y="80" font-size="12" text-anchor="end" fill="#334155">SUB-B (mB)</text>
+<rect x="220.0" y="68" width="191.3" height="16" rx="3" fill="#2563eb"/>
+<text x="417.3" y="80" font-size="11.5" fill="#0f172a">13.15</text>
+</svg></div>
+      <h3>模型图拓扑诊断</h3><table><thead><tr><th class="">算例</th><th class="">产品</th><th class="num">过程数</th><th class="num">截断端口</th><th class="num">根截断</th><th class="num">不可达</th><th class="num">连接冲突</th><th class="num">回路</th><th class="num">谱半径</th></tr></thead><tbody><tr><td class=""><span class='mono'>mA</span></td><td class="">SUB-A</td><td class="num">4</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td class=""><span class='mono'>mB</span></td><td class="">SUB-B</td><td class="num">4</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr></tbody></table><h3>TIDAS 过程清单与引用一致性</h3><p class='muted'>共解析 TIDAS 过程 2 份（失败 0 份）；语义引用冲突 0 项（交换变动 0 项、元数据变动 0 项）；仅格式/换行冗余副本 0 项（规范 JSON 一致，不阻断 L1）。</p><table><thead><tr><th class="">过程 UUID@版本</th><th class="">名称</th><th class="">基准年</th><th class="">地域</th><th class="num">交换数</th><th class="">来源别名</th></tr></thead><tbody><tr><td class=""><span class='mono'>proc-mfg-SUB-A@03.00.000</span></td><td class="">SUB-A 烧结与金属化 (v3)</td><td class="">2025</td><td class="">CN-JS</td><td class="num">4</td><td class="">tidas_mfg_sub_a</td></tr><tr><td class=""><span class='mono'>proc-mfg-SUB-B@03.00.000</span></td><td class="">SUB-B 烧结与金属化 (v3)</td><td class="">2025</td><td class="">CN-JS</td><td class="num">4</td><td class="">tidas_mfg_sub_b</td></tr></tbody></table>
+    </div>
+<footer class="footer">研究代号 <span class='mono'>xingyao-v3</span> · 版次 <span class='mono'>draft-f8ad6cdebfa1</span> · 交付指纹 <span class='mono'>999c0652f90b9821…</span> · 独立复算客观技术评测，不构成第三方认证签发。</footer>
+</main>
+</body>
+</html>

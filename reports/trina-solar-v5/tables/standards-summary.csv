@@ -1,0 +1,6 @@
+﻿family,coverage_status,primary_count,secondary_count,premise_conflicts,normative_conflicts
+PEF,evaluated,6,8,34,0
+EPA,evaluated,2,7,7,0
+ILCD,evaluated,6,0,4,0
+ecoinvent,evaluated,0,7,8,0
+normative,evaluated,10,15,0,7

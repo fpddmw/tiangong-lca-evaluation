@@ -1,0 +1,2 @@
+registry,serial_id,vintage,technology,issued_kwh,retired_kwh_claimed,assigned_meter,assigned_product,exclusive,retirement_date
+I-REC,CN-IREC-2025-88412,2025,Onshore_Wind_Jiangsu,120000,36250,M-L2-02,AL-REC-100,true,2026-01-12

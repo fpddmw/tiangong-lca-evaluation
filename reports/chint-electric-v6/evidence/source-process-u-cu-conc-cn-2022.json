@@ -1,0 +1,887 @@
+{
+  "processDataSet": {
+    "@xmlns:common": "http://lca.jrc.it/ILCD/Common",
+    "@xmlns": "http://lca.jrc.it/ILCD/Process",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "@version": "1.1",
+    "@locations": "../ILCDLocations.xml",
+    "@xsi:schemaLocation": "http://lca.jrc.it/ILCD/Process ../../schemas/ILCD_ProcessDataSet.xsd",
+    "processInformation": {
+      "dataSetInformation": {
+        "common:UUID": "98000001-0005-4000-8000-000000000005",
+        "name": {
+          "baseName": [
+            {
+              "#text": "Copper concentrates (R6 China mining & flotation clean LCI)",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "铜精矿（R6 中国采矿与浮选清洁清单）",
+              "@xml:lang": "zh"
+            }
+          ],
+          "treatmentStandardsRoutes": [
+            {
+              "#text": "Copper sulfide ore mining, crushing, grinding, and slag/sulfide flotation",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "硫化铜矿采选、碎磨与浮选工艺",
+              "@xml:lang": "zh"
+            }
+          ],
+          "mixAndLocationTypes": [
+            {
+              "#text": "Production mix, at beneficiation plant, CN",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "生产混合，在选矿厂，中国（CN）",
+              "@xml:lang": "zh"
+            }
+          ],
+          "functionalUnitFlowProperties": [
+            {
+              "#text": "1000.0 kg Copper concentrates",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "1000.0 kg 铜精矿",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        "classificationInformation": {
+          "common:classification": {
+            "common:class": [
+              {
+                "@level": "0",
+                "@classId": "B",
+                "#text": "Mining and quarrying"
+              },
+              {
+                "@level": "1",
+                "@classId": "07",
+                "#text": "Mining of metal ores"
+              },
+              {
+                "@level": "2",
+                "@classId": "072",
+                "#text": "Mining of non-ferrous metal ores"
+              },
+              {
+                "@level": "3",
+                "@classId": "0729",
+                "#text": "Mining of other non-ferrous metal ores"
+              }
+            ]
+          }
+        },
+        "common:generalComment": [
+          {
+            "#text": "Synthesized from TianGong CN copper concentrate basis (1458ff32@01.01.001) + GB/T 18916 beneficiation water recycle (2.40 m3/t intake minus 2.15 m3/t tailings return = 0.25 m3/t net consumption) + native U_crude_oil_cn & hard coal resource links.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "基于天工中国铜精矿采选过程（1458ff32）并按 GB/T 18916 补全尾矿库回水核算（取水 2.40 m3/t、回水 2.15 m3/t、净耗 0.25 m3/t），原油原生关联 U_crude_oil_cn。",
+            "@xml:lang": "zh"
+          }
+        ]
+      },
+      "quantitativeReference": {
+        "@type": "Reference flow(s)",
+        "referenceToReferenceFlow": "1",
+        "functionalUnitOrOther": [
+          {
+            "#text": "1000.0 kg Copper concentrates",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "1000.0 kg 铜精矿",
+            "@xml:lang": "zh"
+          }
+        ]
+      },
+      "time": {
+        "common:referenceYear": 2022,
+        "common:dataSetValidUntil": 2029
+      },
+      "geography": {
+        "locationOfOperationSupplyOrProduction": {
+          "@location": "CN",
+          "descriptionOfRestrictions": [
+            {
+              "#text": "Representative for CN (2022).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "适用于 CN（2022年）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      },
+      "technology": {
+        "technologyDescriptionAndIncludedProcesses": [
+          {
+            "#text": "Open-pit/underground copper mining & froth flotation.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "铜矿开采与泡沫浮选。",
+            "@xml:lang": "zh"
+          }
+        ]
+      }
+    },
+    "modellingAndValidation": {
+      "LCIMethodAndAllocation": {
+        "typeOfDataSet": "Unit process, single operation",
+        "LCIMethodPrinciple": "Attributional",
+        "LCIMethodApproaches": "Allocation - mass"
+      },
+      "dataSourcesTreatmentAndRepresentativeness": {
+        "dataCollectionPeriod": [
+          {
+            "#text": "2022",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "2022年",
+            "@xml:lang": "zh"
+          }
+        ],
+        "annualSupplyOrProductionVolume": [
+          {
+            "#text": "1000.0 kg/year (normalized reference-unit basis)",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "1000.0 kg/年（归一化参考单位基准）",
+            "@xml:lang": "zh"
+          }
+        ],
+        "dataCutOffAndCompletenessPrinciples": [
+          {
+            "#text": "Gate-to-gate unit process with 0 unlinked background cutoffs inside newly authored R6 boundaries; elementary flows follow EF 3.1 nomenclature.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "R6 新建过程边界内实现 0 未链接背景截断；基本流严格遵循 EF 3.1 分类体系。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "dataSelectionAndCombinationPrinciples": [
+          {
+            "#text": "Reference flows and EF 3.1 elementary flows selected strictly from verified TianGong reference catalog.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "全部产品流与 EF 3.1 基本流均严格选自经核验的天工参考流目录。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "referenceToDataSource": [
+          {
+            "@uri": "../sources/98000010-0002-4000-8000-000000000002_01.01.000.xml",
+            "@type": "source data set",
+            "@version": "01.01.000",
+            "@refObjectId": "98000010-0002-4000-8000-000000000002",
+            "common:shortDescription": [
+              {
+                "#text": "R6 Flash-Smelting Cathode Copper LCI Basis",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "R6 闪速熔炼阴极铜 LCI 依据",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        ],
+        "useAdviceForDataSet": [
+          {
+            "#text": "Synthesized from TianGong CN copper concentrate basis (1458ff32@01.01.001) + GB/T 18916 beneficiation water recycle (2.40 m3/t intake minus 2.15 m3/t tailings return = 0.25 m3/t net consumption) + native U_crude_oil_cn & hard coal resource links.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "基于天工中国铜精矿采选过程（1458ff32）并按 GB/T 18916 补全尾矿库回水核算（取水 2.40 m3/t、回水 2.15 m3/t、净耗 0.25 m3/t），原油原生关联 U_crude_oil_cn。",
+            "@xml:lang": "zh"
+          }
+        ]
+      },
+      "complianceDeclarations": {
+        "compliance": {
+          "common:reviewCompliance": "Not defined",
+          "common:qualityCompliance": "Not defined",
+          "common:nomenclatureCompliance": "Fully compliant",
+          "common:documentationCompliance": "Not defined",
+          "common:methodologicalCompliance": "Not defined",
+          "common:approvalOfOverallCompliance": "Fully compliant",
+          "common:referenceToComplianceSystem": {
+            "@uri": "../sources/c84c4185-d1b0-44fc-823e-d2ec630c7906_00.00.001.xml",
+            "@type": "source data set",
+            "@version": "00.00.001",
+            "@refObjectId": "c84c4185-d1b0-44fc-823e-d2ec630c7906",
+            "common:shortDescription": [
+              {
+                "#text": "Environmental Footprint (EF) 3.1",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "环境足迹 (EF) 3.1",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        }
+      },
+      "validation": {
+        "review": {
+          "@type": "Not reviewed",
+          "common:reviewDetails": [
+            {
+              "#text": "Internal material/energy balance and EF 3.1 schema checks completed; independent external review not yet performed.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "已完成内部物料/能量衡算与 EF 3.1 合规校验；尚未进行独立第三方评审。",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      }
+    },
+    "administrativeInformation": {
+      "dataEntryBy": {
+        "common:timeStamp": "2026-12-18T21:15:00Z",
+        "common:referenceToDataSetFormat": {
+          "@uri": "../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40_03.00.003.xml",
+          "@type": "source data set",
+          "@version": "03.00.003",
+          "@refObjectId": "a97a0155-0234-4b87-b4ce-a45da52f2a40",
+          "common:shortDescription": [
+            {
+              "#text": "ILCD format",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "ILCD 数据格式",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        "common:referenceToPersonOrEntityEnteringTheData": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工LCA数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      },
+      "dataGenerator": {
+        "common:referenceToPersonOrEntityGeneratingTheDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工LCA数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      },
+      "publicationAndOwnership": {
+        "common:dataSetVersion": "01.01.000",
+        "common:dateOfLastRevision": "2026-12-18T21:15:00Z",
+        "common:permanentDataSetURI": "https://lcdn.tiangong.earth/datasetdetail/process.xhtml?uuid=98000001-0005-4000-8000-000000000005&version=01.01.000",
+        "common:referenceToOwnershipOfDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工LCA数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        "common:copyright": "false",
+        "common:licenseType": "Free of charge for all users and uses"
+      },
+      "common:commissionerAndGoal": {
+        "common:project": [
+          {
+            "#text": "CHINT Electric Multi-Product LCA (Round 6)",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "正泰电气多产品全生命周期研究（第六轮 R6）",
+            "@xml:lang": "zh"
+          }
+        ],
+        "common:intendedApplications": [
+          {
+            "#text": "Synthesized from TianGong CN copper concentrate basis (1458ff32@01.01.001) + GB/T 18916 beneficiation water recycle (2.40 m3/t intake minus 2.15 m3/t tailings return = 0.25 m3/t net consumption) + native U_crude_oil_cn & hard coal resource links.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "基于天工中国铜精矿采选过程（1458ff32）并按 GB/T 18916 补全尾矿库回水核算（取水 2.40 m3/t、回水 2.15 m3/t、净耗 0.25 m3/t），原油原生关联 U_crude_oil_cn。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "common:referenceToCommissioner": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工LCA数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      }
+    },
+    "exchanges": {
+      "exchange": [
+        {
+          "@dataSetInternalID": "1",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/0f8ef7c3-7243-45ee-8575-371f9182265d_01.01.003.xml",
+            "@type": "flow data set",
+            "@version": "01.01.003",
+            "@refObjectId": "0f8ef7c3-7243-45ee-8575-371f9182265d",
+            "common:shortDescription": [
+              {
+                "#text": "Copper concentrate from slag flotation; Copper-bearing concentrate after slag flotation and dewatering, before remelting; At material handover; supplier and geography declared by the Process; Whole concentrate mass; moisture and Cu assay declared by the Process",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "炉渣浮选铜精矿; 炉渣浮选和脱水后的含铜精矿，重熔前; 物料交接端；供应者和地域由过程声明; 完整精矿质量；水分和含铜量由过程声明",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Output",
+          "meanAmount": "1000",
+          "resultingAmount": "1000",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/98000010-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "98000010-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "R6 Flash-Smelting Cathode Copper LCI Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "R6 闪速熔炼阴极铜 LCI 依据",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Reference output: 1000 kg copper concentrates.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "定量参考产出：1000 kg 铜精矿。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "quantitativeReference": true
+        },
+        {
+          "@dataSetInternalID": "2",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/e8186909-07ca-41ef-9f5f-0ba05982720a_01.01.001.xml",
+            "@type": "flow data set",
+            "@version": "01.01.001",
+            "@refObjectId": "e8186909-07ca-41ef-9f5f-0ba05982720a",
+            "common:shortDescription": [
+              {
+                "#text": "Crude oil; Substances composed of or derived from a mixture of liquid or semi-solid hydrocarbon organic compounds; In the factory; calorific value: 41,868 kJ/kg",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "原油; 液态或半固态烃类有机化合物的混合物所组成或衍生的物质; 在工厂; 热值：41,868 kJ/kg",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "146",
+          "resultingAmount": "146",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/98000010-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "98000010-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "R6 Flash-Smelting Cathode Copper LCI Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "R6 闪速熔炼阴极铜 LCI 依据",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Crude oil energy carrier from 1458ff32@01.01.001 linked to U_crude_oil_cn.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "采选原油能耗（源于 1458ff32，原生关联 U_crude_oil_cn）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "3",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/fe0acd60-3ddc-11dd-a6fc-0050c2490048_04.00.004.xml",
+            "@type": "flow data set",
+            "@version": "04.00.004",
+            "@refObjectId": "fe0acd60-3ddc-11dd-a6fc-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "hard coal",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "硬煤",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "150",
+          "resultingAmount": "150",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/98000010-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "98000010-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "R6 Flash-Smelting Cathode Copper LCI Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "R6 闪速熔炼阴极铜 LCI 依据",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Coal primary energy for beneficiation drying/heating (5.28 kg coal * 28.4 MJ/kg).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "选矿干燥煤耗（5.28 kg 折算 150 MJ）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "4",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/5fdac403-9f2c-4a10-b8d6-5367cc9d2d9b_00.00.002.xml",
+            "@type": "flow data set",
+            "@version": "00.00.002",
+            "@refObjectId": "5fdac403-9f2c-4a10-b8d6-5367cc9d2d9b",
+            "common:shortDescription": [
+              {
+                "#text": "freshwater",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "淡水",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "2.4",
+          "resultingAmount": "2.4",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/98000010-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "98000010-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "R6 Flash-Smelting Cathode Copper LCI Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "R6 闪速熔炼阴极铜 LCI 依据",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Mining & flotation freshwater makeup withdrawal (GB/T 18916).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "采选淡水取水（GB/T 18916）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "5",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/5e50fc01-19c6-4377-a1cc-bc65a12498ea_00.00.002.xml",
+            "@type": "flow data set",
+            "@version": "00.00.002",
+            "@refObjectId": "5e50fc01-19c6-4377-a1cc-bc65a12498ea",
+            "common:shortDescription": [
+              {
+                "#text": "Water",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "水",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Output",
+          "meanAmount": "2.15",
+          "resultingAmount": "2.15",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/98000010-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "98000010-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "R6 Flash-Smelting Cathode Copper LCI Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "R6 闪速熔炼阴极铜 LCI 依据",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Tailings decant & treated flotation return water.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "尾矿库回水及处理达标排水。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "6",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-923d-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-923d-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "carbon dioxide (fossil)",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "二氧化碳（化石源）",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Output",
+          "meanAmount": "380",
+          "resultingAmount": "380",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/98000010-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "98000010-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "R6 Flash-Smelting Cathode Copper LCI Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "R6 闪速熔炼阴极铜 LCI 依据",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Mining & beneficiation direct fossil CO2 (1458ff32).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "采选化石源 CO2 排放（1458ff32）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "7",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/fe0acd60-3ddc-11dd-ac48-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "fe0acd60-3ddc-11dd-ac48-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "sulfur dioxide",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "二氧化硫",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Output",
+          "meanAmount": "3.58",
+          "resultingAmount": "3.58",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/98000010-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "98000010-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "R6 Flash-Smelting Cathode Copper LCI Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "R6 闪速熔炼阴极铜 LCI 依据",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "SO2 emission (1458ff32).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "二氧化硫排放（1458ff32）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "8",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/191b44d4-90c9-465a-8802-93a651b4fd52_01.00.004.xml",
+            "@type": "flow data set",
+            "@version": "01.00.004",
+            "@refObjectId": "191b44d4-90c9-465a-8802-93a651b4fd52",
+            "common:shortDescription": [
+              {
+                "#text": "Nitrogen oxides",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "氮氧化物",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Output",
+          "meanAmount": "3.15",
+          "resultingAmount": "3.15",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/98000010-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "98000010-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "R6 Flash-Smelting Cathode Copper LCI Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "R6 闪速熔炼阴极铜 LCI 依据",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "NOx emission from blasting & haulage (1458ff32).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "爆破与矿用机械 NOx 排放（1458ff32）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "9",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-9293-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-9293-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "particles (PM2.5)",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "颗粒物 (PM2.5)",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Output",
+          "meanAmount": "0.043",
+          "resultingAmount": "0.043",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/98000010-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "98000010-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "R6 Flash-Smelting Cathode Copper LCI Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "R6 闪速熔炼阴极铜 LCI 依据",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Crushing/grinding PM (1458ff32).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "碎磨粉尘排放（1458ff32）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "10",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-97ef-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-97ef-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "chemical oxygen demand",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "化学需氧量",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Output",
+          "meanAmount": "0.013",
+          "resultingAmount": "0.013",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/98000010-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "98000010-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "R6 Flash-Smelting Cathode Copper LCI Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "R6 闪速熔炼阴极铜 LCI 依据",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Effluent COD (1458ff32).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "排水 COD（1458ff32）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

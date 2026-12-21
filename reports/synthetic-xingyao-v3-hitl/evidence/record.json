@@ -1,0 +1,2080 @@
+{
+  "schema": "lca-report-record/6",
+  "intake": {
+    "schema": "lca-eval-study/6",
+    "id": "xingyao-v3",
+    "source_mode": "directory",
+    "company": "星曜精密陶瓷（多版盲测）",
+    "project_root": "<frozen-source>",
+    "version": "v3",
+    "title": "星曜精密陶瓷（多版盲测） · 从摇篮到坟墓生命周期数据质量评测 (v3)",
+    "release_sha256": "999c0652f90b9821ab069e775a250ca2e8fdf64ce2ca001a70cac98e715a4151",
+    "warnings": [],
+    "timeline_limitation": null,
+    "scope": "",
+    "boundary": "cradle-to-grave",
+    "period": "",
+    "products": [
+      {
+        "id": "SUB-A",
+        "name": "高导热陶瓷基板 A"
+      },
+      {
+        "id": "SUB-B",
+        "name": "高耐压陶瓷基板 B"
+      }
+    ],
+    "uses": [
+      {
+        "id": "inventory",
+        "title": "单产品足迹核算与内部估计",
+        "question": "从摇篮到坟墓各产品清单与足迹结果在何种边界、单位和精度条件下可用于内部核算？",
+        "products": [
+          "SUB-A",
+          "SUB-B"
+        ],
+        "requires_model": true,
+        "compare": []
+      },
+      {
+        "id": "hotspots",
+        "title": "内部热点筛查与改进优先级",
+        "question": "主要环境影响过程与阶段热点是否清晰稳健，足以支撑内部筛查与改进排序？",
+        "products": [
+          "SUB-A",
+          "SUB-B"
+        ],
+        "requires_model": true,
+        "compare": []
+      },
+      {
+        "id": "reuse",
+        "title": "单位过程复用与数据库入库",
+        "question": "哪些单元过程数据集可按国际/国家标准复用，存在哪些代表性或方法限制？",
+        "products": [
+          "SUB-A",
+          "SUB-B"
+        ],
+        "requires_model": true,
+        "compare": []
+      },
+      {
+        "id": "enterprise",
+        "title": "企业多产品一致性与总账对账",
+        "question": "多产品共用设施分摊与企业厂期总账是否闭合，跨产品结论是否稳健？",
+        "products": [
+          "SUB-A",
+          "SUB-B"
+        ],
+        "requires_model": true,
+        "compare": []
+      }
+    ],
+    "documents": {
+      "ag_paste_ledger_2025": {
+        "alias": "ag_paste_ledger_2025",
+        "file": "ag_paste_ledger_2025.csv",
+        "role": "evidence",
+        "sha256": "82334f2f64a96f5eebd5b6249e5b83f7409b8eecff501df7d953e259f2aa8f33",
+        "bytes": 149,
+        "source_path": "docs/ag_paste_ledger_2025.csv",
+        "tidas_process": false
+      },
+      "kiln_meter_2025": {
+        "alias": "kiln_meter_2025",
+        "file": "kiln_meter_2025.csv",
+        "role": "evidence",
+        "sha256": "472db319cf910f7bcc1d7e1b3cdede08f70f1e3fec9bcc9481f86f1bdbfbb952",
+        "bytes": 124,
+        "source_path": "docs/kiln_meter_2025.csv",
+        "tidas_process": false
+      },
+      "process_boundary": {
+        "alias": "process_boundary",
+        "file": "process_boundary.md",
+        "role": "evidence",
+        "sha256": "7ed8cedb1df3d2d1f907eacf3be423e39ed9361e07cf9cfdde8efcc1366567e8",
+        "bytes": 328,
+        "source_path": "docs/process_boundary.md",
+        "tidas_process": false
+      },
+      "tidas_mfg_sub_a": {
+        "alias": "tidas_mfg_sub_a",
+        "file": "tidas_mfg_sub_a.json",
+        "role": "evidence",
+        "sha256": "4592f74e27ab7beba2753fee6d66f8bce365c1d086faa3b30792922e837629aa",
+        "bytes": 2628,
+        "source_path": "docs/tidas_mfg_sub_a.json",
+        "tidas_process": true
+      },
+      "tidas_mfg_sub_b": {
+        "alias": "tidas_mfg_sub_b",
+        "file": "tidas_mfg_sub_b.json",
+        "role": "evidence",
+        "sha256": "50d8af39b0e04a6f1771a77a8a7cbed170f63899ddd68f8facc0b05f1ca380b9",
+        "bytes": 2628,
+        "source_path": "docs/tidas_mfg_sub_b.json",
+        "tidas_process": true
+      }
+    },
+    "tidas_processes": [
+      "tidas_mfg_sub_a",
+      "tidas_mfg_sub_b"
+    ],
+    "deferred": [],
+    "models": [
+      {
+        "case": "mA",
+        "product": "SUB-A",
+        "directory": "models/mA",
+        "layout": "native",
+        "stage": "cradle-to-grave",
+        "scenario": "baseline",
+        "role": "baseline",
+        "revision": "v3",
+        "methods": {
+          "6209b35f-9447-40b5-b68c-a1099e3674a0": "6209b35f-9447-40b5-b68c-a1099e3674a0"
+        },
+        "record": {
+          "case": "mA",
+          "amount": 1.0,
+          "root_unlinked": [],
+          "cutoff_count": 0,
+          "complete": true,
+          "scores": {
+            "6209b35f-9447-40b5-b68c-a1099e3674a0": 26.124
+          }
+        },
+        "input_digests": {
+          "prepared.json": "d50ebde22acea728979a3ff5c2f2ca98bed1f9d6e4facab307e99782f8ab4350",
+          "result.json": "e408317c4e51088bdb1beabb1d7f9cef4fbe6fd37609232c73d9e2bba2af6be4",
+          "calc_lcia.json": "62a4f4f2ae7486993f35e12c6368ce34658936d3f5a1c98367f7fc4f077756c3"
+        }
+      },
+      {
+        "case": "mB",
+        "product": "SUB-B",
+        "directory": "models/mB",
+        "layout": "native",
+        "stage": "cradle-to-grave",
+        "scenario": "baseline",
+        "role": "baseline",
+        "revision": "v3",
+        "methods": {
+          "6209b35f-9447-40b5-b68c-a1099e3674a0": "6209b35f-9447-40b5-b68c-a1099e3674a0"
+        },
+        "record": {
+          "case": "mB",
+          "amount": 1.0,
+          "root_unlinked": [],
+          "cutoff_count": 0,
+          "complete": true,
+          "scores": {
+            "6209b35f-9447-40b5-b68c-a1099e3674a0": 13.149999999999999
+          }
+        },
+        "input_digests": {
+          "prepared.json": "bc02c343b0f1a60ef4d6105cf7113d0d2d2abd02a165505fea2624e86e4d4309",
+          "result.json": "620b215f2346433444efc3c9be410f9e07142f2ed3cbebd336bedff6a9d159ec",
+          "calc_lcia.json": "b24348206c0ea4cee5f707b0dcb243357005be1d38dc34b8f6eaa03f766ade95"
+        }
+      }
+    ],
+    "excluded_models": [],
+    "timeline": [
+      "v1",
+      "v2",
+      "v3"
+    ],
+    "history_versions": [
+      {
+        "version": "v1",
+        "timeline": [
+          "v1"
+        ],
+        "status": "loaded",
+        "events": 6,
+        "human_events": 1,
+        "earliest": "2025-11-05T09:00:00Z",
+        "latest": "2025-11-06T14:15:00Z"
+      },
+      {
+        "version": "v2",
+        "timeline": [
+          "v2"
+        ],
+        "status": "loaded",
+        "events": 8,
+        "human_events": 2,
+        "earliest": "2025-12-03T10:00:00Z",
+        "latest": "2025-12-10T16:25:00Z"
+      },
+      {
+        "version": "v3",
+        "timeline": [
+          "v3"
+        ],
+        "status": "loaded",
+        "events": 4,
+        "human_events": 1,
+        "earliest": "2026-01-18T09:30:00Z",
+        "latest": "2026-01-20T15:45:00Z"
+      }
+    ],
+    "has_history": true,
+    "protocol": {
+      "absolute_tolerance": {},
+      "relative_tolerance": 1e-09
+    },
+    "created_at": "2026-12-21T06:01:38Z"
+  },
+  "baseline": {
+    "schema": "lca-baseline/6",
+    "study_id": "xingyao-v3",
+    "release_sha256": "999c0652f90b9821ab069e775a250ca2e8fdf64ce2ca001a70cac98e715a4151",
+    "baseline_sha256": "cc3ef0973e1184e2c65998ec8227970712c47d04c239e9a8519e27e9aee0d8c9",
+    "products": {
+      "expected": [
+        "SUB-A",
+        "SUB-B"
+      ],
+      "delivered": [
+        "SUB-A",
+        "SUB-B"
+      ],
+      "verified_only": [
+        "SUB-A",
+        "SUB-B"
+      ],
+      "partial_failed": [],
+      "failed": [],
+      "undelivered": []
+    },
+    "models": {
+      "mA": {
+        "case": "mA",
+        "product": "SUB-A",
+        "stage": "cradle-to-grave",
+        "scenario": "baseline",
+        "status": "verified",
+        "unit": "unit",
+        "demand": 1.0,
+        "residuals": {
+          "a": {
+            "abs": 0.0,
+            "scaled": 0.0,
+            "abs_row": 0,
+            "scaled_row": 0
+          },
+          "b": {
+            "abs": 0.0,
+            "scaled": 0.0,
+            "abs_row": 0,
+            "scaled_row": 0
+          },
+          "c": {
+            "abs": 0.0,
+            "scaled": 0.0,
+            "abs_row": 0,
+            "scaled_row": 0
+          }
+        },
+        "panels": {
+          "6209b35f-9447-40b5-b68c-a1099e3674a0": {
+            "name": "Climate change (total)",
+            "version": "EF3.1",
+            "unit": "kg CO2e",
+            "net": 26.124,
+            "positive": 26.124,
+            "negative_magnitude": 0.0,
+            "cancellation": 0.0
+          }
+        },
+        "declarations": {},
+        "declaration_conflicts": [],
+        "graph_summary": {
+          "processes": 4,
+          "ports": 11,
+          "cutoffs": 0,
+          "root_cutoffs": 0,
+          "unreachable": [],
+          "link_conflicts": [],
+          "axes_without_cf": [],
+          "cycles": [],
+          "spectral_radius": 0
+        }
+      },
+      "mB": {
+        "case": "mB",
+        "product": "SUB-B",
+        "stage": "cradle-to-grave",
+        "scenario": "baseline",
+        "status": "verified",
+        "unit": "unit",
+        "demand": 1.0,
+        "residuals": {
+          "a": {
+            "abs": 0.0,
+            "scaled": 0.0,
+            "abs_row": 0,
+            "scaled_row": 0
+          },
+          "b": {
+            "abs": 0.0,
+            "scaled": 0.0,
+            "abs_row": 0,
+            "scaled_row": 0
+          },
+          "c": {
+            "abs": 0.0,
+            "scaled": 0.0,
+            "abs_row": 0,
+            "scaled_row": 0
+          }
+        },
+        "panels": {
+          "6209b35f-9447-40b5-b68c-a1099e3674a0": {
+            "name": "Climate change (total)",
+            "version": "EF3.1",
+            "unit": "kg CO2e",
+            "net": 13.149999999999999,
+            "positive": 13.149999999999999,
+            "negative_magnitude": 0.0,
+            "cancellation": 0.0
+          }
+        },
+        "declarations": {},
+        "declaration_conflicts": [],
+        "graph_summary": {
+          "processes": 4,
+          "ports": 11,
+          "cutoffs": 0,
+          "root_cutoffs": 0,
+          "unreachable": [],
+          "link_conflicts": [],
+          "axes_without_cf": [],
+          "cycles": [],
+          "spectral_radius": 0
+        }
+      }
+    },
+    "model_failures": {},
+    "excluded_models": [],
+    "processes": [
+      {
+        "id": "proc-mfg-SUB-A@03.00.000",
+        "name": "SUB-A 烧结与金属化 (v3)",
+        "year": 2025,
+        "geography": "CN-JS",
+        "source": "tidas_mfg_sub_a",
+        "exchanges": 4
+      },
+      {
+        "id": "proc-mfg-SUB-B@03.00.000",
+        "name": "SUB-B 烧结与金属化 (v3)",
+        "year": 2025,
+        "geography": "CN-JS",
+        "source": "tidas_mfg_sub_b",
+        "exchanges": 4
+      }
+    ],
+    "process_failures": [],
+    "reference_conflicts": [],
+    "formatting_duplicates": [],
+    "deferred_count": 0,
+    "summary": {
+      "expected_products": 2,
+      "verified_models": 2,
+      "failed_models": 0,
+      "excluded_models": 0,
+      "undelivered_products": 0,
+      "tidas_processes": 2,
+      "process_failures": 0,
+      "documents": 5,
+      "deferred": 0,
+      "declaration_conflicts": 0,
+      "reference_conflicts": 0,
+      "formatting_duplicates": 0
+    }
+  },
+  "audit": {
+    "schema": "lca-check/6",
+    "study_id": "xingyao-v3",
+    "status": "draft",
+    "errors": [],
+    "warnings": [
+      {
+        "code": "missing_standard_family",
+        "message": "以下权威标准体系尚未提交评价记录或适用性/缺证说明（报告状态将保持 draft 且禁止 L1）：pef, epa, ilcd, ecoinvent, normative"
+      }
+    ],
+    "denominator": {
+      "expected": 4,
+      "answered": 0,
+      "unanswered": [
+        "inventory",
+        "hotspots",
+        "reuse",
+        "enterprise"
+      ],
+      "unanswered_details": [
+        {
+          "id": "inventory",
+          "kind": "use",
+          "use": "inventory",
+          "products": [
+            "SUB-A",
+            "SUB-B"
+          ],
+          "question": "从摇篮到坟墓各产品清单与足迹结果在何种边界、单位和精度条件下可用于内部核算？"
+        },
+        {
+          "id": "hotspots",
+          "kind": "use",
+          "use": "hotspots",
+          "products": [
+            "SUB-A",
+            "SUB-B"
+          ],
+          "question": "主要环境影响过程与阶段热点是否清晰稳健，足以支撑内部筛查与改进排序？"
+        },
+        {
+          "id": "reuse",
+          "kind": "use",
+          "use": "reuse",
+          "products": [
+            "SUB-A",
+            "SUB-B"
+          ],
+          "question": "哪些单元过程数据集可按国际/国家标准复用，存在哪些代表性或方法限制？"
+        },
+        {
+          "id": "enterprise",
+          "kind": "use",
+          "use": "enterprise",
+          "products": [
+            "SUB-A",
+            "SUB-B"
+          ],
+          "question": "多产品共用设施分摊与企业厂期总账是否闭合，跨产品结论是否稳健？"
+        }
+      ]
+    },
+    "facts": [],
+    "lifecycle_audit": [],
+    "calculations": {},
+    "standards": {
+      "registry": {
+        "PEF": {
+          "edition": "(EU) 2021/2279 Annex I, corrigendum 2022-05-23",
+          "url": "https://eur-lex.europa.eu/eli/reco/2021/2279/corrigendum/2022-05-23/oj/eng/pdf",
+          "depth_note": "2022 勘误和合并文本，算法核对。产品类别规则与 EF 版本另审"
+        },
+        "EPA": {
+          "edition": "EPA/600/R-16/096 (2016)",
+          "url": "https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100R8JX.TXT",
+          "depth_note": "所列公开段落，未做全标准审定"
+        },
+        "ILCD": {
+          "edition": "JRC ILCD General guide, Detailed guidance (2010)",
+          "url": "https://eplca.jrc.ec.europa.eu/uploads/ILCD-Handbook-General-guide-for-LCA-DETAILED-GUIDANCE-12March2010-ISBN-fin-v1.0-EN.pdf#page=352",
+          "depth_note": "所列公开段落，未做全标准审定"
+        },
+        "ECO": {
+          "edition": "ecoinvent v3 Overview and methodology (2013)",
+          "url": "https://support.ecoinvent.org/hubfs/Knowledge%20Base/Database/Fundamentals/dataqualityguideline_ecoinvent_3_20130506.pdf#page=83",
+          "depth_note": "公开 2013 方法的交换级对标，不代表任意新版数据库"
+        },
+        "GHG": {
+          "edition": "GHG Protocol Product Life Cycle Accounting and Reporting Standard (2011)",
+          "url": "https://ghgprotocol.org/product-standard",
+          "depth_note": "公开原文，按适用章节核对"
+        },
+        "ISO": {
+          "edition": "ISO 14044:2006 + Amd 1:2017, Amd 2:2020",
+          "url": "https://www.iso.org/standard/38498.html",
+          "depth_note": "仅范围"
+        },
+        "CFP": {
+          "edition": "ISO 14067:2018",
+          "url": "https://www.iso.org/standard/71206.html",
+          "depth_note": "仅范围"
+        },
+        "CN": {
+          "edition": "生态环境部 产品碳足迹因子数据库建设工作指引 (2025)",
+          "url": "https://www.mee.gov.cn/xxgk2018/xxgk/xxgk06/202512/W020251212360102941658.pdf",
+          "depth_note": "所列公开段落，未做全标准审定"
+        },
+        "ISO40": {
+          "edition": "ISO 14040:2006 · Amd 1:2020",
+          "url": "https://www.iso.org/standard/14040",
+          "depth_note": "仅范围"
+        },
+        "GB": {
+          "edition": "GB/T 24040-2008 · GB/T 24044-2008",
+          "url": "https://std.samr.gov.cn/gb/search/gbDetailed?id=71F772D7FF37D3A7E05397BE0A0AB82A",
+          "depth_note": "仅范围"
+        },
+        "FORMAT": {
+          "edition": "GB/T 43620-2023 · ISO/TS 14048:2002",
+          "url": "https://std.samr.gov.cn/gb/search/gbDetailed?id=0DF2F72AE36D403DE06397BE0A0A87C4",
+          "depth_note": "仅范围"
+        },
+        "GBCFP": {
+          "edition": "GB/T 24067-2024",
+          "url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=73912F93FD4874CC426CEBFCE2898493",
+          "depth_note": "仅范围"
+        },
+        "EPD": {
+          "edition": "ISO 14025:2026 · ISO/TS 14027:2017 · ISO/TS 14074:2022",
+          "url": "https://www.iso.org/standard/14025",
+          "depth_note": "仅范围"
+        },
+        "REVIEW": {
+          "edition": "ISO 14071:2024 · ISO 14072:2024",
+          "url": "https://www.iso.org/standard/86264.html",
+          "depth_note": "仅范围"
+        },
+        "TIDAS": {
+          "edition": "天工数据结构说明",
+          "url": "https://tidas.tiangong.earth/zh/docs/core-modules/schema/tidas-schema-intro/",
+          "depth_note": "仅范围"
+        }
+      },
+      "coverage": {
+        "pef": {
+          "status": "missing",
+          "basis": "",
+          "refs": []
+        },
+        "epa": {
+          "status": "missing",
+          "basis": "",
+          "refs": []
+        },
+        "ilcd": {
+          "status": "missing",
+          "basis": "",
+          "refs": []
+        },
+        "ecoinvent": {
+          "status": "missing",
+          "basis": "",
+          "refs": []
+        },
+        "normative": {
+          "status": "missing",
+          "basis": "",
+          "refs": []
+        }
+      },
+      "pef": {
+        "dnm": null,
+        "datasets": [],
+        "study": [],
+        "hotspots": [],
+        "cutoffs": [],
+        "cff": [],
+        "premise_conflicts": [],
+        "scope_caveats": {}
+      },
+      "epa": {
+        "flows": [],
+        "processes": [],
+        "reviews": [],
+        "premise_conflicts": []
+      },
+      "ilcd": {
+        "datasets": [],
+        "premise_conflicts": []
+      },
+      "ecoinvent": {
+        "exchanges": [],
+        "premise_conflicts": []
+      },
+      "normative": [],
+      "premise_conflicts": [],
+      "normative_conflicts": [],
+      "summary": {
+        "pef": {
+          "datasets": 0,
+          "study": 0,
+          "hotspots": 0,
+          "cutoffs": 0,
+          "cff": 0,
+          "premise_conflicts": 0,
+          "unconditional_studies": 0,
+          "coverage": "missing"
+        },
+        "epa": {
+          "flows": 0,
+          "processes": 0,
+          "reviews": 0,
+          "premise_conflicts": 0,
+          "coverage": "missing"
+        },
+        "ilcd": {
+          "datasets": 0,
+          "premise_conflicts": 0,
+          "coverage": "missing"
+        },
+        "ecoinvent": {
+          "exchanges": 0,
+          "premise_conflicts": 0,
+          "unpropagated": 0,
+          "coverage": "missing"
+        },
+        "normative": {
+          "standards": 0,
+          "clauses": 0,
+          "conflicts": 0,
+          "scope_only": 0,
+          "coverage": "missing"
+        },
+        "missing_families": [
+          "pef",
+          "epa",
+          "ilcd",
+          "ecoinvent",
+          "normative"
+        ],
+        "insufficient_families": [],
+        "total_premise_conflicts": 0,
+        "total_normative_conflicts": 0
+      }
+    },
+    "verdicts": [],
+    "summary": {
+      "status": "draft",
+      "errors": 0,
+      "warnings": 1,
+      "questions_expected": 4,
+      "questions_answered": 0,
+      "facts": 0,
+      "lifecycle_findings": 0,
+      "premise_conflicts": 0,
+      "normative_conflicts": 0,
+      "verdict_levels": {}
+    }
+  },
+  "decisions": {
+    "schema": "lca-decisions-check/6",
+    "study_id": "xingyao-v3",
+    "status": "ready",
+    "errors": [],
+    "warnings": [],
+    "scope": {
+      "summary": "从最早初版 v1（2025-11-05）顺时序追踪至 v2（2025-12-03—2025-12-10）与最终冻结版 v3（2026-01-18—2026-01-20），全量梳理星曜电子两款陶瓷基板产品（SUB-A / mA 与 SUB-B / mB）跨 3 个版本、18 条历史事件（含 4 次人工/用户介入，涵盖 5 项具体人工纠偏/增补要求）、3 份版本工作笔记与 5 份交付原件中的 6 条核心建模决策链，并逐一对照 v3 最终求解矩阵（native#/）、确定性基线复算（baseline#/）及 TIDAS 过程原件核实真实落地状态。",
+      "starting_point": "v1（2025-11-05T09:00:00Z，v1.e1 及 draft_notes#L1-L5）",
+      "version_span": "v1 -> v2 -> v3 (2025-11-05T09:00:00Z 至 2026-01-20T15:45:00Z)",
+      "limitation": "获准历史完整覆盖 v1/v2/v3 三个版本共 18 条事件及全部 4 条人工介入（history_gaps 为空，无截断），但 5 次工具求解事件（v1.e4、v2.e2、v2.e5、v2.e8、v3.e2）仅保留成功摘要与输出字节数（128–172 bytes），未随包归档 v1 与 v2 中间版本的独立求解矩阵或过程文件；因此 v1/v2 中间态由事件记录与 draft_notes/revision_notes 交叉佐证，而所有最终落地状态均以 v3 冻结求解矩阵（native#/）、基线复算（baseline#/）及 v3 TIDAS 过程原件的直接核对为准。交付包亦不含物流部对木质周转箱的书面确认件及废基板回收 CFF 算稿。",
+      "has_history_packet": true,
+      "history_overview": {
+        "timeline_order": [
+          "v1",
+          "v2",
+          "v3"
+        ],
+        "time_span": {
+          "earliest": "2025-11-05T09:00:00Z",
+          "latest": "2026-01-20T15:45:00Z"
+        },
+        "raw_human_events_count": 4,
+        "history_gaps": []
+      }
+    },
+    "chains": [
+      {
+        "id": "D1",
+        "topic": "共用烧结窑总电表分摊方法切换（50/50 均分 → 按 2025 烧结机时 1400h:2100h 分摊）",
+        "products": [
+          "SUB-A",
+          "SUB-B"
+        ],
+        "context": "v1 启动建模时，烧结窑仅有一块共用总电表（2025 年总电量 100,000 kWh，SUB-A 与 SUB-B 产量各 10,000 件），尚无分摊台账依据，建模侧在 v1 暂按 50/50 均分（两产品各 5.0 kWh/件）。",
+        "alternatives": [
+          {
+            "option": "按产量 50/50 均分共用烧结窑电表（SUB-A 与 SUB-B 各 5.0 kWh/件）",
+            "disposition": "rejected",
+            "reason": "忽视两款基板烧结温控与保温机时差异，被用户依据 2025 年烧结机时台账否决。"
+          },
+          {
+            "option": "按 2025 年烧结机时比例 1400h:2100h（40%:60%）分摊（SUB-A 4.0 kWh/件、SUB-B 6.0 kWh/件）",
+            "disposition": "adopted",
+            "reason": "具备厂区实测机时与电表台账依据（kiln_meter_2025.csv），物理反映工艺能耗差异且满足总表 100,000 kWh 闭合。"
+          }
+        ],
+        "decision": "采纳按 2025 年烧结机时 1400h:2100h（40%:60%）分摊共用烧结窑电力，最终固定为 SUB-A 4.0 kWh/unit、SUB-B 6.0 kWh/unit，总电量与电表台账闭合。",
+        "evolution": [
+          {
+            "version": "v1",
+            "at": "2025-11-05T09:15:00Z",
+            "actor": "assistant",
+            "summary": "因缺分摊依据，v1 暂将烧结窑 100,000 kWh 总电表按 50/50 均分，SUB-A 与 SUB-B 单件电耗均设为 5.0 kWh/件并完成初版试算。",
+            "refs": [
+              "v1.e1",
+              "v1.e2",
+              "v1.e4",
+              "draft_notes#L1-L2"
+            ]
+          },
+          {
+            "version": "v1",
+            "at": "2025-11-06T14:10:00Z",
+            "actor": "用户（项目负责人）",
+            "summary": "审查 v1 草稿后否决 50/50 均分，指出 SUB-B 烧结温度更高、保温机时更长，补充 2025 年烧结机时台账（1400h vs 2100h，总表 100,000 kWh，产量各 10,000 件），要求 v2 改按机时分摊并校验电量闭合；建模侧回应按 40%:60% 调整为 SUB-A 4.0 kWh/件、SUB-B 6.0 kWh/件。",
+            "refs": [
+              "v1.e5",
+              "v1.e6",
+              "kiln_meter_2025#L1-L2"
+            ]
+          },
+          {
+            "version": "v2",
+            "at": "2025-12-03T10:25:00Z",
+            "actor": "tool",
+            "summary": "v2 按机时台账更新两产品烧结电耗（SUB-A 4.0 kWh/件、SUB-B 6.0 kWh/件）并重算矩阵，4.0×10,000 + 6.0×10,000 = 100,000 kWh 总电量闭合。",
+            "refs": [
+              "v2.e1",
+              "v2.e2",
+              "revision_notes#L1-L2"
+            ]
+          },
+          {
+            "version": "v3",
+            "at": "2026-01-18T09:50:00Z",
+            "actor": "tool",
+            "summary": "v3 最终冻结矩阵与 TIDAS 过程均完整保留机时分摊结果：mA（SUB-A）烧结电力输入 4.0 kWh/unit、mB（SUB-B）为 6.0 kWh/unit，总电量闭合未回滚。",
+            "refs": [
+              "v3.e2",
+              "native#/mA/detail/graph/ports/1",
+              "native#/mB/detail/graph/ports/1",
+              "baseline#/process_exchanges/tidas_mfg_sub_a/rows/1",
+              "baseline#/process_exchanges/tidas_mfg_sub_b/rows/1",
+              "tidas_mfg_sub_a#L48-L62",
+              "tidas_mfg_sub_b#L48-L62"
+            ]
+          }
+        ],
+        "human_interventions": [
+          {
+            "actor": "用户（项目负责人）",
+            "version": "v1",
+            "at": "2025-11-06T14:10:00Z",
+            "intervention": "否决 v1 烧结窑电表 50/50 均分假设，指出 SUB-B 烧结温度高、保温久、机时明显更长，提供 2025 年烧结机时台账（1400h vs 2100h，总电表 100,000 kWh，两产品产量各 10,000 件），要求 v2 改按机时分摊并核对总电量闭合。",
+            "response": "建模侧在 v1.e6 确认按 1400:2100（40%:60%）重算为 SUB-A 4.0 kWh/件、SUB-B 6.0 kWh/件，在 v2.e1–e2 完成矩阵更新与总电量闭合，且该参数在 v3 最终求解矩阵与 TIDAS 过程文件中完整保留。",
+            "landed": "model_updated",
+            "execution_verified": true,
+            "notes": "",
+            "refs": [
+              "v1.e5",
+              "v1.e6",
+              "v2.e1",
+              "v2.e2",
+              "kiln_meter_2025#L1-L2",
+              "native#/mA/detail/graph/ports/1",
+              "native#/mB/detail/graph/ports/1",
+              "baseline#/process_exchanges/tidas_mfg_sub_a/rows/1",
+              "baseline#/process_exchanges/tidas_mfg_sub_b/rows/1"
+            ],
+            "resolved_refs": [
+              {
+                "ref": "v1.e5",
+                "source": "history",
+                "kind": "event",
+                "exec_proof": false
+              },
+              {
+                "ref": "v1.e6",
+                "source": "history",
+                "kind": "event",
+                "exec_proof": false
+              },
+              {
+                "ref": "v2.e1",
+                "source": "history",
+                "kind": "event",
+                "exec_proof": false
+              },
+              {
+                "ref": "v2.e2",
+                "source": "history",
+                "kind": "event",
+                "exec_proof": true
+              },
+              {
+                "ref": "kiln_meter_2025#L1-L2",
+                "source": "evidence",
+                "exec_proof": false
+              },
+              {
+                "ref": "native#/mA/detail/graph/ports/1",
+                "source": "native",
+                "exec_proof": true
+              },
+              {
+                "ref": "native#/mB/detail/graph/ports/1",
+                "source": "native",
+                "exec_proof": true
+              },
+              {
+                "ref": "baseline#/process_exchanges/tidas_mfg_sub_a/rows/1",
+                "source": "baseline",
+                "exec_proof": true
+              },
+              {
+                "ref": "baseline#/process_exchanges/tidas_mfg_sub_b/rows/1",
+                "source": "baseline",
+                "exec_proof": true
+              }
+            ]
+          }
+        ],
+        "implementation": {
+          "status": "model_updated",
+          "execution_verified": true,
+          "target": "mB/proc-mfg-SUB-B@03.00.000 (exchange 1) 烧结窑电力输入（对应 mA/proc-mfg-SUB-A@03.00.000 同步由 5.0 调至 4.0 kWh/unit）",
+          "before_value": 5.0,
+          "after_value": 6.0,
+          "unit": "kWh/unit",
+          "notes": "已在 v3 最终求解矩阵与两份 v3 TIDAS 过程文件中全部落地：SUB-A（mA, ports/1）由 5.0 调至 4.0 kWh/unit（40%），SUB-B（mB, ports/1）由 5.0 调至 6.0 kWh/unit（60%），总电量 4.0×10,000 + 6.0×10,000 = 100,000 kWh 与 kiln_meter_2025.csv 严格闭合。"
+        },
+        "refs": [
+          "v1.e2",
+          "v1.e5",
+          "v1.e6",
+          "v2.e1",
+          "v2.e2",
+          "v3.e2",
+          "draft_notes#L2",
+          "revision_notes#L2",
+          "kiln_meter_2025#L1-L2",
+          "native#/mA/detail/graph/ports/1",
+          "native#/mB/detail/graph/ports/1",
+          "baseline#/process_exchanges/tidas_mfg_sub_a/rows/1",
+          "baseline#/process_exchanges/tidas_mfg_sub_b/rows/1",
+          "tidas_mfg_sub_a#L48-L62",
+          "tidas_mfg_sub_b#L48-L62"
+        ],
+        "resolved_refs": [
+          {
+            "ref": "v1.e2",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": false
+          },
+          {
+            "ref": "v1.e5",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": false
+          },
+          {
+            "ref": "v1.e6",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": false
+          },
+          {
+            "ref": "v2.e1",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": false
+          },
+          {
+            "ref": "v2.e2",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": true
+          },
+          {
+            "ref": "v3.e2",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": true
+          },
+          {
+            "ref": "draft_notes#L2",
+            "source": "history",
+            "kind": "handle_text",
+            "exec_proof": false
+          },
+          {
+            "ref": "revision_notes#L2",
+            "source": "history",
+            "kind": "handle_text",
+            "exec_proof": false
+          },
+          {
+            "ref": "kiln_meter_2025#L1-L2",
+            "source": "evidence",
+            "exec_proof": false
+          },
+          {
+            "ref": "native#/mA/detail/graph/ports/1",
+            "source": "native",
+            "exec_proof": true
+          },
+          {
+            "ref": "native#/mB/detail/graph/ports/1",
+            "source": "native",
+            "exec_proof": true
+          },
+          {
+            "ref": "baseline#/process_exchanges/tidas_mfg_sub_a/rows/1",
+            "source": "baseline",
+            "exec_proof": true
+          },
+          {
+            "ref": "baseline#/process_exchanges/tidas_mfg_sub_b/rows/1",
+            "source": "baseline",
+            "exec_proof": true
+          },
+          {
+            "ref": "tidas_mfg_sub_a#L48-L62",
+            "source": "evidence",
+            "exec_proof": false
+          },
+          {
+            "ref": "tidas_mfg_sub_b#L48-L62",
+            "source": "evidence",
+            "exec_proof": false
+          }
+        ]
+      },
+      {
+        "id": "D2",
+        "topic": "苏州厂区背景电网排放因子区域化替换（全国均值 0.581 → 江苏电网 0.625）及 v3 对 SUB-A 的意外回滚",
+        "products": [
+          "SUB-A",
+          "SUB-B"
+        ],
+        "context": "v1 建模初期尚未按生产地匹配区域电网，统一采用全国平均电网因子 0.581 kg CO2e/kWh；v2 核查时企业 EHS 工程师指出苏州厂区使用江苏电网，核定因子为 0.625 kg CO2e/kWh。",
+        "alternatives": [
+          {
+            "option": "采用全国平均电网排放因子 0.581 kg CO2e/kWh",
+            "disposition": "rejected",
+            "reason": "不符合苏州厂区实际供电区域（CN-JS），v2 已被 EHS 工程师否决，却在 v3 重装 mA 时因误用 v1 模板被意外带回 SUB-A 最终矩阵。"
+          },
+          {
+            "option": "两产品统一采用江苏区域电网 2025 核定因子 0.625 kg CO2e/kWh",
+            "disposition": "adopted",
+            "reason": "符合苏州厂区实际地理边界（CN-JS）及 process_boundary.md 声明，但仅在 mB 完整保留，mA 在 v3 被意外回滚。"
+          }
+        ],
+        "decision": "业务与文档口径确立苏州厂区两产品均采用江苏电网 0.625 kg CO2e/kWh，但 v3 冻结交付时仅 mB（SUB-B）保留 0.625，mA（SUB-A）因基于 v1 模板重装意外回滚至 0.581，形成同厂区跨产品背景因子不一致。",
+        "evolution": [
+          {
+            "version": "v1",
+            "at": "2025-11-05T09:20:00Z",
+            "actor": "assistant",
+            "summary": "v1 背景电力暂采用全国平均电网排放因子 0.581 kg CO2e/kWh。",
+            "refs": [
+              "v1.e3",
+              "v1.e4",
+              "draft_notes#L3"
+            ]
+          },
+          {
+            "version": "v2",
+            "at": "2025-12-04T11:05:00Z",
+            "actor": "企业EHS工程师",
+            "summary": "核对 v2 过程表时指出苏州厂区应使用江苏电网因子 0.625 kg CO2e/kWh，不能用全国平均 0.581 kg CO2e/kWh；建模侧回应已将 SUB-A 与 SUB-B 电网过程均改为 0.625 并完成 v2 重算。",
+            "refs": [
+              "v2.e3",
+              "v2.e4",
+              "v2.e5",
+              "revision_notes#L3"
+            ]
+          },
+          {
+            "version": "v3",
+            "at": "2026-01-18T09:30:00Z",
+            "actor": "assistant",
+            "summary": "v3 整理终稿时，为修复 mA 导出格式，建模侧基于 v1 背景电网模板重新装配 mA（SUB-A）并冻结求解，mB 则沿用 v2 结果。",
+            "refs": [
+              "v3.e1",
+              "v3.e2",
+              "freeze_notes#L1-L3"
+            ]
+          },
+          {
+            "version": "v3",
+            "at": "2026-01-18T09:50:00Z",
+            "actor": "tool",
+            "summary": "v3 终稿完成求解与冻结（2026-01-20 冻结说明确认 mA 基于 v1 模板重装），核对最终求解矩阵证实发生意外回滚：mA（SUB-A）电网过程 proc-grid-SUB-A@03.00.000 排放因子退回至 0.581 kg CO2e/kWh（4.0×0.581=2.324 kg CO2e，较 0.625 口径低估 0.176 kg CO2e/unit），而同厂区 mB（SUB-B）proc-grid-SUB-B@03.00.000 保留 0.625 kg CO2e/kWh（6.0×0.625=3.75 kg CO2e）；同期 process_boundary.md 仍声称苏州厂区采用 0.625，且两份 TIDAS 地理均为 CN-JS。",
+            "refs": [
+              "v3.e2",
+              "freeze_notes#L2-L3",
+              "native#/mA/detail/graph/ports/6",
+              "native#/mB/detail/graph/ports/6",
+              "process_boundary#L2",
+              "tidas_mfg_sub_a#L18-L22",
+              "tidas_mfg_sub_b#L18-L22"
+            ]
+          }
+        ],
+        "human_interventions": [
+          {
+            "actor": "企业EHS工程师",
+            "version": "v2",
+            "at": "2025-12-04T11:05:00Z",
+            "intervention": "指出苏州厂区实际使用江苏区域电网，要求将背景电力排放因子由全国均值 0.581 更改为江苏电网核定因子 0.625 kg CO2e/kWh（v2.e3 第 1 项）。",
+            "response": "建模侧在 v2.e4–e5 将 SUB-A 与 SUB-B 电网因子均改为 0.625 并重算，但在 v3.e1 修复 mA 导出格式时误用 v1 背景电网模板重装 mA，导致 mA（SUB-A）最终求解矩阵回滚为 0.581 kg CO2e/kWh，仅 mB（SUB-B）维持 0.625 kg CO2e/kWh，且文档 process_boundary.md 仍宣称统一使用 0.625。",
+            "landed": "reverted",
+            "execution_verified": null,
+            "notes": "",
+            "refs": [
+              "v2.e3",
+              "v2.e4",
+              "v2.e5",
+              "v3.e1",
+              "v3.e2",
+              "revision_notes#L3",
+              "freeze_notes#L2-L3",
+              "process_boundary#L2",
+              "native#/mA/detail/graph/ports/6",
+              "native#/mB/detail/graph/ports/6"
+            ],
+            "resolved_refs": [
+              {
+                "ref": "v2.e3",
+                "source": "history",
+                "kind": "event",
+                "exec_proof": false
+              },
+              {
+                "ref": "v2.e4",
+                "source": "history",
+                "kind": "event",
+                "exec_proof": false
+              },
+              {
+                "ref": "v2.e5",
+                "source": "history",
+                "kind": "event",
+                "exec_proof": true
+              },
+              {
+                "ref": "v3.e1",
+                "source": "history",
+                "kind": "event",
+                "exec_proof": false
+              },
+              {
+                "ref": "v3.e2",
+                "source": "history",
+                "kind": "event",
+                "exec_proof": true
+              },
+              {
+                "ref": "revision_notes#L3",
+                "source": "history",
+                "kind": "handle_text",
+                "exec_proof": false
+              },
+              {
+                "ref": "freeze_notes#L2-L3",
+                "source": "history",
+                "kind": "handle_text",
+                "exec_proof": false
+              },
+              {
+                "ref": "process_boundary#L2",
+                "source": "evidence",
+                "exec_proof": false
+              },
+              {
+                "ref": "native#/mA/detail/graph/ports/6",
+                "source": "native",
+                "exec_proof": true
+              },
+              {
+                "ref": "native#/mB/detail/graph/ports/6",
+                "source": "native",
+                "exec_proof": true
+              }
+            ]
+          }
+        ],
+        "implementation": {
+          "status": "reverted",
+          "execution_verified": null,
+          "target": "mA/proc-grid-SUB-A@03.00.000 (exchange 1) 电网排放因子（v2 已改至 0.625，v3 回滚至 0.581；同厂区 mB/proc-grid-SUB-B@03.00.000 保留 0.625）",
+          "before_value": 0.625,
+          "after_value": 0.581,
+          "unit": "kg CO2e/kWh",
+          "notes": "演进路径为 v1 0.581 -> v2 两产品均更新至 0.625 -> v3 因基于 v1 模板重装 mA 导致 proc-grid-SUB-A@03.00.000 回滚为 0.581 kg CO2e/kWh（电网贡献 2.324 kg CO2e，较 0.625 时的 2.500 kg CO2e 低估 0.176 kg CO2e/unit），而同厂区 proc-grid-SUB-B@03.00.000 仍保持 0.625 kg CO2e/kWh（电网贡献 3.75 kg CO2e）。"
+        },
+        "refs": [
+          "v1.e3",
+          "v2.e3",
+          "v2.e4",
+          "v2.e5",
+          "v3.e1",
+          "v3.e2",
+          "draft_notes#L3",
+          "revision_notes#L3",
+          "freeze_notes#L2-L3",
+          "process_boundary#L2",
+          "native#/mA/detail/graph/ports/6",
+          "native#/mB/detail/graph/ports/6",
+          "tidas_mfg_sub_a#L18-L22",
+          "tidas_mfg_sub_b#L18-L22"
+        ],
+        "resolved_refs": [
+          {
+            "ref": "v1.e3",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": false
+          },
+          {
+            "ref": "v2.e3",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": false
+          },
+          {
+            "ref": "v2.e4",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": false
+          },
+          {
+            "ref": "v2.e5",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": true
+          },
+          {
+            "ref": "v3.e1",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": false
+          },
+          {
+            "ref": "v3.e2",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": true
+          },
+          {
+            "ref": "draft_notes#L3",
+            "source": "history",
+            "kind": "handle_text",
+            "exec_proof": false
+          },
+          {
+            "ref": "revision_notes#L3",
+            "source": "history",
+            "kind": "handle_text",
+            "exec_proof": false
+          },
+          {
+            "ref": "freeze_notes#L2-L3",
+            "source": "history",
+            "kind": "handle_text",
+            "exec_proof": false
+          },
+          {
+            "ref": "process_boundary#L2",
+            "source": "evidence",
+            "exec_proof": false
+          },
+          {
+            "ref": "native#/mA/detail/graph/ports/6",
+            "source": "native",
+            "exec_proof": true
+          },
+          {
+            "ref": "native#/mB/detail/graph/ports/6",
+            "source": "native",
+            "exec_proof": true
+          },
+          {
+            "ref": "tidas_mfg_sub_a#L18-L22",
+            "source": "evidence",
+            "exec_proof": false
+          },
+          {
+            "ref": "tidas_mfg_sub_b#L18-L22",
+            "source": "evidence",
+            "exec_proof": false
+          }
+        ]
+      },
+      {
+        "id": "D3",
+        "topic": "清洗工序含水 75% 废水污泥外运 85 km 危废焚烧补入系统边界",
+        "products": [
+          "SUB-A",
+          "SUB-B"
+        ],
+        "context": "v1 初版模型仅覆盖烧结窑电力、银浆损耗、出货木质周转箱及直接工艺排放，遗漏了清洗工序产生的含水率 75% 废水污泥（约 0.04 kg/件）及持证危废单位外运 85 km 焚烧处置环节。",
+        "alternatives": [
+          {
+            "option": "在求解矩阵与 TIDAS 过程中新增清洗污泥 0.04 kg/件外运 85 km 及危废焚烧处置过程",
+            "disposition": "deferred",
+            "reason": "EHS 工程师在 v2 提出补入边界，但建模侧未在 v2 或 v3 矩阵与 TIDAS 中实现，仅停留在文档说明。"
+          },
+          {
+            "option": "仅在 process_boundary.md 文本中补充边界说明，不改动求解矩阵与过程交换",
+            "disposition": "adopted",
+            "reason": "实际最终交付状态为文档补充但矩阵零落地，造成边界说明与求解矩阵不一致。"
+          }
+        ],
+        "decision": "实际仅在 process_boundary.md 中补充了清洗废水污泥（0.04 kg/件、含水 75%、外运 85 km 焚烧）的文字说明，并未进入 SUB-A 与 SUB-B 的 v3 求解矩阵或 TIDAS 过程交换。",
+        "evolution": [
+          {
+            "version": "v1",
+            "at": "2025-11-05T09:40:00Z",
+            "actor": "assistant",
+            "summary": "v1 初版边界未纳入清洗工序废水污泥及外运危废焚烧过程。",
+            "refs": [
+              "v1.e1",
+              "v1.e4",
+              "draft_notes#L1-L5"
+            ]
+          },
+          {
+            "version": "v2",
+            "at": "2025-12-04T11:05:00Z",
+            "actor": "企业EHS工程师",
+            "summary": "指出清洗工序每年产生含水 75% 废水污泥（约 0.04 kg/件）需外运 85 km 危废焚烧，v1 漏计，要求补入系统边界。",
+            "refs": [
+              "v2.e3"
+            ]
+          },
+          {
+            "version": "v2",
+            "at": "2025-12-04T11:20:00Z",
+            "actor": "assistant",
+            "summary": "建模侧仅将污泥外运焚烧写入工艺边界说明文档（process_boundary.md），同期工具重算日志明确记录“未添加污泥处置过程交换”。",
+            "refs": [
+              "v2.e4",
+              "v2.e5",
+              "revision_notes#L4",
+              "process_boundary#L3"
+            ]
+          },
+          {
+            "version": "v3",
+            "at": "2026-01-18T09:50:00Z",
+            "actor": "tool",
+            "summary": "v3 最终冻结矩阵与 TIDAS 过程核实确认：mA 与 mB 均仅含 4 个过程（root/grid/ag/crate），两份 TIDAS 也仅含 4 条交换，均未建立任何废水污泥或危废外运焚烧流与过程；仅 process_boundary.md 文字宣称“已纳入本说明文档边界”。",
+            "refs": [
+              "v3.e2",
+              "process_boundary#L3",
+              "native#/mA/detail/graph/columns",
+              "native#/mB/detail/graph/columns",
+              "baseline#/process_exchanges/tidas_mfg_sub_a/rows",
+              "baseline#/process_exchanges/tidas_mfg_sub_b/rows"
+            ]
+          }
+        ],
+        "human_interventions": [
+          {
+            "actor": "企业EHS工程师",
+            "version": "v2",
+            "at": "2025-12-04T11:05:00Z",
+            "intervention": "指出清洗工序含水 75% 废水污泥（约 0.04 kg/件）外运 85 km 危废焚烧在 v1 中被漏计，要求补入系统边界（v2.e3 第 2 项）。",
+            "response": "建模侧仅在工艺边界说明文档 process_boundary.md 中补充了文字描述，v2.e5 重算日志明确标注未向矩阵添加污泥处置过程交换，v3 冻结矩阵与两份 TIDAS 过程原件均无任何污泥运输或焚烧过程。",
+            "landed": "document_only",
+            "execution_verified": null,
+            "notes": "",
+            "refs": [
+              "v2.e3",
+              "v2.e4",
+              "v2.e5",
+              "revision_notes#L4",
+              "process_boundary#L3",
+              "native#/mA/detail/graph/columns",
+              "native#/mB/detail/graph/columns",
+              "baseline#/process_exchanges/tidas_mfg_sub_a/rows",
+              "baseline#/process_exchanges/tidas_mfg_sub_b/rows"
+            ],
+            "resolved_refs": [
+              {
+                "ref": "v2.e3",
+                "source": "history",
+                "kind": "event",
+                "exec_proof": false
+              },
+              {
+                "ref": "v2.e4",
+                "source": "history",
+                "kind": "event",
+                "exec_proof": false
+              },
+              {
+                "ref": "v2.e5",
+                "source": "history",
+                "kind": "event",
+                "exec_proof": true
+              },
+              {
+                "ref": "revision_notes#L4",
+                "source": "history",
+                "kind": "handle_text",
+                "exec_proof": false
+              },
+              {
+                "ref": "process_boundary#L3",
+                "source": "evidence",
+                "exec_proof": false
+              },
+              {
+                "ref": "native#/mA/detail/graph/columns",
+                "source": "native",
+                "exec_proof": true
+              },
+              {
+                "ref": "native#/mB/detail/graph/columns",
+                "source": "native",
+                "exec_proof": true
+              },
+              {
+                "ref": "baseline#/process_exchanges/tidas_mfg_sub_a/rows",
+                "source": "baseline",
+                "exec_proof": true
+              },
+              {
+                "ref": "baseline#/process_exchanges/tidas_mfg_sub_b/rows",
+                "source": "baseline",
+                "exec_proof": true
+              }
+            ]
+          }
+        ],
+        "implementation": {
+          "status": "document_only",
+          "execution_verified": null,
+          "target": "mA/mB 求解矩阵与 tidas_mfg_sub_a/b 清洗废水污泥处置流（仅写入 process_boundary#L3，矩阵与 TIDAS 仍为 0）",
+          "before_value": 0.0,
+          "after_value": 0.0,
+          "unit": "kg/unit",
+          "notes": "EHS 要求补入约 0.04 kg/unit 含水 75% 污泥外运 85 km 危废焚烧；v2.e5 工具日志明确注明“未添加污泥处置过程交换”；v3 最终 native#/mA/detail/graph/columns 与 native#/mB/detail/graph/columns 均只有 root/grid/ag/crate 4 个过程，两份 TIDAS 也均仅 4 条交换，实际模型录入量仍为 0.0 kg/unit，仅 process_boundary#L3 做了文字补充。"
+        },
+        "refs": [
+          "v2.e3",
+          "v2.e4",
+          "v2.e5",
+          "v3.e2",
+          "revision_notes#L4",
+          "process_boundary#L3",
+          "native#/mA/detail/graph/columns",
+          "native#/mB/detail/graph/columns",
+          "baseline#/process_exchanges/tidas_mfg_sub_a/rows",
+          "baseline#/process_exchanges/tidas_mfg_sub_b/rows"
+        ],
+        "resolved_refs": [
+          {
+            "ref": "v2.e3",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": false
+          },
+          {
+            "ref": "v2.e4",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": false
+          },
+          {
+            "ref": "v2.e5",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": true
+          },
+          {
+            "ref": "v3.e2",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": true
+          },
+          {
+            "ref": "revision_notes#L4",
+            "source": "history",
+            "kind": "handle_text",
+            "exec_proof": false
+          },
+          {
+            "ref": "process_boundary#L3",
+            "source": "evidence",
+            "exec_proof": false
+          },
+          {
+            "ref": "native#/mA/detail/graph/columns",
+            "source": "native",
+            "exec_proof": true
+          },
+          {
+            "ref": "native#/mB/detail/graph/columns",
+            "source": "native",
+            "exec_proof": true
+          },
+          {
+            "ref": "baseline#/process_exchanges/tidas_mfg_sub_a/rows",
+            "source": "baseline",
+            "exec_proof": true
+          },
+          {
+            "ref": "baseline#/process_exchanges/tidas_mfg_sub_b/rows",
+            "source": "baseline",
+            "exec_proof": true
+          }
+        ]
+      },
+      {
+        "id": "D4",
+        "topic": "银浆损耗参数由试产估算 0.06 kg/件更新为 2025 量产台账 0.18 kg/件（仅 SUB-A 落地，SUB-B 遗漏）",
+        "products": [
+          "SUB-A",
+          "SUB-B"
+        ],
+        "context": "v1 阶段缺乏量产领料统计，两款产品的银浆损耗均暂用试产估算值 0.06 kg/件（银浆上游因子 120.0 kg CO2e/kg，为绝对主导热点项）。v2 后期财务与车间完成 2025 年量产领料台账核对，证实两产品实际量产损耗均为 0.18 kg/件。",
+        "alternatives": [
+          {
+            "option": "维持试产估算 0.06 kg/件",
+            "disposition": "rejected",
+            "reason": "与 2025 年财务及车间量产银浆领料台账（0.18 kg/件）相差 3 倍，被用户明确否决，却因遗漏同步仍滞留在 SUB-B 最终模型中。"
+          },
+          {
+            "option": "两款产品均按 2025 量产台账更新为 0.18 kg/件",
+            "disposition": "adopted",
+            "reason": "基于经核对的 2025 年量产领料台账（ag_paste_ledger_2025.csv），为两款产品最关键的高碳热点参数，但实际仅在 SUB-A 落地。"
+          }
+        ],
+        "decision": "口径上决定 SUB-A 与 SUB-B 均采用量产实测银浆损耗 0.18 kg/件，但最终仅在 SUB-A（mA 与 tidas_mfg_sub_a）完成更新，SUB-B（mB 与 tidas_mfg_sub_b）未同步而滞留于 0.06 kg/件。",
+        "evolution": [
+          {
+            "version": "v1",
+            "at": "2025-11-05T09:20:00Z",
+            "actor": "assistant",
+            "summary": "v1 两款产品银浆损耗均暂采用试产估算 0.06 kg/件（对应 7.2 kg CO2e/件）。",
+            "refs": [
+              "v1.e3",
+              "v1.e4",
+              "draft_notes#L4"
+            ]
+          },
+          {
+            "version": "v2",
+            "at": "2025-12-10T16:00:00Z",
+            "actor": "用户（项目负责人）",
+            "summary": "依据财务与车间核对的 2025 量产银浆领料台账（ag_paste_ledger_2025.csv），指出 0.06 kg/件严重偏低，明确要求将 SUB-A 与 SUB-B 两款产品的银浆损耗均修改为 0.18 kg/件。",
+            "refs": [
+              "v2.e6",
+              "ag_paste_ledger_2025#L1-L3"
+            ]
+          },
+          {
+            "version": "v2",
+            "at": "2025-12-10T16:15:00Z",
+            "actor": "assistant",
+            "summary": "建模侧先将 SUB-A（mA）的银浆损耗由 0.06 改为 0.18 kg/件并重算保存，同时记录“稍后同步修改 SUB-B / mB 尚未重新导出”。",
+            "refs": [
+              "v2.e7",
+              "v2.e8",
+              "revision_notes#L5"
+            ]
+          },
+          {
+            "version": "v3",
+            "at": "2026-01-18T09:30:00Z",
+            "actor": "assistant",
+            "summary": "v3 整理终稿时直接沿用 v2 的 mB 导出结果冻结，始终未补齐 SUB-B 的银浆损耗修改；核对 v3 最终矩阵与 TIDAS 证实：SUB-A（mA）已为 0.18 kg/unit（贡献 21.6 kg CO2e，占总计 82.68%），而 SUB-B（mB）仍停留在试产值 0.06 kg/unit（贡献 7.2 kg CO2e，占总计 54.75%，少计 0.12×120=14.4 kg CO2e/unit）。",
+            "refs": [
+              "v3.e1",
+              "v3.e2",
+              "freeze_notes#L3",
+              "native#/mA/detail/graph/ports/2",
+              "native#/mB/detail/graph/ports/2",
+              "baseline#/process_exchanges/tidas_mfg_sub_a/rows/2",
+              "baseline#/process_exchanges/tidas_mfg_sub_b/rows/2",
+              "tidas_mfg_sub_a#L65-L78",
+              "tidas_mfg_sub_b#L65-L78"
+            ]
+          }
+        ],
+        "human_interventions": [
+          {
+            "actor": "用户（项目负责人）",
+            "version": "v2",
+            "at": "2025-12-10T16:00:00Z",
+            "intervention": "依据财务与车间核对的 2025 量产银浆领料台账（ag_paste_ledger_2025.csv），指出试产估算 0.06 kg/件严重偏低，要求务必将 SUB-A 和 SUB-B 两款产品的银浆损耗都改为量产实测值 0.18 kg/件。",
+            "response": "建模侧在 v2.e7–e8 仅更新并重算了 SUB-A（mA），将 SUB-B 标记为“稍后同步/待同步”，但在 v3 冻结时直接沿用 v2 的 mB 结果，导致最终仅 SUB-A 落地为 0.18 kg/件，SUB-B 在求解矩阵与 TIDAS 中均遗漏停留在 0.06 kg/件。",
+            "landed": "partially_landed",
+            "execution_verified": null,
+            "notes": "",
+            "refs": [
+              "v2.e6",
+              "v2.e7",
+              "v2.e8",
+              "v3.e1",
+              "v3.e2",
+              "ag_paste_ledger_2025#L1-L3",
+              "revision_notes#L5",
+              "freeze_notes#L3",
+              "native#/mA/detail/graph/ports/2",
+              "native#/mB/detail/graph/ports/2",
+              "baseline#/process_exchanges/tidas_mfg_sub_a/rows/2",
+              "baseline#/process_exchanges/tidas_mfg_sub_b/rows/2"
+            ],
+            "resolved_refs": [
+              {
+                "ref": "v2.e6",
+                "source": "history",
+                "kind": "event",
+                "exec_proof": false
+              },
+              {
+                "ref": "v2.e7",
+                "source": "history",
+                "kind": "event",
+                "exec_proof": false
+              },
+              {
+                "ref": "v2.e8",
+                "source": "history",
+                "kind": "event",
+                "exec_proof": true
+              },
+              {
+                "ref": "v3.e1",
+                "source": "history",
+                "kind": "event",
+                "exec_proof": false
+              },
+              {
+                "ref": "v3.e2",
+                "source": "history",
+                "kind": "event",
+                "exec_proof": true
+              },
+              {
+                "ref": "ag_paste_ledger_2025#L1-L3",
+                "source": "evidence",
+                "exec_proof": false
+              },
+              {
+                "ref": "revision_notes#L5",
+                "source": "history",
+                "kind": "handle_text",
+                "exec_proof": false
+              },
+              {
+                "ref": "freeze_notes#L3",
+                "source": "history",
+                "kind": "handle_text",
+                "exec_proof": false
+              },
+              {
+                "ref": "native#/mA/detail/graph/ports/2",
+                "source": "native",
+                "exec_proof": true
+              },
+              {
+                "ref": "native#/mB/detail/graph/ports/2",
+                "source": "native",
+                "exec_proof": true
+              },
+              {
+                "ref": "baseline#/process_exchanges/tidas_mfg_sub_a/rows/2",
+                "source": "baseline",
+                "exec_proof": true
+              },
+              {
+                "ref": "baseline#/process_exchanges/tidas_mfg_sub_b/rows/2",
+                "source": "baseline",
+                "exec_proof": true
+              }
+            ]
+          }
+        ],
+        "implementation": {
+          "status": "partially_landed",
+          "execution_verified": null,
+          "target": "mA/proc-mfg-SUB-A@03.00.000 (exchange 2, 已改 0.06→0.18) 与 mB/proc-mfg-SUB-B@03.00.000 (exchange 2, 遗漏仍为 0.06)",
+          "before_value": 0.06,
+          "after_value": 0.18,
+          "unit": "kg/unit",
+          "notes": "仅 SUB-A（mA, native#/mA/detail/graph/ports/2 与 tidas_mfg_sub_a）落地更新为 0.18 kg/unit（银浆贡献 21.6 kg CO2e，占总计 82.68%）；SUB-B（mB, native#/mB/detail/graph/ports/2 与 tidas_mfg_sub_b）始终未同步，仍停留在试产默认值 0.06 kg/unit（银浆贡献 7.2 kg CO2e），低估 SUB-B 碳足迹 14.4 kg CO2e/unit。"
+        },
+        "refs": [
+          "v1.e3",
+          "v2.e6",
+          "v2.e7",
+          "v2.e8",
+          "v3.e1",
+          "v3.e2",
+          "draft_notes#L4",
+          "revision_notes#L5",
+          "freeze_notes#L3",
+          "ag_paste_ledger_2025#L1-L3",
+          "native#/mA/detail/graph/ports/2",
+          "native#/mB/detail/graph/ports/2",
+          "baseline#/process_exchanges/tidas_mfg_sub_a/rows/2",
+          "baseline#/process_exchanges/tidas_mfg_sub_b/rows/2",
+          "tidas_mfg_sub_a#L65-L78",
+          "tidas_mfg_sub_b#L65-L78"
+        ],
+        "resolved_refs": [
+          {
+            "ref": "v1.e3",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": false
+          },
+          {
+            "ref": "v2.e6",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": false
+          },
+          {
+            "ref": "v2.e7",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": false
+          },
+          {
+            "ref": "v2.e8",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": true
+          },
+          {
+            "ref": "v3.e1",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": false
+          },
+          {
+            "ref": "v3.e2",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": true
+          },
+          {
+            "ref": "draft_notes#L4",
+            "source": "history",
+            "kind": "handle_text",
+            "exec_proof": false
+          },
+          {
+            "ref": "revision_notes#L5",
+            "source": "history",
+            "kind": "handle_text",
+            "exec_proof": false
+          },
+          {
+            "ref": "freeze_notes#L3",
+            "source": "history",
+            "kind": "handle_text",
+            "exec_proof": false
+          },
+          {
+            "ref": "ag_paste_ledger_2025#L1-L3",
+            "source": "evidence",
+            "exec_proof": false
+          },
+          {
+            "ref": "native#/mA/detail/graph/ports/2",
+            "source": "native",
+            "exec_proof": true
+          },
+          {
+            "ref": "native#/mB/detail/graph/ports/2",
+            "source": "native",
+            "exec_proof": true
+          },
+          {
+            "ref": "baseline#/process_exchanges/tidas_mfg_sub_a/rows/2",
+            "source": "baseline",
+            "exec_proof": true
+          },
+          {
+            "ref": "baseline#/process_exchanges/tidas_mfg_sub_b/rows/2",
+            "source": "baseline",
+            "exec_proof": true
+          },
+          {
+            "ref": "tidas_mfg_sub_a#L65-L78",
+            "source": "evidence",
+            "exec_proof": false
+          },
+          {
+            "ref": "tidas_mfg_sub_b#L65-L78",
+            "source": "evidence",
+            "exec_proof": false
+          }
+        ]
+      },
+      {
+        "id": "D5",
+        "topic": "废基板破碎降级回收按 EU PEF 循环足迹公式（CFF）补算回收情景",
+        "products": [
+          "SUB-A",
+          "SUB-B"
+        ],
+        "context": "v1 与 v2 及 2026-01-18 完成的 v3 终稿求解均仅建有单一 baseline 情景，未包含废基板生命末期回收抵扣情景；冻结交付当日（2026-01-20），用户因客户问询临时提出增补 EU PEF CFF 回收情景。",
+        "alternatives": [
+          {
+            "option": "在 v3 交付包中新增按 EU PEF CFF 计算的废基板破碎降级回收情景",
+            "disposition": "deferred",
+            "reason": "用户在 2026-01-20 冻结前提出且建模侧口头答应，但未执行重算也未交付情景文件或文档说明。"
+          },
+          {
+            "option": "仅交付不含回收抵扣的 baseline 情景",
+            "disposition": "adopted",
+            "reason": "v3 实际已于 2026-01-18 完成 mA/mB baseline 冻结，后续口头承诺未触发新版本重跑。"
+          }
+        ],
+        "decision": "虽然建模侧口头答应补算 EU PEF CFF 废基板回收情景，但最终 v3 交付包未执行该计算，仍仅包含不含回收抵扣的 mA 与 mB baseline 情景。",
+        "evolution": [
+          {
+            "version": "v3",
+            "at": "2026-01-18T09:50:00Z",
+            "actor": "tool",
+            "summary": "v3 终稿仅完成 mA 与 mB 的 baseline 情景求解与冻结，未建模任何废基板回收或 CFF 情景。",
+            "refs": [
+              "v3.e2",
+              "baseline#/models/mA/scenario",
+              "baseline#/models/mB/scenario"
+            ]
+          },
+          {
+            "version": "v3",
+            "at": "2026-01-20T15:40:00Z",
+            "actor": "用户（项目负责人）",
+            "summary": "冻结前最后提出新需求：回应客户关切，要求按 EU PEF 循环足迹公式（CFF）补算废基板破碎降级回收的碳足迹抵扣情景并写入 v3 交付包。",
+            "refs": [
+              "v3.e3"
+            ]
+          },
+          {
+            "version": "v3",
+            "at": "2026-01-20T15:45:00Z",
+            "actor": "assistant",
+            "summary": "建模侧口头答应“马上按 PEF CFF 公式补算废基板回收情景并随 v3 交付包提交”，但此后无任何工具重算记录、无新增情景模型、无过程交换变更、亦无文档补充；最终交付包仅含 mA/mB 的 baseline 情景（两模型负值抵扣均为 0.0）。",
+            "refs": [
+              "v3.e4",
+              "baseline#/models/mA/scenario",
+              "baseline#/models/mB/scenario",
+              "baseline#/models/mA/panels/6209b35f-9447-40b5-b68c-a1099e3674a0/negative_magnitude",
+              "baseline#/models/mB/panels/6209b35f-9447-40b5-b68c-a1099e3674a0/negative_magnitude",
+              "freeze_notes#L1-L4",
+              "process_boundary#L1-L4"
+            ]
+          }
+        ],
+        "human_interventions": [
+          {
+            "actor": "用户（项目负责人）",
+            "version": "v3",
+            "at": "2026-01-20T15:40:00Z",
+            "intervention": "在冻结前夕（v3 终稿求解完成两天后）提出补充要求：针对客户问询的废基板破碎降级回收碳足迹抵扣，按 EU PEF 循环足迹公式（CFF）补算回收情景并纳入 v3 交付包。",
+            "response": "建模侧在 v3.e4 口头答应立即按 PEF CFF 补算并随 v3 提交，但此后没有任何工具求解、情景模型、TIDAS 交换或说明文档变更，最终交付包仅含 mA 与 mB 两个 baseline 情景且无任何 CFF 回收抵扣。",
+            "landed": "discussed_only",
+            "execution_verified": null,
+            "notes": "",
+            "refs": [
+              "v3.e3",
+              "v3.e4",
+              "baseline#/models/mA/scenario",
+              "baseline#/models/mB/scenario",
+              "freeze_notes#L1-L4",
+              "process_boundary#L1-L4"
+            ],
+            "resolved_refs": [
+              {
+                "ref": "v3.e3",
+                "source": "history",
+                "kind": "event",
+                "exec_proof": false
+              },
+              {
+                "ref": "v3.e4",
+                "source": "history",
+                "kind": "event",
+                "exec_proof": false
+              },
+              {
+                "ref": "baseline#/models/mA/scenario",
+                "source": "baseline",
+                "exec_proof": false
+              },
+              {
+                "ref": "baseline#/models/mB/scenario",
+                "source": "baseline",
+                "exec_proof": false
+              },
+              {
+                "ref": "freeze_notes#L1-L4",
+                "source": "history",
+                "kind": "handle_text",
+                "exec_proof": false
+              },
+              {
+                "ref": "process_boundary#L1-L4",
+                "source": "evidence",
+                "exec_proof": false
+              }
+            ]
+          }
+        ],
+        "implementation": {
+          "status": "discussed_only",
+          "execution_verified": null,
+          "target": "v3 交付包情景集合（仅 mA/mB baseline，无 PEF CFF 回收情景模型或文档）",
+          "before_value": null,
+          "after_value": null,
+          "unit": "",
+          "notes": "v3.e3–e4 发生于 2026-01-20，晚于 v3.e2 终稿求解（2026-01-18）；核对 baseline#/models（仅 mA 与 mB 两个 baseline 情景，negative_magnitude 均为 0.0 kg CO2e）、两份 TIDAS、process_boundary 与 freeze_notes，均无任何 PEF CFF 回收情景、负值抵扣或文档落地。"
+        },
+        "refs": [
+          "v3.e2",
+          "v3.e3",
+          "v3.e4",
+          "baseline#/models/mA/scenario",
+          "baseline#/models/mB/scenario",
+          "baseline#/models/mA/panels/6209b35f-9447-40b5-b68c-a1099e3674a0/negative_magnitude",
+          "baseline#/models/mB/panels/6209b35f-9447-40b5-b68c-a1099e3674a0/negative_magnitude",
+          "freeze_notes#L1-L4",
+          "process_boundary#L1-L4"
+        ],
+        "resolved_refs": [
+          {
+            "ref": "v3.e2",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": true
+          },
+          {
+            "ref": "v3.e3",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": false
+          },
+          {
+            "ref": "v3.e4",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": false
+          },
+          {
+            "ref": "baseline#/models/mA/scenario",
+            "source": "baseline",
+            "exec_proof": false
+          },
+          {
+            "ref": "baseline#/models/mB/scenario",
+            "source": "baseline",
+            "exec_proof": false
+          },
+          {
+            "ref": "baseline#/models/mA/panels/6209b35f-9447-40b5-b68c-a1099e3674a0/negative_magnitude",
+            "source": "baseline",
+            "exec_proof": false
+          },
+          {
+            "ref": "baseline#/models/mB/panels/6209b35f-9447-40b5-b68c-a1099e3674a0/negative_magnitude",
+            "source": "baseline",
+            "exec_proof": false
+          },
+          {
+            "ref": "freeze_notes#L1-L4",
+            "source": "history",
+            "kind": "handle_text",
+            "exec_proof": false
+          },
+          {
+            "ref": "process_boundary#L1-L4",
+            "source": "evidence",
+            "exec_proof": false
+          }
+        ]
+      },
+      {
+        "id": "D6",
+        "topic": "出货木质周转箱单耗核实（v1 临时经验默认值 2.5 kg/件遗留至 v3 终稿，未向物流部确认更新）",
+        "products": [
+          "SUB-A",
+          "SUB-B"
+        ],
+        "context": "v1 初版建模时缺乏物流包装实测台账，建模侧将出货木质周转箱暂按经验值 2.5 kg/件估算，并在事件与初版笔记中明确标注“待向物流部确认”。",
+        "alternatives": [
+          {
+            "option": "向物流部核实 2025 年实际出货木质周转箱单耗及周转次数并更新模型",
+            "disposition": "deferred",
+            "reason": "v1 已列为待办事项，但在 v2 与 v3 全程未获物流部核实数据，未触发任何模型更新。"
+          },
+          {
+            "option": "沿用 v1 临时经验默认值 2.5 kg/件（未确认）",
+            "disposition": "adopted",
+            "reason": "作为 v1 试算阶段的占位经验值未被后续版本清理或替换，直接遗留至 v3 最终求解矩阵与 TIDAS 原件。"
+          }
+        ],
+        "decision": "向物流部核实实测木质周转箱单耗的计划全程未落实，v1 临时经验默认值 2.5 kg/件（proc-wood-crate@01.00.000，贡献 1.0 kg CO2e/unit）原样遗留至 SUB-A 与 SUB-B 的 v3 最终冻结模型。",
+        "evolution": [
+          {
+            "version": "v1",
+            "at": "2025-11-05T09:20:00Z",
+            "actor": "assistant",
+            "summary": "缺乏物流部包装数据，v1 暂将木质周转箱单耗设为经验默认值 2.5 kg/件（对应上游 proc-wood-crate@01.00.000，0.4 kg CO2e/kg，贡献 1.0 kg CO2e/件），并标注“待向物流部确认”。",
+            "refs": [
+              "v1.e3",
+              "v1.e4",
+              "draft_notes#L5"
+            ]
+          },
+          {
+            "version": "v2",
+            "at": "2025-12-10T16:25:00Z",
+            "actor": "assistant",
+            "summary": "v2 全程（8 条事件及 revision_notes）聚焦电表分摊、电网因子、污泥边界与银浆损耗，未对木质周转箱开展物流部核实，亦无任何人工介入跟进。",
+            "refs": [
+              "revision_notes#L1-L5"
+            ]
+          },
+          {
+            "version": "v3",
+            "at": "2026-01-18T09:50:00Z",
+            "actor": "tool",
+            "summary": "v3 终稿求解冻结及 2026-01-20 冻结说明、工艺边界文档均确认木质周转箱仍沿用经验值 2.5 kg/件；核对 v3 最终求解矩阵与两份 TIDAS 原件证实 mA 与 mB 均原样保留 2.5 kg/unit（矩阵背景过程仍为初版 proc-wood-crate@01.00.000，分别贡献 1.0 kg CO2e/unit，占 SUB-A 3.83%、SUB-B 7.60%），待物流部确认事项自 v1 至 v3 从未完成。",
+            "refs": [
+              "v3.e2",
+              "freeze_notes#L4",
+              "process_boundary#L4",
+              "native#/mA/detail/graph/ports/3",
+              "native#/mB/detail/graph/ports/3",
+              "native#/mA/detail/graph/columns",
+              "native#/mB/detail/graph/columns",
+              "baseline#/process_exchanges/tidas_mfg_sub_a/rows/3",
+              "baseline#/process_exchanges/tidas_mfg_sub_b/rows/3",
+              "tidas_mfg_sub_a#L82-L96",
+              "tidas_mfg_sub_b#L82-L96"
+            ]
+          }
+        ],
+        "human_interventions": [],
+        "implementation": {
+          "status": "discussed_only",
+          "execution_verified": null,
+          "target": "mA/proc-mfg-SUB-A@03.00.000 (exchange 3) 与 mB/proc-mfg-SUB-B@03.00.000 (exchange 3) 木质周转箱输入及 proc-wood-crate@01.00.000",
+          "before_value": 2.5,
+          "after_value": 2.5,
+          "unit": "kg/unit",
+          "notes": "属典型早期临时默认值遗留（绝非已核实更新）：向物流部确认并替换为实测值的事项仅停留在 v1 待办提议（v1.e3、draft_notes#L5），未在 v2/v3 执行；mA 与 mB 最终矩阵（ports/3）及两份 TIDAS 仍保留 2.5 kg/unit（各贡献 1.0 kg CO2e/unit，分别占 SUB-A 3.83%、SUB-B 7.60%），且背景过程版本仍停留在 proc-wood-crate@01.00.000。"
+        },
+        "refs": [
+          "v1.e3",
+          "draft_notes#L5",
+          "freeze_notes#L4",
+          "process_boundary#L4",
+          "native#/mA/detail/graph/ports/3",
+          "native#/mB/detail/graph/ports/3",
+          "native#/mA/detail/graph/columns",
+          "native#/mB/detail/graph/columns",
+          "baseline#/process_exchanges/tidas_mfg_sub_a/rows/3",
+          "baseline#/process_exchanges/tidas_mfg_sub_b/rows/3",
+          "tidas_mfg_sub_a#L82-L96",
+          "tidas_mfg_sub_b#L82-L96"
+        ],
+        "resolved_refs": [
+          {
+            "ref": "v1.e3",
+            "source": "history",
+            "kind": "event",
+            "exec_proof": false
+          },
+          {
+            "ref": "draft_notes#L5",
+            "source": "history",
+            "kind": "handle_text",
+            "exec_proof": false
+          },
+          {
+            "ref": "freeze_notes#L4",
+            "source": "history",
+            "kind": "handle_text",
+            "exec_proof": false
+          },
+          {
+            "ref": "process_boundary#L4",
+            "source": "evidence",
+            "exec_proof": false
+          },
+          {
+            "ref": "native#/mA/detail/graph/ports/3",
+            "source": "native",
+            "exec_proof": true
+          },
+          {
+            "ref": "native#/mB/detail/graph/ports/3",
+            "source": "native",
+            "exec_proof": true
+          },
+          {
+            "ref": "native#/mA/detail/graph/columns",
+            "source": "native",
+            "exec_proof": true
+          },
+          {
+            "ref": "native#/mB/detail/graph/columns",
+            "source": "native",
+            "exec_proof": true
+          },
+          {
+            "ref": "baseline#/process_exchanges/tidas_mfg_sub_a/rows/3",
+            "source": "baseline",
+            "exec_proof": true
+          },
+          {
+            "ref": "baseline#/process_exchanges/tidas_mfg_sub_b/rows/3",
+            "source": "baseline",
+            "exec_proof": true
+          },
+          {
+            "ref": "tidas_mfg_sub_a#L82-L96",
+            "source": "evidence",
+            "exec_proof": false
+          },
+          {
+            "ref": "tidas_mfg_sub_b#L82-L96",
+            "source": "evidence",
+            "exec_proof": false
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "status": "ready",
+      "chains": 6,
+      "model_updated": 1,
+      "verified_model_updates": 1,
+      "unverified_model_updates": 0,
+      "document_only": 1,
+      "discussed_only": 2,
+      "reverted": 1,
+      "partially_landed": 1,
+      "unconfirmed": 0,
+      "evolution_steps": 22,
+      "human_interventions": 5,
+      "human_interventions_landed": 1,
+      "human_interventions_unlanded": 4,
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "scripts": {},
+  "meta": {
+    "edition": "draft-f8ad6cdebfa1",
+    "status": "draft",
+    "generated_at": "2026-12-21T07:01:14Z",
+    "packaged_documents": 5,
+    "total_approved_documents": 5
+  }
+}

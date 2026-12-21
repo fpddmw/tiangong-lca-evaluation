@@ -1,0 +1,1295 @@
+{
+  "processDataSet": {
+    "@xmlns:common": "http://lca.jrc.it/ILCD/Common",
+    "@xmlns": "http://lca.jrc.it/ILCD/Process",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "@version": "1.1",
+    "@locations": "../ILCDLocations.xml",
+    "@xsi:schemaLocation": "http://lca.jrc.it/ILCD/Process ../../schemas/ILCD_ProcessDataSet.xsd",
+    "processInformation": {
+      "dataSetInformation": {
+        "common:UUID": "99000008-0001-4000-8000-000000000001",
+        "name": {
+          "baseName": [
+            {
+              "#text": "Power transformer H (SZ22-240000-220-NX1) A1-A3 (R6 231,024 kg closed)",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "电力变压器 H（SZ22-240000-220-NX1）A1-A3 制造（R6 231,024 kg 闭合）",
+              "@xml:lang": "zh"
+            }
+          ],
+          "treatmentStandardsRoutes": [
+            {
+              "#text": "TILVA 2022 MVA allocation + 0.68% BOM closure + R22 + W_hw08_mixed",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "TILVA 2022 按 MVA 分摊 + 0.68% BOM 闭合 + R22 + 危废原生闭合",
+              "@xml:lang": "zh"
+            }
+          ],
+          "mixAndLocationTypes": [
+            {
+              "#text": "Gate-to-gate unit manufacturing, at plant",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "厂门制造阶段（A1-A3）",
+              "@xml:lang": "zh"
+            }
+          ],
+          "functionalUnitFlowProperties": [
+            {
+              "#text": "1.0 power transformer",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "1.0 台电力变压器",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        "classificationInformation": {
+          "common:classification": {
+            "common:class": [
+              {
+                "@level": "0",
+                "@classId": "C",
+                "#text": "Manufacturing"
+              },
+              {
+                "@level": "1",
+                "@classId": "27",
+                "#text": "Manufacture of electrical equipment"
+              },
+              {
+                "@level": "2",
+                "@classId": "271",
+                "#text": "Manufacture of electric motors, generators, transformers and electricity distribution and control apparatus"
+              },
+              {
+                "@level": "3",
+                "@classId": "2710",
+                "#text": "Manufacture of electric motors, generators, transformers and electricity distribution and control apparatus"
+              }
+            ]
+          }
+        },
+        "common:generalComment": [
+          {
+            "#text": "Closes TILVA p.9 0.68% (1,561.3 kg) minor BOM cut-off to 231,024.00 kg; uses 2022 MVA-allocated A3 energy on G_CN_SH_r6, R22=0.597576 kg, 5,925.52 kg W_hw08_mixed.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "闭合 TILVA 报告第 9 页披露的 0.68%（1,561.3 kg）微量截断至 231,024.00 kg 净重；采用 2022 年按 MVA 分摊的车间能耗与 G_CN_SH_r6。",
+            "@xml:lang": "zh"
+          }
+        ]
+      },
+      "quantitativeReference": {
+        "@type": "Reference flow(s)",
+        "referenceToReferenceFlow": "1",
+        "functionalUnitOrOther": [
+          {
+            "#text": "1.0 power transformer",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "1.0 台电力变压器",
+            "@xml:lang": "zh"
+          }
+        ]
+      },
+      "time": {
+        "common:referenceYear": 2022,
+        "common:dataSetValidUntil": 2030
+      },
+      "geography": {
+        "locationOfOperationSupplyOrProduction": {
+          "@location": "CN-SH",
+          "descriptionOfRestrictions": [
+            {
+              "#text": "Representative for CN-SH (2022).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "适用于 CN-SH（2022年）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      },
+      "technology": {
+        "technologyDescriptionAndIncludedProcesses": [
+          {
+            "#text": "Transformer BOM + A3 plant manufacturing utilities for Power transformer H (SZ22-240000-220-NX1) A1-A3 (R6 231,024 kg closed).",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "电力变压器 H（SZ22-240000-220-NX1）A1-A3 制造（R6 231,024 kg 闭合） 全材料清单及 A3 工厂能耗与废物原生处置。",
+            "@xml:lang": "zh"
+          }
+        ]
+      }
+    },
+    "modellingAndValidation": {
+      "LCIMethodAndAllocation": {
+        "typeOfDataSet": "Unit process, single operation",
+        "LCIMethodPrinciple": "Attributional",
+        "LCIMethodApproaches": "Allocation - mass"
+      },
+      "dataSourcesTreatmentAndRepresentativeness": {
+        "dataCollectionPeriod": [
+          {
+            "#text": "2022",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "2022年",
+            "@xml:lang": "zh"
+          }
+        ],
+        "annualSupplyOrProductionVolume": [
+          {
+            "#text": "1 unit/year (reporting reference unit)",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "1 unit/年（报告参考单位）",
+            "@xml:lang": "zh"
+          }
+        ],
+        "dataCutOffAndCompletenessPrinciples": [
+          {
+            "#text": "All BOM, utility, transport, and waste/EoL treatment exchanges explicitly connected with 0 root cutoffs and closed mass balance.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "全部材料清单、能耗、运输与废物/退役处置均原生闭合连接，0 根部截断且质量衡算完全闭合。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "dataSelectionAndCombinationPrinciples": [
+          {
+            "#text": "Harmonized R6 CHINT foreground engineering inventories paired strictly with R6 verified TianGong upstream & country grids.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "正泰 R6 统一工程前景清单与 R6 核验上游/分国别电网匹配。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "referenceToDataSource": [
+          {
+            "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+            "@type": "source data set",
+            "@version": "01.01.000",
+            "@refObjectId": "99000099-0002-4000-8000-000000000002",
+            "common:shortDescription": [
+              {
+                "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        ],
+        "useAdviceForDataSet": [
+          {
+            "#text": "Closes TILVA p.9 0.68% (1,561.3 kg) minor BOM cut-off to 231,024.00 kg; uses 2022 MVA-allocated A3 energy on G_CN_SH_r6, R22=0.597576 kg, 5,925.52 kg W_hw08_mixed.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "闭合 TILVA 报告第 9 页披露的 0.68%（1,561.3 kg）微量截断至 231,024.00 kg 净重；采用 2022 年按 MVA 分摊的车间能耗与 G_CN_SH_r6。",
+            "@xml:lang": "zh"
+          }
+        ]
+      },
+      "complianceDeclarations": {
+        "compliance": {
+          "common:reviewCompliance": "Not defined",
+          "common:qualityCompliance": "Not defined",
+          "common:nomenclatureCompliance": "Fully compliant",
+          "common:documentationCompliance": "Not defined",
+          "common:methodologicalCompliance": "Not defined",
+          "common:approvalOfOverallCompliance": "Fully compliant",
+          "common:referenceToComplianceSystem": {
+            "@uri": "../sources/c84c4185-d1b0-44fc-823e-d2ec630c7906_00.00.001.xml",
+            "@type": "source data set",
+            "@version": "00.00.001",
+            "@refObjectId": "c84c4185-d1b0-44fc-823e-d2ec630c7906",
+            "common:shortDescription": [
+              {
+                "#text": "Environmental Footprint (EF) 3.1",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "环境足迹 (EF) 3.1",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        }
+      },
+      "validation": {
+        "review": {
+          "@type": "Not reviewed",
+          "common:reviewDetails": [
+            {
+              "#text": "Internal 25-axis EF 3.1, mass balance, and DAG checks completed.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "已完成内部 EF 3.1、质量衡算与 DAG 自检。",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      }
+    },
+    "administrativeInformation": {
+      "dataEntryBy": {
+        "common:timeStamp": "2026-12-18T21:25:00Z",
+        "common:referenceToDataSetFormat": {
+          "@uri": "../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40_03.00.003.xml",
+          "@type": "source data set",
+          "@version": "03.00.003",
+          "@refObjectId": "a97a0155-0234-4b87-b4ce-a45da52f2a40",
+          "common:shortDescription": [
+            {
+              "#text": "ILCD format",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "ILCD 数据格式",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        "common:referenceToPersonOrEntityEnteringTheData": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工LCA数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      },
+      "dataGenerator": {
+        "common:referenceToPersonOrEntityGeneratingTheDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工LCA数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      },
+      "publicationAndOwnership": {
+        "common:dataSetVersion": "01.01.000",
+        "common:dateOfLastRevision": "2026-12-18T21:25:00Z",
+        "common:permanentDataSetURI": "https://lcdn.tiangong.earth/datasetdetail/process.xhtml?uuid=99000008-0001-4000-8000-000000000001&version=01.01.000",
+        "common:referenceToOwnershipOfDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工LCA数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        "common:copyright": "false",
+        "common:licenseType": "Free of charge for all users and uses"
+      },
+      "common:commissionerAndGoal": {
+        "common:project": [
+          {
+            "#text": "CHINT Electric Multi-Product LCA (Round 6)",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "正泰电气多产品全生命周期研究（第六轮 R6）",
+            "@xml:lang": "zh"
+          }
+        ],
+        "common:intendedApplications": [
+          {
+            "#text": "Closes TILVA p.9 0.68% (1,561.3 kg) minor BOM cut-off to 231,024.00 kg; uses 2022 MVA-allocated A3 energy on G_CN_SH_r6, R22=0.597576 kg, 5,925.52 kg W_hw08_mixed.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "闭合 TILVA 报告第 9 页披露的 0.68%（1,561.3 kg）微量截断至 231,024.00 kg 净重；采用 2022 年按 MVA 分摊的车间能耗与 G_CN_SH_r6。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "common:referenceToCommissioner": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工LCA数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      }
+    },
+    "exchanges": {
+      "exchange": [
+        {
+          "@dataSetInternalID": "1",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/734249ea-34e6-471b-a05a-f5b26b818167_01.01.004.xml",
+            "@type": "flow data set",
+            "@version": "01.01.004",
+            "@refObjectId": "734249ea-34e6-471b-a05a-f5b26b818167",
+            "common:shortDescription": [
+              {
+                "#text": "Transformer; used for electricity transmission and distribution; at plant; Rated capacity: 400 kVA Rated voltage: 10/0.4 kV",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "变压器; 用于输配电; 在工厂; 额定容量为 400 kVA，额定电压为10/0.4 kV",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Output",
+          "meanAmount": "1",
+          "resultingAmount": "1",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Reference output: 1.0 Power transformer H (SZ22-240000-220-NX1) A1-A3 (R6 231,024 kg closed).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "定量参考产出：1.0 电力变压器 H（SZ22-240000-220-NX1）A1-A3 制造（R6 231,024 kg 闭合）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "quantitativeReference": true
+        },
+        {
+          "@dataSetInternalID": "2",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/8863bbb7-7bc4-4ff1-ab21-4a01addf2ad4_01.01.000.xml",
+            "@type": "flow data set",
+            "@version": "01.01.000",
+            "@refObjectId": "8863bbb7-7bc4-4ff1-ab21-4a01addf2ad4",
+            "common:shortDescription": [
+              {
+                "#text": "Flat-rolled products of silicon-electrical steel; Finished product, manufactured; Production mix, at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "电硅钢的压延产品; 成品，已制造; 生产混合，在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "98101.3",
+          "resultingAmount": "98101.3",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Grain-oriented cold-rolled electrical silicon steel (CRGO core): 9.81e+04 kg/unit (CRGO silicon steel core (TILVA Table 4)).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "取向冷轧硅钢片（变压器铁心）：9.81e+04 kg/台（CRGO silicon steel core (TILVA Table 4)）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "3",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/252efad6-76d5-55f4-a338-0ed8d03cf335_01.00.000.xml",
+            "@type": "flow data set",
+            "@version": "01.00.000",
+            "@refObjectId": "252efad6-76d5-55f4-a338-0ed8d03cf335",
+            "common:shortDescription": [
+              {
+                "#text": "Transformer insulating oil; pure inhibited mineral oil conforming to IEC 60296; refinery production mix, at refinery gate, GLO screening proxy",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "变压器绝缘油; 符合IEC 60296的纯抑制矿物油; 炼厂生产混合，炼厂门口，全球筛选代理",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "49500",
+          "resultingAmount": "49500",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Hydrocracked naphthenic transformer insulating mineral oil: 4.95e+04 kg/unit (Transformer insulating mineral oil).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "加氢变压器绝缘矿物油：4.95e+04 kg/台（Transformer insulating mineral oil）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "4",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/9b37701b-20f9-451d-adb2-c165ca68b2ed_01.01.001.xml",
+            "@type": "flow data set",
+            "@version": "01.01.001",
+            "@refObjectId": "9b37701b-20f9-451d-adb2-c165ca68b2ed",
+            "common:shortDescription": [
+              {
+                "#text": "Alloy steel plate; Hot rolled and further worked; Production mix, at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "合金钢板; 热轧后进一步加工; 生产混合，在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "44741.4",
+          "resultingAmount": "44741.4",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Low-alloy structural steel plate (tank, core clamps & frame): 4.474e+04 kg/unit (Low-alloy steel tank & structural clamps).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "低合金结构钢板（油箱、夹件与框架）：4.474e+04 kg/台（Low-alloy steel tank & structural clamps）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "5",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/ce3ac926-5d6f-4558-9edc-67179d93dde4_01.01.001.xml",
+            "@type": "flow data set",
+            "@version": "01.01.001",
+            "@refObjectId": "ce3ac926-5d6f-4558-9edc-67179d93dde4",
+            "common:shortDescription": [
+              {
+                "#text": "Non-alloy steel, flat-rolled; Hot-rolled, no further working; Production mix, at plant, supply geography unspecified; Carbon 0.12-0.22% by mass, width at least 600 mm",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "非合金钢，平轧板卷; 热轧，未经进一步加工; 生产混合，在工厂，供应地域未指定; 碳质量分数0.12-0.22%，宽度至少600 mm",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "1561.3",
+          "resultingAmount": "1561.3",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Non-alloy carbon steel / structural hardware closure: 1561 kg/unit (Minor hardware/fasteners closing TILVA p.9 0.68% (1,561.3 kg) cut-off to 231,024.00 kg).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "非合金碳钢与结构紧固件：1561 kg/台（Minor hardware/fasteners closing TILVA p.9 0.68% (1,561.3 kg) cut-off to 231,024.00 kg）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "6",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/2bf8a4db-b29e-404a-ae6c-402adbb77af4_01.01.001.xml",
+            "@type": "flow data set",
+            "@version": "01.01.001",
+            "@refObjectId": "2bf8a4db-b29e-404a-ae6c-402adbb77af4",
+            "common:shortDescription": [
+              {
+                "#text": "Magnet wire; enamel insulation; at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "电磁线; 漆包绝缘; 在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "30483",
+          "resultingAmount": "30483",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Enamel/paper-insulated copper winding wire (magnet wire): 3.048e+04 kg/unit (Copper winding magnet wire).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "铜绕组电磁线（漆包/纸包线）：3.048e+04 kg/台（Copper winding magnet wire）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "7",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/7bb34f53-4d9c-4d9d-af02-eb363ee51830_01.01.000.xml",
+            "@type": "flow data set",
+            "@version": "01.01.000",
+            "@refObjectId": "7bb34f53-4d9c-4d9d-af02-eb363ee51830",
+            "common:shortDescription": [
+              {
+                "#text": "Electrical insulation paper; for oil-immersed transformer; manufacturing input, at transformer plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "电气绝缘纸; 用于油浸式变压器; 制造投入，在变压器工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "6637",
+          "resultingAmount": "6637",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Cellulosic electrical insulation paper & pressboard: 6637 kg/unit (Electrical insulation paper/pressboard).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "油浸绝缘纸及高密度绝缘纸板：6637 kg/台（Electrical insulation paper/pressboard）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "8",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/f4476f27-538c-439a-81eb-5ae5388e7cce_01.01.001.xml",
+            "@type": "flow data set",
+            "@version": "01.01.001",
+            "@refObjectId": "f4476f27-538c-439a-81eb-5ae5388e7cce",
+            "common:shortDescription": [
+              {
+                "#text": "Rigid Truck transport; HDV, Total weight 20.0-25.0 t, diesel driven, cargo; consumption mix, to consumer; 20.0-25.0 t gross weight / typical payload capacity",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "非铰接货车运输; HDV，总质量20.0-25.0吨，柴油驱动，货运; 消费混合，面向终端消费者; 20.0-25.0吨车辆总质量 / 典型载货能力",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "216150.142",
+          "resultingAmount": "216150.142",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Inbound raw material truck transport: 216150.1420 t*km.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "原材料入厂公路运输：216150.1420 t*km。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "9",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/a376c942-fdc5-55ec-8038-bd7fd794c221_00.00.001.xml",
+            "@type": "flow data set",
+            "@version": "00.00.001",
+            "@refObjectId": "a376c942-fdc5-55ec-8038-bd7fd794c221",
+            "common:shortDescription": [
+              {
+                "#text": "Electricity, alternating current; grid-average electricity supply; Consumption mix, to consumers, Shanghai; 35–330 kV",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "电力，交流电; 电网平均供电; 消费组合，到用户，上海; 35–330千伏",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "145936.944",
+          "resultingAmount": "145936.944",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Workshop grid electricity allocated to unit: 145936.9440 MJ.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "车间外购电网电力分摊：145936.9440 MJ。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "10",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/7766e51e-0b64-4fbb-89cb-489c33293137_01.01.000.xml",
+            "@type": "flow data set",
+            "@version": "01.01.000",
+            "@refObjectId": "7766e51e-0b64-4fbb-89cb-489c33293137",
+            "common:shortDescription": [
+              {
+                "#text": "Pipeline-quality natural gas; compressed and pipeline-delivered; case gas quality compliant with GB 50251-2003; single Jiangsu NGCC-CHP project, at plant, 2012; density 0.6982 kg/m3; LHV 33.812 MJ/m3; CH4 96.226 mol%",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "管输品质天然气; 经压缩和管道输送；案例气质符合GB 50251—2003; 2012年江苏单一燃气联合循环热电联产项目，在电厂; 密度0.6982 kg/m3；低位热值33.812 MJ/m3；CH4 96.226 mol%",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "7400",
+          "resultingAmount": "7400",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Natural gas for core annealing & vapor-phase drying: 7400.0000 m3.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "热处理与干燥天然气投入：7400.0000 m3。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "11",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/9d258d75-6792-4f1c-9856-81602ed8f816_01.01.002.xml",
+            "@type": "flow data set",
+            "@version": "01.01.002",
+            "@refObjectId": "9d258d75-6792-4f1c-9856-81602ed8f816",
+            "common:shortDescription": [
+              {
+                "#text": "Diesel oil; petroleum refinery diesel oil; generic product identity, production mix, at refinery; mass reference; 42.652 MJ/kg net calorific value",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "柴油; 石油炼厂柴油; 通用产品 identity，生产混合，在炼厂; 质量基准；净热值 42.652 MJ/kg",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "28.8",
+          "resultingAmount": "28.8",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Factory forklift & backup diesel fuel: 28.8000 kg.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "厂内叉车及燃油柴油：28.8000 kg。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "12",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-923d-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-923d-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "carbon dioxide (fossil)",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "二氧化碳（化石源）",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Output",
+          "meanAmount": "16091.214",
+          "resultingAmount": "16091.214",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "A3 direct fuel combustion CO2: 16091.2 kg.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "A3 燃料燃烧直接 CO2 排放：16091.2 kg。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "13",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-9610-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-9610-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "methane (fossil)",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "甲烷 (化石源)",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Output",
+          "meanAmount": "0.2921016",
+          "resultingAmount": "0.2921016",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "A3 combustion CH4: 0.292102 kg.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "A3 燃料燃烧 CH4：0.292102 kg。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "14",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-94c3-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-94c3-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "nitrous oxide",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "一氧化二氮",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Output",
+          "meanAmount": "0.0381336",
+          "resultingAmount": "0.0381336",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "A3 combustion N2O: 0.0381336 kg.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "A3 燃料燃烧 N2O：0.0381336 kg。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "15",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/191b44d4-90c9-465a-8802-93a651b4fd52_01.00.004.xml",
+            "@type": "flow data set",
+            "@version": "01.00.004",
+            "@refObjectId": "191b44d4-90c9-465a-8802-93a651b4fd52",
+            "common:shortDescription": [
+              {
+                "#text": "Nitrogen oxides",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "氮氧化物",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Output",
+          "meanAmount": "14.988507",
+          "resultingAmount": "14.988507",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "A3 combustion NOx: 14.9885 kg.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "A3 燃料燃烧 NOx：14.9885 kg。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "16",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/fe0acd60-3ddc-11dd-ac48-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "fe0acd60-3ddc-11dd-ac48-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "sulfur dioxide",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "二氧化硫",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Output",
+          "meanAmount": "0.25097",
+          "resultingAmount": "0.25097",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "A3 combustion SO2: 0.25097 kg.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "A3 燃料燃烧 SO2：0.25097 kg。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "17",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/e2fa689d-6555-11dd-ad8b-0800200c9a66_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "e2fa689d-6555-11dd-ad8b-0800200c9a66",
+            "common:shortDescription": [
+              {
+                "#text": "HCFC-22",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "氯二氟甲烷",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Output",
+          "meanAmount": "0.597576364",
+          "resultingAmount": "0.597576364",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Workshop HVAC fugitive HCFC-22 (R22) allocation (2024 Songjiang kVA proxy used where 2022 undisclosed): 0.597576 kg.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "车间制冷剂 R22 逸散分摊（2022 年缺分项数据时采用 2024 松江 kVA 强度代理）：0.597576 kg。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "18",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/41d7636c-7bf1-40f4-a605-e1a8d11e41d9_03.00.000.xml",
+            "@type": "flow data set",
+            "@version": "03.00.000",
+            "@refObjectId": "41d7636c-7bf1-40f4-a605-e1a8d11e41d9",
+            "common:shortDescription": [
+              {
+                "#text": "Hazardous waste (unspec.); Hazardous waste, unspecified; At point of generation",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "危险废物（未指定）; 危险废物，未指定; 在产生端",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "5925.52",
+          "resultingAmount": "5925.52",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "A3 mixed HW08/HW49 hazardous waste natively linked to W_hw08_mixed: 5925.5200 kg.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "A3 混合 HW08/HW49 危废原生关联 W_hw08_mixed 处置：5925.5200 kg。",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1754 @@
+{
+  "processDataSet": {
+    "@xmlns:common": "http://lca.jrc.it/ILCD/Common",
+    "@xmlns": "http://lca.jrc.it/ILCD/Process",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "@version": "1.1",
+    "@locations": "../ILCDLocations.xml",
+    "@xsi:schemaLocation": "http://lca.jrc.it/ILCD/Process ../../schemas/ILCD_ProcessDataSet.xsd",
+    "processInformation": {
+      "dataSetInformation": {
+        "common:UUID": "99000005-0001-4000-8000-000000000001",
+        "name": {
+          "baseName": [
+            {
+              "#text": "Power transformer E (P2504041, 125 MVA Wuhan) A1-A3 (R7 Wuhan ESG 1/320 baseline)",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "电力变压器 E（P2504041，125 MVA 武汉）A1-A3 制造（R7 武汉 ESG 1/320 统一分母基线）",
+              "@xml:lang": "zh"
+            }
+          ],
+          "treatmentStandardsRoutes": [
+            {
+              "#text": "Wuhan ESG 2025 uniform 1/320 denominator (40,000/125 MVA): G_CN_HB_r6 + PV + steam + NG + 0 R22 + 54.8125 kg HW08 + 0 GSW disposed",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "武汉 2025 ESG 统一 1/320 分母（电/光伏/蒸汽/天然气/54.81 kg 危废/0 一般固废处置）",
+              "@xml:lang": "zh"
+            }
+          ],
+          "mixAndLocationTypes": [
+            {
+              "#text": "Gate-to-gate unit manufacturing, at plant",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "厂门制造阶段（A1-A3）",
+              "@xml:lang": "zh"
+            }
+          ],
+          "functionalUnitFlowProperties": [
+            {
+              "#text": "1.0 power transformer",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "1.0 台电力变压器",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        "classificationInformation": {
+          "common:classification": {
+            "common:class": [
+              {
+                "@level": "0",
+                "@classId": "C",
+                "#text": "Manufacturing"
+              },
+              {
+                "@level": "1",
+                "@classId": "27",
+                "#text": "Manufacture of electrical equipment"
+              },
+              {
+                "@level": "2",
+                "@classId": "271",
+                "#text": "Manufacture of electric motors, generators, transformers and electricity distribution and control apparatus"
+              },
+              {
+                "@level": "3",
+                "@classId": "2710",
+                "#text": "Manufacture of electric motors, generators, transformers and electricity distribution and control apparatus"
+              }
+            ]
+          }
+        },
+        "common:generalComment": [
+          {
+            "#text": "Uniform 1/320 denominator (EPDITALY1454 p.5 40,000 MVA / 125 MVA): G_CN_HB_r6 84,912.4125 MJ, PV 37,125 MJ, steam 49,522.59164 kg, NG 46.428125 m3, R22=0, HW08 disposed (25.65-8.11)t/320=54.8125 kg, GSW disposed=0.0 kg (753.36 t 100% utilized per ESG p.53).",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "全项严格采用 EPDITALY1454 第5页武汉 40,000 MVA 产能（1/320 台）单一统一分母；一般工业固废 753.36 t 为 100% 综合利用（外排处置=0），仅计危废未利用处置部分 54.8125 kg。",
+            "@xml:lang": "zh"
+          }
+        ]
+      },
+      "quantitativeReference": {
+        "@type": "Reference flow(s)",
+        "referenceToReferenceFlow": "1",
+        "functionalUnitOrOther": [
+          {
+            "#text": "1.0 power transformer",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "1.0 台电力变压器",
+            "@xml:lang": "zh"
+          }
+        ]
+      },
+      "time": {
+        "common:referenceYear": 2025,
+        "common:dataSetValidUntil": 2030
+      },
+      "geography": {
+        "locationOfOperationSupplyOrProduction": {
+          "@location": "CN-HB",
+          "descriptionOfRestrictions": [
+            {
+              "#text": "Representative for CN-HB (2025).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "适用于 CN-HB（2025年）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      },
+      "technology": {
+        "technologyDescriptionAndIncludedProcesses": [
+          {
+            "#text": "Transformer BOM + A3 plant manufacturing utilities for Power transformer E (P2504041, 125 MVA Wuhan) A1-A3 (R7 Wuhan ESG 1/320 baseline).",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "电力变压器 E（P2504041，125 MVA 武汉）A1-A3 制造（R7 武汉 ESG 1/320 统一分母基线） 全材料清单及 A3 工厂能耗与废物原生处置。",
+            "@xml:lang": "zh"
+          }
+        ]
+      }
+    },
+    "modellingAndValidation": {
+      "LCIMethodAndAllocation": {
+        "typeOfDataSet": "Unit process, single operation",
+        "LCIMethodPrinciple": "Attributional",
+        "LCIMethodApproaches": "Allocation - mass"
+      },
+      "dataSourcesTreatmentAndRepresentativeness": {
+        "dataCollectionPeriod": [
+          {
+            "#text": "2025",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "2025年",
+            "@xml:lang": "zh"
+          }
+        ],
+        "annualSupplyOrProductionVolume": [
+          {
+            "#text": "1 unit/year (reporting reference unit)",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "1 unit/年（报告参考单位）",
+            "@xml:lang": "zh"
+          }
+        ],
+        "dataCutOffAndCompletenessPrinciples": [
+          {
+            "#text": "All BOM, utility, transport, and waste/EoL treatment exchanges explicitly connected with 0 root cutoffs and closed mass balance.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "全部材料清单、能耗、运输与废物/退役处置均原生闭合连接，0 根部截断且质量衡算完全闭合。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "dataSelectionAndCombinationPrinciples": [
+          {
+            "#text": "Harmonized R6 CHINT foreground engineering inventories paired strictly with R6 verified TianGong upstream & country grids.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "正泰 R6 统一工程前景清单与 R6 核验上游/分国别电网匹配。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "referenceToDataSource": [
+          {
+            "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+            "@type": "source data set",
+            "@version": "01.01.000",
+            "@refObjectId": "99000099-0003-4000-8000-000000000003",
+            "common:shortDescription": [
+              {
+                "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        ],
+        "useAdviceForDataSet": [
+          {
+            "#text": "Uniform 1/320 denominator (EPDITALY1454 p.5 40,000 MVA / 125 MVA): G_CN_HB_r6 84,912.4125 MJ, PV 37,125 MJ, steam 49,522.59164 kg, NG 46.428125 m3, R22=0, HW08 disposed (25.65-8.11)t/320=54.8125 kg, GSW disposed=0.0 kg (753.36 t 100% utilized per ESG p.53).",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "全项严格采用 EPDITALY1454 第5页武汉 40,000 MVA 产能（1/320 台）单一统一分母；一般工业固废 753.36 t 为 100% 综合利用（外排处置=0），仅计危废未利用处置部分 54.8125 kg。",
+            "@xml:lang": "zh"
+          }
+        ]
+      },
+      "complianceDeclarations": {
+        "compliance": {
+          "common:reviewCompliance": "Not defined",
+          "common:qualityCompliance": "Not defined",
+          "common:nomenclatureCompliance": "Fully compliant",
+          "common:documentationCompliance": "Not defined",
+          "common:methodologicalCompliance": "Not defined",
+          "common:approvalOfOverallCompliance": "Fully compliant",
+          "common:referenceToComplianceSystem": {
+            "@uri": "../sources/c84c4185-d1b0-44fc-823e-d2ec630c7906_00.00.001.xml",
+            "@type": "source data set",
+            "@version": "00.00.001",
+            "@refObjectId": "c84c4185-d1b0-44fc-823e-d2ec630c7906",
+            "common:shortDescription": [
+              {
+                "#text": "Environmental Footprint (EF) 3.1",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "环境足迹 (EF) 3.1",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        }
+      },
+      "validation": {
+        "review": {
+          "@type": "Not reviewed",
+          "common:reviewDetails": [
+            {
+              "#text": "Internal 25-axis EF 3.1, mass balance, and DAG checks completed.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "已完成内部 EF 3.1、质量衡算与 DAG 自检。",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      }
+    },
+    "administrativeInformation": {
+      "dataEntryBy": {
+        "common:timeStamp": "2026-12-18T21:25:00Z",
+        "common:referenceToDataSetFormat": {
+          "@uri": "../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40_03.00.003.xml",
+          "@type": "source data set",
+          "@version": "03.00.003",
+          "@refObjectId": "a97a0155-0234-4b87-b4ce-a45da52f2a40",
+          "common:shortDescription": [
+            {
+              "#text": "ILCD format",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "ILCD 数据格式",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        "common:referenceToPersonOrEntityEnteringTheData": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工LCA数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      },
+      "dataGenerator": {
+        "common:referenceToPersonOrEntityGeneratingTheDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工LCA数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      },
+      "publicationAndOwnership": {
+        "common:dataSetVersion": "01.01.000",
+        "common:dateOfLastRevision": "2026-12-18T21:25:00Z",
+        "common:permanentDataSetURI": "https://lcdn.tiangong.earth/datasetdetail/process.xhtml?uuid=99000005-0001-4000-8000-000000000001&version=01.01.000",
+        "common:referenceToOwnershipOfDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工LCA数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        "common:copyright": "false",
+        "common:licenseType": "Free of charge for all users and uses"
+      },
+      "common:commissionerAndGoal": {
+        "common:project": [
+          {
+            "#text": "CHINT Electric Multi-Product LCA (Round 6)",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "正泰电气多产品全生命周期研究（第六轮 R6）",
+            "@xml:lang": "zh"
+          }
+        ],
+        "common:intendedApplications": [
+          {
+            "#text": "Uniform 1/320 denominator (EPDITALY1454 p.5 40,000 MVA / 125 MVA): G_CN_HB_r6 84,912.4125 MJ, PV 37,125 MJ, steam 49,522.59164 kg, NG 46.428125 m3, R22=0, HW08 disposed (25.65-8.11)t/320=54.8125 kg, GSW disposed=0.0 kg (753.36 t 100% utilized per ESG p.53).",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "全项严格采用 EPDITALY1454 第5页武汉 40,000 MVA 产能（1/320 台）单一统一分母；一般工业固废 753.36 t 为 100% 综合利用（外排处置=0），仅计危废未利用处置部分 54.8125 kg。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "common:referenceToCommissioner": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工LCA数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      }
+    },
+    "exchanges": {
+      "exchange": [
+        {
+          "@dataSetInternalID": "1",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/734249ea-34e6-471b-a05a-f5b26b818167_01.01.004.xml",
+            "@type": "flow data set",
+            "@version": "01.01.004",
+            "@refObjectId": "734249ea-34e6-471b-a05a-f5b26b818167",
+            "common:shortDescription": [
+              {
+                "#text": "Transformer; used for electricity transmission and distribution; at plant; Rated capacity: 400 kVA Rated voltage: 10/0.4 kV",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "变压器; 用于输配电; 在工厂; 额定容量为 400 kVA，额定电压为10/0.4 kV",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Output",
+          "meanAmount": "1",
+          "resultingAmount": "1",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Reference output: 1.0 Power transformer E (P2504041, 125 MVA Wuhan) A1-A3 (R7 Wuhan ESG 1/320 baseline).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "定量参考产出：1.0 电力变压器 E（P2504041，125 MVA 武汉）A1-A3 制造（R7 武汉 ESG 1/320 统一分母基线）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "quantitativeReference": true
+        },
+        {
+          "@dataSetInternalID": "2",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/8863bbb7-7bc4-4ff1-ab21-4a01addf2ad4_01.01.000.xml",
+            "@type": "flow data set",
+            "@version": "01.01.000",
+            "@refObjectId": "8863bbb7-7bc4-4ff1-ab21-4a01addf2ad4",
+            "common:shortDescription": [
+              {
+                "#text": "Flat-rolled products of silicon-electrical steel; Finished product, manufactured; Production mix, at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "电硅钢的压延产品; 成品，已制造; 生产混合，在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "73553",
+          "resultingAmount": "73553",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Grain-oriented cold-rolled electrical silicon steel (CRGO core): 7.355e+04 kg/unit (CRGO silicon steel core).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "取向冷轧硅钢片（变压器铁心）：7.355e+04 kg/台（CRGO silicon steel core）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "3",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/9b37701b-20f9-451d-adb2-c165ca68b2ed_01.01.001.xml",
+            "@type": "flow data set",
+            "@version": "01.01.001",
+            "@refObjectId": "9b37701b-20f9-451d-adb2-c165ca68b2ed",
+            "common:shortDescription": [
+              {
+                "#text": "Alloy steel plate; Hot rolled and further worked; Production mix, at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "合金钢板; 热轧后进一步加工; 生产混合，在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "31630",
+          "resultingAmount": "31630",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Low-alloy structural steel plate (tank, core clamps & frame): 3.163e+04 kg/unit (Alloy steel plate).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "低合金结构钢板（油箱、夹件与框架）：3.163e+04 kg/台（Alloy steel plate）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "4",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/ce3ac926-5d6f-4558-9edc-67179d93dde4_01.01.001.xml",
+            "@type": "flow data set",
+            "@version": "01.01.001",
+            "@refObjectId": "ce3ac926-5d6f-4558-9edc-67179d93dde4",
+            "common:shortDescription": [
+              {
+                "#text": "Non-alloy steel, flat-rolled; Hot-rolled, no further working; Production mix, at plant, supply geography unspecified; Carbon 0.12-0.22% by mass, width at least 600 mm",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "非合金钢，平轧板卷; 热轧，未经进一步加工; 生产混合，在工厂，供应地域未指定; 碳质量分数0.12-0.22%，宽度至少600 mm",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "13733",
+          "resultingAmount": "13733",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Non-alloy carbon steel / structural hardware closure: 1.373e+04 kg/unit (Non-alloy steel).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "非合金碳钢与结构紧固件：1.373e+04 kg/台（Non-alloy steel）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "5",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/baf8f353-c23d-50d4-9e98-20e58fa509df_01.01.000.xml",
+            "@type": "flow data set",
+            "@version": "01.01.000",
+            "@refObjectId": "baf8f353-c23d-50d4-9e98-20e58fa509df",
+            "common:shortDescription": [
+              {
+                "#text": "304 stainless steel cold-rolled plate; EAF/AOD refining, casting, rolling and pickling (06Cr19Ni10); Production mix, at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "304不锈钢冷轧钢板; 电炉/AOD精炼、连铸、轧制及酸洗（06Cr19Ni10）; 生产混合，在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "1097",
+          "resultingAmount": "1097",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "304 stainless steel plate (non-magnetic shields & fittings): 1097 kg/unit (304 stainless steel).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "304 不锈钢板（隔磁与耐蚀构件）：1097 kg/台（304 stainless steel）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "6",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/994b629d-2610-4e45-9b37-cf202ff9e28c_01.00.000.xml",
+            "@type": "flow data set",
+            "@version": "01.00.000",
+            "@refObjectId": "994b629d-2610-4e45-9b37-cf202ff9e28c",
+            "common:shortDescription": [
+              {
+                "#text": "Aluminium ingot, cast; Cast product from a primary-aluminium-based feed; At the stated material handover stage",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "铝锭，铸造; 以原生铝为基础投料的铸造产品; 在所声明的物料交接阶段",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "276",
+          "resultingAmount": "276",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Cast aluminium alloy fittings & terminal boxes: 276 kg/unit (Cast aluminium).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "压铸铝合金结构件及接线盒：276 kg/台（Cast aluminium）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "7",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/54cfcc10-ca05-4e3e-8332-08665781eba0_01.01.001.xml",
+            "@type": "flow data set",
+            "@version": "01.01.001",
+            "@refObjectId": "54cfcc10-ca05-4e3e-8332-08665781eba0",
+            "common:shortDescription": [
+              {
+                "#text": "Brass plate and strip; Grade H65; at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "黄铜板带; 牌号H65; 在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "117",
+          "resultingAmount": "117",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Brass H65 terminal plates & bushings: 117 kg/unit (Brass parts).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "H65 黄铜接线与导电构件：117 kg/台（Brass parts）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "8",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/2bf8a4db-b29e-404a-ae6c-402adbb77af4_01.01.001.xml",
+            "@type": "flow data set",
+            "@version": "01.01.001",
+            "@refObjectId": "2bf8a4db-b29e-404a-ae6c-402adbb77af4",
+            "common:shortDescription": [
+              {
+                "#text": "Magnet wire; enamel insulation; at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "电磁线; 漆包绝缘; 在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "23248",
+          "resultingAmount": "23248",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Enamel/paper-insulated copper winding wire (magnet wire): 2.325e+04 kg/unit (Magnet wire).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "铜绕组电磁线（漆包/纸包线）：2.325e+04 kg/台（Magnet wire）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "9",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/4f197beb-7b3b-11dd-ad8b-0800200c9a66_03.00.000.xml",
+            "@type": "flow data set",
+            "@version": "03.00.000",
+            "@refObjectId": "4f197beb-7b3b-11dd-ad8b-0800200c9a66",
+            "common:shortDescription": [
+              {
+                "#text": "copper wire; Copper wire drawing; Production mix, at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "铜线材; 铜杆拉丝成型工艺; 生产混合，在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "220",
+          "resultingAmount": "220",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Insulated secondary control copper cable: 220 kg/unit (Copper cable).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "二次控制铜芯电缆：220 kg/台（Copper cable）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "10",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/aff4fd88-9bdc-4f2f-9563-8dde88975c4c_01.01.000.xml",
+            "@type": "flow data set",
+            "@version": "01.01.000",
+            "@refObjectId": "aff4fd88-9bdc-4f2f-9563-8dde88975c4c",
+            "common:shortDescription": [
+              {
+                "#text": "Electrical insulators of glass; Finished product, manufactured; Production mix, at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "电绝缘玻璃; 成品，已制造; 生产混合，在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "2",
+          "resultingAmount": "2",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Tempered glass/fiber insulator components: 2 kg/unit (Glass insulators).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "玻璃绝缘子部件：2 kg/台（Glass insulators）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "11",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/7bb34f53-4d9c-4d9d-af02-eb363ee51830_01.01.000.xml",
+            "@type": "flow data set",
+            "@version": "01.01.000",
+            "@refObjectId": "7bb34f53-4d9c-4d9d-af02-eb363ee51830",
+            "common:shortDescription": [
+              {
+                "#text": "Electrical insulation paper; for oil-immersed transformer; manufacturing input, at transformer plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "电气绝缘纸; 用于油浸式变压器; 制造投入，在变压器工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "3700",
+          "resultingAmount": "3700",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Cellulosic electrical insulation paper & pressboard: 3700 kg/unit (Insulation paper/pressboard).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "油浸绝缘纸及高密度绝缘纸板：3700 kg/台（Insulation paper/pressboard）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "12",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/25b53989-7f68-42e3-9281-9f83febbfa51_01.01.002.xml",
+            "@type": "flow data set",
+            "@version": "01.01.002",
+            "@refObjectId": "25b53989-7f68-42e3-9281-9f83febbfa51",
+            "common:shortDescription": [
+              {
+                "#text": "High Tension Electrical Porcelain Insulator; Conventional industrial production; Production mix, at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "高压瓷绝缘子; 常规工业生产; 生产混合，在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "2089",
+          "resultingAmount": "2089",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "High-tension electrical porcelain bushing: 2089 kg/unit (Porcelain insulators).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "高压电瓷套管：2089 kg/台（Porcelain insulators）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "13",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/4007e0ff-48e4-4968-8607-ec10e8123c59_01.01.000.xml",
+            "@type": "flow data set",
+            "@version": "01.01.000",
+            "@refObjectId": "4007e0ff-48e4-4968-8607-ec10e8123c59",
+            "common:shortDescription": [
+              {
+                "#text": "Electrical insulating fittings of plastics; Finished product, manufactured; Production mix, at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "塑料电绝缘配件; 成品，已制造; 生产混合，在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "59",
+          "resultingAmount": "59",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Polymeric electrical insulating fittings: 59 kg/unit (Plastic fittings).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "塑料绝缘件：59 kg/台（Plastic fittings）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "14",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/c5680f19-7c46-4197-bb78-23da7bf1c35d_01.01.002.xml",
+            "@type": "flow data set",
+            "@version": "01.01.002",
+            "@refObjectId": "c5680f19-7c46-4197-bb78-23da7bf1c35d",
+            "common:shortDescription": [
+              {
+                "#text": "Rubber; primary production route; Production mix, at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "橡胶; 原生生产路线; 生产混合，在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "80",
+          "resultingAmount": "80",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Nitrile/silicone rubber oil-sealing gaskets: 80 kg/unit (Rubber gaskets).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "丁腈/硅橡胶油封垫圈：80 kg/台（Rubber gaskets）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "15",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/252efad6-76d5-55f4-a338-0ed8d03cf335_01.00.000.xml",
+            "@type": "flow data set",
+            "@version": "01.00.000",
+            "@refObjectId": "252efad6-76d5-55f4-a338-0ed8d03cf335",
+            "common:shortDescription": [
+              {
+                "#text": "Transformer insulating oil; pure inhibited mineral oil conforming to IEC 60296; refinery production mix, at refinery gate, GLO screening proxy",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "变压器绝缘油; 符合IEC 60296的纯抑制矿物油; 炼厂生产混合，炼厂门口，全球筛选代理",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "52000",
+          "resultingAmount": "52000",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Hydrocracked naphthenic transformer insulating mineral oil: 5.2e+04 kg/unit (Insulating mineral oil).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "加氢变压器绝缘矿物油：5.2e+04 kg/台（Insulating mineral oil）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "16",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/a1bcd259-c6ab-56f0-90d7-b1f03a1aa9dd_01.01.000.xml",
+            "@type": "flow data set",
+            "@version": "01.01.000",
+            "@refObjectId": "a1bcd259-c6ab-56f0-90d7-b1f03a1aa9dd",
+            "common:shortDescription": [
+              {
+                "#text": "Tropical hardwood face-veneered multi-ply plywood; Multi-ply rotary veneer core with tropical hardwood face, hot-pressed; Plywood manufacturing mill, factory gate",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "热带硬木表板多层胶合板; 热带阔叶材旋切单板作表板，交错组坯并经酚醛或脲醛树脂热压胶合; 人造板制造加工，胶合板厂出厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "14000",
+          "resultingAmount": "14000",
+          "dataDerivationTypeStatus": "Measured",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Multi-ply hardwood packaging cases & pallets: 1.4e+04 kg/unit (Multi-ply packaging cases).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "多层胶合板包装箱与托盘：1.4e+04 kg/台（Multi-ply packaging cases）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "17",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/f4476f27-538c-439a-81eb-5ae5388e7cce_01.01.001.xml",
+            "@type": "flow data set",
+            "@version": "01.01.001",
+            "@refObjectId": "f4476f27-538c-439a-81eb-5ae5388e7cce",
+            "common:shortDescription": [
+              {
+                "#text": "Rigid Truck transport; HDV, Total weight 20.0-25.0 t, diesel driven, cargo; consumption mix, to consumer; 20.0-25.0 t gross weight / typical payload capacity",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "非铰接货车运输; HDV，总质量20.0-25.0吨，柴油驱动，货运; 消费混合，面向终端消费者; 20.0-25.0吨车辆总质量 / 典型载货能力",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "215804.1315",
+          "resultingAmount": "215804.1315",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Inbound raw material truck transport: 215804.1315 t*km.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "原材料入厂公路运输：215804.1315 t*km。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "18",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/b8e40611-9404-5dfc-97a7-48620ffac58b_01.01.000.xml",
+            "@type": "flow data set",
+            "@version": "01.01.000",
+            "@refObjectId": "b8e40611-9404-5dfc-97a7-48620ffac58b",
+            "common:shortDescription": [
+              {
+                "#text": "Electricity, alternating current; grid-average electricity supply; consumption mix, to user, Hubei; 35–330 kV",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "电力，交流电; 电网平均供电; 消费组合，到用户，湖北; 35–330千伏",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "84912.4125",
+          "resultingAmount": "84912.4125",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Workshop grid electricity allocated to unit: 84912.4125 MJ.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "车间外购电网电力分摊：84912.4125 MJ。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "19",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/3c8f0942-49e6-4a85-8acd-0c6653d21386_01.01.003.xml",
+            "@type": "flow data set",
+            "@version": "01.01.003",
+            "@refObjectId": "3c8f0942-49e6-4a85-8acd-0c6653d21386",
+            "common:shortDescription": [
+              {
+                "#text": "Electricity, alternating current; photovoltaic generation; production mix; 35–330 kV",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "电力，交流电; 光伏发电; 生产组合; 35–330千伏",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "37125",
+          "resultingAmount": "37125",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "On-site rooftop PV electricity: 37125.0000 MJ.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "厂区屋顶光伏电力分摊：37125.0000 MJ。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "20",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/293f9fd9-5182-4d35-8aa5-ce73d4f322b7_01.01.000.xml",
+            "@type": "flow data set",
+            "@version": "01.01.000",
+            "@refObjectId": "293f9fd9-5182-4d35-8aa5-ce73d4f322b7",
+            "common:shortDescription": [
+              {
+                "#text": "Steam; Steam from industrial boiler; Production mix, at plant; 11.0 MPaG",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "蒸汽; 工业锅炉产蒸汽; 生产混合，在工厂; 11.0 MPaG（表压）",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "49522.59164",
+          "resultingAmount": "49522.59164",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Industrial steam mass input (Wuhan ESG 2025, 1,492.42 tce / 2.76 MJ/kg * 1/320): 49522.5916 kg.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "外购工业蒸汽质量投入（武汉 2025 ESG，1,492.42 tce 按 2.76 MJ/kg 与 1/320 分母折算）：49522.5916 kg。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "21",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/7766e51e-0b64-4fbb-89cb-489c33293137_01.01.000.xml",
+            "@type": "flow data set",
+            "@version": "01.01.000",
+            "@refObjectId": "7766e51e-0b64-4fbb-89cb-489c33293137",
+            "common:shortDescription": [
+              {
+                "#text": "Pipeline-quality natural gas; compressed and pipeline-delivered; case gas quality compliant with GB 50251-2003; single Jiangsu NGCC-CHP project, at plant, 2012; density 0.6982 kg/m3; LHV 33.812 MJ/m3; CH4 96.226 mol%",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "管输品质天然气; 经压缩和管道输送；案例气质符合GB 50251—2003; 2012年江苏单一燃气联合循环热电联产项目，在电厂; 密度0.6982 kg/m3；低位热值33.812 MJ/m3；CH4 96.226 mol%",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "46.428125",
+          "resultingAmount": "46.428125",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Natural gas for core annealing & vapor-phase drying: 46.4281 m3.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "热处理与干燥天然气投入：46.4281 m3。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "22",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-923d-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-923d-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "carbon dioxide (fossil)",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "二氧化碳（化石源）",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Output",
+          "meanAmount": "91.08635",
+          "resultingAmount": "91.08635",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "A3 direct fuel combustion CO2: 91.0863 kg.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "A3 燃料燃烧直接 CO2 排放：91.0863 kg。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "23",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-9610-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-9610-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "methane (fossil)",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "甲烷 (化石源)",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Output",
+          "meanAmount": "0.0016236",
+          "resultingAmount": "0.0016236",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "A3 combustion CH4: 0.0016236 kg.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "A3 燃料燃烧 CH4：0.0016236 kg。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "24",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-94c3-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-94c3-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "nitrous oxide",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "一氧化二氮",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Output",
+          "meanAmount": "0.0001624",
+          "resultingAmount": "0.0001624",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "A3 combustion N2O: 0.0001624 kg.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "A3 燃料燃烧 N2O：0.0001624 kg。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "25",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/191b44d4-90c9-465a-8802-93a651b4fd52_01.00.004.xml",
+            "@type": "flow data set",
+            "@version": "01.00.004",
+            "@refObjectId": "191b44d4-90c9-465a-8802-93a651b4fd52",
+            "common:shortDescription": [
+              {
+                "#text": "Nitrogen oxides",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "氮氧化物",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Output",
+          "meanAmount": "0.0736814",
+          "resultingAmount": "0.0736814",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "A3 combustion NOx: 0.0736814 kg.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "A3 燃料燃烧 NOx：0.0736814 kg。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "26",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/fe0acd60-3ddc-11dd-ac48-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "fe0acd60-3ddc-11dd-ac48-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "sulfur dioxide",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "二氧化硫",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Output",
+          "meanAmount": "0.0013928",
+          "resultingAmount": "0.0013928",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "A3 combustion SO2: 0.0013928 kg.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "A3 燃料燃烧 SO2：0.0013928 kg。",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "27",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/41d7636c-7bf1-40f4-a605-e1a8d11e41d9_03.00.000.xml",
+            "@type": "flow data set",
+            "@version": "03.00.000",
+            "@refObjectId": "41d7636c-7bf1-40f4-a605-e1a8d11e41d9",
+            "common:shortDescription": [
+              {
+                "#text": "Hazardous waste (unspec.); Hazardous waste, unspecified; At point of generation",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "危险废物（未指定）; 危险废物，未指定; 在产生端",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "54.8125",
+          "resultingAmount": "54.8125",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0003-4000-8000-000000000003_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0003-4000-8000-000000000003",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT Wuhan 2025 ESG Utilities Basis",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰武汉 2025 ESG 公用工程与废物基准",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "A3 mixed HW08/HW49 hazardous waste natively linked to W_hw08_mixed: 54.8125 kg.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "A3 混合 HW08/HW49 危废原生关联 W_hw08_mixed 处置：54.8125 kg。",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

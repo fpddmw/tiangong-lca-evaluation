@@ -1,0 +1,798 @@
+{
+  "processDataSet": {
+    "@xmlns": "http://lca.jrc.it/ILCD/Process",
+    "@version": "1.1",
+    "@locations": "../ILCDLocations.xml",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "@xmlns:common": "http://lca.jrc.it/ILCD/Common",
+    "@xsi:schemaLocation": "http://lca.jrc.it/ILCD/Process ../../schemas/ILCD_ProcessDataSet.xsd",
+    "processInformation": {
+      "dataSetInformation": {
+        "common:UUID": "34eb422c-86f3-574e-851c-db904e060535",
+        "name": {
+          "baseName": [
+            {
+              "@xml:lang": "en",
+              "#text": "Silver Paste"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "银浆"
+            }
+          ],
+          "mixAndLocationTypes": [
+            {
+              "@xml:lang": "en",
+              "#text": "Production mix, at plant, Jiangsu, China"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "生产混合，在工厂，中国江苏"
+            }
+          ],
+          "treatmentStandardsRoutes": [
+            {
+              "@xml:lang": "en",
+              "#text": "Screen-printing PV silver paste formulation (85% Ag: 75% primary / 25% recycled)"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "光伏丝网印刷银浆配制（含银85%：原生75%/再生25%）"
+            }
+          ],
+          "functionalUnitFlowProperties": [
+            {
+              "@xml:lang": "en",
+              "#text": "PV metallization Ag paste (85 wt% Ag)"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "光伏电极银浆（含银85%）"
+            }
+          ]
+        },
+        "classificationInformation": {
+          "common:classification": {
+            "common:class": [
+              {
+                "@level": "0",
+                "@classId": "C",
+                "#text": "Manufacturing"
+              },
+              {
+                "@level": "1",
+                "@classId": "20",
+                "#text": "Manufacture of chemicals and chemical products"
+              },
+              {
+                "@level": "2",
+                "@classId": "202",
+                "#text": "Manufacture of other chemical products"
+              },
+              {
+                "@level": "3",
+                "@classId": "2029",
+                "#text": "Manufacture of other chemical products n.e.c."
+              }
+            ]
+          }
+        },
+        "common:generalComment": [
+          {
+            "@xml:lang": "en",
+            "#text": "v3 thermodynamically & elementally closed background bridge BG_Ag_Paste_PV_CN (Screen-printing PV silver paste formulation (85% Ag: 75% primary / 25% recycled)). Replaces defective TianGong open-data proxies with complete EF 3.1 elementary flows (ODP, IRP, ADP-f, ADP-M&M, EP-fw, AWARE, SQP)."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "v3 热力学与元素守恒闭合背景桥梁数据集（BG_Ag_Paste_PV_CN，光伏丝网印刷银浆配制（含银85%：原生75%/再生25%））。替代缺陷公开库代理流，完整闭合EF 3.1全25项特征化基元流。"
+          }
+        ]
+      },
+      "quantitativeReference": {
+        "@type": "Reference flow(s)",
+        "referenceToReferenceFlow": "0"
+      },
+      "time": {
+        "common:referenceYear": 2025
+      },
+      "geography": {
+        "locationOfOperationSupplyOrProduction": {
+          "@location": "CN-JS"
+        }
+      },
+      "technology": {
+        "technologyDescriptionAndIncludedProcesses": [
+          {
+            "@xml:lang": "en",
+            "#text": "Screen-printing PV silver paste formulation (85% Ag: 75% primary / 25% recycled) (PV metallization Ag paste (85 wt% Ag)). Reference output: 1.0 unit at CN-JS."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "光伏丝网印刷银浆配制（含银85%：原生75%/再生25%）（光伏电极银浆（含银85%））。参考基准为CN-JS地区1.0单位。"
+          }
+        ]
+      }
+    },
+    "modellingAndValidation": {
+      "LCIMethodAndAllocation": {
+        "typeOfDataSet": "Unit process, black box"
+      },
+      "dataSourcesTreatmentAndRepresentativeness": {
+        "referenceToDataSource": {
+          "@type": "source data set",
+          "@refObjectId": "8e9fbd76-ac6c-5684-b25a-8975234ff37d",
+          "@version": "01.01.000",
+          "@uri": "../sources/8e9fbd76-ac6c-5684-b25a-8975234ff37d_01.01.000.xml",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Worldsteel 2024, IAI 2023 Aluminum, ICA Copper, ILZRO Zinc & MG-Si Public LCI"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "世界钢铁协会2024、国际铝业协会2023、国际铜业协会及工业硅/锌/银锡金属LCI"
+            }
+          ]
+        },
+        "annualSupplyOrProductionVolume": [
+          {
+            "@xml:lang": "en",
+            "#text": "500000 kg/year (China Trina v3 LCI reference scale)"
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "500000 千克/年（中国天合光能v3 LCI参考规模）"
+          }
+        ],
+        "dataCutOffAndCompletenessPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "All major feedstocks, thermal energy, electricity, water balance, land occupation, primary resource extraction and direct stoichiometric emissions included; minor equipment capital <1% excluded unless amortized in power leaves."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "完整计入主要原料、热电能源、水平衡、土地占用、一次资源耗竭及化学计量直接排放。"
+          }
+        ],
+        "dataSelectionAndCombinationPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "v3 Layer-0 reconstruction anchored to IEA PVPS T12-33/32:2026, Trina Solar EIA/ESG disclosures, Chinese 2024-2025 grid statistics, and active JRC EF 3.1 elementary flow CFs."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "v3底层重构依据IEA PVPS T12-33/32:2026、天合环评/ESG、2024-2025中国电网及EF 3.1特征化因子建立。"
+          }
+        ],
+        "dataTreatmentAndExtrapolationsPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "Direct combustion, calcination, and reduction CO2 computed from exact carbon stoichiometry; water flows carried in homogeneous kg and basin-net m3 elementary AWARE flows."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "直接燃烧、煅烧与还原碳排放按化学计量守恒核算；工业用水统一以千克计并与AWARE净取水闭合。"
+          }
+        ],
+        "useAdviceForDataSet": [
+          {
+            "@xml:lang": "en",
+            "#text": "Authorized for local Trina Solar v3 multi-indicator LCA modeling; all 25 EF 3.1 categories active."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "用于天合光能v3全指标LCA本地建模，全部25项EF 3.1指标激活可算。"
+          }
+        ]
+      },
+      "completeness": {
+        "completenessProductModel": "All relevant flows quantified"
+      },
+      "complianceDeclarations": {
+        "compliance": [
+          {
+            "common:reviewCompliance": "Not defined",
+            "common:qualityCompliance": "Not defined",
+            "common:nomenclatureCompliance": "Fully compliant",
+            "common:documentationCompliance": "Fully compliant",
+            "common:methodologicalCompliance": "Fully compliant",
+            "common:approvalOfOverallCompliance": "Not defined",
+            "common:referenceToComplianceSystem": {
+              "@uri": "../sources/1adb438d-4a8b-4919-885e-0a66da3c0f2a.xml",
+              "@type": "source data set",
+              "@version": "20.20.002",
+              "@refObjectId": "1adb438d-4a8b-4919-885e-0a66da3c0f2a",
+              "common:shortDescription": [
+                {
+                  "@xml:lang": "en",
+                  "#text": "ISO 14044:2006. Environmental Management - Life Cycle Assessment - Requirements and guidelines."
+                },
+                {
+                  "@xml:lang": "zh",
+                  "#text": "ISO 14044:2006 环境管理 生命周期评价 要求与指南。"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "validation": {
+        "review": {
+          "@type": "Not reviewed",
+          "common:reviewDetails": [
+            {
+              "@xml:lang": "en",
+              "#text": "Local engineering unit-process bridge authored for Trina Solar v3 run; verified via native engine + bin/lca-check + gate --strict."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "面向天合光能v3生产的本地背景桥梁单元过程，已通过原生引擎、lca-check及严格门禁检验。"
+            }
+          ],
+          "common:dataQualityIndicators": {
+            "common:dataQualityIndicator": [
+              {
+                "@name": "Technological representativeness",
+                "@value": "Fair"
+              },
+              {
+                "@name": "Time representativeness",
+                "@value": "Good"
+              },
+              {
+                "@name": "Geographical representativeness",
+                "@value": "Good"
+              },
+              {
+                "@name": "Completeness",
+                "@value": "Fair"
+              },
+              {
+                "@name": "Precision",
+                "@value": "Fair"
+              },
+              {
+                "@name": "Methodological appropriateness and consistency",
+                "@value": "Good"
+              },
+              {
+                "@name": "Overall quality",
+                "@value": "Fair"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "administrativeInformation": {
+      "common:commissionerAndGoal": {
+        "common:referenceToCommissioner": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        },
+        "common:intendedApplications": [
+          {
+            "@xml:lang": "en",
+            "#text": "Cradle-to-Grave Trina Solar multi-product, full 25-indicator EF 3.1 LCA modeling."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "用于天合光能多产品全生命周期及EF 3.1全25项指标评价建模。"
+          }
+        ]
+      },
+      "dataEntryBy": {
+        "common:timeStamp": "2026-12-18T12:00:00Z",
+        "common:referenceToDataSetFormat": {
+          "@uri": "../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml",
+          "@type": "source data set",
+          "@version": "03.00.003",
+          "@refObjectId": "a97a0155-0234-4b87-b4ce-a45da52f2a40",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "ILCD format"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "ILCD 数据格式"
+            }
+          ]
+        },
+        "common:referenceToPersonOrEntityEnteringTheData": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      },
+      "publicationAndOwnership": {
+        "common:copyright": "false",
+        "common:licenseType": "Free of charge for all users and uses",
+        "common:dataSetVersion": "01.01.000",
+        "common:dateOfLastRevision": "2026-12-18T12:00:00Z",
+        "common:permanentDataSetURI": "https://lcdn.tiangong.earth/datasetdetail/process.xhtml?uuid=34eb422c-86f3-574e-851c-db904e060535&version=01.01.000",
+        "common:referenceToOwnershipOfDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      }
+    },
+    "exchanges": {
+      "exchange": [
+        {
+          "@dataSetInternalID": "0",
+          "exchangeDirection": "Output",
+          "meanAmount": "1",
+          "resultingAmount": "1",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "8c8d16cc-a62a-4a7a-b8c2-209c5eb38b6c",
+            "@version": "01.01.001",
+            "@uri": "../flows/8c8d16cc-a62a-4a7a-b8c2-209c5eb38b6c_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Silver Paste; Production and preparation of silver paste; Production mix, in the factory"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "银浆; 银浆生产制备; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "8e9fbd76-ac6c-5684-b25a-8975234ff37d",
+                "@version": "01.01.000",
+                "@uri": "../sources/8e9fbd76-ac6c-5684-b25a-8975234ff37d_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Worldsteel 2024, IAI 2023 Aluminum, ICA Copper, ILZRO Zinc & MG-Si Public LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "世界钢铁协会2024、国际铝业协会2023、国际铜业协会及工业硅/锌/银锡金属LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Reference PV conductive silver paste output (1 kg; 0.85 kg Ag + 0.05 kg frit + 0.10 kg organic vehicle)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "光伏导电银浆参考产出（1千克：含银0.85千克、玻璃粉0.05千克、有机载体0.10千克）。"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "1",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.6375",
+          "resultingAmount": "0.6375",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "7db0c01b-7605-4e92-90a1-c4bc6dd8e157",
+            "@version": "01.01.001",
+            "@uri": "../flows/7db0c01b-7605-4e92-90a1-c4bc6dd8e157_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "silver; Conventional precious metal refining; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "银; 常规贵金属精炼; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "8e9fbd76-ac6c-5684-b25a-8975234ff37d",
+                "@version": "01.01.000",
+                "@uri": "../sources/8e9fbd76-ac6c-5684-b25a-8975234ff37d_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Worldsteel 2024, IAI 2023 Aluminum, ICA Copper, ILZRO Zinc & MG-Si Public LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "世界钢铁协会2024、国际铝业协会2023、国际铜业协会及工业硅/锌/银锡金属LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Primary silver powder (75% of 0.85 kg Ag; mass closed)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "原生银粉（占银总量75%，0.6375千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "2",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.2125",
+          "resultingAmount": "0.2125",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "98326263-a8c2-4bb4-93d8-b2b4f766ae4b",
+            "@version": "01.01.001",
+            "@uri": "../flows/98326263-a8c2-4bb4-93d8-b2b4f766ae4b_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Recycled silver; Recycled precious-metal silver, electrorefined from dore metal; Production mix, at plant; Silver >= 99.9%"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "再生银; 回收贵金属银，以多雷金为原料经电解精炼; 生产混合，在工厂; 银>=99.9%"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "8e9fbd76-ac6c-5684-b25a-8975234ff37d",
+                "@version": "01.01.000",
+                "@uri": "../sources/8e9fbd76-ac6c-5684-b25a-8975234ff37d_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Worldsteel 2024, IAI 2023 Aluminum, ICA Copper, ILZRO Zinc & MG-Si Public LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "世界钢铁协会2024、国际铝业协会2023、国际铜业协会及工业硅/锌/银锡金属LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Recycled silver powder (25% of 0.85 kg Ag per IEA PVPS benchmark; mass closed)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "再生银粉（按IEA PVPS基准占25%，0.2125千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "3",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.05",
+          "resultingAmount": "0.05",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "cee9dd3d-6eda-4f51-88c3-be1826cbc1d5",
+            "@version": "01.01.001",
+            "@uri": "../flows/cee9dd3d-6eda-4f51-88c3-be1826cbc1d5_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Glass; Conventional industrial production; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "玻璃; 常规工业生产; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "8e9fbd76-ac6c-5684-b25a-8975234ff37d",
+                "@version": "01.01.000",
+                "@uri": "../sources/8e9fbd76-ac6c-5684-b25a-8975234ff37d_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Worldsteel 2024, IAI 2023 Aluminum, ICA Copper, ILZRO Zinc & MG-Si Public LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "世界钢铁协会2024、国际铝业协会2023、国际铜业协会及工业硅/锌/银锡金属LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Lead-free inorganic glass frit binder (5 wt%)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "无铅无机玻璃粉粘结相（5%）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "4",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.05",
+          "resultingAmount": "0.05",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "ad5cee03-e8e6-4d3d-b169-02985b32e545",
+            "@version": "01.01.001",
+            "@uri": "../flows/ad5cee03-e8e6-4d3d-b169-02985b32e545_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "EVA adhesive film; Ethylene-vinyl acetate copolymer; at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "EVA胶膜; 乙烯-醋酸乙烯酯共聚物; 在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "8e9fbd76-ac6c-5684-b25a-8975234ff37d",
+                "@version": "01.01.000",
+                "@uri": "../sources/8e9fbd76-ac6c-5684-b25a-8975234ff37d_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Worldsteel 2024, IAI 2023 Aluminum, ICA Copper, ILZRO Zinc & MG-Si Public LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "世界钢铁协会2024、国际铝业协会2023、国际铜业协会及工业硅/锌/银锡金属LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Polymer binder resin phase (5 wt%; clean EVA copolymer resin binder)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "有机树脂粘结相（5%，采用EVA共聚物粘结代理）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "5",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.05",
+          "resultingAmount": "0.05",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "da3caa3a-18fd-45bc-a2c5-d8d28f94b66e",
+            "@version": "01.01.002",
+            "@uri": "../flows/da3caa3a-18fd-45bc-a2c5-d8d28f94b66e_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Dimethyl Carbonate; Conventional industrial production; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "碳酸二甲酯; 常规工业生产; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "8e9fbd76-ac6c-5684-b25a-8975234ff37d",
+                "@version": "01.01.000",
+                "@uri": "../sources/8e9fbd76-ac6c-5684-b25a-8975234ff37d_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Worldsteel 2024, IAI 2023 Aluminum, ICA Copper, ILZRO Zinc & MG-Si Public LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "世界钢铁协会2024、国际铝业协会2023、国际铜业协会及工业硅/锌/银锡金属LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Organic ester/carbonate solvent vehicle (clean DMC solvent)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "有机酯类溶剂载体（采用清洁碳酸二甲酯）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "6",
+          "exchangeDirection": "Input",
+          "meanAmount": "3.6",
+          "resultingAmount": "3.6",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "773e8abe-634a-547f-b9ac-bcbe87228609",
+            "@version": "00.00.001",
+            "@uri": "../flows/773e8abe-634a-547f-b9ac-bcbe87228609_00.00.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; grid-average electricity supply; consumption mix, to user, Jiangsu; 35–330 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 电网平均供电; 消费组合，到用户，江苏; 35–330千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "8e9fbd76-ac6c-5684-b25a-8975234ff37d",
+                "@version": "01.01.000",
+                "@uri": "../sources/8e9fbd76-ac6c-5684-b25a-8975234ff37d_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Worldsteel 2024, IAI 2023 Aluminum, ICA Copper, ILZRO Zinc & MG-Si Public LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "世界钢铁协会2024、国际铝业协会2023、国际铜业协会及工业硅/锌/银锡金属LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Three-roll milling and dispersion electricity in Jiangsu (1.0 kWh/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "江苏三辊研磨混料电力（1.0千瓦时/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "7",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.002",
+          "resultingAmount": "0.002",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-a302-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-a302-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "non-methane volatile organic compounds"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "非甲烷挥发性有机化合物"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "8e9fbd76-ac6c-5684-b25a-8975234ff37d",
+                "@version": "01.01.000",
+                "@uri": "../sources/8e9fbd76-ac6c-5684-b25a-8975234ff37d_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Worldsteel 2024, IAI 2023 Aluminum, ICA Copper, ILZRO Zinc & MG-Si Public LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "世界钢铁协会2024、国际铝业协会2023、国际铜业协会及工业硅/锌/银锡金属LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Mixing fugitive solvent NMVOC trace."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "配料搅拌环节痕量有机挥发物。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "27.56"
+        }
+      ]
+    }
+  }
+}

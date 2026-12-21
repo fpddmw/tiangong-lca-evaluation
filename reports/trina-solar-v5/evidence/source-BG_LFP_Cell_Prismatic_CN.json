@@ -1,0 +1,1458 @@
+{
+  "processDataSet": {
+    "@xmlns": "http://lca.jrc.it/ILCD/Process",
+    "@version": "1.1",
+    "@locations": "../ILCDLocations.xml",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "@xmlns:common": "http://lca.jrc.it/ILCD/Common",
+    "@xsi:schemaLocation": "http://lca.jrc.it/ILCD/Process ../../schemas/ILCD_ProcessDataSet.xsd",
+    "processInformation": {
+      "dataSetInformation": {
+        "common:UUID": "7ffbad98-c65c-5704-bda2-85e355d4e88b",
+        "name": {
+          "baseName": [
+            {
+              "@xml:lang": "en",
+              "#text": "Lithium Ion Battery"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "锂离子电池"
+            }
+          ],
+          "mixAndLocationTypes": [
+            {
+              "@xml:lang": "en",
+              "#text": "Production mix, at cell plant, Chuzhou, China"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "生产混合，在电芯厂，中国滁州"
+            }
+          ],
+          "treatmentStandardsRoutes": [
+            {
+              "@xml:lang": "en",
+              "#text": "Prismatic 280/314 Ah LFP battery cell (1 Item(s) = 1 kWh rated energy; 5.7196 kg cell mass per industrial LFP stoichiometry; dry-room + NMP drying energy per J. Cleaner Prod. 2022.133756)"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "方壳磷酸铁锂储能电芯（1 Item(s)=1千瓦时；质量5.7196千克/千瓦时，依据工业电芯化学计量与J. Cleaner Prod.干燥涂布文献）"
+            }
+          ],
+          "functionalUnitFlowProperties": [
+            {
+              "@xml:lang": "en",
+              "#text": "Prismatic LFP battery cell (1 Item(s) = 1 kWh stored energy basis; 5.7196 kg/kWh)"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "方壳LFP锂离子储能电芯（1件=1千瓦时能量基准；质量5.7196千克/千瓦时）"
+            }
+          ]
+        },
+        "classificationInformation": {
+          "common:classification": {
+            "common:class": [
+              {
+                "@level": "0",
+                "@classId": "C",
+                "#text": "Manufacturing"
+              },
+              {
+                "@level": "1",
+                "@classId": "27",
+                "#text": "Manufacture of electrical equipment"
+              },
+              {
+                "@level": "2",
+                "@classId": "272",
+                "#text": "Manufacture of batteries and accumulators"
+              },
+              {
+                "@level": "3",
+                "@classId": "2720",
+                "#text": "Manufacture of batteries and accumulators"
+              }
+            ]
+          }
+        },
+        "common:generalComment": [
+          {
+            "@xml:lang": "en",
+            "#text": "Local stoichiometrically closed Phase 4 bridge dataset BG_LFP_Cell_Prismatic_CN for Trina Solar Cradle-to-Grave LCA (Prismatic 280/314 Ah LFP battery cell (1 Item(s) = 1 kWh rated energy; 5.7196 kg cell mass per industrial LFP stoichiometry; dry-room + NMP drying energy per J. Cleaner Prod. 2022.133756)). All inputs wire verified TianGong LCI providers and EF 3.1 elementary emissions."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "天合光能Phase 4全企业扩建本地化学计量闭合背景桥梁数据集（BG_LFP_Cell_Prismatic_CN，方壳磷酸铁锂储能电芯（1 Item(s)=1千瓦时；质量5.7196千克/千瓦时，依据工业电芯化学计量与J. Cleaner Prod.干燥涂布文献））。全部投入均引用已核查的天工LCI背景数据及EF 3.1基元流排放。"
+          }
+        ]
+      },
+      "quantitativeReference": {
+        "@type": "Reference flow(s)",
+        "referenceToReferenceFlow": "0"
+      },
+      "time": {
+        "common:referenceYear": 2025
+      },
+      "geography": {
+        "locationOfOperationSupplyOrProduction": {
+          "@location": "CN-AH"
+        }
+      },
+      "technology": {
+        "technologyDescriptionAndIncludedProcesses": [
+          {
+            "@xml:lang": "en",
+            "#text": "Prismatic 280/314 Ah LFP battery cell (1 Item(s) = 1 kWh rated energy; 5.7196 kg cell mass per industrial LFP stoichiometry; dry-room + NMP drying energy per J. Cleaner Prod. 2022.133756) (Prismatic LFP battery cell (1 Item(s) = 1 kWh stored energy basis; 5.7196 kg/kWh)). Reference output: 1.0 unit at CN-AH."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "方壳磷酸铁锂储能电芯（1 Item(s)=1千瓦时；质量5.7196千克/千瓦时，依据工业电芯化学计量与J. Cleaner Prod.干燥涂布文献）（方壳LFP锂离子储能电芯（1件=1千瓦时能量基准；质量5.7196千克/千瓦时））。参考基准为CN-AH地区1.0单位。"
+          }
+        ]
+      }
+    },
+    "modellingAndValidation": {
+      "LCIMethodAndAllocation": {
+        "typeOfDataSet": "Unit process, black box"
+      },
+      "dataSourcesTreatmentAndRepresentativeness": {
+        "referenceToDataSource": {
+          "@type": "source data set",
+          "@refObjectId": "1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983",
+          "@version": "01.01.000",
+          "@uri": "../sources/1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983_01.01.000.xml",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Dai et al. (2019) GREET LFP LCI & Sun et al. (2022) Prismatic LFP Cell LCI"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "Dai等(2019) GREET磷酸铁锂电池清单及Sun等(2022)方壳LFP电芯制造LCI"
+            }
+          ]
+        },
+        "annualSupplyOrProductionVolume": [
+          {
+            "@xml:lang": "en",
+            "#text": "4000000 Item(s)/year (4 GWh/year Chuzhou prismatic LFP cell manufacturing baseline)"
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "4000000 件/年（4吉瓦时/年储能LFP电芯产线基准）"
+          }
+        ],
+        "dataCutOffAndCompletenessPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "All major feedstocks, thermal energy, electricity and direct stoichiometric combustion/process emissions are included; minor equipment capital goods <1% excluded."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "完整计入主要原料、热能、电力及化学计量直接工艺与燃烧排放，仅略去贡献低于1%的生产设备资本货物。"
+          }
+        ],
+        "dataSelectionAndCombinationPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "Anchored to Ember 2024 grid mix data, IEA PVPS T12-33/32:2026, World Steel / Eurofer metallurgy inventories, PlasticsEurope polymer profiles, and peer-reviewed J. Cleaner Prod. LFP SCI literature."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "依据Ember 2024电网统计、IEA PVPS T12-33/32:2026、世界钢铁/欧洲钢铁冶金清单、欧洲塑料协会及同行评审LFP电池SCI文献构建，杜绝前景数据循环引用。"
+          }
+        ],
+        "dataTreatmentAndExtrapolationsPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "Direct combustion, calcination, and LiPF6/VCM stoichiometry computed from exact molar mass balances without unverified server snapshot truncation."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "直接燃烧、碳酸锂煅烧及化学合成碳氟质量严格按摩尔化学计量守恒核算。"
+          }
+        ],
+        "useAdviceForDataSet": [
+          {
+            "@xml:lang": "en",
+            "#text": "Authorized for local candidate modeling in Trina Solar workbench; verify supplier energy mix if externalized."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "仅用于天合光能本地候选建模核算；若对外推广需按具体供应商能源结构复核。"
+          }
+        ]
+      },
+      "completeness": {
+        "completenessProductModel": "All relevant flows quantified"
+      },
+      "complianceDeclarations": {
+        "compliance": [
+          {
+            "common:reviewCompliance": "Not defined",
+            "common:qualityCompliance": "Not defined",
+            "common:nomenclatureCompliance": "Fully compliant",
+            "common:documentationCompliance": "Fully compliant",
+            "common:methodologicalCompliance": "Fully compliant",
+            "common:approvalOfOverallCompliance": "Not defined",
+            "common:referenceToComplianceSystem": {
+              "@uri": "../sources/1adb438d-4a8b-4919-885e-0a66da3c0f2a.xml",
+              "@type": "source data set",
+              "@version": "20.20.002",
+              "@refObjectId": "1adb438d-4a8b-4919-885e-0a66da3c0f2a",
+              "common:shortDescription": [
+                {
+                  "@xml:lang": "en",
+                  "#text": "ISO 14044:2006. Environmental Management - Life Cycle Assessment - Requirements and guidelines."
+                },
+                {
+                  "@xml:lang": "zh",
+                  "#text": "ISO 14044:2006 环境管理 生命周期评价 要求与指南。"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "validation": {
+        "review": {
+          "@type": "Not reviewed",
+          "common:reviewDetails": [
+            {
+              "@xml:lang": "en",
+              "#text": "Local engineering unit-process bridge authored for Trina Solar Phase 4 internal production run; verified via conservation and strict gate checks."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "面向天合光能Phase 4本地工程生产的单元过程桥梁数据集，已通过守恒校核与严格门禁检验。"
+            }
+          ],
+          "common:dataQualityIndicators": {
+            "common:dataQualityIndicator": [
+              {
+                "@name": "Technological representativeness",
+                "@value": "Fair"
+              },
+              {
+                "@name": "Time representativeness",
+                "@value": "Good"
+              },
+              {
+                "@name": "Geographical representativeness",
+                "@value": "Good"
+              },
+              {
+                "@name": "Completeness",
+                "@value": "Fair"
+              },
+              {
+                "@name": "Precision",
+                "@value": "Fair"
+              },
+              {
+                "@name": "Methodological appropriateness and consistency",
+                "@value": "Good"
+              },
+              {
+                "@name": "Overall quality",
+                "@value": "Fair"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "administrativeInformation": {
+      "common:commissionerAndGoal": {
+        "common:referenceToCommissioner": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        },
+        "common:intendedApplications": [
+          {
+            "@xml:lang": "en",
+            "#text": "Cradle-to-Grave Trina Solar multi-product LCA modeling and scenario sensitivity analysis (Phase 4 BESS, mounting, 210 PV, 10 MWp plant)."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "用于天合光能多产品（储能、支架、210组件及10MWp电站）全生命周期建模及情景敏感性分析。"
+          }
+        ]
+      },
+      "dataEntryBy": {
+        "common:timeStamp": "2026-12-18T08:00:00Z",
+        "common:referenceToDataSetFormat": {
+          "@uri": "../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml",
+          "@type": "source data set",
+          "@version": "03.00.003",
+          "@refObjectId": "a97a0155-0234-4b87-b4ce-a45da52f2a40",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "ILCD format"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "ILCD 数据格式"
+            }
+          ]
+        },
+        "common:referenceToPersonOrEntityEnteringTheData": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      },
+      "publicationAndOwnership": {
+        "common:copyright": "false",
+        "common:licenseType": "Free of charge for all users and uses",
+        "common:dataSetVersion": "01.01.000",
+        "common:dateOfLastRevision": "2026-12-18T08:00:00Z",
+        "common:permanentDataSetURI": "https://lcdn.tiangong.earth/datasetdetail/process.xhtml?uuid=7ffbad98-c65c-5704-bda2-85e355d4e88b&version=01.01.000",
+        "common:referenceToOwnershipOfDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      }
+    },
+    "exchanges": {
+      "exchange": [
+        {
+          "@dataSetInternalID": "0",
+          "exchangeDirection": "Output",
+          "meanAmount": "1",
+          "resultingAmount": "1",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "5554faa4-1ae2-459a-959a-b2180ab3cedc",
+            "@version": "01.01.001",
+            "@uri": "../flows/5554faa4-1ae2-459a-959a-b2180ab3cedc_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Lithium Ion Battery; Rechargeable; Mix type and delivery location unspecified"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "锂离子电池; 可充电; 混合类型及交付地点未指定"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983",
+                "@version": "01.01.000",
+                "@uri": "../sources/1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dai et al. (2019) GREET LFP LCI & Sun et al. (2022) Prismatic LFP Cell LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Dai等(2019) GREET磷酸铁锂电池清单及Sun等(2022)方壳LFP电芯制造LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Reference prismatic LFP cell output: 1.0 Item(s) (= 1.0 kWh rated capacity; 5.7196 kg cell mass; standard Lithium Ion Battery flow 5554faa4)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "方壳LFP储能电芯参考产出：1.0件（即1千瓦时额定容量，电芯净重5.7196千克/件；标准锂电池流5554faa4）。"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "1",
+          "exchangeDirection": "Input",
+          "meanAmount": "1.98",
+          "resultingAmount": "1.98",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "ed7149d7-9a1d-425a-81f0-1e3ce27067c4",
+            "@version": "01.01.001",
+            "@uri": "../flows/ed7149d7-9a1d-425a-81f0-1e3ce27067c4_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Lithium iron phosphate electrode sheet; Coated cathode electrode sheet manufacturing; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "磷酸铁锂极片; 正极涂布极片制备; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983",
+                "@version": "01.01.000",
+                "@uri": "../sources/1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dai et al. (2019) GREET LFP LCI & Sun et al. (2022) Prismatic LFP Cell LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Dai等(2019) GREET磷酸铁锂电池清单及Sun等(2022)方壳LFP电芯制造LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Carbon-coated LiFePO4 cathode active powder (1.98 kg/kWh)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "碳包覆磷酸铁锂正极活性粉体（1.98千克/千瓦时）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "2",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.98",
+          "resultingAmount": "0.98",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "ec5373c5-73d9-4831-9cb3-374ed54dba65",
+            "@version": "01.01.001",
+            "@uri": "../flows/ec5373c5-73d9-4831-9cb3-374ed54dba65_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Graphite Anode; Conventional industrial production; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "石墨阳极; 常规工业生产; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983",
+                "@version": "01.01.000",
+                "@uri": "../sources/1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dai et al. (2019) GREET LFP LCI & Sun et al. (2022) Prismatic LFP Cell LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Dai等(2019) GREET磷酸铁锂电池清单及Sun等(2022)方壳LFP电芯制造LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Battery-grade artificial graphite anode powder (0.98 kg/kWh)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "人造锂电石墨负极粉体（0.98千克/千瓦时）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "3",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.78",
+          "resultingAmount": "0.78",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "8be23774-b163-4ca9-84d5-a75681840bfc",
+            "@version": "01.01.002",
+            "@uri": "../flows/8be23774-b163-4ca9-84d5-a75681840bfc_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Lithium-battery electrolyte; Formulated electrolyte solution; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "锂电池电解液; 配制电解液; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983",
+                "@version": "01.01.000",
+                "@uri": "../sources/1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dai et al. (2019) GREET LFP LCI & Sun et al. (2022) Prismatic LFP Cell LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Dai等(2019) GREET磷酸铁锂电池清单及Sun等(2022)方壳LFP电芯制造LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "LiPF6 carbonate electrolyte fill (0.78 kg/kWh)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "六氟磷酸锂碳酸酯电解液注液（0.78千克/千瓦时）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "4",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.36",
+          "resultingAmount": "0.36",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "179b3bc5-dee8-4542-8aea-015ddf9a471b",
+            "@version": "01.01.003",
+            "@uri": "../flows/179b3bc5-dee8-4542-8aea-015ddf9a471b_01.01.003.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Cathode copper; Electrolytic refining; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "阴极铜; 电解精炼; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983",
+                "@version": "01.01.000",
+                "@uri": "../sources/1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dai et al. (2019) GREET LFP LCI & Sun et al. (2022) Prismatic LFP Cell LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Dai等(2019) GREET磷酸铁锂电池清单及Sun等(2022)方壳LFP电芯制造LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Electrolytic copper anode current collector foil (0.36 kg/kWh)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "电解铜箔负极集流体（0.36千克/千瓦时）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "5",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.22",
+          "resultingAmount": "0.22",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "adb275a4-36a5-4ba9-9a25-ef82ed3f110a",
+            "@version": "01.01.000",
+            "@uri": "../flows/adb275a4-36a5-4ba9-9a25-ef82ed3f110a_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Aluminium, primary, liquid; molten primary aluminium feedstock; production and casting input mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "液态原铝; 熔融原铝原料; 生产及铸造投入组合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983",
+                "@version": "01.01.000",
+                "@uri": "../sources/1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dai et al. (2019) GREET LFP LCI & Sun et al. (2022) Prismatic LFP Cell LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Dai等(2019) GREET磷酸铁锂电池清单及Sun等(2022)方壳LFP电芯制造LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Battery-grade aluminum cathode collector foil (0.22 kg/kWh, al_7809411f)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "正极铝箔集流体（0.22千克/千瓦时，选用al_7809411f）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "6",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.78",
+          "resultingAmount": "0.78",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "4f197be3-7b3b-11dd-ad8b-0800200c9a66",
+            "@version": "01.01.002",
+            "@uri": "../flows/4f197be3-7b3b-11dd-ad8b-0800200c9a66_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Aluminium extrusion profile; Extrusion forming; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "铝挤压型材; 挤压成型; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983",
+                "@version": "01.01.000",
+                "@uri": "../sources/1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dai et al. (2019) GREET LFP LCI & Sun et al. (2022) Prismatic LFP Cell LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Dai等(2019) GREET磷酸铁锂电池清单及Sun等(2022)方壳LFP电芯制造LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Extruded/stamped prismatic 3003 Al cell can & top cap (0.78 kg/kWh via general Al extrusion 4f197be3)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "方壳电芯深冲/挤压3003铝壳与顶盖（0.78千克/千瓦时，选用通用铝挤压流4f197be3）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "7",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.5",
+          "resultingAmount": "0.5",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "e64eb06c-6dc9-45f1-b003-3dc6c44b27e2",
+            "@version": "01.01.001",
+            "@uri": "../flows/e64eb06c-6dc9-45f1-b003-3dc6c44b27e2_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Polyethylene film; Conventional industrial production; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "聚乙烯薄膜; 常规工业生产; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983",
+                "@version": "01.01.000",
+                "@uri": "../sources/1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dai et al. (2019) GREET LFP LCI & Sun et al. (2022) Prismatic LFP Cell LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Dai等(2019) GREET磷酸铁锂电池清单及Sun等(2022)方壳LFP电芯制造LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Microporous PP/PE separator film (0.18 kg) and PET/PP cell insulation sleeves/tabs on verified polyolefin bridge (0.32 kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "微孔PP/PE三层隔膜（0.18千克）及电芯蓝膜绝缘套/极耳聚烯烃附件（0.32千克，引用已核查聚烯烃桥梁）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "8",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.12",
+          "resultingAmount": "0.12",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "50dd353a-b424-4589-adf0-71831c77c324",
+            "@version": "01.01.001",
+            "@uri": "../flows/50dd353a-b424-4589-adf0-71831c77c324_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Polyvinyl chloride; general-purpose plastics; production mix, at factory"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "聚氯乙烯; 通用塑料; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983",
+                "@version": "01.01.000",
+                "@uri": "../sources/1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dai et al. (2019) GREET LFP LCI & Sun et al. (2022) Prismatic LFP Cell LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Dai等(2019) GREET磷酸铁锂电池清单及Sun等(2022)方壳LFP电芯制造LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "PVDF cathode binder & CMC/SBR aqueous anode binder polymer proxy (0.12 kg/kWh)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "PVDF粘结剂及导电炭黑聚合物等效（0.12千克/千瓦时）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "9",
+          "exchangeDirection": "Input",
+          "meanAmount": "115.2",
+          "resultingAmount": "115.2",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "064abae5-5596-52df-96a2-4cca49b46098",
+            "@version": "00.00.001",
+            "@uri": "../flows/064abae5-5596-52df-96a2-4cca49b46098_00.00.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; grid-average electricity supply; consumption mix, to user, Anhui; 35–330 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 电网平均供电; 消费组合，到用户，安徽; 35–330千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983",
+                "@version": "01.01.000",
+                "@uri": "../sources/1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dai et al. (2019) GREET LFP LCI & Sun et al. (2022) Prismatic LFP Cell LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Dai等(2019) GREET磷酸铁锂电池清单及Sun等(2022)方壳LFP电芯制造LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Slurry mixing, dry-room (-45 degC dew point), winding, baking & formation (32 kWh/kWh in CN-AH)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "匀浆、超低露点干燥房、涂布烘烤及化成用电（32千瓦时/千瓦时，安徽电网）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "10",
+          "exchangeDirection": "Input",
+          "meanAmount": "1.6",
+          "resultingAmount": "1.6",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "7766e51e-0b64-4fbb-89cb-489c33293137",
+            "@version": "01.01.000",
+            "@uri": "../flows/7766e51e-0b64-4fbb-89cb-489c33293137_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Pipeline-quality natural gas; compressed and pipeline-delivered; case gas quality compliant with GB 50251-2003; single Jiangsu NGCC-CHP project, at plant, 2012; density 0.6982 kg/m3; LHV 33.812 MJ/m3; CH4 96.226 mol%"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "管输品质天然气; 经压缩和管道输送；案例气质符合GB 50251—2003; 2012年江苏单一燃气联合循环热电联产项目，在电厂; 密度0.6982 kg/m3；低位热值33.812 MJ/m3；CH4 96.226 mol%"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983",
+                "@version": "01.01.000",
+                "@uri": "../sources/1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dai et al. (2019) GREET LFP LCI & Sun et al. (2022) Prismatic LFP Cell LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Dai等(2019) GREET磷酸铁锂电池清单及Sun等(2022)方壳LFP电芯制造LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "NMP cathode oven thermal drying & rotor dehumidifier regeneration heat (1.6 m3/kWh)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "正极NMP烘干及转轮除湿再生天然气热量（1.6立方米/千瓦时）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "11",
+          "exchangeDirection": "Input",
+          "meanAmount": "35",
+          "resultingAmount": "35",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "81960a30-5488-4358-a28a-a0ee1f43f0f2",
+            "@version": "03.00.000",
+            "@uri": "../flows/81960a30-5488-4358-a28a-a0ee1f43f0f2_03.00.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Water for industrial use; Conventional industrial water supply; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "工业用水; 常规工业用水供应; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983",
+                "@version": "01.01.000",
+                "@uri": "../sources/1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dai et al. (2019) GREET LFP LCI & Sun et al. (2022) Prismatic LFP Cell LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Dai等(2019) GREET磷酸铁锂电池清单及Sun等(2022)方壳LFP电芯制造LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Chuzhou cell electrode/cooling & DI water makeup (35.0 kg/kWh; homogeneous water mass)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "电芯涂布及纯水补给水耗（35.0千克/千瓦时；质量单位统一）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "12",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.021",
+          "resultingAmount": "0.021",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "5fdac403-9f2c-4a10-b8d6-5367cc9d2d9b",
+            "@version": "00.00.002",
+            "@uri": "../flows/5fdac403-9f2c-4a10-b8d6-5367cc9d2d9b_00.00.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "freshwater"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "淡水"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983",
+                "@version": "01.01.000",
+                "@uri": "../sources/1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dai et al. (2019) GREET LFP LCI & Sun et al. (2022) Prismatic LFP Cell LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Dai等(2019) GREET磷酸铁锂电池清单及Sun等(2022)方壳LFP电芯制造LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Net Chuzhou cooling evaporative basin abstraction net of supply return (0.021 m3/kWh)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "涂布及冷却塔蒸发净消耗水资源（0.021立方米/千瓦时）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "13",
+          "exchangeDirection": "Output",
+          "meanAmount": "29.75",
+          "resultingAmount": "29.75",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "fe0acd60-3ddc-11dd-ac04-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/fe0acd60-3ddc-11dd-ac04-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "water vapour"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "水蒸气"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983",
+                "@version": "01.01.000",
+                "@uri": "../sources/1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dai et al. (2019) GREET LFP LCI & Sun et al. (2022) Prismatic LFP Cell LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Dai等(2019) GREET磷酸铁锂电池清单及Sun等(2022)方壳LFP电芯制造LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "85% cell cooling/drying water evaporation (29.75 kg/kWh)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "85%冷却及干燥蒸发水汽（29.75千克/千瓦时）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "27.56"
+        },
+        {
+          "@dataSetInternalID": "14",
+          "exchangeDirection": "Output",
+          "meanAmount": "1.5e-06",
+          "resultingAmount": "1.5e-06",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "fe0acd60-3ddc-11dd-a90d-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/fe0acd60-3ddc-11dd-a90d-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "HCFC-22"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "氯二氟甲烷"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983",
+                "@version": "01.01.000",
+                "@uri": "../sources/1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dai et al. (2019) GREET LFP LCI & Sun et al. (2022) Prismatic LFP Cell LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Dai等(2019) GREET磷酸铁锂电池清单及Sun等(2022)方壳LFP电芯制造LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "PVDF fluoropolymer binder synthesis fugitive HCFC-22 / R-22 ODP emission (1.5 mg/kWh)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "PVDF氟聚物粘结剂合成过程痕量HCFC-22逃逸排放（闭合电芯ODP）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "50.45"
+        },
+        {
+          "@dataSetInternalID": "15",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.015",
+          "resultingAmount": "0.015",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-a302-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-a302-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "non-methane volatile organic compounds"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "非甲烷挥发性有机化合物"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983",
+                "@version": "01.01.000",
+                "@uri": "../sources/1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dai et al. (2019) GREET LFP LCI & Sun et al. (2022) Prismatic LFP Cell LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Dai等(2019) GREET磷酸铁锂电池清单及Sun等(2022)方壳LFP电芯制造LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Residual NMP solvent trace emission after 99% condensation recovery."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "NMP 99%冷凝回收后残余痕量VOC排放。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "27.56"
+        },
+        {
+          "@dataSetInternalID": "16",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.004",
+          "resultingAmount": "0.004",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-97ef-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-97ef-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "chemical oxygen demand"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "化学需氧量"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983",
+                "@version": "01.01.000",
+                "@uri": "../sources/1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dai et al. (2019) GREET LFP LCI & Sun et al. (2022) Prismatic LFP Cell LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Dai等(2019) GREET磷酸铁锂电池清单及Sun等(2022)方壳LFP电芯制造LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Aqueous anode washing wastewater treated COD."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "水性负极配浆冲洗废水处理后COD排放。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "27.56"
+        },
+        {
+          "@dataSetInternalID": "17",
+          "exchangeDirection": "Output",
+          "meanAmount": "3.168",
+          "resultingAmount": "3.168",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-923d-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-923d-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "carbon dioxide (fossil)"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "二氧化碳（化石源）"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983",
+                "@version": "01.01.000",
+                "@uri": "../sources/1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dai et al. (2019) GREET LFP LCI & Sun et al. (2022) Prismatic LFP Cell LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Dai等(2019) GREET磷酸铁锂电池清单及Sun等(2022)方壳LFP电芯制造LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Stoichiometric CO2 combustion from natural gas heat (1.98 kg/m3)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天然气燃烧直接二氧化碳排放（按1.98千克/立方米计量）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "18",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.00288",
+          "resultingAmount": "0.00288",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "f79d0f8f-2b0e-49cb-bed0-b1ea0fbd8625",
+            "@version": "01.00.004",
+            "@uri": "../flows/f79d0f8f-2b0e-49cb-bed0-b1ea0fbd8625_01.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Nitrogen oxides"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "氮氧化物"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983",
+                "@version": "01.01.000",
+                "@uri": "../sources/1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dai et al. (2019) GREET LFP LCI & Sun et al. (2022) Prismatic LFP Cell LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Dai等(2019) GREET磷酸铁锂电池清单及Sun等(2022)方壳LFP电芯制造LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Controlled low-NOx gas burner emission (1.8 g/m3)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "低氮天然气燃烧器氮氧化物排放（1.8克/立方米）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "27.56"
+        },
+        {
+          "@dataSetInternalID": "19",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.00016",
+          "resultingAmount": "0.00016",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-9610-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-9610-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "methane (fossil)"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "甲烷 (化石源)"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983",
+                "@version": "01.01.000",
+                "@uri": "../sources/1cec6eb3-fc8e-57e2-abf7-f0fdbfb33983_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dai et al. (2019) GREET LFP LCI & Sun et al. (2022) Prismatic LFP Cell LCI"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Dai等(2019) GREET磷酸铁锂电池清单及Sun等(2022)方壳LFP电芯制造LCI"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trace unburned methane slip from natural gas burner."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天然气燃烧痕量甲烷逃逸。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "27.56"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1238 @@
+{
+  "processDataSet": {
+    "@xmlns": "http://lca.jrc.it/ILCD/Process",
+    "@version": "1.1",
+    "@locations": "../ILCDLocations.xml",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "@xmlns:common": "http://lca.jrc.it/ILCD/Common",
+    "@xsi:schemaLocation": "http://lca.jrc.it/ILCD/Process ../../schemas/ILCD_ProcessDataSet.xsd",
+    "processInformation": {
+      "dataSetInformation": {
+        "common:UUID": "7095c867-e562-5ae4-8616-f4c60fc317fd",
+        "name": {
+          "baseName": [
+            {
+              "@xml:lang": "en",
+              "#text": "Z-section steel"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "非合金钢棒材"
+            }
+          ],
+          "mixAndLocationTypes": [
+            {
+              "@xml:lang": "en",
+              "#text": "50% Taixing (CN-JS) / 50% Jinghai (CN-TJ) manufacturing mix"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "50%江苏泰兴（CN-JS）+ 50%天津静海（CN-TJ）双基地加权混合"
+            }
+          ],
+          "treatmentStandardsRoutes": [
+            {
+              "@xml:lang": "en",
+              "#text": "FixOrigin fixed mounting A1-A3 (93% HDG steel + 2% mech + 5% SS304 fasteners + 0.010643 kg corrected pkg)"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "FixOrigin固定光伏支架A1-A3制造（93%热镀锌型钢+2%机械件+5%紧固件+纠偏包装0.010643千克）"
+            }
+          ],
+          "functionalUnitFlowProperties": [
+            {
+              "@xml:lang": "en",
+              "#text": "1 kg FixOrigin solar mounting structure (A1-A3 gate)"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "1千克FixOrigin固定光伏支架（出厂大门）"
+            }
+          ]
+        },
+        "classificationInformation": {
+          "common:classification": {
+            "common:class": [
+              {
+                "@level": "0",
+                "@classId": "C",
+                "#text": "Manufacturing"
+              },
+              {
+                "@level": "1",
+                "@classId": "25",
+                "#text": "Manufacture of fabricated metal products, except machinery and equipment"
+              },
+              {
+                "@level": "2",
+                "@classId": "251",
+                "#text": "Manufacture of structural metal products, tanks, reservoirs and steam generators"
+              },
+              {
+                "@level": "3",
+                "@classId": "2511",
+                "#text": "Manufacture of structural metal products"
+              }
+            ]
+          }
+        },
+        "common:generalComment": [
+          {
+            "@xml:lang": "en",
+            "#text": "Product F A1-A3 reproducing EPD-IES-0024995:001 BOM (1.00 kg) with corrected 0.010643 kg packaging total (fixing PDF typo 1.31E-01) and verified 50/50 CN-JS/CN-TJ electricity."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "产品F A1-A3基于EPD-IES-0024995:001清单建模，纠偏包装总重印刷错印（0.131→0.010643千克）并采用泰兴/静海50%双电网。"
+          }
+        ]
+      },
+      "quantitativeReference": {
+        "@type": "Reference flow(s)",
+        "referenceToReferenceFlow": "0"
+      },
+      "time": {
+        "common:referenceYear": 2025
+      },
+      "geography": {
+        "locationOfOperationSupplyOrProduction": {
+          "@location": "CN"
+        }
+      },
+      "technology": {
+        "technologyDescriptionAndIncludedProcesses": [
+          {
+            "@xml:lang": "en",
+            "#text": "Roll forming, laser punching, and bundling of HDG steel mounting rails and piles."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "热镀锌型钢冷弯成型、激光冲孔与成套打捆。"
+          }
+        ]
+      }
+    },
+    "modellingAndValidation": {
+      "LCIMethodAndAllocation": {
+        "typeOfDataSet": "Unit process, black box"
+      },
+      "dataSourcesTreatmentAndRepresentativeness": {
+        "referenceToDataSource": {
+          "@type": "source data set",
+          "@refObjectId": "5f858981-f458-580d-9a8a-e6491085a8f3",
+          "@version": "01.01.000",
+          "@uri": "../sources/5f858981-f458-580d-9a8a-e6491085a8f3_01.01.000.xml",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "TrinaTracker EPD-IES-0024995:001 FixOrigin Fixed Solar Mounting System (International EPD System)"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合跟踪FixOrigin固定光伏支架国际EPD声明（EPD-IES-0024995:001）"
+            }
+          ]
+        },
+        "annualSupplyOrProductionVolume": [
+          {
+            "@xml:lang": "en",
+            "#text": "200000000 kg/year (TrinaTracker China manufacturing scale)"
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "200000000 千克/年（天合跟踪中国生产规模）"
+          }
+        ],
+        "dataCutOffAndCompletenessPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "All declared BOM feedstocks, operational utilities, transport legs, and EoL mass fractions are included; capital equipment <1% excluded unless explicitly modeled."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "完整计入全部BOM原料、能源水耗、运输及退役质量闭环；除非专门建模，否则略去贡献低于1%的资本货物。"
+          }
+        ],
+        "dataSelectionAndCombinationPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "Anchored to verified Trina Solar EPD/datasheet/ESG disclosures and IEA PVPS T12-33/32:2026 coupled with closed Phase 2/4 background bridges."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "依据已核查天合光能EPD/规格书/ESG与IEA PVPS T12-33/32:2026数据，耦合Phase 2/4闭合背景桥梁。"
+          }
+        ],
+        "dataTreatmentAndExtrapolationsPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "Exact mass conservation enforced at every manufacturing, packaging, preventive maintenance, and end-of-life transfer boundary."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "生产、包装、维护更换及退役各边界严格执行质量守恒核算。"
+          }
+        ],
+        "useAdviceForDataSet": [
+          {
+            "@xml:lang": "en",
+            "#text": "Authorized for Trina Solar Cradle-to-Grave modeling and cross-scenario sensitivity comparison."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "用于天合光能全生命周期建模及跨情景敏感性分析。"
+          }
+        ]
+      },
+      "completeness": {
+        "completenessProductModel": "All relevant flows quantified"
+      },
+      "complianceDeclarations": {
+        "compliance": [
+          {
+            "common:reviewCompliance": "Not defined",
+            "common:qualityCompliance": "Not defined",
+            "common:nomenclatureCompliance": "Fully compliant",
+            "common:documentationCompliance": "Fully compliant",
+            "common:methodologicalCompliance": "Fully compliant",
+            "common:approvalOfOverallCompliance": "Not defined",
+            "common:referenceToComplianceSystem": {
+              "@uri": "../sources/1adb438d-4a8b-4919-885e-0a66da3c0f2a.xml",
+              "@type": "source data set",
+              "@version": "20.20.002",
+              "@refObjectId": "1adb438d-4a8b-4919-885e-0a66da3c0f2a",
+              "common:shortDescription": [
+                {
+                  "@xml:lang": "en",
+                  "#text": "ISO 14044:2006. Environmental Management - Life Cycle Assessment - Requirements and guidelines."
+                },
+                {
+                  "@xml:lang": "zh",
+                  "#text": "ISO 14044:2006 环境管理 生命周期评价 要求与指南。"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "validation": {
+        "review": {
+          "@type": "Not reviewed",
+          "common:reviewDetails": [
+            {
+              "@xml:lang": "en",
+              "#text": "Verified via conservation audit, 25-method EF 3.1 flat-graph cross-check, and bin/gate.py --strict."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "已通过守恒审计、25项EF 3.1扁平网络交叉核对及严格门禁检验。"
+            }
+          ],
+          "common:dataQualityIndicators": {
+            "common:dataQualityIndicator": [
+              {
+                "@name": "Technological representativeness",
+                "@value": "Very good"
+              },
+              {
+                "@name": "Time representativeness",
+                "@value": "Very good"
+              },
+              {
+                "@name": "Geographical representativeness",
+                "@value": "Very good"
+              },
+              {
+                "@name": "Completeness",
+                "@value": "Good"
+              },
+              {
+                "@name": "Precision",
+                "@value": "Good"
+              },
+              {
+                "@name": "Methodological appropriateness and consistency",
+                "@value": "Very good"
+              },
+              {
+                "@name": "Overall quality",
+                "@value": "Good"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "administrativeInformation": {
+      "common:commissionerAndGoal": {
+        "common:referenceToCommissioner": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        },
+        "common:intendedApplications": [
+          {
+            "@xml:lang": "en",
+            "#text": "Cradle-to-Grave Trina Solar enterprise multi-product & system LCA modeling."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "用于天合光能全企业多产品及系统级全生命周期建模。"
+          }
+        ]
+      },
+      "dataEntryBy": {
+        "common:timeStamp": "2026-12-18T08:30:00Z",
+        "common:referenceToDataSetFormat": {
+          "@uri": "../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml",
+          "@type": "source data set",
+          "@version": "03.00.003",
+          "@refObjectId": "a97a0155-0234-4b87-b4ce-a45da52f2a40",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "ILCD format"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "ILCD 数据格式"
+            }
+          ]
+        },
+        "common:referenceToPersonOrEntityEnteringTheData": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      },
+      "publicationAndOwnership": {
+        "common:copyright": "false",
+        "common:licenseType": "Free of charge for all users and uses",
+        "common:dataSetVersion": "01.01.000",
+        "common:dateOfLastRevision": "2026-12-18T08:30:00Z",
+        "common:permanentDataSetURI": "https://lcdn.tiangong.earth/datasetdetail/process.xhtml?uuid=7095c867-e562-5ae4-8616-f4c60fc317fd&version=01.01.000",
+        "common:referenceToOwnershipOfDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      }
+    },
+    "exchanges": {
+      "exchange": [
+        {
+          "@dataSetInternalID": "0",
+          "exchangeDirection": "Output",
+          "meanAmount": "1",
+          "resultingAmount": "1",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "29044bc5-b4d4-43ae-9992-1aa766dcf449",
+            "@version": "01.01.001",
+            "@uri": "../flows/29044bc5-b4d4-43ae-9992-1aa766dcf449_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Z-section steel; Steel production; Production mix, in the factory; Carbon content is less than 0.27%"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "非合金钢棒材; 冷轧工艺; 生产混合，在工厂; 含碳量小于0.27%"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5f858981-f458-580d-9a8a-e6491085a8f3",
+                "@version": "01.01.000",
+                "@uri": "../sources/5f858981-f458-580d-9a8a-e6491085a8f3_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "TrinaTracker EPD-IES-0024995:001 FixOrigin Fixed Solar Mounting System (International EPD System)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合跟踪FixOrigin固定光伏支架国际EPD声明（EPD-IES-0024995:001）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Reference FixOrigin fixed solar mounting structure (1.0000 kg steel mass; 0.93 HDG + 0.02 mech + 0.05 fasteners)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "FixOrigin固定光伏支架参考产出（1.0000千克净钢重：93%型钢+2%机械件+5%紧固件）。"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "1",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.93",
+          "resultingAmount": "0.93",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "e7f40f71-f70a-4169-934a-1f6ed07367aa",
+            "@version": "01.01.001",
+            "@uri": "../flows/e7f40f71-f70a-4169-934a-1f6ed07367aa_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Galvanized steel frame; Quenching, galvanizing, cutting and welding; Production of mixtures, in the factory"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "镀锌钢架; 淬火镀锌，切割焊接; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5f858981-f458-580d-9a8a-e6491085a8f3",
+                "@version": "01.01.000",
+                "@uri": "../sources/5f858981-f458-580d-9a8a-e6491085a8f3_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "TrinaTracker EPD-IES-0024995:001 FixOrigin Fixed Solar Mounting System (International EPD System)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合跟踪FixOrigin固定光伏支架国际EPD声明（EPD-IES-0024995:001）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Cold-formed S350-S420 hot-dip galvanized/Zn-Al-Mg section steel (0.93 kg/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "S350-S420热镀锌/锌铝镁冷弯型钢主材（0.93千克/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "2",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.02",
+          "resultingAmount": "0.02",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "9b37701b-20f9-451d-adb2-c165ca68b2ed",
+            "@version": "01.01.001",
+            "@uri": "../flows/9b37701b-20f9-451d-adb2-c165ca68b2ed_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Alloy steel plate; Hot rolled and further worked; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "合金钢板; 热轧后进一步加工; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5f858981-f458-580d-9a8a-e6491085a8f3",
+                "@version": "01.01.000",
+                "@uri": "../sources/5f858981-f458-580d-9a8a-e6491085a8f3_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "TrinaTracker EPD-IES-0024995:001 FixOrigin Fixed Solar Mounting System (International EPD System)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合跟踪FixOrigin固定光伏支架国际EPD声明（EPD-IES-0024995:001）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Precision stamped/welded structural steel mechanical connectors (0.02 kg/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "冲压/焊接机械连接件（0.02千克/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "3",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.05",
+          "resultingAmount": "0.05",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "baf8f353-c23d-50d4-9e98-20e58fa509df",
+            "@version": "01.01.000",
+            "@uri": "../flows/baf8f353-c23d-50d4-9e98-20e58fa509df_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "304 stainless steel cold-rolled plate; EAF/AOD refining, casting, rolling and pickling (06Cr19Ni10); Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "304不锈钢冷轧钢板; 电炉/AOD精炼、连铸、轧制及酸洗（06Cr19Ni10）; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5f858981-f458-580d-9a8a-e6491085a8f3",
+                "@version": "01.01.000",
+                "@uri": "../sources/5f858981-f458-580d-9a8a-e6491085a8f3_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "TrinaTracker EPD-IES-0024995:001 FixOrigin Fixed Solar Mounting System (International EPD System)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合跟踪FixOrigin固定光伏支架国际EPD声明（EPD-IES-0024995:001）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Corrosion-resistant 304 stainless steel & coated bolts/fasteners (0.05 kg/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "304不锈钢及防腐紧固件（0.05千克/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "4",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.00671",
+          "resultingAmount": "0.00671",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "4b49871e-95be-4e0c-9223-9902f9eaa763",
+            "@version": "01.01.000",
+            "@uri": "../flows/4b49871e-95be-4e0c-9223-9902f9eaa763_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Pallets, box pallets and other load boards, of wood, pallet collars of wood; Finished product, manufactured; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "木制托盘、箱式托盘和其他装载板，木制托盘套环; 成品，已制造; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5f858981-f458-580d-9a8a-e6491085a8f3",
+                "@version": "01.01.000",
+                "@uri": "../sources/5f858981-f458-580d-9a8a-e6491085a8f3_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "TrinaTracker EPD-IES-0024995:001 FixOrigin Fixed Solar Mounting System (International EPD System)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合跟踪FixOrigin固定光伏支架国际EPD声明（EPD-IES-0024995:001）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Wood pallet/crate packaging (0.00671 kg/kg; bio-C 0.386 EPD line-label error noted)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "木托盘及木箱包装（0.00671千克/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "5",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.00391",
+          "resultingAmount": "0.00391",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "ce3ac926-5d6f-4558-9edc-67179d93dde4",
+            "@version": "01.01.002",
+            "@uri": "../flows/ce3ac926-5d6f-4558-9edc-67179d93dde4_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Non-alloy steel, flat-rolled; Hot-rolled, no further working; Production mix, at plant, supply geography unspecified; Carbon 0.12-0.22% by mass, width at least 600 mm"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "非合金钢，平轧板卷; 热轧，未经进一步加工; 生产混合，在工厂，供应地域未指定; 碳质量分数0.12-0.22%，宽度至少600 mm"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5f858981-f458-580d-9a8a-e6491085a8f3",
+                "@version": "01.01.000",
+                "@uri": "../sources/5f858981-f458-580d-9a8a-e6491085a8f3_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "TrinaTracker EPD-IES-0024995:001 FixOrigin Fixed Solar Mounting System (International EPD System)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合跟踪FixOrigin固定光伏支架国际EPD声明（EPD-IES-0024995:001）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Steel coil bundling strapping (0.00391 kg/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "钢制打包带（0.00391千克/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "6",
+          "exchangeDirection": "Input",
+          "meanAmount": "2.3e-05",
+          "resultingAmount": "2.3e-05",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "e64eb06c-6dc9-45f1-b003-3dc6c44b27e2",
+            "@version": "01.01.001",
+            "@uri": "../flows/e64eb06c-6dc9-45f1-b003-3dc6c44b27e2_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Polyethylene film; Conventional industrial production; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "聚乙烯薄膜; 常规工业生产; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5f858981-f458-580d-9a8a-e6491085a8f3",
+                "@version": "01.01.000",
+                "@uri": "../sources/5f858981-f458-580d-9a8a-e6491085a8f3_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "TrinaTracker EPD-IES-0024995:001 FixOrigin Fixed Solar Mounting System (International EPD System)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合跟踪FixOrigin固定光伏支架国际EPD声明（EPD-IES-0024995:001）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Plastic bundling strap/film (0.000023 kg/kg; corrected pkg total=0.010643 kg vs EPD print typo 0.131)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "塑料打包带（0.000023千克/千克；纠偏包装总重0.010643千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "7",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.004",
+          "resultingAmount": "0.004",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "7766e51e-0b64-4fbb-89cb-489c33293137",
+            "@version": "01.01.000",
+            "@uri": "../flows/7766e51e-0b64-4fbb-89cb-489c33293137_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Pipeline-quality natural gas; compressed and pipeline-delivered; case gas quality compliant with GB 50251-2003; single Jiangsu NGCC-CHP project, at plant, 2012; density 0.6982 kg/m3; LHV 33.812 MJ/m3; CH4 96.226 mol%"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "管输品质天然气; 经压缩和管道输送；案例气质符合GB 50251—2003; 2012年江苏单一燃气联合循环热电联产项目，在电厂; 密度0.6982 kg/m3；低位热值33.812 MJ/m3；CH4 96.226 mol%"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5f858981-f458-580d-9a8a-e6491085a8f3",
+                "@version": "01.01.000",
+                "@uri": "../sources/5f858981-f458-580d-9a8a-e6491085a8f3_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "TrinaTracker EPD-IES-0024995:001 FixOrigin Fixed Solar Mounting System (International EPD System)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合跟踪FixOrigin固定光伏支架国际EPD声明（EPD-IES-0024995:001）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Curing/shop heating natural gas (0.004 m3/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "车间热风与辅助燃料天然气（0.004立方米/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "8",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.5",
+          "resultingAmount": "0.5",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "81960a30-5488-4358-a28a-a0ee1f43f0f2",
+            "@version": "03.00.000",
+            "@uri": "../flows/81960a30-5488-4358-a28a-a0ee1f43f0f2_03.00.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Water for industrial use; Conventional industrial water supply; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "工业用水; 常规工业用水供应; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5f858981-f458-580d-9a8a-e6491085a8f3",
+                "@version": "01.01.000",
+                "@uri": "../sources/5f858981-f458-580d-9a8a-e6491085a8f3_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "TrinaTracker EPD-IES-0024995:001 FixOrigin Fixed Solar Mounting System (International EPD System)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合跟踪FixOrigin固定光伏支架国际EPD声明（EPD-IES-0024995:001）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Plant industrial & rinse water (0.5 kg/kg via BG_IndWater_CN)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "厂区工艺与清洗工业用水（0.5千克/千克，BG_IndWater_CN）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "9",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.00025",
+          "resultingAmount": "0.00025",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "c5e42fb7-86d9-4993-94af-4e0e01f587b4",
+            "@version": "01.01.002",
+            "@uri": "../flows/c5e42fb7-86d9-4993-94af-4e0e01f587b4_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Articulated Truck; HDV, Gross mass above 49 t, diesel driven, cargo; Consumption mix, to consumer; Gross mass above 49 t/ typical payload capacity"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "铰接式卡车; HDV，总质量高于49吨，柴油驱动，货运; 消费混合，面向终端消费者; 总质量高于49吨/ 典型载货能力"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5f858981-f458-580d-9a8a-e6491085a8f3",
+                "@version": "01.01.000",
+                "@uri": "../sources/5f858981-f458-580d-9a8a-e6491085a8f3_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "TrinaTracker EPD-IES-0024995:001 FixOrigin Fixed Solar Mounting System (International EPD System)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合跟踪FixOrigin固定光伏支架国际EPD声明（EPD-IES-0024995:001）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Inbound steel coil freight from mill to Taixing/Jinghai (250 km = 0.25 t*km/t)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "钢卷至泰兴/静海工厂上游公路运输（250公里）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.72"
+        },
+        {
+          "@dataSetInternalID": "10",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.005",
+          "resultingAmount": "0.005",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "b53a96b0-3014-49c1-87fb-9b78ba5e4187",
+            "@version": "01.01.000",
+            "@uri": "../flows/b53a96b0-3014-49c1-87fb-9b78ba5e4187_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Inert waste; waste handling and preparation; waste flow, at point of generation"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "惰性废料; 废物处理与预处理; 废物流，在产生点"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5f858981-f458-580d-9a8a-e6491085a8f3",
+                "@version": "01.01.000",
+                "@uri": "../sources/5f858981-f458-580d-9a8a-e6491085a8f3_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "TrinaTracker EPD-IES-0024995:001 FixOrigin Fixed Solar Mounting System (International EPD System)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合跟踪FixOrigin固定光伏支架国际EPD声明（EPD-IES-0024995:001）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Punching trim/mill scale sent to solid waste (5 g/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "冲压边角料与氧化铁皮合规处置（5克/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.72"
+        },
+        {
+          "@dataSetInternalID": "11",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.00792",
+          "resultingAmount": "0.00792",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-923d-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-923d-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "carbon dioxide (fossil)"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "二氧化碳（化石源）"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5f858981-f458-580d-9a8a-e6491085a8f3",
+                "@version": "01.01.000",
+                "@uri": "../sources/5f858981-f458-580d-9a8a-e6491085a8f3_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "TrinaTracker EPD-IES-0024995:001 FixOrigin Fixed Solar Mounting System (International EPD System)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合跟踪FixOrigin固定光伏支架国际EPD声明（EPD-IES-0024995:001）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Stoichiometric CO2 combustion from natural gas heat (1.98 kg/m3)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天然气燃烧直接二氧化碳排放（按1.98千克/立方米计量）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "12",
+          "exchangeDirection": "Output",
+          "meanAmount": "7.2e-06",
+          "resultingAmount": "7.2e-06",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "f79d0f8f-2b0e-49cb-bed0-b1ea0fbd8625",
+            "@version": "01.00.004",
+            "@uri": "../flows/f79d0f8f-2b0e-49cb-bed0-b1ea0fbd8625_01.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Nitrogen oxides"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "氮氧化物"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5f858981-f458-580d-9a8a-e6491085a8f3",
+                "@version": "01.01.000",
+                "@uri": "../sources/5f858981-f458-580d-9a8a-e6491085a8f3_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "TrinaTracker EPD-IES-0024995:001 FixOrigin Fixed Solar Mounting System (International EPD System)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合跟踪FixOrigin固定光伏支架国际EPD声明（EPD-IES-0024995:001）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Controlled low-NOx gas burner emission (1.8 g/m3)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "低氮天然气燃烧器氮氧化物排放（1.8克/立方米）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "24.72"
+        },
+        {
+          "@dataSetInternalID": "13",
+          "exchangeDirection": "Output",
+          "meanAmount": "4e-07",
+          "resultingAmount": "4e-07",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-9610-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-9610-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "methane (fossil)"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "甲烷 (化石源)"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5f858981-f458-580d-9a8a-e6491085a8f3",
+                "@version": "01.01.000",
+                "@uri": "../sources/5f858981-f458-580d-9a8a-e6491085a8f3_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "TrinaTracker EPD-IES-0024995:001 FixOrigin Fixed Solar Mounting System (International EPD System)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合跟踪FixOrigin固定光伏支架国际EPD声明（EPD-IES-0024995:001）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trace unburned methane slip from natural gas burner."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天然气燃烧痕量甲烷逃逸。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "24.72"
+        },
+        {
+          "@dataSetInternalID": "14",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.216",
+          "resultingAmount": "0.216",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "773e8abe-634a-547f-b9ac-bcbe87228609",
+            "@version": "00.00.001",
+            "@uri": "../flows/773e8abe-634a-547f-b9ac-bcbe87228609_00.00.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; grid-average electricity supply; consumption mix, to user, Jiangsu; 35–330 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 电网平均供电; 消费组合，到用户，江苏; 35–330千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5f858981-f458-580d-9a8a-e6491085a8f3",
+                "@version": "01.01.000",
+                "@uri": "../sources/5f858981-f458-580d-9a8a-e6491085a8f3_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "TrinaTracker EPD-IES-0024995:001 FixOrigin Fixed Solar Mounting System (International EPD System)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合跟踪FixOrigin固定光伏支架国际EPD声明（EPD-IES-0024995:001）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Taixing CN-JS fabricating electricity (50% site share = 0.2160 MJ)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "江苏泰兴基地加工用电（占比50%）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "15",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.216",
+          "resultingAmount": "0.216",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "f4d220b7-5335-5246-ad78-e74d32bd5aec",
+            "@version": "00.00.001",
+            "@uri": "../flows/f4d220b7-5335-5246-ad78-e74d32bd5aec_00.00.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; grid-average electricity supply; consumption mix, to user, Tianjin; 35–330 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 电网平均供电; 消费组合，到用户，天津; 35–330千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5f858981-f458-580d-9a8a-e6491085a8f3",
+                "@version": "01.01.000",
+                "@uri": "../sources/5f858981-f458-580d-9a8a-e6491085a8f3_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "TrinaTracker EPD-IES-0024995:001 FixOrigin Fixed Solar Mounting System (International EPD System)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合跟踪FixOrigin固定光伏支架国际EPD声明（EPD-IES-0024995:001）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Jinghai CN-TJ fabricating electricity (50% site share = 0.2160 MJ)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天津静海基地加工用电（占比50%）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        }
+      ]
+    }
+  }
+}

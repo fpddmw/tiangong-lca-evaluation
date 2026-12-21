@@ -1,0 +1,85 @@
+{
+  "processDataSet": {
+    "processInformation": {
+      "dataSetInformation": {
+        "common:UUID": "20000001-0000-4000-8000-000000000003",
+        "name": {
+          "baseName": [
+            {
+              "@xml:lang": "zh",
+              "#text": "一号线铜铝复合高频基板钎焊制造 (CU-HYB-200)"
+            }
+          ]
+        }
+      },
+      "time": {
+        "common:referenceYear": 2025
+      },
+      "geography": {
+        "locationOfOperationSupplyOrProduction": {
+          "@location": "CN-JS"
+        }
+      }
+    },
+    "administrativeInformation": {
+      "publicationAndOwnership": {
+        "common:dataSetVersion": "01.00.000"
+      }
+    },
+    "exchanges": {
+      "exchange": [
+        {
+          "@dataSetInternalID": "0",
+          "exchangeDirection": "Output",
+          "meanAmount": 1.0,
+          "resultingAmount": 1.0,
+          "unit": "item",
+          "referenceToFlowDataSet": {
+            "@refObjectId": "flow-cu-hyb-200",
+            "@version": "01.00.000",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "zh",
+                "#text": "CU-HYB-200 铜铝复合基板"
+              }
+            ]
+          }
+        },
+        {
+          "@dataSetInternalID": "3",
+          "exchangeDirection": "Input",
+          "meanAmount": 0.06,
+          "resultingAmount": 0.06,
+          "unit": "kg",
+          "referenceToFlowDataSet": {
+            "@refObjectId": "flow-ag-cu-braze",
+            "@version": "01.00.000",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "zh",
+                "#text": "银铜钎焊膏"
+              }
+            ]
+          }
+        },
+        {
+          "@dataSetInternalID": "5",
+          "exchangeDirection": "Input",
+          "meanAmount": 4.32,
+          "resultingAmount": 4.32,
+          "unit": "kWh",
+          "referenceToFlowDataSet": {
+            "@refObjectId": "flow-elec-cn-js",
+            "@version": "01.00.000",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "zh",
+                "#text": "江苏电网电力"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

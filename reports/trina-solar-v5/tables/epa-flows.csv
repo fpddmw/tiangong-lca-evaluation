@@ -1,0 +1,8 @@
+﻿id,product,target,card_source,reliability,temporal,geographic,technological,collection,premise_status,premise_conflicts,conditional_reliability,conditional_changes
+epa-cell-elec,prod-d-neg21c20,p3-cell-topcon@elec,verified_measure,1,1,1,1,1,conflict,1,3,R:1→3
+epa-cell-chem,prod-d-neg21c20,p3-cell-topcon@chem,verified_measure,1,1,1,1,3,conflict,1,4,R:1→4
+epa-mod-elec,prod-a-neg9r28,p4-mod-a@elec,verified_measure,1,1,1,1,1,conflict,1,3,R:1→3
+epa-ag-paste,prod-a-neg9r28,bg-ag-paste,documented_estimate,4,1,2,3,3,no_conflict_found,0,,
+epa-fixorigin-steel,prod-f-fixorigin,p1-fixorigin@steel,verified_calculation,2,1,1,1,2,conflict,2,4,"TeR:1→4, R:2→4"
+epa-bess-use,prod-g-elementa,p4-bess-use@elec,verified_measure,1,1,1,1,3,conflict,1,4,R:1→4
+epa-plant-cement,sys-s-pv-plant-1kwh,p1-plant@cement,verified_calculation,2,1,1,1,3,conflict,1,3,R:2→3

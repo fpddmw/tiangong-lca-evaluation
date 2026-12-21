@@ -1,0 +1,6 @@
+﻿id,product,path,route,dqr,band,band_label,premise_status,premise_conflicts,conditional_dqr
+pef-ds-al-std-mfg,AL-STD-100,company,1,1.3775307109295787,1,Excellent (≤1.5),conflict,1,1.683663398050317
+pef-ds-al-rec-mfg,AL-REC-100,company,1,1.343689872971421,1,Excellent (≤1.5),no_conflict_found,0,
+pef-ds-cu-hyb-mfg,CU-HYB-200,company,1,1.310995256975712,1,Excellent (≤1.5),conflict,2,1.5
+pef-ds-upstream-al-primary,,secondary,3,2.25,3,Good (2.0–3.0],no_conflict_found,0,
+pef-ds-upstream-cu-sheet,CU-HYB-200,secondary,3,3.25,4,Fair (3.0–4.0],no_conflict_found,0,

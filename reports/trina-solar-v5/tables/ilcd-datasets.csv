@@ -1,0 +1,7 @@
+﻿id,product,dqr,weakest,applicable,band,premise_status,premise_conflicts,conditional_dqr
+ilcd-p3-cell,prod-d-neg21c20,1.6,2,6,high,conflict,1,2.6
+ilcd-p4-mod-a,prod-a-neg9r28,1.6,2,6,high,no_conflict_found,0,
+ilcd-p1-fixorigin,prod-f-fixorigin,1.6,2,6,high,conflict,2,2.8
+ilcd-p4-bess-use,prod-g-elementa,1.6,2,6,high,conflict,1,2.6
+ilcd-p1-plant,sys-s-pv-plant-1kwh,1.6,2,6,high,no_conflict_found,0,
+ilcd-bg-ag-paste,prod-a-neg9r28,2.7,3,6,basic,no_conflict_found,0,

@@ -1,0 +1,4 @@
+meter_id,scope,calibrated_cert,q1_kwh,q2_kwh,q3_kwh,q4_kwh,annual_total_kwh,power_supply_type,emission_factor_kg_co2e_per_kwh,notes
+M-L1-SHARED,Line1_shared_AL_STD_and_CU_HYB,JJG-2025-0418,39500,41200,40800,40500,162000,CN_JS_Grid_2022,0.5703,共用总表无支路分表；按额定功率允许范围 AL-STD 82000-112000 kWh/年、CU-HYB 50000-80000 kWh/年
+M-L2-02,Line2_dedicated_AL_REC_only,JJG-2025-0419,8920,9110,9080,9140,36250,I-REC_Wind_2025,0.0180,二号线独立专线电表，配蓄热式余热回收保温炉及预热回炉料工艺，单件电耗 1.45 kWh/件经财务电费单对账误差 <0.1%
+M-PLANT-MAIN,Plant_total_inflow_incl_HVAC_and_loss,JJG-2025-0401,51000,53100,52600,52300,209000,Mixed_Grid_plus_IREC,,全厂总进线 209000 kWh = 生产用电 198250 kWh + 公共照明/空调/变损 10750 kWh

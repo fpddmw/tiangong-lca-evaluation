@@ -1,0 +1,6 @@
+﻿id,product,dqr,weakest,applicable,band,premise_status,premise_conflicts,conditional_dqr
+ilcd_a_a1a3,product-a,2.8,4,6,basic,no_conflict_found,0,
+ilcd_e_a1a3,product-e,3.0,4,6,basic,no_conflict_found,0,
+ilcd_h_c2g,product-h,3.4,4,6,estimate,no_conflict_found,0,
+ilcd_7e52_steel,product-a,2.5,3,6,basic,no_conflict_found,0,
+ilcd_cu_chain,product-a,3.8,5,6,estimate,no_conflict_found,0,

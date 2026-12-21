@@ -1,0 +1,152 @@
+{
+  "6209b35f-9447-40b5-b68c-a1099e3674a0": {
+    "unit": "kg CO2 Equivalents",
+    "version": "01.00.000",
+    "terms": [],
+    "amount": 15776569.79702451
+  },
+  "706261af-a357-4cc0-a50a-f3033fcbd556": {
+    "unit": "kg CO2-Equivalents",
+    "version": "01.00.000",
+    "terms": [],
+    "amount": 206655.05712798273
+  },
+  "7fce5b3a-66b8-4ce1-91e8-a925aee1f186": {
+    "unit": "kg CO2 Equivalents",
+    "version": "01.00.000",
+    "terms": [],
+    "amount": 15569914.739438493
+  },
+  "14af9ca7-aa1d-4832-b1d9-ab05a06dcb12": {
+    "unit": "kg CO2-Equivalents",
+    "version": "01.00.000",
+    "terms": [],
+    "amount": 0.0004580348627602766
+  },
+  "2299222a-bbd8-474f-9d4f-4dd1f18aea7c": {
+    "unit": "CTUh",
+    "version": "01.01.000",
+    "terms": [],
+    "amount": 3.019127741026625e-06
+  },
+  "01500b74-7ffb-463e-9bd4-72f17c2263ff": {
+    "unit": "CTUh",
+    "version": "01.00.000",
+    "terms": [],
+    "amount": 9.005959130169993e-07
+  },
+  "503699e0-eca9-4089-8bf8-e0f49c93e578": {
+    "unit": "CTUh",
+    "version": "01.01.000",
+    "terms": [],
+    "amount": 2.1185318280096256e-06
+  },
+  "7cfdcfcf-b222-4b26-888a-a55f9fbf7ac8": {
+    "unit": "CTUh",
+    "version": "01.00.000",
+    "terms": [],
+    "amount": 0.0015396459722834628
+  },
+  "9d1d43a2-e1aa-4c16-acd4-3dd8a6a2fb85": {
+    "unit": "CTUh",
+    "version": "01.00.000",
+    "terms": [],
+    "amount": 0.00011291602447574863
+  },
+  "8c3141e9-1f15-43b5-bff2-182e49893a46": {
+    "unit": "CTUh",
+    "version": "01.00.000",
+    "terms": [],
+    "amount": 0.001426729947807714
+  },
+  "05316e7a-b254-4bea-9cf0-6bf33eb5c630": {
+    "unit": "CTUe",
+    "version": "01.00.000",
+    "terms": [],
+    "amount": 16178.911686508947
+  },
+  "dacd48b5-4da5-49aa-aff4-cd5f5495c037": {
+    "unit": "CTUe",
+    "version": "01.00.000",
+    "terms": [],
+    "amount": 2496.9968375244066
+  },
+  "fd530f00-9325-424a-92ef-aaac67922fd9": {
+    "unit": "CTUe",
+    "version": "01.00.000",
+    "terms": [],
+    "amount": 13681.91484898454
+  },
+  "b5c619fa-def3-11e6-bf01-fe55135034f3": {
+    "unit": "kg N equivalents",
+    "version": "02.00.010",
+    "terms": [],
+    "amount": 7332.959033975982
+  },
+  "b53ec18f-7377-4ad3-86eb-cc3f4f276b2b": {
+    "unit": "kg P equivalents",
+    "version": "01.00.010",
+    "terms": [],
+    "amount": 0.0026868518132614257
+  },
+  "b5c614d2-def3-11e6-bf01-fe55135034f3": {
+    "unit": "mol N equivalents",
+    "version": "01.02.009",
+    "terms": [],
+    "amount": 80302.35682997791
+  },
+  "b2ad6110-c78d-11e6-9d9d-cec0c932ce01": {
+    "unit": "MJ",
+    "version": "01.00.010",
+    "terms": [],
+    "amount": 174018551.99810284
+  },
+  "b2ad6494-c78d-11e6-9d9d-cec0c932ce01": {
+    "unit": "kg Sb equivalents",
+    "version": "01.00.010",
+    "terms": [],
+    "amount": 0.013103844847337984
+  },
+  "b2ad66ce-c78d-11e6-9d9d-cec0c932ce01": {
+    "unit": "m3-world equivalents",
+    "version": "03.00.014",
+    "terms": [],
+    "amount": 1990282.926110207
+  },
+  "b2ad6890-c78d-11e6-9d9d-cec0c932ce01": {
+    "unit": "dimensionless (pt)",
+    "version": "01.00.010",
+    "terms": [],
+    "amount": 52.36434508786828
+  },
+  "b5c611c6-def3-11e6-bf01-fe55135034f3": {
+    "unit": "mol H+ equivalents",
+    "version": "01.04.000",
+    "terms": [],
+    "amount": 39372.83701894461
+  },
+  "b5c629d6-def3-11e6-bf01-fe55135034f3": {
+    "unit": "kg CFC11 equivalents",
+    "version": "02.00.012",
+    "terms": [],
+    "amount": 0
+  },
+  "b5c632be-def3-11e6-bf01-fe55135034f3": {
+    "unit": "kBq U235 equivalents",
+    "version": "01.00.011",
+    "terms": [],
+    "amount": 4.579863630588162
+  },
+  "b5c610fe-def3-11e6-bf01-fe55135034f3": {
+    "unit": "kg NMVOC equivalents",
+    "version": "02.01.000",
+    "terms": [],
+    "amount": 21244.54412012796
+  },
+  "b5c602c6-def3-11e6-bf01-fe55135034f3": {
+    "unit": "disease incidence",
+    "version": "02.00.011",
+    "terms": [],
+    "amount": 0.447294099306484
+  }
+}

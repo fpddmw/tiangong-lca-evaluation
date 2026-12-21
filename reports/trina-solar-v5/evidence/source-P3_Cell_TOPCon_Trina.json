@@ -1,0 +1,1953 @@
+{
+  "processDataSet": {
+    "@xmlns": "http://lca.jrc.it/ILCD/Process",
+    "@version": "1.1",
+    "@locations": "../ILCDLocations.xml",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "@xmlns:common": "http://lca.jrc.it/ILCD/Common",
+    "@xsi:schemaLocation": "http://lca.jrc.it/ILCD/Process ../../schemas/ILCD_ProcessDataSet.xsd",
+    "processInformation": {
+      "dataSetInformation": {
+        "common:UUID": "d31eee54-ee28-5517-be60-95cc062697ad",
+        "name": {
+          "baseName": [
+            {
+              "@xml:lang": "en",
+              "#text": "Monocrystalline silicon solar cell"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "单晶硅光伏电池"
+            }
+          ],
+          "mixAndLocationTypes": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina 2025 corporate average cell electricity + Dongtai 10 GW EIA gate chemistry"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合2025年企业平均电池电耗耦合东台10GW环评物料清单，中国江苏"
+            }
+          ],
+          "treatmentStandardsRoutes": [
+            {
+              "@xml:lang": "en",
+              "#text": "N-type TOPCon (LPCVD/PECVD poly-Si, B-diffusion, SiNx, Ag screen-printing) @ 52.65 MWh/MW"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "N型TOPCon电池工艺（硼扩、LPCVD/PECVD隧穿氧化钝化与丝网印刷，52.65兆瓦时/兆瓦）"
+            }
+          ],
+          "functionalUnitFlowProperties": [
+            {
+              "@xml:lang": "en",
+              "#text": "N-TOPCon solar cell (1 m2 @ 250 Wp nominal)"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "N型TOPCon太阳电池（1平方米，名义功率250瓦峰）"
+            }
+          ]
+        },
+        "classificationInformation": {
+          "common:classification": {
+            "common:class": [
+              {
+                "@level": "0",
+                "@classId": "C",
+                "#text": "Manufacturing"
+              },
+              {
+                "@level": "1",
+                "@classId": "26",
+                "#text": "Manufacture of computer, electronic and optical products"
+              },
+              {
+                "@level": "2",
+                "@classId": "261",
+                "#text": "Manufacture of electronic components and boards"
+              },
+              {
+                "@level": "3",
+                "@classId": "2611",
+                "#text": "Manufacture of solar cells, solar panels and photovoltaic inverters"
+              }
+            ]
+          }
+        },
+        "common:generalComment": [
+          {
+            "@xml:lang": "en",
+            "#text": "Trina Solar foreground upstream unit process P3_Cell_TOPCon_Trina (N-type TOPCon (LPCVD/PECVD poly-Si, B-diffusion, SiNx, Ag screen-printing) @ 52.65 MWh/MW). Stoichiometric mass, fluorine, water, and energy balances verified in conservation_audit.py."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "天合光能上游前景单元过程P3_Cell_TOPCon_Trina（N型TOPCon电池工艺（硼扩、LPCVD/PECVD隧穿氧化钝化与丝网印刷，52.65兆瓦时/兆瓦））。质量、氟、水与能量守恒均经conservation_audit.py校验闭合。"
+          }
+        ]
+      },
+      "quantitativeReference": {
+        "@type": "Reference flow(s)",
+        "referenceToReferenceFlow": "0"
+      },
+      "time": {
+        "common:referenceYear": 2025
+      },
+      "geography": {
+        "locationOfOperationSupplyOrProduction": {
+          "@location": "CN-JS"
+        }
+      },
+      "technology": {
+        "technologyDescriptionAndIncludedProcesses": [
+          {
+            "@xml:lang": "en",
+            "#text": "N-type TOPCon (LPCVD/PECVD poly-Si, B-diffusion, SiNx, Ag screen-printing) @ 52.65 MWh/MW (N-TOPCon solar cell (1 m2 @ 250 Wp nominal)) at CN-JS."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "CN-JS基地N型TOPCon电池工艺（硼扩、LPCVD/PECVD隧穿氧化钝化与丝网印刷，52.65兆瓦时/兆瓦）（N型TOPCon太阳电池（1平方米，名义功率250瓦峰））。"
+          }
+        ]
+      }
+    },
+    "modellingAndValidation": {
+      "LCIMethodAndAllocation": {
+        "typeOfDataSet": "Unit process, black box"
+      },
+      "dataSourcesTreatmentAndRepresentativeness": {
+        "referenceToDataSource": {
+          "@type": "source data set",
+          "@refObjectId": "2feea4f2-50f2-55c4-97e6-c3c44be292f4",
+          "@version": "01.01.000",
+          "@uri": "../sources/2feea4f2-50f2-55c4-97e6-c3c44be292f4_01.01.000.xml",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar Co., Ltd. 2025 Sustainability / ESG Report"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能股份有限公司2025年度可持续发展（ESG）报告"
+            }
+          ]
+        },
+        "annualSupplyOrProductionVolume": [
+          {
+            "@xml:lang": "en",
+            "#text": "40000000 m2/year (10 GW/a Trina cell line reference scale)"
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "40000000 平方米/年（天合10GW级高效电池产线参考规模）"
+          }
+        ],
+        "dataCutOffAndCompletenessPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "All wafers, wet chemicals, specialty gases, silver paste, water, electricity, combustion emissions, wastewater loads, and CaF2/inert solid wastes are included; capital equipment <1% excluded."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "完整覆盖硅片、湿电子化学品、特种气体、银浆、超纯水、电力、燃烧排放、废水及CaF2污泥等固废，仅略去贡献低于1%的设备折旧。"
+          }
+        ],
+        "dataSelectionAndCombinationPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "Anchored to Trina 2025 ESG intensity disclosures, Dongtai 10 GW TOPCon EIA, and IEA PVPS Task 12 T12-33:2026."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "采用天合光能2025年ESG强度披露、东台10GW电池环评实测清单与IEA PVPS T12-33:2026权威参数构建。"
+          }
+        ],
+        "dataTreatmentAndExtrapolationsPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "Mass/elemental conservation enforced between HF intake, CaO neutralization, CaF2 dry-solids cake (KDZX(2024) No.136), and effluent fluoride; non-hazardous waste wired to Class-I landfill."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "严格执行HF进料、CaO中和、非危废氟化钙污泥及废水氟离子元素质量守恒。"
+          }
+        ],
+        "useAdviceForDataSet": [
+          {
+            "@xml:lang": "en",
+            "#text": "Authorized for Trina Solar candidate LCA models; includes explicit Dongtai 70 MWh/MW and CN-JS ingot sensitivity variants."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "用于天合光能候选全生命周期建模，配套东台70兆瓦时/兆瓦及江苏拉晶敏感性对照数据集。"
+          }
+        ]
+      },
+      "completeness": {
+        "completenessProductModel": "All relevant flows quantified"
+      },
+      "complianceDeclarations": {
+        "compliance": [
+          {
+            "common:reviewCompliance": "Not defined",
+            "common:qualityCompliance": "Not defined",
+            "common:nomenclatureCompliance": "Fully compliant",
+            "common:documentationCompliance": "Fully compliant",
+            "common:methodologicalCompliance": "Fully compliant",
+            "common:approvalOfOverallCompliance": "Not defined",
+            "common:referenceToComplianceSystem": {
+              "@uri": "../sources/1adb438d-4a8b-4919-885e-0a66da3c0f2a.xml",
+              "@type": "source data set",
+              "@version": "20.20.002",
+              "@refObjectId": "1adb438d-4a8b-4919-885e-0a66da3c0f2a",
+              "common:shortDescription": [
+                {
+                  "@xml:lang": "en",
+                  "#text": "ISO 14044:2006. Environmental Management - Life Cycle Assessment - Requirements and guidelines."
+                },
+                {
+                  "@xml:lang": "zh",
+                  "#text": "ISO 14044:2006 环境管理 生命周期评价 要求与指南。"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "validation": {
+        "review": {
+          "@type": "Not reviewed",
+          "common:reviewDetails": [
+            {
+              "@xml:lang": "en",
+              "#text": "Local foreground unit process verified by conservation_audit.py and bin/gate.py strict checks."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "本地前景单元过程，已通过守恒审计与严格门禁检验。"
+            }
+          ],
+          "common:dataQualityIndicators": {
+            "common:dataQualityIndicator": [
+              {
+                "@name": "Technological representativeness",
+                "@value": "Very good"
+              },
+              {
+                "@name": "Time representativeness",
+                "@value": "Very good"
+              },
+              {
+                "@name": "Geographical representativeness",
+                "@value": "Very good"
+              },
+              {
+                "@name": "Completeness",
+                "@value": "Good"
+              },
+              {
+                "@name": "Precision",
+                "@value": "Good"
+              },
+              {
+                "@name": "Methodological appropriateness and consistency",
+                "@value": "Very good"
+              },
+              {
+                "@name": "Overall quality",
+                "@value": "Good"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "administrativeInformation": {
+      "common:commissionerAndGoal": {
+        "common:referenceToCommissioner": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        },
+        "common:intendedApplications": [
+          {
+            "@xml:lang": "en",
+            "#text": "Trina Solar Cradle-to-Grave multi-product LCA modeling and EPD reconciliation."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "用于天合光能多产品从摇篮到坟墓LCA建模与EPD对标验证。"
+          }
+        ]
+      },
+      "dataEntryBy": {
+        "common:timeStamp": "2026-12-18T06:15:00Z",
+        "common:referenceToDataSetFormat": {
+          "@uri": "../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml",
+          "@type": "source data set",
+          "@version": "03.00.003",
+          "@refObjectId": "a97a0155-0234-4b87-b4ce-a45da52f2a40",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "ILCD format"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "ILCD 数据格式"
+            }
+          ]
+        },
+        "common:referenceToPersonOrEntityEnteringTheData": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      },
+      "publicationAndOwnership": {
+        "common:copyright": "false",
+        "common:licenseType": "Free of charge for all users and uses",
+        "common:dataSetVersion": "01.01.000",
+        "common:dateOfLastRevision": "2026-12-18T06:15:00Z",
+        "common:permanentDataSetURI": "https://lcdn.tiangong.earth/datasetdetail/process.xhtml?uuid=d31eee54-ee28-5517-be60-95cc062697ad&version=01.01.000",
+        "common:referenceToOwnershipOfDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      }
+    },
+    "exchanges": {
+      "exchange": [
+        {
+          "@dataSetInternalID": "0",
+          "exchangeDirection": "Output",
+          "meanAmount": "1",
+          "resultingAmount": "1",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "4cfb3aa3-3d7e-4929-bbc8-cc3509c61bf8",
+            "@version": "01.01.001",
+            "@uri": "../flows/4cfb3aa3-3d7e-4929-bbc8-cc3509c61bf8_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Monocrystalline silicon solar cell; Mono-Si; at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "单晶硅光伏电池; 单晶硅; 在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Reference N-TOPCon bifacial monocrystalline silicon solar cell output (1 m2; 250 Wp/m2 nominal)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "N型TOPCon双面单晶硅太阳电池参考产出（1平方米，名义功率密度250瓦峰/平方米）。"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "1",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.2994923858",
+          "resultingAmount": "0.2994923858",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "31e4182a-d3e2-4312-95ac-0f4a1e66cf6c",
+            "@version": "01.01.003",
+            "@uri": "../flows/31e4182a-d3e2-4312-95ac-0f4a1e66cf6c_01.01.003.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Mono-Si wafer; used for photovoltaic panel production; at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "单晶硅片; 用于光伏板生产; 在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "fb40ca0e-5ebf-5b86-b48c-661464d4a77b",
+                "@version": "01.01.000",
+                "@uri": "../sources/fb40ca0e-5ebf-5b86-b48c-661464d4a77b_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, Report T12-33:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统生命周期清单与评价报告 T12-33:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "130 um N-type mono-Si wafer input (0.295 kg/m2 at 98.5% cell line yield = 0.29949 kg/m2)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "130微米N型单晶硅片投入（按98.5%电池产线良率计0.29949千克/平方米）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "2",
+          "exchangeDirection": "Input",
+          "meanAmount": "47.385",
+          "resultingAmount": "47.385",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "773e8abe-634a-547f-b9ac-bcbe87228609",
+            "@version": "00.00.001",
+            "@uri": "../flows/773e8abe-634a-547f-b9ac-bcbe87228609_00.00.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; grid-average electricity supply; consumption mix, to user, Jiangsu; 35–330 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 电网平均供电; 消费组合，到用户，江苏; 35–330千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "2feea4f2-50f2-55c4-97e6-c3c44be292f4",
+                "@version": "01.01.000",
+                "@uri": "../sources/2feea4f2-50f2-55c4-97e6-c3c44be292f4_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar Co., Ltd. 2025 Sustainability / ESG Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能股份有限公司2025年度可持续发展（ESG）报告"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina 2025 ESG cell electricity 52.65 MWh/MW = 13.1625 kWh/m2 = 47.385 MJ/m2 (CN-JS grid)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合2025年ESG报告电池用电52.65兆瓦时/兆瓦 = 13.1625千瓦时/平方米 = 47.385兆焦/平方米。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "3",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.80245275",
+          "resultingAmount": "0.80245275",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "e0abcced-0611-4c24-9290-5a2c5a0c4169",
+            "@version": "01.01.002",
+            "@uri": "../flows/e0abcced-0611-4c24-9290-5a2c5a0c4169_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Sodium hydroxide; industrial grade; Production mix, at plant; purity: 95%-98%"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "氢氧化钠; 工业级; 生产混合，在工厂; 纯度：95%–98%"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "45% NaOH texturing/polishing & WWTP alkali scaled from Dongtai 10 GW EIA (31,658 + 440 t/a eq)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "东台10GW环评45%液碱制绒抛光与废水碱洗用量。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "4",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.70477075",
+          "resultingAmount": "0.70477075",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "b21960ac-f3c4-4f00-ba92-527ca1dd5d12",
+            "@version": "01.01.002",
+            "@uri": "../flows/b21960ac-f3c4-4f00-ba92-527ca1dd5d12_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Hydrogen peroxide (30%); industrial hydrogen-peroxide solution; production mix, at plant; 30 wt% aqueous solution; mass reference"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "过氧化氢（30%）; 工业过氧化氢溶液; 生产混合，在工厂; 30 wt% 水溶液；质量基准"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "30% H2O2 RCA cleaning solution scaled from Dongtai 10 GW EIA (28,190.83 t/a)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "东台10GW环评30%双氧水清洗液用量。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "5",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.33950725",
+          "resultingAmount": "0.33950725",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "457ee57b-c4d0-40b6-9e5c-e6f786d19b3a",
+            "@version": "01.01.002",
+            "@uri": "../flows/457ee57b-c4d0-40b6-9e5c-e6f786d19b3a_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Hydrofluoric acid; Industrial aqueous grade; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "氢氟酸; 工业级水溶液; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "49% HF PSG/BSG etch solution scaled from Dongtai 10 GW EIA (13,580.29 t/a; 0.158 kg F/m2)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "东台10GW环评49%氢氟酸去磷硅玻璃/硼硅玻璃用量。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "6",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.2262445",
+          "resultingAmount": "0.2262445",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "f11b71fc-9fa7-4095-a8aa-fde6cc8b90a6",
+            "@version": "01.01.001",
+            "@uri": "../flows/f11b71fc-9fa7-4095-a8aa-fde6cc8b90a6_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Hydrochloric acid solution; Industrial reagent input; At plant; Solution concentration 37%"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "盐酸溶液; 工业试剂投入; 厂内; 溶液浓度37%"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "37% HCl acid cleaning solution scaled from Dongtai 10 GW EIA (9,049.78 t/a)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "东台10GW环评37%盐酸清洗用量。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "7",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.022478",
+          "resultingAmount": "0.022478",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "af0ef7d2-28c0-48c8-9d69-a3b2e3c5bb4a",
+            "@version": "01.01.001",
+            "@uri": "../flows/af0ef7d2-28c0-48c8-9d69-a3b2e3c5bb4a_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Nitric acid solution; Industrial reagent input; At plant; Solution concentration 70%"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "硝酸溶液; 工业试剂投入; 在工厂; 溶液浓度70%"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "66% HNO3 chemical polishing/cleaning scaled from Dongtai 10 GW EIA (899.12 t/a)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "东台10GW环评66%硝酸用量。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "8",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.2377",
+          "resultingAmount": "0.2377",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "61666bfa-0357-473f-b080-dcc6e7ac560a",
+            "@version": "01.01.002",
+            "@uri": "../flows/61666bfa-0357-473f-b080-dcc6e7ac560a_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Calcium Oxide; Calcination method; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "氧化钙; 煅烧法; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "417ccbfa-bbfc-5985-8317-d6336ac7f43c",
+                "@version": "01.01.000",
+                "@uri": "../sources/417ccbfa-bbfc-5985-8317-d6336ac7f43c_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dongtai TOPCon Fluoride Sludge Hazardous Waste Identification Report (KDZX(2024) No. 136)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "东台基地含氟污泥（氟化钙污泥）危险废物属性鉴别报告（KDZX(2024)第136号）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Stoichiometric neutralization CaO lime (0.2376 kg/m2 closing 0.1577 kg F into 0.324 kg dry CaF2)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "含氟废水钙盐沉淀用氧化钙（0.2376千克/平方米，闭合生成0.324千克干基CaF2）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "9",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.110405",
+          "resultingAmount": "0.110405",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "67bb2ea6-2fd8-43c5-b227-bca12040b773",
+            "@version": "01.01.004",
+            "@uri": "../flows/67bb2ea6-2fd8-43c5-b227-bca12040b773_01.01.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Nitrogen gas; Gaseous industrial supply; At steel plant, Hunan, 2018–2020"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "氮气; 气态工业供应; 在钢厂，湖南，2018—2020年"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Annealing/diffusion high-purity N2 scaled from Dongtai 10 GW EIA (4,416.20 t/a)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "东台10GW环评扩散退火用高纯氮气。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "10",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.02774230231",
+          "resultingAmount": "0.02774230231",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "bd4b0f96-2090-4806-a648-335ab20ff401",
+            "@version": "01.01.003",
+            "@uri": "../flows/bd4b0f96-2090-4806-a648-335ab20ff401_01.01.003.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Industrial oxygen; industrial oxygen separation; normal-condition volume basis; production mix, at plant; volume reference; 1.429 kg/Nm3"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "工业氧气; 工业氧气分离；标准状态体积基准; 生产混合，在工厂; 体积基准；1.429 kg/Nm3"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Thermal oxidation & diffusion O2 scaled from Dongtai 10 GW EIA (1,585.75 t/a = 0.02774 Nm3/m2)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "东台10GW环评热氧化工艺氧气。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "11",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.0098",
+          "resultingAmount": "0.0098",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "a0e3299b-9484-4ec3-89d3-cd1e2d6c2225",
+            "@version": "01.01.000",
+            "@uri": "../flows/a0e3299b-9484-4ec3-89d3-cd1e2d6c2225_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Ammonia, anhydrous; Finished product, manufactured; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "无水氨; 成品，已制造; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "PECVD SiNx passivation ammonia scaled from Dongtai 10 GW EIA (392.00 t/a)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "东台10GW环评PECVD氮化硅钝化用氨气。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "12",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.008925",
+          "resultingAmount": "0.008925",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "f293ebac-fd86-4efc-bfdd-52cf5933d112",
+            "@version": "01.01.002",
+            "@uri": "../flows/f293ebac-fd86-4efc-bfdd-52cf5933d112_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Silane; Conventional chemical synthesis; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "硅烷; 常规化学合成; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "PECVD/LPCVD poly-Si & SiNx electronic silane scaled from Dongtai 10 GW EIA (357.00 t/a)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "东台10GW环评PECVD/LPCVD硅烷气体。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "13",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.00945",
+          "resultingAmount": "0.00945",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "8c8d16cc-a62a-4a7a-b8c2-209c5eb38b6c",
+            "@version": "01.01.001",
+            "@uri": "../flows/8c8d16cc-a62a-4a7a-b8c2-209c5eb38b6c_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Silver Paste; Production and preparation of silver paste; Production mix, in the factory"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "银浆; 银浆生产制备; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Front/rear TOPCon metallization Ag paste/metal (baseline 9.45 g paste; Ag-recycled sensitivity 8.0325 g recycled Ag)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "东台10GW环评TOPCon正背面金属化银浆/再生银耗量（基线9.45g银浆；再生银敏感性8.0325g）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "14",
+          "exchangeDirection": "Input",
+          "meanAmount": "103.6771545",
+          "resultingAmount": "103.6771545",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "2336f4ac-ff1c-462c-9b4a-1bf058c29ef6",
+            "@version": "01.01.002",
+            "@uri": "../flows/2336f4ac-ff1c-462c-9b4a-1bf058c29ef6_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Ultrapure water; for wafer production; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "超纯水; 用于晶圆生产; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Post-RO-reuse ultrapure water intake from Dongtai 10 GW EIA (4,147,086 m3/yr = 103.677 kg/m2)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "东台10GW环评中水回用后超纯水取水量（103.677千克/平方米）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "15",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.7677209258",
+          "resultingAmount": "0.7677209258",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "b53a96b0-3014-49c1-87fb-9b78ba5e4187",
+            "@version": "01.01.000",
+            "@uri": "../flows/b53a96b0-3014-49c1-87fb-9b78ba5e4187_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Inert waste; waste handling and preparation; waste flow, at point of generation"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "惰性废料; 废物处理与预处理; 废物流，在产生点"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "417ccbfa-bbfc-5985-8317-d6336ac7f43c",
+                "@version": "01.01.000",
+                "@uri": "../sources/417ccbfa-bbfc-5985-8317-d6336ac7f43c_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dongtai TOPCon Fluoride Sludge Hazardous Waste Identification Report (KDZX(2024) No. 136)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "东台基地含氟污泥（氟化钙污泥）危险废物属性鉴别报告（KDZX(2024)第136号）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Class-I non-HW dewatered CaF2 sludge (0.725 kg/m2; KDZX(2024) No.136) + broken Si cells + dust/bio-sludge."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "一类一般固废脱水氟化钙污泥（0.725千克/平方米，KDZX(2024)第136号）及破片、生化污泥填埋。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.72"
+        },
+        {
+          "@dataSetInternalID": "16",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.001244125",
+          "resultingAmount": "0.001244125",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "283ef2df-b31d-4d34-a275-ce3e2b0fd411",
+            "@version": "01.01.002",
+            "@uri": "../flows/283ef2df-b31d-4d34-a275-ce3e2b0fd411_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Hazardous wastes incineration; Controlled high-temperature incineration; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "危险废物焚烧; 受控高温焚烧; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Hazardous wastes (HW49 spent carbon, HW08 oil, HW49 chemical drums) sent to licensed incineration."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "危险废物（废活性炭、废机油及化学品包装桶等）委外焚烧处置。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.72"
+        },
+        {
+          "@dataSetInternalID": "17",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.0001634862975",
+          "resultingAmount": "0.0001634862975",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-9804-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-9804-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "hydrogen fluoride"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "氟化氢"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Scrubbed stack + fugitive fluoride (HF eq) emission from Dongtai 10 GW EIA (6.21 t/a F)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "东台10GW环评有组织与无组织氟化物排放。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "24.72"
+        },
+        {
+          "@dataSetInternalID": "18",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.000101475",
+          "resultingAmount": "0.000101475",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-97fc-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-97fc-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "hydrogen chloride"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "氯化氢"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Scrubbed stack + fugitive HCl emission from Dongtai 10 GW EIA (4.059 t/a)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "东台10GW环评氯化氢废气排放。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "24.72"
+        },
+        {
+          "@dataSetInternalID": "19",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.000460075",
+          "resultingAmount": "0.000460075",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-a2a9-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-a2a9-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "ammonia"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "氨"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Acid-scrubbed stack + fugitive NH3 emission from Dongtai 10 GW EIA (18.403 t/a)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "东台10GW环评氨气排放。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "24.72"
+        },
+        {
+          "@dataSetInternalID": "20",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.000249575",
+          "resultingAmount": "0.000249575",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-a302-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-a302-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "non-methane volatile organic compounds"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "非甲烷挥发性有机化合物"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Screen-printing & drying RTO/carbon-treated NMVOC emission from Dongtai 10 GW EIA (9.983 t/a)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "东台10GW环评丝网印刷烘干有机废气排放。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "24.72"
+        },
+        {
+          "@dataSetInternalID": "21",
+          "exchangeDirection": "Output",
+          "meanAmount": "4.96125e-05",
+          "resultingAmount": "4.96125e-05",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "f79d0f8f-2b0e-49cb-bed0-b1ea0fbd8625",
+            "@version": "01.00.004",
+            "@uri": "../flows/f79d0f8f-2b0e-49cb-bed0-b1ea0fbd8625_01.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Nitrogen oxides"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "氮氧化物"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Burn-box & combustion stack NOx emission from Dongtai 10 GW EIA (1.9845 t/a)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "东台10GW环评燃烧器及尾气焚烧氮氧化物排放。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "24.72"
+        },
+        {
+          "@dataSetInternalID": "22",
+          "exchangeDirection": "Output",
+          "meanAmount": "1.164e-05",
+          "resultingAmount": "1.164e-05",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "fe0acd60-3ddc-11dd-ac48-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/fe0acd60-3ddc-11dd-ac48-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "sulfur dioxide"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "二氧化硫"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Stack SO2 emission from Dongtai 10 GW EIA (0.4656 t/a)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "东台10GW环评二氧化硫排放。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "24.72"
+        },
+        {
+          "@dataSetInternalID": "23",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.000126867",
+          "resultingAmount": "0.000126867",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "4d9a8790-3ddd-11dd-936e-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/4d9a8790-3ddd-11dd-936e-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Particles (PM0.2 - PM2.5)"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "颗粒物 (PM0.2 - PM2.5)"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Fine particulate emission from cell grinding/lasering/burn-box (PM2.5 fraction of 16.9 t/a PM)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "激光及尾气处理细颗粒物（PM2.5）排放。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "24.72"
+        },
+        {
+          "@dataSetInternalID": "24",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.0003735",
+          "resultingAmount": "0.0003735",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-94c3-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-94c3-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "nitrous oxide"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "一氧化二氮"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Unabated PECVD N2O thermal-abatement slip (5% of 0.00747 kg/m2 N2O feed = 0.0003735 kg/m2)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "PECVD氧化亚氮热尾气分解残余逸散排放（按5%未分解率计）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "24.72"
+        },
+        {
+          "@dataSetInternalID": "25",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.003080195",
+          "resultingAmount": "0.003080195",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-97ef-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-97ef-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "chemical oxygen demand"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "化学需氧量"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "WWTP treated effluent COD discharge from Dongtai 10 GW EIA (123.208 t/a)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "东台10GW环评废水接管处理后COD最终排放。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "24.72"
+        },
+        {
+          "@dataSetInternalID": "26",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.00015375",
+          "resultingAmount": "0.00015375",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-93fd-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-93fd-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "fluoride"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "氟化物"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "WWTP treated effluent fluoride F- discharge from Dongtai 10 GW EIA (6.15 t/a)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "东台10GW环评废水氟离子最终排放。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "24.72"
+        },
+        {
+          "@dataSetInternalID": "27",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.003221605801",
+          "resultingAmount": "0.003221605801",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "4d9a8790-3ddd-11dd-8d68-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/4d9a8790-3ddd-11dd-8d68-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "nitrate"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "硝酸根"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "WWTP treated effluent nitrate (TN minus NH3-N converted to NO3-) from Dongtai 10 GW EIA (29.11 t N/a)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "东台10GW环评废水总氮扣除氨氮后硝酸盐排放。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "24.72"
+        },
+        {
+          "@dataSetInternalID": "28",
+          "exchangeDirection": "Output",
+          "meanAmount": "1.860990881",
+          "resultingAmount": "1.860990881",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "fe0acd60-3ddc-11dd-ac04-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/fe0acd60-3ddc-11dd-ac04-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "water vapour"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "水蒸气"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Acid-scrubber and wet-bench evaporative water vapor loss (kg water vapour)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "酸洗塔及湿法槽体蒸发散失水汽（千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "24.72"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1018 @@
+{
+  "processDataSet": {
+    "@xmlns": "http://lca.jrc.it/ILCD/Process",
+    "@version": "1.1",
+    "@locations": "../ILCDLocations.xml",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "@xmlns:common": "http://lca.jrc.it/ILCD/Common",
+    "@xsi:schemaLocation": "http://lca.jrc.it/ILCD/Process ../../schemas/ILCD_ProcessDataSet.xsd",
+    "processInformation": {
+      "dataSetInformation": {
+        "common:UUID": "348f71c0-14e9-55d5-a348-a0d08cd265ff",
+        "name": {
+          "baseName": [
+            {
+              "@xml:lang": "en",
+              "#text": "Electricity, alternating current"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "电力，交流电"
+            }
+          ],
+          "mixAndLocationTypes": [
+            {
+              "@xml:lang": "en",
+              "#text": "Product D NEG21C20 C1-C4 EoL & 30-yr C2G electricity output"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "产品D NEG21C20 C1-C4 退役处置及30年全生命周期电力交付"
+            }
+          ],
+          "treatmentStandardsRoutes": [
+            {
+              "@xml:lang": "en",
+              "#text": "85% WEEE mechanical delamination + C4 inert landfill/poly incin; E30=30,202.5 kWh/mod"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "85% WEEE拆解回收+C4填埋焚烧质量闭环；30年单块净发电30,202.5千瓦时"
+            }
+          ],
+          "functionalUnitFlowProperties": [
+            {
+              "@xml:lang": "en",
+              "#text": "30-yr lifetime AC electricity delivered by 1 NEG21C20 module (108,728.8 MJ = 30,202.5 kWh)"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "单块NEG21C20组件30年全生命周期交流发电量（108,728.8兆焦 = 30,202.5千瓦时）"
+            }
+          ]
+        },
+        "classificationInformation": {
+          "common:classification": {
+            "common:class": [
+              {
+                "@level": "0",
+                "@classId": "C",
+                "#text": "Manufacturing"
+              },
+              {
+                "@level": "1",
+                "@classId": "26",
+                "#text": "Manufacture of computer, electronic and optical products"
+              },
+              {
+                "@level": "2",
+                "@classId": "261",
+                "#text": "Manufacture of electronic components and boards"
+              },
+              {
+                "@level": "3",
+                "@classId": "2611",
+                "#text": "Manufacture of solar cells, solar panels and photovoltaic inverters"
+              }
+            ]
+          }
+        },
+        "common:generalComment": [
+          {
+            "@xml:lang": "en",
+            "#text": "C1-C4 full 38.30 kg EoL closure & 30-yr electricity output (30202.5 kWh/mod; deg 1.0% yr1 / 0.40%/yr)."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "C1-C4 38.30千克全质量退役闭环及30年净发电产出（30202.5千瓦时/块）。"
+          }
+        ]
+      },
+      "quantitativeReference": {
+        "@type": "Reference flow(s)",
+        "referenceToReferenceFlow": "0"
+      },
+      "time": {
+        "common:referenceYear": 2025
+      },
+      "geography": {
+        "locationOfOperationSupplyOrProduction": {
+          "@location": "RER"
+        }
+      },
+      "technology": {
+        "technologyDescriptionAndIncludedProcesses": [
+          {
+            "@xml:lang": "en",
+            "#text": "Decommissioning, 50 km haul, WEEE shredding/sorting, polymer incineration, inert landfill."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "退役拆除、50公里运输、WEEE粉碎分选及残渣焚烧填埋闭环。"
+          }
+        ]
+      }
+    },
+    "modellingAndValidation": {
+      "LCIMethodAndAllocation": {
+        "typeOfDataSet": "Unit process, black box"
+      },
+      "dataSourcesTreatmentAndRepresentativeness": {
+        "referenceToDataSource": {
+          "@type": "source data set",
+          "@refObjectId": "068db153-8c11-52ab-8296-120c9c315a82",
+          "@version": "01.01.000",
+          "@uri": "../sources/068db153-8c11-52ab-8296-120c9c315a82_01.01.000.xml",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "IEA PVPS Task 12 (2026): End-of-Life Management and Recycling LCI of Photovoltaic Systems, Report T12-32:2026"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统退役管理与回收生命周期清单报告 T12-32:2026"
+            }
+          ]
+        },
+        "annualSupplyOrProductionVolume": [
+          {
+            "@xml:lang": "en",
+            "#text": "30000000000 kWh/year utility 30-yr generation baseline (China Trina v3 LCI)"
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "30000000000 千瓦时/年 30年大型电站发电退役基准（中国天合v3 LCI）"
+          }
+        ],
+        "dataCutOffAndCompletenessPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "All declared BOM feedstocks, operational utilities, transport legs, and EoL mass fractions are included; capital equipment <1% excluded unless explicitly modeled."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "完整计入全部BOM原料、能源水耗、运输及退役质量闭环；除非专门建模，否则略去贡献低于1%的资本货物。"
+          }
+        ],
+        "dataSelectionAndCombinationPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "Anchored to verified Trina Solar EPD/datasheet/ESG disclosures and IEA PVPS T12-33/32:2026 coupled with closed Phase 2/4 background bridges."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "依据已核查天合光能EPD/规格书/ESG与IEA PVPS T12-33/32:2026数据，耦合Phase 2/4闭合背景桥梁。"
+          }
+        ],
+        "dataTreatmentAndExtrapolationsPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "Exact mass conservation enforced at every manufacturing, packaging, preventive maintenance, and end-of-life transfer boundary."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "生产、包装、维护更换及退役各边界严格执行质量守恒核算。"
+          }
+        ],
+        "useAdviceForDataSet": [
+          {
+            "@xml:lang": "en",
+            "#text": "Authorized for Trina Solar Cradle-to-Grave modeling and cross-scenario sensitivity comparison."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "用于天合光能全生命周期建模及跨情景敏感性分析。"
+          }
+        ]
+      },
+      "completeness": {
+        "completenessProductModel": "All relevant flows quantified"
+      },
+      "complianceDeclarations": {
+        "compliance": [
+          {
+            "common:reviewCompliance": "Not defined",
+            "common:qualityCompliance": "Not defined",
+            "common:nomenclatureCompliance": "Fully compliant",
+            "common:documentationCompliance": "Fully compliant",
+            "common:methodologicalCompliance": "Fully compliant",
+            "common:approvalOfOverallCompliance": "Not defined",
+            "common:referenceToComplianceSystem": {
+              "@uri": "../sources/1adb438d-4a8b-4919-885e-0a66da3c0f2a.xml",
+              "@type": "source data set",
+              "@version": "20.20.002",
+              "@refObjectId": "1adb438d-4a8b-4919-885e-0a66da3c0f2a",
+              "common:shortDescription": [
+                {
+                  "@xml:lang": "en",
+                  "#text": "ISO 14044:2006. Environmental Management - Life Cycle Assessment - Requirements and guidelines."
+                },
+                {
+                  "@xml:lang": "zh",
+                  "#text": "ISO 14044:2006 环境管理 生命周期评价 要求与指南。"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "validation": {
+        "review": {
+          "@type": "Not reviewed",
+          "common:reviewDetails": [
+            {
+              "@xml:lang": "en",
+              "#text": "Verified via conservation audit, 25-method EF 3.1 flat-graph cross-check, and bin/gate.py --strict."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "已通过守恒审计、25项EF 3.1扁平网络交叉核对及严格门禁检验。"
+            }
+          ],
+          "common:dataQualityIndicators": {
+            "common:dataQualityIndicator": [
+              {
+                "@name": "Technological representativeness",
+                "@value": "Good"
+              },
+              {
+                "@name": "Time representativeness",
+                "@value": "Good"
+              },
+              {
+                "@name": "Geographical representativeness",
+                "@value": "Good"
+              },
+              {
+                "@name": "Completeness",
+                "@value": "Fair"
+              },
+              {
+                "@name": "Precision",
+                "@value": "Fair"
+              },
+              {
+                "@name": "Methodological appropriateness and consistency",
+                "@value": "Good"
+              },
+              {
+                "@name": "Overall quality",
+                "@value": "Fair"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "administrativeInformation": {
+      "common:commissionerAndGoal": {
+        "common:referenceToCommissioner": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        },
+        "common:intendedApplications": [
+          {
+            "@xml:lang": "en",
+            "#text": "Cradle-to-Grave Trina Solar enterprise multi-product & system LCA modeling."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "用于天合光能全企业多产品及系统级全生命周期建模。"
+          }
+        ]
+      },
+      "dataEntryBy": {
+        "common:timeStamp": "2026-12-18T08:30:00Z",
+        "common:referenceToDataSetFormat": {
+          "@uri": "../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml",
+          "@type": "source data set",
+          "@version": "03.00.003",
+          "@refObjectId": "a97a0155-0234-4b87-b4ce-a45da52f2a40",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "ILCD format"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "ILCD 数据格式"
+            }
+          ]
+        },
+        "common:referenceToPersonOrEntityEnteringTheData": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      },
+      "publicationAndOwnership": {
+        "common:copyright": "false",
+        "common:licenseType": "Free of charge for all users and uses",
+        "common:dataSetVersion": "01.01.000",
+        "common:dateOfLastRevision": "2026-12-18T08:30:00Z",
+        "common:permanentDataSetURI": "https://lcdn.tiangong.earth/datasetdetail/process.xhtml?uuid=348f71c0-14e9-55d5-a348-a0d08cd265ff&version=01.01.000",
+        "common:referenceToOwnershipOfDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      }
+    },
+    "exchanges": {
+      "exchange": [
+        {
+          "@dataSetInternalID": "0",
+          "exchangeDirection": "Output",
+          "meanAmount": "108728.8383",
+          "resultingAmount": "108728.8383",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "1a996b9f-3158-44e4-8f35-fc1ef77b4dd6",
+            "@version": "01.01.000",
+            "@uri": "../flows/1a996b9f-3158-44e4-8f35-fc1ef77b4dd6_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; solar power generation, photovoltaic and solar thermal; production mix, at power plant; 35–330 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 太阳能发电，光伏与光热; 生产组合，在电厂; 35–330千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "c22da240-8f9f-5c71-a109-d0b298358e29",
+                "@version": "01.01.000",
+                "@uri": "../sources/c22da240-8f9f-5c71-a109-d0b298358e29_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar EPDItaly MR-EPDITALY0076-2 (Vertex Dual-Glass Bifacial NEG19RC.20 / DEG21C.20 / NEG21C.20)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能双面双玻光伏组件意大利EPD报告（MR-EPDITALY0076-2）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "30-yr C2G electricity output (30,202.46 kWh = 108,728.84 MJ)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "30年全生命周期输出电能（30,202.46千瓦时）。"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "1",
+          "exchangeDirection": "Input",
+          "meanAmount": "3.106352",
+          "resultingAmount": "3.106352",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "fbfc81aa-aefd-49ec-aaf6-81b9416a7b78",
+            "@version": "01.01.004",
+            "@uri": "../flows/fbfc81aa-aefd-49ec-aaf6-81b9416a7b78_01.01.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Monocrystalline Silicon Solar Module; monocrystalline Silicon; At the photovoltaic power station"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "单晶硅光伏组件; 单晶硅; 在光伏电站"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "068db153-8c11-52ab-8296-120c9c315a82",
+                "@version": "01.01.000",
+                "@uri": "../sources/068db153-8c11-52ab-8296-120c9c315a82_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): End-of-Life Management and Recycling LCI of Photovoltaic Systems, Report T12-32:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统退役管理与回收生命周期清单报告 T12-32:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "EoL NEG21C20 PV module from P7_D_NEG21C20_B1B7_Use (38.300 kg net)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "来自P7_D_NEG21C20_B1B7_Use的退役组件（净重38.300千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.56"
+        },
+        {
+          "@dataSetInternalID": "2",
+          "exchangeDirection": "Input",
+          "meanAmount": "7.666128",
+          "resultingAmount": "7.666128",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "3d76981f-964a-4865-b588-0e067a2a1163",
+            "@version": "01.01.003",
+            "@uri": "../flows/3d76981f-964a-4865-b588-0e067a2a1163_01.01.003.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; grid-average electricity supply; consumption mix, to user; 1–35 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 电网平均供电; 消费组合，到用户; 1–35千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "068db153-8c11-52ab-8296-120c9c315a82",
+                "@version": "01.01.000",
+                "@uri": "../sources/068db153-8c11-52ab-8296-120c9c315a82_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): End-of-Life Management and Recycling LCI of Photovoltaic Systems, Report T12-32:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统退役管理与回收生命周期清单报告 T12-32:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "C1+C3 dismantling & shredding electricity (7.6661 MJ via elec_eu_rer)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "C1/C3拆解粉碎电耗（7.6661兆焦，电网：elec_eu_rer）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.56"
+        },
+        {
+          "@dataSetInternalID": "3",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.02912957746",
+          "resultingAmount": "0.02912957746",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "9fc9d30c-0229-459c-a7f5-8f55d6533225",
+            "@version": "01.01.000",
+            "@uri": "../flows/9fc9d30c-0229-459c-a7f5-8f55d6533225_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Diesel; Burned in mobile equipment for internal transfer; At plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "柴油; 厂区内转运用，移动设备燃烧; 厂区内"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "068db153-8c11-52ab-8296-120c9c315a82",
+                "@version": "01.01.000",
+                "@uri": "../sources/068db153-8c11-52ab-8296-120c9c315a82_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): End-of-Life Management and Recycling LCI of Photovoltaic Systems, Report T12-32:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统退役管理与回收生命周期清单报告 T12-32:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "C1+C3 site decommissioning & sorting diesel (0.02913 kg via BG_Diesel_CN)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "C1/C3拆除与分选柴油（0.02913千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.56"
+        },
+        {
+          "@dataSetInternalID": "4",
+          "exchangeDirection": "Input",
+          "meanAmount": "1.915",
+          "resultingAmount": "1.915",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "c5e42fb7-86d9-4993-94af-4e0e01f587b4",
+            "@version": "01.01.002",
+            "@uri": "../flows/c5e42fb7-86d9-4993-94af-4e0e01f587b4_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Articulated Truck; HDV, Gross mass above 49 t, diesel driven, cargo; Consumption mix, to consumer; Gross mass above 49 t/ typical payload capacity"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "铰接式卡车; HDV，总质量高于49吨，柴油驱动，货运; 消费混合，面向终端消费者; 总质量高于49吨/ 典型载货能力"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "068db153-8c11-52ab-8296-120c9c315a82",
+                "@version": "01.01.000",
+                "@uri": "../sources/068db153-8c11-52ab-8296-120c9c315a82_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): End-of-Life Management and Recycling LCI of Photovoltaic Systems, Report T12-32:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统退役管理与回收生命周期清单报告 T12-32:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "C2 EoL transport 50 km (1.91500 t*km)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "C2退役运输50公里（1.91500吨公里）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "5",
+          "exchangeDirection": "Input",
+          "meanAmount": "10.08881365",
+          "resultingAmount": "10.08881365",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "b53a96b0-3014-49c1-87fb-9b78ba5e4187",
+            "@version": "01.01.000",
+            "@uri": "../flows/b53a96b0-3014-49c1-87fb-9b78ba5e4187_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Inert waste; waste handling and preparation; waste flow, at point of generation"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "惰性废料; 废物处理与预处理; 废物流，在产生点"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "068db153-8c11-52ab-8296-120c9c315a82",
+                "@version": "01.01.000",
+                "@uri": "../sources/068db153-8c11-52ab-8296-120c9c315a82_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): End-of-Life Management and Recycling LCI of Photovoltaic Systems, Report T12-32:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统退役管理与回收生命周期清单报告 T12-32:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "C4 inert landfill of 15% uncollected + sorted mineral/metal rejects (10.0888 kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "C4惰性填埋：未回收15%+分选矿物质/金属残渣（10.0888千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "6",
+          "exchangeDirection": "Input",
+          "meanAmount": "2.66951",
+          "resultingAmount": "2.66951",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "4f1a3f39-7b3b-11dd-ad8b-0800200c9a66",
+            "@version": "03.00.000",
+            "@uri": "../flows/4f1a3f39-7b3b-11dd-ad8b-0800200c9a66_03.00.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "waste incineration of plastics (PE, PP, PS, PB); Plastic waste incineration; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "塑料废物（PE、PP、PS、PB）焚烧处理; 塑料废物焚烧处理; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "068db153-8c11-52ab-8296-120c9c315a82",
+                "@version": "01.01.000",
+                "@uri": "../sources/068db153-8c11-52ab-8296-120c9c315a82_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): End-of-Life Management and Recycling LCI of Photovoltaic Systems, Report T12-32:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统退役管理与回收生命周期清单报告 T12-32:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "C4 collected polymer EVA/POE/silicone incineration (2.6695 kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "C4已收集EVA/POE/硅胶封装聚合物焚烧（2.6695千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "7",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.09175816901",
+          "resultingAmount": "0.09175816901",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-923d-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-923d-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "carbon dioxide (fossil)"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "二氧化碳（化石源）"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "068db153-8c11-52ab-8296-120c9c315a82",
+                "@version": "01.01.000",
+                "@uri": "../sources/068db153-8c11-52ab-8296-120c9c315a82_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): End-of-Life Management and Recycling LCI of Photovoltaic Systems, Report T12-32:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统退役管理与回收生命周期清单报告 T12-32:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Stoichiometric CO2 combustion from diesel/hydrocarbon fuel (3.15 kg/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "柴油燃烧直接二氧化碳排放（按3.15千克/千克计量）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.56"
+        },
+        {
+          "@dataSetInternalID": "8",
+          "exchangeDirection": "Output",
+          "meanAmount": "2.912957746e-05",
+          "resultingAmount": "2.912957746e-05",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "fe0acd60-3ddc-11dd-ac48-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/fe0acd60-3ddc-11dd-ac48-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "sulfur dioxide"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "二氧化硫"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "068db153-8c11-52ab-8296-120c9c315a82",
+                "@version": "01.01.000",
+                "@uri": "../sources/068db153-8c11-52ab-8296-120c9c315a82_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): End-of-Life Management and Recycling LCI of Photovoltaic Systems, Report T12-32:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统退役管理与回收生命周期清单报告 T12-32:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Fuel sulfur oxidation to SO2."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "燃料硫分氧化生成的二氧化硫排放。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "26.13"
+        },
+        {
+          "@dataSetInternalID": "9",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.0009612760563",
+          "resultingAmount": "0.0009612760563",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "f79d0f8f-2b0e-49cb-bed0-b1ea0fbd8625",
+            "@version": "01.00.004",
+            "@uri": "../flows/f79d0f8f-2b0e-49cb-bed0-b1ea0fbd8625_01.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Nitrogen oxides"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "氮氧化物"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "068db153-8c11-52ab-8296-120c9c315a82",
+                "@version": "01.01.000",
+                "@uri": "../sources/068db153-8c11-52ab-8296-120c9c315a82_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): End-of-Life Management and Recycling LCI of Photovoltaic Systems, Report T12-32:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统退役管理与回收生命周期清单报告 T12-32:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Engine/equipment diesel NOx emission."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "施工或运输机械柴油燃烧氮氧化物排放。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "26.13"
+        },
+        {
+          "@dataSetInternalID": "10",
+          "exchangeDirection": "Output",
+          "meanAmount": "8.738873239e-05",
+          "resultingAmount": "8.738873239e-05",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "4d9a8790-3ddd-11dd-936e-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/4d9a8790-3ddd-11dd-936e-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Particles (PM0.2 - PM2.5)"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "颗粒物 (PM0.2 - PM2.5)"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "068db153-8c11-52ab-8296-120c9c315a82",
+                "@version": "01.01.000",
+                "@uri": "../sources/068db153-8c11-52ab-8296-120c9c315a82_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): End-of-Life Management and Recycling LCI of Photovoltaic Systems, Report T12-32:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统退役管理与回收生命周期清单报告 T12-32:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Diesel particulate matter PM2.5 emission."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "柴油燃烧细颗粒物（PM2.5）排放。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "26.13"
+        },
+        {
+          "@dataSetInternalID": "11",
+          "exchangeDirection": "Output",
+          "meanAmount": "5.825915493e-05",
+          "resultingAmount": "5.825915493e-05",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-a302-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-a302-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "non-methane volatile organic compounds"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "非甲烷挥发性有机化合物"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "068db153-8c11-52ab-8296-120c9c315a82",
+                "@version": "01.01.000",
+                "@uri": "../sources/068db153-8c11-52ab-8296-120c9c315a82_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): End-of-Life Management and Recycling LCI of Photovoltaic Systems, Report T12-32:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统退役管理与回收生命周期清单报告 T12-32:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Hydrocarbon NMVOC combustion emission."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "燃料燃烧非甲烷挥发性有机物排放。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "26.13"
+        }
+      ]
+    }
+  }
+}

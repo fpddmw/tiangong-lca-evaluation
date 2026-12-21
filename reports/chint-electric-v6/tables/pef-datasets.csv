@@ -1,0 +1,5 @@
+﻿id,product,path,route,dqr,band,band_label,premise_status,premise_conflicts,conditional_dqr
+ds_a_songjiang_a3,product-a,company,1,1.25,1,Excellent (≤1.5),conflict,1,
+ds_e_wuhan_a3,product-e,company,1,1.7375,2,Very good (1.5–2.0],no_conflict_found,0,
+ds_h_songjiang_a3,product-h,company,1,1.95,2,Very good (1.5–2.0],conflict,1,
+ds_non_ef_proxy_cap,product-a,secondary,3,,,,unverified,0,

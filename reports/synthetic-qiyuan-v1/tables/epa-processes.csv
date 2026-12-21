@@ -1,0 +1,4 @@
+﻿id,product,target,score,dqi,state,premise_status,premise_conflicts
+epa-proc-al-std,AL-STD-100,AL-STD-100_diecast_mfg,68.33333333333333,2,computed,no_conflict_found,0
+epa-proc-al-rec,AL-REC-100,AL-REC-100_diecast_mfg,68.33333333333333,2,computed,no_conflict_found,0
+epa-proc-cu-hyb,CU-HYB-200,CU-HYB-200_brazing_mfg,48.833333333333336,3,computed,no_conflict_found,0

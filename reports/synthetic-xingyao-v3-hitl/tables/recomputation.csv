@@ -1,0 +1,3 @@
+﻿case,product,stage,axis,axis_name,method_version,unit,net,positive,negative_magnitude,cancellation,max_scaled_residual
+mA,SUB-A,cradle-to-grave,6209b35f-9447-40b5-b68c-a1099e3674a0,Climate change (total),EF3.1,kg CO2e,26.124,26.124,0.0,0.0,0.0
+mB,SUB-B,cradle-to-grave,6209b35f-9447-40b5-b68c-a1099e3674a0,Climate change (total),EF3.1,kg CO2e,13.149999999999999,13.149999999999999,0.0,0.0,0.0

@@ -18,7 +18,7 @@
   1. **事实—标准前提自动对账**：实测/分摊/代理/缺失事实与原卡前提程序自动核对，输出原卡 + 条件重算双结果；
   2. **用途—证据显式对齐与 `L1` 硬守门**：原命题冻结不可篡改，存在核心缺口、前提冲突或跨零比较区间时程序阻断 `L1`；
   3. **独立反向回读核验 (`verify`)**：独立解析 HTML、Markdown、全部 CSV 列、`evidence/record.json` 内部科学不变量与正反向锚点，拦截封存前后任何失真。
-- **轻量问题导向建模决策链**：从人类会议纪要/修订日志或工具工作轨迹中梳理清晰决策脉络，显式区分“已进入模型求解”与“仅修改文稿/仅讨论”，一键回跳原始记录。
+- **全周期建模决策链与人工介入（Human-in-the-Loop）核查**：自动从最早版本（`v1 → … → vN`）顺时序串联只读工作轨迹或人类团队修订日志，一键提取全部人工/用户介入（`read --human`），并对照最终求解矩阵诚实区分“已进入模型求解”、“仅修改文稿”、“仅口头讨论”、“曾落地后被覆盖/回滚”与“部分落地”，一键回跳原始记录。
 
 ## 快速上手
 
@@ -52,9 +52,18 @@ make test    # 运行完整自动化测试套件（含权威数值对标与三�
 make demo    # 运行合成多产品从摇篮到坟墓端到端演示（覆盖目录模式与发布模式）
 ```
 
+## 已公开独立核验评测报告
+
+- [reports/README.md](reports/README.md) — 4 套已通过 `bin/lca-eval verify` 独立反向核验的完整评测报告与决策链总览：
+  - **正泰电气（`chint-electric` `v1 → v6`）**：[执行摘要](reports/chint-electric-v6/report.md) · [五类标准](reports/chint-electric-v6/standards.md) · [技术审计](reports/chint-electric-v6/technical.md) · [决策链 & HITL](reports/chint-electric-v6/decisions.md)
+  - **天合光能（`trina-solar` `v1 → v5`）**：[执行摘要](reports/trina-solar-v5/report.md) · [五类标准](reports/trina-solar-v5/standards.md) · [技术审计](reports/trina-solar-v5/technical.md) · [决策链 & HITL](reports/trina-solar-v5/decisions.md)
+  - **启源精密新材料（纯合成全盲测）**：[执行摘要](reports/synthetic-qiyuan-v1/report.md) · [五类标准](reports/synthetic-qiyuan-v1/standards.md) · [决策链](reports/synthetic-qiyuan-v1/decisions.md)
+  - **星曜精密陶瓷（纯合成多版 HITL 专项）**：[决策链 & HITL](reports/synthetic-xingyao-v3-hitl/decisions.md) · [HITL CSV](reports/synthetic-xingyao-v3-hitl/tables/human-interventions.csv)
+
 ## 文档导航
 
 - [docs/workbench.md](docs/workbench.md) — 工作台使用手册、两文件轻契约、CLI 命令与 4 册报告结构
 - [docs/standards-guide.md](docs/standards-guide.md) — 五类权威标准独立口径、事实前提对账法则与 L1–L4 裁决定义
+- [docs/standards-verification.md](docs/standards-verification.md) — 五类权威标准一手原文与公开算例独立核验记录
 - [docs/reference/](docs/reference/) — 历史方法规范与细项对照参考资料（归档留存）
 - [AGENTS.md](AGENTS.md) — Agent 协作规约与安全隔离边界

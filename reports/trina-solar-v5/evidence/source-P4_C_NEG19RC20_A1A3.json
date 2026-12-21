@@ -1,0 +1,1513 @@
+{
+  "processDataSet": {
+    "@xmlns": "http://lca.jrc.it/ILCD/Process",
+    "@version": "1.1",
+    "@locations": "../ILCDLocations.xml",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "@xmlns:common": "http://lca.jrc.it/ILCD/Common",
+    "@xsi:schemaLocation": "http://lca.jrc.it/ILCD/Process ../../schemas/ILCD_ProcessDataSet.xsd",
+    "processInformation": {
+      "dataSetInformation": {
+        "common:UUID": "4aa72bce-c859-5a32-9b34-0e1e564f69a1",
+        "name": {
+          "baseName": [
+            {
+              "@xml:lang": "en",
+              "#text": "Monocrystalline Silicon Solar Module"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "单晶硅光伏组件"
+            }
+          ],
+          "mixAndLocationTypes": [
+            {
+              "@xml:lang": "en",
+              "#text": "Product C NEG19RC20 A1-A3 factory-gate manufacturing (Huai'an, Jiangsu (Module, 75% CN-JS + 25% On-Site PV) & Qinghai/Jiangsu Upstream)"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "产品C NEG19RC20 A1-A3 组件出厂阶段（中国江苏淮安（组件装配，75%江苏网电+25%屋顶光伏）及青海/江苏上游）"
+            }
+          ],
+          "treatmentStandardsRoutes": [
+            {
+              "@xml:lang": "en",
+              "#text": "Cradle-to-gate N-TOPCon dual-glass module assembly (650 Wp, 2.7012 m2)"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "从摇篮到大门N型TOPCon双玻组件装配（650瓦峰，2.7012平方米）"
+            }
+          ],
+          "functionalUnitFlowProperties": [
+            {
+              "@xml:lang": "en",
+              "#text": "1 packaged PV module (2.7012 m2, 650 Wp, net 35.090 kg)"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "1块带包装光伏组件（2.7012平方米，650瓦峰，净重35.090千克）"
+            }
+          ]
+        },
+        "classificationInformation": {
+          "common:classification": {
+            "common:class": [
+              {
+                "@level": "0",
+                "@classId": "C",
+                "#text": "Manufacturing"
+              },
+              {
+                "@level": "1",
+                "@classId": "26",
+                "#text": "Manufacture of computer, electronic and optical products"
+              },
+              {
+                "@level": "2",
+                "@classId": "261",
+                "#text": "Manufacture of electronic components and boards"
+              },
+              {
+                "@level": "3",
+                "@classId": "2611",
+                "#text": "Manufacture of solar cells, solar panels and photovoltaic inverters"
+              }
+            ]
+          }
+        },
+        "common:generalComment": [
+          {
+            "@xml:lang": "en",
+            "#text": "Trina Solar Cradle-to-Grave module process P4_C_NEG19RC20_A1A3 (Cradle-to-gate N-TOPCon dual-glass module assembly (650 Wp, 2.7012 m2)). Mass, energy, and EoL balances verified in conservation_audit.py."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "天合光能光伏组件全生命周期过程P4_C_NEG19RC20_A1A3（从摇篮到大门N型TOPCon双玻组件装配（650瓦峰，2.7012平方米））。物质、能量与生命末期闭合均经conservation_audit.py检验。"
+          }
+        ]
+      },
+      "quantitativeReference": {
+        "@type": "Reference flow(s)",
+        "referenceToReferenceFlow": "0"
+      },
+      "time": {
+        "common:referenceYear": 2025
+      },
+      "geography": {
+        "locationOfOperationSupplyOrProduction": {
+          "@location": "CN-JS"
+        }
+      },
+      "technology": {
+        "technologyDescriptionAndIncludedProcesses": [
+          {
+            "@xml:lang": "en",
+            "#text": "Cradle-to-gate N-TOPCon dual-glass module assembly (650 Wp, 2.7012 m2) (1 packaged PV module (2.7012 m2, 650 Wp, net 35.090 kg)) at CN-JS."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "CN-JS基地从摇篮到大门N型TOPCon双玻组件装配（650瓦峰，2.7012平方米）（1块带包装光伏组件（2.7012平方米，650瓦峰，净重35.090千克））。"
+          }
+        ]
+      }
+    },
+    "modellingAndValidation": {
+      "LCIMethodAndAllocation": {
+        "typeOfDataSet": "Unit process, black box"
+      },
+      "dataSourcesTreatmentAndRepresentativeness": {
+        "referenceToDataSource": {
+          "@type": "source data set",
+          "@refObjectId": "5d0f1aea-f89c-59a1-aa7e-1b485b15eb74",
+          "@version": "01.01.000",
+          "@uri": "../sources/5d0f1aea-f89c-59a1-aa7e-1b485b15eb74_01.01.000.xml",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "EPD International EPD-IES-0033898:001 (NEG19RC.20 / NEG19RC.20U / NED19RC.20, 650 Wp Huai'an, 2026)"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "EPD国际体系注册报告 EPD-IES-0033898:001（天合光能NEG19RC.20 淮安基地）"
+            }
+          ]
+        },
+        "annualSupplyOrProductionVolume": [
+          {
+            "@xml:lang": "en",
+            "#text": "10000 MW/year Trina Solar N-TOPCon module manufacturing capacity scale (China Trina v3 LCI)"
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "10000 兆瓦/年 天合光能N型TOPCon组件制造产能规模（中国天合v3 LCI）"
+          }
+        ],
+        "dataCutOffAndCompletenessPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "All BOM components, packaging, utilities, transport, installation energy, B2 cleaning, and C1-C4 dismantling/landfill/incineration flows quantified; <1% infrastructure omitted per PCR."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "完整定量物料清单、包装、公用工程、运输、安装、B2清洗及C1-C4退役拆解/填埋/焚烧流，仅依据PCR略去<1%基础设施与资本设备。"
+          }
+        ],
+        "dataSelectionAndCombinationPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "Anchored to verified Trina EPD, official datasheet, 2025 ESG intensities, and Yancheng Tinghu 10 GW EIA."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "依据天合光能正式EPD、官方规格书、2025年ESG强度及盐城亭湖10GW组件环评构建。"
+          }
+        ],
+        "dataTreatmentAndExtrapolationsPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "Strict physical conservation across BOM, packaging, A3 water/waste, B2 cleaning, and 100% C1-C4 EoL mass partitioning under EN 15804 cut-off rules."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "严格遵循BOM、包装、A3废水固废、B2清洗及EN 15804截断原则下100% C1-C4末期质量守恒。"
+          }
+        ],
+        "useAdviceForDataSet": [
+          {
+            "@xml:lang": "en",
+            "#text": "Authorized for local Trina Solar multi-product LCA calculations and EPD reconciliation; Module D excluded from A1-C4 total."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "用于天合光能本地多产品LCA核算与EPD对标；模块D收益单独列报，不计入A1-C4总计。"
+          }
+        ]
+      },
+      "completeness": {
+        "completenessProductModel": "All relevant flows quantified"
+      },
+      "complianceDeclarations": {
+        "compliance": [
+          {
+            "common:reviewCompliance": "Not defined",
+            "common:qualityCompliance": "Not defined",
+            "common:nomenclatureCompliance": "Fully compliant",
+            "common:documentationCompliance": "Fully compliant",
+            "common:methodologicalCompliance": "Fully compliant",
+            "common:approvalOfOverallCompliance": "Not defined",
+            "common:referenceToComplianceSystem": {
+              "@uri": "../sources/1adb438d-4a8b-4919-885e-0a66da3c0f2a.xml",
+              "@type": "source data set",
+              "@version": "20.20.002",
+              "@refObjectId": "1adb438d-4a8b-4919-885e-0a66da3c0f2a",
+              "common:shortDescription": [
+                {
+                  "@xml:lang": "en",
+                  "#text": "ISO 14044:2006. Environmental Management - Life Cycle Assessment - Requirements and guidelines."
+                },
+                {
+                  "@xml:lang": "zh",
+                  "#text": "ISO 14044:2006 环境管理 生命周期评价 要求与指南。"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "validation": {
+        "review": {
+          "@type": "Not reviewed",
+          "common:reviewDetails": [
+            {
+              "@xml:lang": "en",
+              "#text": "Local foreground module process verified by conservation_audit.py and bin/gate.py strict checks."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "本地前景组件单元过程，已通过守恒审计与严格门禁检验。"
+            }
+          ],
+          "common:dataQualityIndicators": {
+            "common:dataQualityIndicator": [
+              {
+                "@name": "Technological representativeness",
+                "@value": "Very good"
+              },
+              {
+                "@name": "Time representativeness",
+                "@value": "Very good"
+              },
+              {
+                "@name": "Geographical representativeness",
+                "@value": "Very good"
+              },
+              {
+                "@name": "Completeness",
+                "@value": "Good"
+              },
+              {
+                "@name": "Precision",
+                "@value": "Good"
+              },
+              {
+                "@name": "Methodological appropriateness and consistency",
+                "@value": "Very good"
+              },
+              {
+                "@name": "Overall quality",
+                "@value": "Good"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "administrativeInformation": {
+      "common:commissionerAndGoal": {
+        "common:referenceToCommissioner": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        },
+        "common:intendedApplications": [
+          {
+            "@xml:lang": "en",
+            "#text": "Trina Solar Cradle-to-Grave multi-product LCA modeling and EPD reconciliation."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "用于天合光能多产品从摇篮到坟墓LCA建模与EPD对标验证。"
+          }
+        ]
+      },
+      "dataEntryBy": {
+        "common:timeStamp": "2026-12-18T06:45:00Z",
+        "common:referenceToDataSetFormat": {
+          "@uri": "../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml",
+          "@type": "source data set",
+          "@version": "03.00.003",
+          "@refObjectId": "a97a0155-0234-4b87-b4ce-a45da52f2a40",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "ILCD format"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "ILCD 数据格式"
+            }
+          ]
+        },
+        "common:referenceToPersonOrEntityEnteringTheData": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      },
+      "publicationAndOwnership": {
+        "common:copyright": "false",
+        "common:licenseType": "Free of charge for all users and uses",
+        "common:dataSetVersion": "01.01.000",
+        "common:dateOfLastRevision": "2026-12-18T06:45:00Z",
+        "common:permanentDataSetURI": "https://lcdn.tiangong.earth/datasetdetail/process.xhtml?uuid=4aa72bce-c859-5a32-9b34-0e1e564f69a1&version=01.01.000",
+        "common:referenceToOwnershipOfDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      }
+    },
+    "exchanges": {
+      "exchange": [
+        {
+          "@dataSetInternalID": "0",
+          "exchangeDirection": "Output",
+          "meanAmount": "2.701188",
+          "resultingAmount": "2.701188",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "fbfc81aa-aefd-49ec-aaf6-81b9416a7b78",
+            "@version": "01.01.004",
+            "@uri": "../flows/fbfc81aa-aefd-49ec-aaf6-81b9416a7b78_01.01.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Monocrystalline Silicon Solar Module; monocrystalline Silicon; At the photovoltaic power station"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "单晶硅光伏组件; 单晶硅; 在光伏电站"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5d0f1aea-f89c-59a1-aa7e-1b485b15eb74",
+                "@version": "01.01.000",
+                "@uri": "../sources/5d0f1aea-f89c-59a1-aa7e-1b485b15eb74_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "EPD International EPD-IES-0033898:001 (NEG19RC.20 / NEG19RC.20U / NED19RC.20, 650 Wp Huai'an, 2026)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "EPD国际体系注册报告 EPD-IES-0033898:001（天合光能NEG19RC.20 淮安基地）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Reference NEG19RC20 packaged dual-glass PV module (650 Wp, 2.7012 m2)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "NEG19RC20成品带包装双玻光伏组件参考产出（650瓦峰，2.7012平方米）。"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "1",
+          "exchangeDirection": "Input",
+          "meanAmount": "2.53005",
+          "resultingAmount": "2.53005",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "4cfb3aa3-3d7e-4929-bbc8-cc3509c61bf8",
+            "@version": "01.01.001",
+            "@uri": "../flows/4cfb3aa3-3d7e-4929-bbc8-cc3509c61bf8_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Monocrystalline silicon solar cell; Mono-Si; at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "单晶硅光伏电池; 单晶硅; 在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5d0f1aea-f89c-59a1-aa7e-1b485b15eb74",
+                "@version": "01.01.000",
+                "@uri": "../sources/5d0f1aea-f89c-59a1-aa7e-1b485b15eb74_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "EPD International EPD-IES-0033898:001 (NEG19RC.20 / NEG19RC.20U / NED19RC.20, 650 Wp Huai'an, 2026)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "EPD国际体系注册报告 EPD-IES-0033898:001（天合光能NEG19RC.20 淮安基地）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "N-TOPCon bifacial solar cells (2.505 m2 active x 1.01 layup yield factor)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "N型TOPCon太阳电池片投入（有效面积2.505平方米，含1%叠层损耗）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "2",
+          "exchangeDirection": "Input",
+          "meanAmount": "28.86",
+          "resultingAmount": "28.86",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "1c858b17-ac47-4f3b-9b74-ec8e0f569f7a",
+            "@version": "01.01.000",
+            "@uri": "../flows/1c858b17-ac47-4f3b-9b74-ec8e0f569f7a_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Low-iron tempered photovoltaic cover glass; Tempered low-iron glass, forming and coating processes unspecified; At photovoltaic module assembly input; Physical mass of the cover sheet"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "低铁钢化光伏盖板玻璃; 低铁玻璃经钢化，成形与镀膜方式未指定; 光伏组件装配投入端; 成品盖板质量，不按面积折算"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5d0f1aea-f89c-59a1-aa7e-1b485b15eb74",
+                "@version": "01.01.000",
+                "@uri": "../sources/5d0f1aea-f89c-59a1-aa7e-1b485b15eb74_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "EPD International EPD-IES-0033898:001 (NEG19RC.20 / NEG19RC.20U / NED19RC.20, 650 Wp Huai'an, 2026)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "EPD国际体系注册报告 EPD-IES-0033898:001（天合光能NEG19RC.20 淮安基地）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Tempered low-iron front + back solar glass (28.860 kg/module)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "正面及背面低铁钢化光伏玻璃（28.860千克/组件）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "3",
+          "exchangeDirection": "Input",
+          "meanAmount": "2.2165",
+          "resultingAmount": "2.2165",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "041fa2b1-7c58-489b-bec5-5b2bd58de19e",
+            "@version": "01.01.001",
+            "@uri": "../flows/041fa2b1-7c58-489b-bec5-5b2bd58de19e_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Aluminum frame; For photovoltaic modules; production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "铝制框架; 用于光伏组件; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5d0f1aea-f89c-59a1-aa7e-1b485b15eb74",
+                "@version": "01.01.000",
+                "@uri": "../sources/5d0f1aea-f89c-59a1-aa7e-1b485b15eb74_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "EPD International EPD-IES-0033898:001 (NEG19RC.20 / NEG19RC.20U / NED19RC.20, 650 Wp Huai'an, 2026)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "EPD国际体系注册报告 EPD-IES-0033898:001（天合光能NEG19RC.20 淮安基地）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Anodized extruded aluminium alloy module frame (2.216 kg/module)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "阳极氧化铝合金组件边框（2.216千克/组件）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "4",
+          "exchangeDirection": "Input",
+          "meanAmount": "2.1255",
+          "resultingAmount": "2.1255",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "ad5cee03-e8e6-4d3d-b169-02985b32e545",
+            "@version": "01.01.001",
+            "@uri": "../flows/ad5cee03-e8e6-4d3d-b169-02985b32e545_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "EVA adhesive film; Ethylene-vinyl acetate copolymer; at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "EVA胶膜; 乙烯-醋酸乙烯酯共聚物; 在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5d0f1aea-f89c-59a1-aa7e-1b485b15eb74",
+                "@version": "01.01.000",
+                "@uri": "../sources/5d0f1aea-f89c-59a1-aa7e-1b485b15eb74_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "EPD International EPD-IES-0033898:001 (NEG19RC.20 / NEG19RC.20U / NED19RC.20, 650 Wp Huai'an, 2026)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "EPD国际体系注册报告 EPD-IES-0033898:001（天合光能NEG19RC.20 淮安基地）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "EVA encapsulant film (2.1255 kg/module)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "EVA封装胶膜（2.1255千克/组件）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "5",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.2548",
+          "resultingAmount": "0.2548",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "bf4aee86-b45c-42c7-8cbb-c488e040fd44",
+            "@version": "01.01.001",
+            "@uri": "../flows/bf4aee86-b45c-42c7-8cbb-c488e040fd44_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Tin coated copper strips; Hot-dip tin coating or tin electroplating; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "镀锡铜带; 热浸镀锡或电镀锡; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5d0f1aea-f89c-59a1-aa7e-1b485b15eb74",
+                "@version": "01.01.000",
+                "@uri": "../sources/5d0f1aea-f89c-59a1-aa7e-1b485b15eb74_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "EPD International EPD-IES-0033898:001 (NEG19RC.20 / NEG19RC.20U / NED19RC.20, 650 Wp Huai'an, 2026)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "EPD国际体系注册报告 EPD-IES-0033898:001（天合光能NEG19RC.20 淮安基地）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Tinned copper interconnect & busbar ribbon (0.2548 kg/module)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "涂锡铜焊带与汇流条（0.2548千克/组件）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "6",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.2379",
+          "resultingAmount": "0.2379",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "9d31c18d-ea1c-4305-aacb-f141285db675",
+            "@version": "01.01.002",
+            "@uri": "../flows/9d31c18d-ea1c-4305-aacb-f141285db675_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Junction Box; Conventional industrial production; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "接线盒; 常规工业生产; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5d0f1aea-f89c-59a1-aa7e-1b485b15eb74",
+                "@version": "01.01.000",
+                "@uri": "../sources/5d0f1aea-f89c-59a1-aa7e-1b485b15eb74_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "EPD International EPD-IES-0033898:001 (NEG19RC.20 / NEG19RC.20U / NED19RC.20, 650 Wp Huai'an, 2026)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "EPD国际体系注册报告 EPD-IES-0033898:001（天合光能NEG19RC.20 淮安基地）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "PA66 + Cu PV junction box assembly (0.2379 kg/module)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "光伏接线盒总成（0.2379千克/组件）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "7",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.66417",
+          "resultingAmount": "0.66417",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "6b60320d-649c-4865-9d00-4504a27cfbaa",
+            "@version": "01.01.000",
+            "@uri": "../flows/6b60320d-649c-4865-9d00-4504a27cfbaa_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Silicone sealant, formulation unspecified; Formulated silicone sealant, modification route unspecified; At the assembly input; Sealant mass as supplied"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "硅酮密封胶，配方未指定; 密封用硅酮配制品，改性工艺未指定; 装配用料交接端; 按到货密封胶质量计"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5d0f1aea-f89c-59a1-aa7e-1b485b15eb74",
+                "@version": "01.01.000",
+                "@uri": "../sources/5d0f1aea-f89c-59a1-aa7e-1b485b15eb74_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "EPD International EPD-IES-0033898:001 (NEG19RC.20 / NEG19RC.20U / NED19RC.20, 650 Wp Huai'an, 2026)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "EPD国际体系注册报告 EPD-IES-0033898:001（天合光能NEG19RC.20 淮安基地）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Silicone frame sealant & junction-box potting glue (0.6642 kg/module)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "硅酮边框密封胶及接线盒灌封胶（0.6642千克/组件）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "8",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.0325",
+          "resultingAmount": "0.0325",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "3706e39f-25ca-4fd5-9f3a-a9140f9a659d",
+            "@version": "01.01.000",
+            "@uri": "../flows/3706e39f-25ca-4fd5-9f3a-a9140f9a659d_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Separately added electronics-assembly flux, formulation unreported; Separately supplied flux formulation; soldering process and recipe unspecified; At assembly-material handover with producer unassigned; Whole supplied formulation mass, excluding solder metal"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电子组装独立外加助焊剂，配方未报告; 外加助焊配制品，焊接工艺及配方未指定; 组装用料交付端，未指定制造供方; 整股供货制剂质量，不含焊料金属"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "61572910-0cdc-5973-9f3c-e754e6e0152d",
+                "@version": "01.01.000",
+                "@uri": "../sources/61572910-0cdc-5973-9f3c-e754e6e0152d_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Yancheng Tinghu) 10 GW High-Efficiency PV Module EIA Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（盐城亭湖）年产10GW高效光伏组件项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Soldering flux formulation (0.0325 kg/module)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "组件串焊助焊剂（0.0325千克/组件）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "9",
+          "exchangeDirection": "Input",
+          "meanAmount": "1.04",
+          "resultingAmount": "1.04",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "4b49871e-95be-4e0c-9223-9902f9eaa763",
+            "@version": "01.01.000",
+            "@uri": "../flows/4b49871e-95be-4e0c-9223-9902f9eaa763_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Pallets, box pallets and other load boards, of wood, pallet collars of wood; Finished product, manufactured; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "木制托盘、箱式托盘和其他装载板，木制托盘套环; 成品，已制造; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5d0f1aea-f89c-59a1-aa7e-1b485b15eb74",
+                "@version": "01.01.000",
+                "@uri": "../sources/5d0f1aea-f89c-59a1-aa7e-1b485b15eb74_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "EPD International EPD-IES-0033898:001 (NEG19RC.20 / NEG19RC.20U / NED19RC.20, 650 Wp Huai'an, 2026)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "EPD国际体系注册报告 EPD-IES-0033898:001（天合光能NEG19RC.20 淮安基地）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Wood/plywood packaging pallet (1.0400 kg/module; bio-C tracked 0/0)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "木质/胶合板包装托盘（1.0400千克/组件）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "10",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.32331",
+          "resultingAmount": "0.32331",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "4f197bec-7b3b-11dd-ad8b-0800200c9a66",
+            "@version": "03.00.002",
+            "@uri": "../flows/4f197bec-7b3b-11dd-ad8b-0800200c9a66_03.00.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "corrugated board boxes; technology mix; production mix, at plant; 16.6% primary fibre; 83.4% recycled fibre"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "瓦楞纸箱; 技术组合; 生产混合，在工厂; 原生纤维16.6%；再生纤维83.4%"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5d0f1aea-f89c-59a1-aa7e-1b485b15eb74",
+                "@version": "01.01.000",
+                "@uri": "../sources/5d0f1aea-f89c-59a1-aa7e-1b485b15eb74_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "EPD International EPD-IES-0033898:001 (NEG19RC.20 / NEG19RC.20U / NED19RC.20, 650 Wp Huai'an, 2026)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "EPD国际体系注册报告 EPD-IES-0033898:001（天合光能NEG19RC.20 淮安基地）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Corrugated carton & corner protection (0.3233 kg/module)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "瓦楞纸箱与纸护角包装（0.3233千克/组件）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "11",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.06825",
+          "resultingAmount": "0.06825",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "e64eb06c-6dc9-45f1-b003-3dc6c44b27e2",
+            "@version": "01.01.001",
+            "@uri": "../flows/e64eb06c-6dc9-45f1-b003-3dc6c44b27e2_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Polyethylene film; Conventional industrial production; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "聚乙烯薄膜; 常规工业生产; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "5d0f1aea-f89c-59a1-aa7e-1b485b15eb74",
+                "@version": "01.01.000",
+                "@uri": "../sources/5d0f1aea-f89c-59a1-aa7e-1b485b15eb74_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "EPD International EPD-IES-0033898:001 (NEG19RC.20 / NEG19RC.20U / NED19RC.20, 650 Wp Huai'an, 2026)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "EPD国际体系注册报告 EPD-IES-0033898:001（天合光能NEG19RC.20 淮安基地）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "PE/PET/PP strapping & protective wrapping film (0.0683 kg/module)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "塑料包装膜与打包带（0.0683千克/组件）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "12",
+          "exchangeDirection": "Input",
+          "meanAmount": "28.8522",
+          "resultingAmount": "28.8522",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "773e8abe-634a-547f-b9ac-bcbe87228609",
+            "@version": "00.00.001",
+            "@uri": "../flows/773e8abe-634a-547f-b9ac-bcbe87228609_00.00.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; grid-average electricity supply; consumption mix, to user, Jiangsu; 35–330 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 电网平均供电; 消费组合，到用户，江苏; 35–330千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "9225882c-03a3-50d8-afe8-9f80d33cbe1f",
+                "@version": "01.01.000",
+                "@uri": "../sources/9225882c-03a3-50d8-afe8-9f80d33cbe1f_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar Co., Ltd. 2025 Sustainability Report (EN)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能股份有限公司2025年度可持续发展报告"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Module assembly CN-JS grid electricity (12.33 MWh/MW x 100% = 28.8522 MJ)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "组件装配江苏电网用电（12.33兆瓦时/兆瓦 x 100%）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "13",
+          "exchangeDirection": "Input",
+          "meanAmount": "8.8075",
+          "resultingAmount": "8.8075",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "81960a30-5488-4358-a28a-a0ee1f43f0f2",
+            "@version": "03.00.000",
+            "@uri": "../flows/81960a30-5488-4358-a28a-a0ee1f43f0f2_03.00.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Water for industrial use; Conventional industrial water supply; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "工业用水; 常规工业用水供应; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "9225882c-03a3-50d8-afe8-9f80d33cbe1f",
+                "@version": "01.01.000",
+                "@uri": "../sources/9225882c-03a3-50d8-afe8-9f80d33cbe1f_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar Co., Ltd. 2025 Sustainability Report (EN)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能股份有限公司2025年度可持续发展报告"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina 2025 ESG module assembly industrial water withdrawal (13.55 t/MW = 8.8075 kg via BG_IndWater_CN)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合2025年ESG组件生产取水强度（13.55吨/兆瓦 = 8.8075千克，BG_IndWater_CN）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "14",
+          "exchangeDirection": "Output",
+          "meanAmount": "7.486375",
+          "resultingAmount": "7.486375",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "fe0acd60-3ddc-11dd-ac04-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/fe0acd60-3ddc-11dd-ac04-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "water vapour"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "水蒸气"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "9225882c-03a3-50d8-afe8-9f80d33cbe1f",
+                "@version": "01.01.000",
+                "@uri": "../sources/9225882c-03a3-50d8-afe8-9f80d33cbe1f_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar Co., Ltd. 2025 Sustainability Report (EN)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能股份有限公司2025年度可持续发展报告"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Evaporative cooling water loss (85% of withdrawal; net balance keeps positive AWARE)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "冷却蒸发水汽损失（占取水量85%）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "24.72"
+        },
+        {
+          "@dataSetInternalID": "15",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.00372684",
+          "resultingAmount": "0.00372684",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-a302-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-a302-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "non-methane volatile organic compounds"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "非甲烷挥发性有机化合物"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "61572910-0cdc-5973-9f3c-e754e6e0152d",
+                "@version": "01.01.000",
+                "@uri": "../sources/61572910-0cdc-5973-9f3c-e754e6e0152d_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Yancheng Tinghu) 10 GW High-Efficiency PV Module EIA Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（盐城亭湖）年产10GW高效光伏组件项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Stack + fugitive VOCs (silicone curing/flux) scaled from Tinghu 10 GW EIA."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "盐城亭湖10GW组件环评有组织及无组织VOCs排放。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "24.72"
+        },
+        {
+          "@dataSetInternalID": "16",
+          "exchangeDirection": "Output",
+          "meanAmount": "5.7135e-05",
+          "resultingAmount": "5.7135e-05",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "4d9a8790-3ddd-11dd-936e-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/4d9a8790-3ddd-11dd-936e-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Particles (PM0.2 - PM2.5)"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "颗粒物 (PM0.2 - PM2.5)"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "61572910-0cdc-5973-9f3c-e754e6e0152d",
+                "@version": "01.01.000",
+                "@uri": "../sources/61572910-0cdc-5973-9f3c-e754e6e0152d_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Yancheng Tinghu) 10 GW High-Efficiency PV Module EIA Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（盐城亭湖）年产10GW高效光伏组件项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Fine particulate emission from trimming/soldering scaled from Tinghu 10 GW EIA."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "盐城亭湖10GW环评裁边及焊接颗粒物排放。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "24.72"
+        },
+        {
+          "@dataSetInternalID": "17",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.001541995",
+          "resultingAmount": "0.001541995",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-97ef-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-97ef-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "chemical oxygen demand"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "化学需氧量"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "61572910-0cdc-5973-9f3c-e754e6e0152d",
+                "@version": "01.01.000",
+                "@uri": "../sources/61572910-0cdc-5973-9f3c-e754e6e0152d_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Yancheng Tinghu) 10 GW High-Efficiency PV Module EIA Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（盐城亭湖）年产10GW高效光伏组件项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "WWTP treated effluent COD discharge scaled from Tinghu 10 GW EIA."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "盐城亭湖10GW环评接管处理后COD排放。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "24.72"
+        },
+        {
+          "@dataSetInternalID": "18",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.00832",
+          "resultingAmount": "0.00832",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "4f1a3f39-7b3b-11dd-ad8b-0800200c9a66",
+            "@version": "03.00.000",
+            "@uri": "../flows/4f1a3f39-7b3b-11dd-ad8b-0800200c9a66_03.00.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "waste incineration of plastics (PE, PP, PS, PB); Plastic waste incineration; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "塑料废物（PE、PP、PS、PB）焚烧处理; 塑料废物焚烧处理; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "61572910-0cdc-5973-9f3c-e754e6e0152d",
+                "@version": "01.01.000",
+                "@uri": "../sources/61572910-0cdc-5973-9f3c-e754e6e0152d_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Yancheng Tinghu) 10 GW High-Efficiency PV Module EIA Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（盐城亭湖）年产10GW高效光伏组件项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "General polymer trim & protective film sent to controlled incineration (Tinghu EIA)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "裁边EVA/胶膜及保护膜一般固废送受控焚烧处置。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.72"
+        },
+        {
+          "@dataSetInternalID": "19",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.002145",
+          "resultingAmount": "0.002145",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "b53a96b0-3014-49c1-87fb-9b78ba5e4187",
+            "@version": "01.01.000",
+            "@uri": "../flows/b53a96b0-3014-49c1-87fb-9b78ba5e4187_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Inert waste; waste handling and preparation; waste flow, at point of generation"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "惰性废料; 废物处理与预处理; 废物流，在产生点"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "61572910-0cdc-5973-9f3c-e754e6e0152d",
+                "@version": "01.01.000",
+                "@uri": "../sources/61572910-0cdc-5973-9f3c-e754e6e0152d_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Yancheng Tinghu) 10 GW High-Efficiency PV Module EIA Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（盐城亭湖）年产10GW高效光伏组件项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Broken glass & scrap cell trim sent to Class-I inert landfill (Tinghu EIA)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "破损玻璃与电池碎片送一般固废填埋。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.72"
+        },
+        {
+          "@dataSetInternalID": "20",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.01750996",
+          "resultingAmount": "0.01750996",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "283ef2df-b31d-4d34-a275-ce3e2b0fd411",
+            "@version": "01.01.002",
+            "@uri": "../flows/283ef2df-b31d-4d34-a275-ce3e2b0fd411_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Hazardous wastes incineration; Controlled high-temperature incineration; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "危险废物焚烧; 受控高温焚烧; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "61572910-0cdc-5973-9f3c-e754e6e0152d",
+                "@version": "01.01.000",
+                "@uri": "../sources/61572910-0cdc-5973-9f3c-e754e6e0152d_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Yancheng Tinghu) 10 GW High-Efficiency PV Module EIA Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（盐城亭湖）年产10GW高效光伏组件项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Hazardous glue/flux drums, spent carbon, and wipes sent to HW incineration (Tinghu EIA)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "废胶桶、废活性炭及助焊剂等危废委外焚烧处置。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.72"
+        }
+      ]
+    }
+  }
+}

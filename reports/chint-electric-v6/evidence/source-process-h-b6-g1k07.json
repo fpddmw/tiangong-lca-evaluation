@@ -1,0 +1,479 @@
+{
+  "processDataSet": {
+    "@xmlns:common": "http://lca.jrc.it/ILCD/Common",
+    "@xmlns": "http://lca.jrc.it/ILCD/Process",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "@version": "1.1",
+    "@locations": "../ILCDLocations.xml",
+    "@xsi:schemaLocation": "http://lca.jrc.it/ILCD/Process ../../schemas/ILCD_ProcessDataSet.xsd",
+    "processInformation": {
+      "dataSetInformation": {
+        "common:UUID": "99000008-0004-4000-8000-000000000004",
+        "name": {
+          "baseName": [
+            {
+              "#text": "Power transformer H B6 Use (GB 20052-2024 NX1 G1 k=0.7, CN Grid, 30-yr)",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "电力变压器 H B6 运行（GB 20052-2024 一级能效 k=0.7，全国网，30年）",
+              "@xml:lang": "zh"
+            }
+          ],
+          "treatmentStandardsRoutes": [
+            {
+              "#text": "30-yr operation on R7 CN Grid (262,800 h)",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "30 年运行损耗（262,800 小时，R7 全国电网）",
+              "@xml:lang": "zh"
+            }
+          ],
+          "mixAndLocationTypes": [
+            {
+              "#text": "Use stage B6 (30-yr losses)",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "运行使用阶段（B6，30年损耗）",
+              "@xml:lang": "zh"
+            }
+          ],
+          "functionalUnitFlowProperties": [
+            {
+              "#text": "1.0 operated transformer",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "1.0 台运行变压器",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        "classificationInformation": {
+          "common:classification": {
+            "common:class": [
+              {
+                "@level": "0",
+                "@classId": "C",
+                "#text": "Manufacturing"
+              },
+              {
+                "@level": "1",
+                "@classId": "27",
+                "#text": "Manufacture of electrical equipment"
+              },
+              {
+                "@level": "2",
+                "@classId": "271",
+                "#text": "Manufacture of electric motors, generators, transformers and electricity distribution and control apparatus"
+              },
+              {
+                "@level": "3",
+                "@classId": "2710",
+                "#text": "Manufacture of electric motors, generators, transformers and electricity distribution and control apparatus"
+              }
+            ]
+          }
+        },
+        "common:generalComment": [
+          {
+            "#text": "314,429,688 MJ R7 CN grid (87.34M kWh over 30 yr / 262,800 h per TILVA 2023-04 §3.5 p.13).",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "314,429,688 MJ R7 全国电网损耗（依据 TILVA 2023-04 第13页 3.5 节 30 年 / 262,800 h 计算基准）。",
+            "@xml:lang": "zh"
+          }
+        ]
+      },
+      "quantitativeReference": {
+        "@type": "Reference flow(s)",
+        "referenceToReferenceFlow": "1",
+        "functionalUnitOrOther": [
+          {
+            "#text": "1.0 operated transformer",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "1.0 台运行变压器",
+            "@xml:lang": "zh"
+          }
+        ]
+      },
+      "time": {
+        "common:referenceYear": 2022,
+        "common:dataSetValidUntil": 2030
+      },
+      "geography": {
+        "locationOfOperationSupplyOrProduction": {
+          "@location": "CN",
+          "descriptionOfRestrictions": [
+            {
+              "#text": "Representative for CN (2022).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "适用于 CN（2022年）。",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      },
+      "technology": {
+        "technologyDescriptionAndIncludedProcesses": [
+          {
+            "#text": "B6 electrical loss & maintenance (30-yr horizon) for Power transformer H B6 Use (GB 20052-2024 NX1 G1 k=0.7, CN Grid, 30-yr).",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "电力变压器 H B6 运行（GB 20052-2024 一级能效 k=0.7，全国网，30年） B6 运行损耗阶段（30年基准）。",
+            "@xml:lang": "zh"
+          }
+        ]
+      }
+    },
+    "modellingAndValidation": {
+      "LCIMethodAndAllocation": {
+        "typeOfDataSet": "Unit process, single operation",
+        "LCIMethodPrinciple": "Attributional",
+        "LCIMethodApproaches": "Allocation - mass"
+      },
+      "dataSourcesTreatmentAndRepresentativeness": {
+        "dataCollectionPeriod": [
+          {
+            "#text": "2022",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "2022年",
+            "@xml:lang": "zh"
+          }
+        ],
+        "annualSupplyOrProductionVolume": [
+          {
+            "#text": "1 unit/year (reporting reference unit)",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "1 unit/年（报告参考单位）",
+            "@xml:lang": "zh"
+          }
+        ],
+        "dataCutOffAndCompletenessPrinciples": [
+          {
+            "#text": "All BOM, utility, transport, and waste/EoL treatment exchanges explicitly connected with 0 root cutoffs and closed mass balance.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "全部材料清单、能耗、运输与废物/退役处置均原生闭合连接，0 根部截断且质量衡算完全闭合。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "dataSelectionAndCombinationPrinciples": [
+          {
+            "#text": "Harmonized R6 CHINT foreground engineering inventories paired strictly with R6 verified TianGong upstream & country grids.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "正泰 R6 统一工程前景清单与 R6 核验上游/分国别电网匹配。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "referenceToDataSource": [
+          {
+            "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+            "@type": "source data set",
+            "@version": "01.01.000",
+            "@refObjectId": "99000099-0002-4000-8000-000000000002",
+            "common:shortDescription": [
+              {
+                "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        ],
+        "useAdviceForDataSet": [
+          {
+            "#text": "314,429,688 MJ R7 CN grid (87.34M kWh over 30 yr / 262,800 h per TILVA 2023-04 §3.5 p.13).",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "314,429,688 MJ R7 全国电网损耗（依据 TILVA 2023-04 第13页 3.5 节 30 年 / 262,800 h 计算基准）。",
+            "@xml:lang": "zh"
+          }
+        ]
+      },
+      "complianceDeclarations": {
+        "compliance": {
+          "common:reviewCompliance": "Not defined",
+          "common:qualityCompliance": "Not defined",
+          "common:nomenclatureCompliance": "Fully compliant",
+          "common:documentationCompliance": "Not defined",
+          "common:methodologicalCompliance": "Not defined",
+          "common:approvalOfOverallCompliance": "Fully compliant",
+          "common:referenceToComplianceSystem": {
+            "@uri": "../sources/c84c4185-d1b0-44fc-823e-d2ec630c7906_00.00.001.xml",
+            "@type": "source data set",
+            "@version": "00.00.001",
+            "@refObjectId": "c84c4185-d1b0-44fc-823e-d2ec630c7906",
+            "common:shortDescription": [
+              {
+                "#text": "Environmental Footprint (EF) 3.1",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "环境足迹 (EF) 3.1",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        }
+      },
+      "validation": {
+        "review": {
+          "@type": "Not reviewed",
+          "common:reviewDetails": [
+            {
+              "#text": "Internal 25-axis EF 3.1, mass balance, and DAG checks completed.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "已完成内部 EF 3.1、质量衡算与 DAG 自检。",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      }
+    },
+    "administrativeInformation": {
+      "dataEntryBy": {
+        "common:timeStamp": "2026-12-18T21:25:00Z",
+        "common:referenceToDataSetFormat": {
+          "@uri": "../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40_03.00.003.xml",
+          "@type": "source data set",
+          "@version": "03.00.003",
+          "@refObjectId": "a97a0155-0234-4b87-b4ce-a45da52f2a40",
+          "common:shortDescription": [
+            {
+              "#text": "ILCD format",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "ILCD 数据格式",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        "common:referenceToPersonOrEntityEnteringTheData": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工LCA数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      },
+      "dataGenerator": {
+        "common:referenceToPersonOrEntityGeneratingTheDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工LCA数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      },
+      "publicationAndOwnership": {
+        "common:dataSetVersion": "01.01.000",
+        "common:dateOfLastRevision": "2026-12-18T21:25:00Z",
+        "common:permanentDataSetURI": "https://lcdn.tiangong.earth/datasetdetail/process.xhtml?uuid=99000008-0004-4000-8000-000000000004&version=01.01.000",
+        "common:referenceToOwnershipOfDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工LCA数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        "common:copyright": "false",
+        "common:licenseType": "Free of charge for all users and uses"
+      },
+      "common:commissionerAndGoal": {
+        "common:project": [
+          {
+            "#text": "CHINT Electric Multi-Product LCA (Round 6)",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "正泰电气多产品全生命周期研究（第六轮 R6）",
+            "@xml:lang": "zh"
+          }
+        ],
+        "common:intendedApplications": [
+          {
+            "#text": "314,429,688 MJ R7 CN grid (87.34M kWh over 30 yr / 262,800 h per TILVA 2023-04 §3.5 p.13).",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "314,429,688 MJ R7 全国电网损耗（依据 TILVA 2023-04 第13页 3.5 节 30 年 / 262,800 h 计算基准）。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "common:referenceToCommissioner": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工LCA数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      }
+    },
+    "exchanges": {
+      "exchange": [
+        {
+          "@dataSetInternalID": "1",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/734249ea-34e6-471b-a05a-f5b26b818167_01.01.004.xml",
+            "@type": "flow data set",
+            "@version": "01.01.004",
+            "@refObjectId": "734249ea-34e6-471b-a05a-f5b26b818167",
+            "common:shortDescription": [
+              {
+                "#text": "Transformer; used for electricity transmission and distribution; at plant; Rated capacity: 400 kVA Rated voltage: 10/0.4 kV",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "变压器; 用于输配电; 在工厂; 额定容量为 400 kVA，额定电压为10/0.4 kV",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Output",
+          "meanAmount": "1",
+          "resultingAmount": "1",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "Reference output: 1.0 operated Power transformer H B6 Use (GB 20052-2024 NX1 G1 k=0.7, CN Grid, 30-yr) (30-yr service life).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "定量参考产出：1.0 30年运行 电力变压器 H B6 运行（GB 20052-2024 一级能效 k=0.7，全国网，30年）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "quantitativeReference": true
+        },
+        {
+          "@dataSetInternalID": "2",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/3d76981f-964a-4865-b588-0e067a2a1163_01.01.003.xml",
+            "@type": "flow data set",
+            "@version": "01.01.003",
+            "@refObjectId": "3d76981f-964a-4865-b588-0e067a2a1163",
+            "common:shortDescription": [
+              {
+                "#text": "Electricity, alternating current; grid-average electricity supply; consumption mix, to user; 1–35 kV",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "电力，交流电; 电网平均供电; 消费组合，到用户; 1–35千伏",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "exchangeDirection": "Input",
+          "meanAmount": "314429688",
+          "resultingAmount": "314429688",
+          "dataDerivationTypeStatus": "Calculated",
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/99000099-0002-4000-8000-000000000002_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "99000099-0002-4000-8000-000000000002",
+              "common:shortDescription": [
+                {
+                  "#text": "CHINT 2022 TILVA 240 MVA PCF (19/19 streams verified)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "正泰 2022 TILVA 碳足迹核查报告（流校验版）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "generalComment": [
+            {
+              "#text": "30-year no-load + load electrical losses: 314429688.0000 MJ.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "30年空载与负载总电网损耗：314429688.0000 MJ。",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

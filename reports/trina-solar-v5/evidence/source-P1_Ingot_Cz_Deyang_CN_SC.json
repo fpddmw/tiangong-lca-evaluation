@@ -1,0 +1,963 @@
+{
+  "processDataSet": {
+    "@xmlns": "http://lca.jrc.it/ILCD/Process",
+    "@version": "1.1",
+    "@locations": "../ILCDLocations.xml",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "@xmlns:common": "http://lca.jrc.it/ILCD/Common",
+    "@xsi:schemaLocation": "http://lca.jrc.it/ILCD/Process ../../schemas/ILCD_ProcessDataSet.xsd",
+    "processInformation": {
+      "dataSetInformation": {
+        "common:UUID": "c7aa2129-78ae-5dae-8626-b2f4941b7223",
+        "name": {
+          "baseName": [
+            {
+              "@xml:lang": "en",
+              "#text": "Monocrystalline silicon rod"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "单晶硅棒"
+            }
+          ],
+          "mixAndLocationTypes": [
+            {
+              "@xml:lang": "en",
+              "#text": "Site-specific production, Deyang 25 GW base, Sichuan, China"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "特定基地生产，四川德阳25GW单晶基地，中国"
+            }
+          ],
+          "treatmentStandardsRoutes": [
+            {
+              "@xml:lang": "en",
+              "#text": "Czochralski (Cz) monocrystalline silicon ingot pulling using CN-SC hydro grid (33.52 t/t water intensity; WRI >80% Extremely High Water Stress site)"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "四川德阳基地直拉单晶硅棒生产（采用四川水电为主电网，单晶水耗33.52吨/吨；德阳属WRI极高水压力区）"
+            }
+          ],
+          "functionalUnitFlowProperties": [
+            {
+              "@xml:lang": "en",
+              "#text": "Monocrystalline silicon ingot (1 kg, Deyang CN-SC hydro sensitivity)"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "单晶硅棒（1千克，四川德阳CN-SC水电情景）"
+            }
+          ]
+        },
+        "classificationInformation": {
+          "common:classification": {
+            "common:class": [
+              {
+                "@level": "0",
+                "@classId": "C",
+                "#text": "Manufacturing"
+              },
+              {
+                "@level": "1",
+                "@classId": "23",
+                "#text": "Manufacture of other non-metallic mineral products"
+              },
+              {
+                "@level": "2",
+                "@classId": "239",
+                "#text": "Manufacture of non-metallic mineral products n.e.c."
+              },
+              {
+                "@level": "3",
+                "@classId": "2399",
+                "#text": "Manufacture of other non-metallic mineral products n.e.c."
+              }
+            ]
+          }
+        },
+        "common:generalComment": [
+          {
+            "@xml:lang": "en",
+            "#text": "Trina Deyang 25 GW Cz ingot unit process (CN-SC hydro grid elec_cn_sc, corporate 33.52 t/t water, WRI >80% water stress documented per Deyang EIA approval [2023]275)."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "天合德阳25GW单晶拉晶单元过程（采用CN-SC四川电网、ESG 33.52吨/吨水耗，并记录德环审批[2023]275号与WRI>80%极高缺水特征）。"
+          }
+        ]
+      },
+      "quantitativeReference": {
+        "@type": "Reference flow(s)",
+        "referenceToReferenceFlow": "0"
+      },
+      "time": {
+        "common:referenceYear": 2025
+      },
+      "geography": {
+        "locationOfOperationSupplyOrProduction": {
+          "@location": "CN-SC"
+        }
+      },
+      "technology": {
+        "technologyDescriptionAndIncludedProcesses": [
+          {
+            "@xml:lang": "en",
+            "#text": "Cz ingot growth at 1420-1500 degC in Deyang (CN-SC); identical silicon balance (1.07 kg SoG-Si/kg ingot) and water intensity (33.52 L/kg) as Qinghai baseline, isolating grid hydro AWARE-vs-carbon tradeoff."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "德阳CN-SC单晶直拉工段：保留1.07千克/千克多晶硅料耗与33.52升/千克水耗，隔离对比水电降碳与缺水指数贸易权衡。"
+          }
+        ]
+      }
+    },
+    "modellingAndValidation": {
+      "LCIMethodAndAllocation": {
+        "typeOfDataSet": "Unit process, black box"
+      },
+      "dataSourcesTreatmentAndRepresentativeness": {
+        "referenceToDataSource": {
+          "@type": "source data set",
+          "@refObjectId": "de23c9e4-82bb-5691-9f02-b4550162b29a",
+          "@version": "01.01.000",
+          "@uri": "../sources/de23c9e4-82bb-5691-9f02-b4550162b29a_01.01.000.xml",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar Co., Ltd. 2025 Sustainability / ESG Report"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能股份有限公司2025年度可持续发展（ESG）报告"
+            }
+          ]
+        },
+        "annualSupplyOrProductionVolume": [
+          {
+            "@xml:lang": "en",
+            "#text": "90000000 kg/year (Trina Deyang 25 GW mono ingot capacity)"
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "90000000 千克/年（天合德阳25GW单晶产能基准）"
+          }
+        ],
+        "dataCutOffAndCompletenessPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "All declared BOM feedstocks, operational utilities, transport legs, and EoL mass fractions are included; capital equipment <1% excluded unless explicitly modeled."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "完整计入全部BOM原料、能源水耗、运输及退役质量闭环；除非专门建模，否则略去贡献低于1%的资本货物。"
+          }
+        ],
+        "dataSelectionAndCombinationPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "Anchored to verified Trina Solar EPD/datasheet/ESG disclosures and IEA PVPS T12-33/32:2026 coupled with closed Phase 2/4 background bridges."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "依据已核查天合光能EPD/规格书/ESG与IEA PVPS T12-33/32:2026数据，耦合Phase 2/4闭合背景桥梁。"
+          }
+        ],
+        "dataTreatmentAndExtrapolationsPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "Exact mass conservation enforced at every manufacturing, packaging, preventive maintenance, and end-of-life transfer boundary."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "生产、包装、维护更换及退役各边界严格执行质量守恒核算。"
+          }
+        ],
+        "useAdviceForDataSet": [
+          {
+            "@xml:lang": "en",
+            "#text": "Authorized for Trina Solar Cradle-to-Grave modeling and cross-scenario sensitivity comparison."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "用于天合光能全生命周期建模及跨情景敏感性分析。"
+          }
+        ]
+      },
+      "completeness": {
+        "completenessProductModel": "All relevant flows quantified"
+      },
+      "complianceDeclarations": {
+        "compliance": [
+          {
+            "common:reviewCompliance": "Not defined",
+            "common:qualityCompliance": "Not defined",
+            "common:nomenclatureCompliance": "Fully compliant",
+            "common:documentationCompliance": "Fully compliant",
+            "common:methodologicalCompliance": "Fully compliant",
+            "common:approvalOfOverallCompliance": "Not defined",
+            "common:referenceToComplianceSystem": {
+              "@uri": "../sources/1adb438d-4a8b-4919-885e-0a66da3c0f2a.xml",
+              "@type": "source data set",
+              "@version": "20.20.002",
+              "@refObjectId": "1adb438d-4a8b-4919-885e-0a66da3c0f2a",
+              "common:shortDescription": [
+                {
+                  "@xml:lang": "en",
+                  "#text": "ISO 14044:2006. Environmental Management - Life Cycle Assessment - Requirements and guidelines."
+                },
+                {
+                  "@xml:lang": "zh",
+                  "#text": "ISO 14044:2006 环境管理 生命周期评价 要求与指南。"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "validation": {
+        "review": {
+          "@type": "Not reviewed",
+          "common:reviewDetails": [
+            {
+              "@xml:lang": "en",
+              "#text": "Verified via conservation audit, 25-method EF 3.1 flat-graph cross-check, and bin/gate.py --strict."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "已通过守恒审计、25项EF 3.1扁平网络交叉核对及严格门禁检验。"
+            }
+          ],
+          "common:dataQualityIndicators": {
+            "common:dataQualityIndicator": [
+              {
+                "@name": "Technological representativeness",
+                "@value": "Very good"
+              },
+              {
+                "@name": "Time representativeness",
+                "@value": "Very good"
+              },
+              {
+                "@name": "Geographical representativeness",
+                "@value": "Very good"
+              },
+              {
+                "@name": "Completeness",
+                "@value": "Good"
+              },
+              {
+                "@name": "Precision",
+                "@value": "Good"
+              },
+              {
+                "@name": "Methodological appropriateness and consistency",
+                "@value": "Very good"
+              },
+              {
+                "@name": "Overall quality",
+                "@value": "Good"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "administrativeInformation": {
+      "common:commissionerAndGoal": {
+        "common:referenceToCommissioner": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        },
+        "common:intendedApplications": [
+          {
+            "@xml:lang": "en",
+            "#text": "Cradle-to-Grave Trina Solar enterprise multi-product & system LCA modeling."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "用于天合光能全企业多产品及系统级全生命周期建模。"
+          }
+        ]
+      },
+      "dataEntryBy": {
+        "common:timeStamp": "2026-12-18T08:30:00Z",
+        "common:referenceToDataSetFormat": {
+          "@uri": "../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml",
+          "@type": "source data set",
+          "@version": "03.00.003",
+          "@refObjectId": "a97a0155-0234-4b87-b4ce-a45da52f2a40",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "ILCD format"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "ILCD 数据格式"
+            }
+          ]
+        },
+        "common:referenceToPersonOrEntityEnteringTheData": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      },
+      "publicationAndOwnership": {
+        "common:copyright": "false",
+        "common:licenseType": "Free of charge for all users and uses",
+        "common:dataSetVersion": "01.01.000",
+        "common:dateOfLastRevision": "2026-12-18T08:30:00Z",
+        "common:permanentDataSetURI": "https://lcdn.tiangong.earth/datasetdetail/process.xhtml?uuid=c7aa2129-78ae-5dae-8626-b2f4941b7223&version=01.01.000",
+        "common:referenceToOwnershipOfDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      }
+    },
+    "exchanges": {
+      "exchange": [
+        {
+          "@dataSetInternalID": "0",
+          "exchangeDirection": "Output",
+          "meanAmount": "1",
+          "resultingAmount": "1",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "f8ca9a93-74aa-4c4a-9af8-ecbb1875c604",
+            "@version": "01.01.000",
+            "@uri": "../flows/f8ca9a93-74aa-4c4a-9af8-ecbb1875c604_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Monocrystalline silicon rod; Czochralski Technique; at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "单晶硅棒; 直拉法; 在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "de23c9e4-82bb-5691-9f02-b4550162b29a",
+                "@version": "01.01.000",
+                "@uri": "../sources/de23c9e4-82bb-5691-9f02-b4550162b29a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar Co., Ltd. 2025 Sustainability / ESG Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能股份有限公司2025年度可持续发展（ESG）报告"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Reference Deyang CN-SC Cz monocrystalline silicon ingot (1 kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "德阳四川水电直拉单晶硅棒参考产出（1千克）。"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "1",
+          "exchangeDirection": "Input",
+          "meanAmount": "1.07",
+          "resultingAmount": "1.07",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "6af0fa67-92dc-4ccf-abfb-392cf91ffdde",
+            "@version": "01.01.005",
+            "@uri": "../flows/6af0fa67-92dc-4ccf-abfb-392cf91ffdde_01.01.005.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Solar-grade polycrystalline silicon; production and preparation of solar grade polysilicon; production mix, at the plant; Purity class 5N–6N"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "太阳能级多晶硅; 太阳能级多晶硅的生产制备; 生产混合，在工厂; 纯度等级5N–6N"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "891d9b95-1766-5a45-8519-8eb09633f3ef",
+                "@version": "01.01.000",
+                "@uri": "../sources/891d9b95-1766-5a45-8519-8eb09633f3ef_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, Report T12-33:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统生命周期清单与评价报告 T12-33:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "6N solar-grade polysilicon feedstock (1.07 kg/kg ingot)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "太阳级多晶硅原料投入（1.07千克/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "2",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.075",
+          "resultingAmount": "0.075",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "7e651d9d-def5-4291-beba-f741a7891e1d",
+            "@version": "01.01.001",
+            "@uri": "../flows/7e651d9d-def5-4291-beba-f741a7891e1d_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Silica (white carbon black); Conventional industrial production; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "白炭黑; 常规工业生产; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "891d9b95-1766-5a45-8519-8eb09633f3ef",
+                "@version": "01.01.000",
+                "@uri": "../sources/891d9b95-1766-5a45-8519-8eb09633f3ef_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, Report T12-33:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统生命周期清单与评价报告 T12-33:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "High-purity quartz crucible consumption (0.075 kg/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "高纯石英坩埚消耗（0.075千克/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "3",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.25",
+          "resultingAmount": "0.25",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "67bb2ea6-2fd8-43c5-b227-bca12040b773",
+            "@version": "01.01.004",
+            "@uri": "../flows/67bb2ea6-2fd8-43c5-b227-bca12040b773_01.01.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Nitrogen gas; Gaseous industrial supply; At steel plant, Hunan, 2018–2020"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "氮气; 气态工业供应; 在钢厂，湖南，2018—2020年"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "891d9b95-1766-5a45-8519-8eb09633f3ef",
+                "@version": "01.01.000",
+                "@uri": "../sources/891d9b95-1766-5a45-8519-8eb09633f3ef_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, Report T12-33:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统生命周期清单与评价报告 T12-33:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Inert N2/Ar purge & crystal protection gas equivalent (0.25 kg/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "拉晶氩氮惰性保护气等效消耗（0.25千克/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "4",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.025",
+          "resultingAmount": "0.025",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "457ee57b-c4d0-40b6-9e5c-e6f786d19b3a",
+            "@version": "01.01.002",
+            "@uri": "../flows/457ee57b-c4d0-40b6-9e5c-e6f786d19b3a_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Hydrofluoric acid; Industrial aqueous grade; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "氢氟酸; 工业级水溶液; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "02dea502-796d-59e9-8531-0357c5c0cb09",
+                "@version": "01.01.000",
+                "@uri": "../sources/02dea502-796d-59e9-8531-0357c5c0cb09_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project EIA Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "49% HF crucible/polysilicon acid etching reagent (25 g/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "原料与锅底腐蚀清洗用49%氢氟酸（25克/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "5",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.02",
+          "resultingAmount": "0.02",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "af0ef7d2-28c0-48c8-9d69-a3b2e3c5bb4a",
+            "@version": "01.01.001",
+            "@uri": "../flows/af0ef7d2-28c0-48c8-9d69-a3b2e3c5bb4a_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Nitric acid solution; Industrial reagent input; At plant; Solution concentration 70%"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "硝酸溶液; 工业试剂投入; 在工厂; 溶液浓度70%"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "02dea502-796d-59e9-8531-0357c5c0cb09",
+                "@version": "01.01.000",
+                "@uri": "../sources/02dea502-796d-59e9-8531-0357c5c0cb09_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project EIA Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "66% HNO3 mixed-acid silicon chunk etching reagent (20 g/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "混酸清洗用66%硝酸（20克/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "6",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.03",
+          "resultingAmount": "0.03",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "61666bfa-0357-473f-b080-dcc6e7ac560a",
+            "@version": "01.01.002",
+            "@uri": "../flows/61666bfa-0357-473f-b080-dcc6e7ac560a_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Calcium Oxide; Calcination method; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "氧化钙; 煅烧法; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "da1f8613-1635-5468-a97a-2f214217b55e",
+                "@version": "01.01.000",
+                "@uri": "../sources/da1f8613-1635-5468-a97a-2f214217b55e_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dongtai TOPCon Fluoride Sludge Hazardous Waste Identification Report (KDZX(2024) No. 136)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "东台基地含氟污泥（氟化钙污泥）危险废物属性鉴别报告（KDZX(2024)第136号）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Hydrated lime / CaO neutralization reagent for acidic rinse (30 g/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "酸性清洗废水钙法中和用氧化钙（30克/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "7",
+          "exchangeDirection": "Input",
+          "meanAmount": "33.52",
+          "resultingAmount": "33.52",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "81960a30-5488-4358-a28a-a0ee1f43f0f2",
+            "@version": "03.00.000",
+            "@uri": "../flows/81960a30-5488-4358-a28a-a0ee1f43f0f2_03.00.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Water for industrial use; Conventional industrial water supply; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "工业用水; 常规工业用水供应; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "de23c9e4-82bb-5691-9f02-b4550162b29a",
+                "@version": "01.01.000",
+                "@uri": "../sources/de23c9e4-82bb-5691-9f02-b4550162b29a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar Co., Ltd. 2025 Sustainability / ESG Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能股份有限公司2025年度可持续发展（ESG）报告"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Corporate Cz ingot water consumption intensity (33.52 kg/kg via BG_IndWater_CN; WRI >80% Extremely High stress)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "单晶工序企业水耗强度（33.52千克/千克，BG_IndWater_CN；德阳极高水压力区）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "8",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.12",
+          "resultingAmount": "0.12",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "b53a96b0-3014-49c1-87fb-9b78ba5e4187",
+            "@version": "01.01.000",
+            "@uri": "../flows/b53a96b0-3014-49c1-87fb-9b78ba5e4187_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Inert waste; waste handling and preparation; waste flow, at point of generation"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "惰性废料; 废物处理与预处理; 废物流，在产生点"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "da1f8613-1635-5468-a97a-2f214217b55e",
+                "@version": "01.01.000",
+                "@uri": "../sources/da1f8613-1635-5468-a97a-2f214217b55e_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Dongtai TOPCon Fluoride Sludge Hazardous Waste Identification Report (KDZX(2024) No. 136)"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "东台基地含氟污泥（氟化钙污泥）危险废物属性鉴别报告（KDZX(2024)第136号）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Spent quartz pot tails and Class I neutralized fluoride sludge (0.12 kg/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "废石英坩埚碎渣及一类氟化钙中和污泥填埋（0.12千克/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.72"
+        },
+        {
+          "@dataSetInternalID": "9",
+          "exchangeDirection": "Output",
+          "meanAmount": "3.35",
+          "resultingAmount": "3.35",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "fe0acd60-3ddc-11dd-ac04-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/fe0acd60-3ddc-11dd-ac04-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "water vapour"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "水蒸气"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "de23c9e4-82bb-5691-9f02-b4550162b29a",
+                "@version": "01.01.000",
+                "@uri": "../sources/de23c9e4-82bb-5691-9f02-b4550162b29a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar Co., Ltd. 2025 Sustainability / ESG Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能股份有限公司2025年度可持续发展（ESG）报告"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "10% cooling tower evaporative water loss to air (3.35 kg/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "冷却塔10%蒸发水汽耗散（3.35千克/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "24.72"
+        },
+        {
+          "@dataSetInternalID": "10",
+          "exchangeDirection": "Input",
+          "meanAmount": "49.1976",
+          "resultingAmount": "49.1976",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "1d661ab2-bf5d-5560-8d52-28a856a5c18e",
+            "@version": "00.00.001",
+            "@uri": "../flows/1d661ab2-bf5d-5560-8d52-28a856a5c18e_00.00.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; grid-average electricity supply; consumption mix, to user, Sichuan; 35–330 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 电网平均供电; 消费组合，到用户，四川; 35–330千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "891d9b95-1766-5a45-8519-8eb09633f3ef",
+                "@version": "01.01.000",
+                "@uri": "../sources/891d9b95-1766-5a45-8519-8eb09633f3ef_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, Report T12-33:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统生命周期清单与评价报告 T12-33:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Cz crystal pulling, squaring & cropping power (13.666 kWh = 49.1976 MJ CN-SC Sichuan hydro grid)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "直拉、开方及切磨电力消耗（13.666千瓦时=49.1976兆焦，四川电网）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        }
+      ]
+    }
+  }
+}

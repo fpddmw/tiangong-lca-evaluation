@@ -1,0 +1,4 @@
+product_id,line,annual_output_pcs,unit_net_mass_kg,annual_runtime_h,meter_id,brazing_paste_annual_kg,al_external_input_kg_per_pc,cu_input_kg_per_pc
+AL-STD-100,Line1,40000,2.00,1800,M-L1-SHARED,0,2.04,0.00
+AL-REC-100,Line2,25000,2.00,1420,M-L2-02,0,2.04,0.00
+CU-HYB-200,Line1,15000,2.40,1200,M-L1-SHARED,2700,1.53,0.91

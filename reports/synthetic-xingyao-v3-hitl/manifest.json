@@ -1,0 +1,31 @@
+{
+  "schema": "lca-report-manifest/6",
+  "edition": "draft-f8ad6cdebfa1",
+  "status": "draft",
+  "record_sha256": "1af98baec82fc6fdc97532fa8ac9021cecfe42c6eb289b5c37b360d6c8cce57e",
+  "outputs": {
+    "decisions.html": "ab24e8038a89ada053df5d7267c343b7d316ecfdd042d78b28ee2186a4dcb0bd",
+    "decisions.md": "58b852102c7c5b804344443224a63aeb7884854bba180cd3d24e38794dd46f17",
+    "evidence/locations.html": "17b2e31441d6c9931915c8f90f57d10c7b6c5797cf981dc98634824ebea8b22f",
+    "evidence/record.json": "1af98baec82fc6fdc97532fa8ac9021cecfe42c6eb289b5c37b360d6c8cce57e",
+    "evidence/replay.html": "df319273325352bed691242084d7689ad2436ff177b8065d62129d2361d5fd37",
+    "evidence/source-ag_paste_ledger_2025.csv": "82334f2f64a96f5eebd5b6249e5b83f7409b8eecff501df7d953e259f2aa8f33",
+    "evidence/source-kiln_meter_2025.csv": "472db319cf910f7bcc1d7e1b3cdede08f70f1e3fec9bcc9481f86f1bdbfbb952",
+    "evidence/source-process_boundary.md": "7ed8cedb1df3d2d1f907eacf3be423e39ed9361e07cf9cfdde8efcc1366567e8",
+    "evidence/source-tidas_mfg_sub_a.json": "4592f74e27ab7beba2753fee6d66f8bce365c1d086faa3b30792922e837629aa",
+    "evidence/source-tidas_mfg_sub_b.json": "50d8af39b0e04a6f1771a77a8a7cbed170f63899ddd68f8facc0b05f1ca380b9",
+    "index.html": "cee1148c3943184669fcabffd57974acd1351048c1c80ee9594019ae555512a3",
+    "report.md": "9c357ecfe0be4ac45d8a1337d29f1123bf6e4f780f7df362f6987e065cfa1356",
+    "standards.html": "08193cb33b1baaf739fbc604dde2312f83f8b44d0490d4a6f6f6d4be39570d2f",
+    "standards.md": "18a60e4e82bd7971a914dd1ccdc76deeee0b7ba1f32170347999ae6f1d4fcab7",
+    "style.css": "91fb928b11331133621462fe1e9dec76cf62981a885618c204b3039aabe6fa20",
+    "tables/decisions.csv": "2831a57f35895fd0072ad4b69ddcd65f9bf7c596a2c75f3064ddb36aa3717c2a",
+    "tables/human-interventions.csv": "88cf06dd5fea48ab178dedcc144b5c6a0aea01091b3ab3f86e496c6b88c28491",
+    "tables/lifecycle-audit.csv": "830464bb34f306817f384680ea364927f2175692d652d3b20885699962c37389",
+    "tables/recomputation.csv": "f83ec1ba6ddd038cf9040293ae1f244cbaf52e1ef67a0e72919c01f9644208b8",
+    "tables/standards-summary.csv": "77e87d4fcfc9673600903a10ae7db799c07abb677daabf5f0eec836915100ac0",
+    "tables/use-matrix.csv": "802b87879896d5cc7e784d4350ce8e43653aff04830098745ae4e460b55394a9",
+    "technical.html": "85b5d4b60fdc7174a56d6f1d00d5cd69f2ae6a4692a935c1548419f118142fc6",
+    "technical.md": "d2bc9d3ad4647929c6edb42c3f719e955233330e0a012cb45cdb38e536fd85c7"
+  }
+}

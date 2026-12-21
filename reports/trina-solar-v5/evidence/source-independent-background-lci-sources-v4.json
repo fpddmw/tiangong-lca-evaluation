@@ -1,0 +1,55 @@
+{
+  "schema": "trina-v4-independent-bg-sources/1",
+  "purpose": "Independent public scientific & LCI bibliography for all 92 Layer-0/Tier-1 BG_* background bridges (zero Trina EPDs/EIAs/ESG citations).",
+  "sources": {
+    "src_lci_ember_mee": {
+      "short_en": "Ember Global Electricity Review 2025 & China MEE 2024-2025 Grid Factors & UNSCEAR 2020",
+      "short_zh": "Ember 2025全球电力报告、中国生态环境部电网因子及UNSCEAR 2020核循环排放",
+      "citation": "Ember (2025) Global Electricity Review; Ministry of Ecology and Environment of PRC (2024/2025) National & Provincial Grid CO2 Emission Factors; UNSCEAR (2020) Sources, Effects and Risks of Ionizing Radiation.",
+      "role": "background_lci_reference",
+      "coverage": "Grid generation mixes (CN, CN-JS, CN-AH, CN-QH, CN-SC, CN-ZJ, CN-TJ, CN-NM, CN-XJ, CN-YN, EU-RER, AE-UAE, US), T&D losses, coal/gas/hydro/nuclear/wind/solar power LCI"
+    },
+    "src_lci_ipcc_concawe": {
+      "short_en": "IPCC 2019 GHG Guidelines, CONCAWE Refining & Lubricant LCI, IMO Fourth GHG Study",
+      "short_zh": "IPCC 2019国家温室气体指南、CONCAWE炼油与绝缘基础油LCI及IMO航运清单",
+      "citation": "IPCC (2019) Refinement to 2006 Guidelines; CONCAWE (2022) Refining & Naphthenic Base Oil/Lubricant LCI; IMO (2020) Fourth GHG Study; China VI Heavy-Duty Diesel Emission Standard.",
+      "role": "background_lci_reference",
+      "coverage": "Hard coal mining, natural gas, crude oil, diesel, heavy fuel oil, naphthenic transformer insulating oil, combustion stoichiometry, 49t diesel truck & container ship transport"
+    },
+    "src_lci_metals_worldsteel_iai": {
+      "short_en": "Worldsteel 2024, IAI 2023 Aluminum, ICA Copper, ILZRO Zinc & MG-Si LCI",
+      "short_zh": "世界钢铁协会2024、国际铝业协会2023、国际铜业协会及工业硅/锌/银锡金属LCI",
+      "citation": "worldsteel (2024) LCI Methodology Report (BF-BOF, EAF, HDG, SS304); International Aluminium Institute (2023) Global Aluminium LCI & Extrusion; International Copper Association LCI; UNEP Metal Flows.",
+      "role": "background_lci_reference",
+      "coverage": "MG-Si, BF-BOF/EAF/HDG/Z-section/tube/SS304 steel, primary & extruded aluminum (PV frame & general extrusion), cathode copper, brass, zinc, silver paste, solder flux"
+    },
+    "src_lci_chemicals_plasticseurope": {
+      "short_en": "PlasticsEurope Eco-profiles, USLCI & CLCD Chemical, Glass, Packaging, Water & Waste LCI",
+      "short_zh": "PlasticsEurope塑料生态档案、USLCI与CLCD化工试剂、玻璃、包装、水务及固废处置LCI",
+      "citation": "PlasticsEurope (2022-2024) Eco-profiles (PE, PP, PVC, EVA, POE, PA66); NREL USLCI & China CLCD Reference Inventories (HF, HCl, HNO3, NaOH, H2O2, NH3, SiH4, N2, O2, glass, cement, timber, MSWI/landfill/WWTP).",
+      "role": "background_lci_reference",
+      "coverage": "Acids/alkalis/industrial gases, polymers (EVA/POE/PE/PVC/PA66/silicone), flat/solar glass, cement, cardboard/carton/pallet/plywood, industrial water, UPW, WWTP, MSWI & inert/hazardous landfill"
+    },
+    "src_lci_bess_dai_jcp": {
+      "short_en": "Dai et al. (2019) GREET LFP LCI & J. Cleaner Prod. (2022) Prismatic LFP Cell LCI",
+      "short_zh": "Dai等(2019) GREET磷酸铁锂电池清单及J. Cleaner Prod.(2022)方壳LFP电芯制造LCI",
+      "citation": "Dai Q., Kelly J.C., Gaines L., Wang M. (2019) Batteries 5(2):48; Sun et al. (2022) J. Cleaner Prod. 375:133756 (prismatic LFP cell dry-room & NMP recovery); Ciez & Whitacre (2019) Nature Sustainability (hydrometallurgical LFP recycling).",
+      "role": "background_lci_reference",
+      "coverage": "Battery-grade Li2CO3, LFP cathode active material, artificial graphite anode, LiPF6-DMC electrolyte, prismatic LFP cell assembly, LFP hydrometallurgical EoL treatment"
+    },
+    "src_lci_iea_t12_33": {
+      "short_en": "IEA PVPS Task 12 (2026): Life Cycle Inventories and Assessments of Photovoltaic Systems (T12-33:2026)",
+      "short_zh": "国际能源署IEA PVPS Task 12 (2026) 光伏系统生命周期清单与评价报告 (T12-33:2026)",
+      "citation": "Frischknecht R., Stolz P., Krebs L., de Wild-Scholten M., Sinha P. (2026) Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, IEA PVPS Task 12 Report T12-33:2026.",
+      "role": "background_lci_reference",
+      "coverage": "Solar glass, ribbon, junction box, PCBA/IGBT, power cable, PV inverter (100 kW), 2.5 MVA step-up transformer (with GOES annealing correction), BOS & PERC/PV cell reference data"
+    },
+    "src_lci_iea_t12_32": {
+      "short_en": "IEA PVPS Task 12 (2025): End-of-Life Management of PV Modules & BESS LCI (T12-32:2025)",
+      "short_zh": "国际能源署IEA PVPS Task 12 (2025) 光伏组件与储能系统生命末期处置清单 (T12-32:2025)",
+      "citation": "Stolz P., Frischknecht R., Heath G., Wade A. (2025) Life Cycle Inventories of End-of-Life Management of Photovoltaic Modules and Balance-of-System Components, IEA PVPS Task 12 Report T12-32:2025.",
+      "role": "background_lci_reference",
+      "coverage": "Dismantling, mechanical/thermal EoL recycling fractions, polymer incineration & residual inert/hazardous disposal factors"
+    }
+  }
+}

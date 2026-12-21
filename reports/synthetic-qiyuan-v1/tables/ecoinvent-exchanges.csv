@@ -1,0 +1,6 @@
+﻿id,product,database_version,additional_variance,log_variance,propagated,premise_status,premise_conflicts,conditional_additional_variance
+eco-al-std-elec,AL-STD-100,ecoinvent 3.9.1,0.0001,0.0007,false,conflict,1,0.0021
+eco-al-rec-elec,AL-REC-100,ecoinvent 3.9.1,0.0,0.0006,false,no_conflict_found,0,
+eco-cu-hyb-braze,CU-HYB-200,ecoinvent 3.9.1,0.0001,0.0007,false,conflict,1,0.0021
+eco-upstream-al-primary,,ecoinvent 3.9.1,0.002925,0.003525,false,no_conflict_found,0,
+eco-upstream-cu-sheet,CU-HYB-200,ecoinvent 3.9.1,0.0104,0.011,false,no_conflict_found,0,

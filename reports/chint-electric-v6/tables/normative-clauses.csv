@@ -1,0 +1,13 @@
+﻿code,edition,depth,applicable,clause,state,basis
+ISO40,ISO 14040:2006 · Amd 1:2020,scope_only,true,"Goal, Scope & Functional Unit",scope_checked,8 款产品均声明 1 台电力变压器及 30-35 年参考使用寿命，但容量跨越 25-240 MVA、寿命含 30/35 年两套口径且 F/G/H 含 excl-B6 对比基线。
+ISO,"ISO 14044:2006 + Amd 1:2017, Amd 2:2020",scope_only,true,LCI Mass/Elemental Balance & Completeness,conflict,"检出 5/8 产品全周期质量不守恒（C -4,390 kg、E -30,000 kg、F -2,000 kg、G -1,500 kg、H +47,100 kg）、全 8 产品铜元素地下矿恢复率仅 0.012%-0.022% 以及全部 A3 过程遗漏工厂水与工业废水。"
+ISO,"ISO 14044:2006 + Amd 1:2017, Amd 2:2020",scope_only,true,Allocation Consistency Across Multi-Product Sites,conflict,"松江 2022 同厂同年产品 H 与产品 C 的危废单位 MVA 分摊强度冲突 5.81 倍，武汉产品 E 以设计产能 40,000 MVA 分摊且原件缺件。"
+CFP,ISO 14067:2018,scope_only,true,GHG Disaggregation & Biogenic/LULUC Accounting,conditional,模型输出 GWP-fossil/biogenic/luluc 三分项，但木质包装与绝缘纸按 0/0 生物碳处理（与 EN 15804 EPD 偏差 75%-89% on A5），且 GWP-luluc 仅 0.000-0.002 kg CO2e（较原 EPD 30.4-437.3 t 差 7 个数量级）。
+GBCFP,GB/T 24067-2024,scope_only,true,Domestic Product CFP Boundary & Grid Geography,conditional,"国内交付产品 H（发往包头）在 C1-C4 基线截断 49,500 kg 废油且采用全国网/上海网代理蒙西高煤电区域电网，另 B6 依赖 GB 20052 工程假设。"
+GHG,GHG Protocol Product Life Cycle Accounting and Reporting Standard (2011),public_guide,true,"Ch. 7-9 Boundary, Allocation & Renewable Rights",conflict,"企业 2025 ESG 报告存在 5,120.67 tCO2e 的 Scope 2 市场法与位置法绿电/绿证差额，但多产品模型未建立跨车间绿电权益台账；且松江 2022 产品 H 与 C 危废分摊冲突 5.81x，产品 E 缺失武汉原件 PDF。"
+CN,生态环境部 产品碳足迹因子数据库建设工作指引 (2025),public_guide,true,附件 8-9 唯一标识互引、质量追溯与评审记录,conflict,基线检出 139 项同 UUID@版本内容冲突（含 5 项活体交换被就地修改）、武汉 ESG 原件 PDF 未随包入库、507/508 过程缺少交换不确定性字段，且本次 R8 101 模型包无第三方评审记录。
+FORMAT,GB/T 43620-2023 · ISO/TS 14048:2002,scope_only,true,Dataset Versioning & Reference Flow Identity,conflict,5 项活体过程修改交换列表却沿用旧版本号 @01.01.001；全部 25-240 MVA 电力变压器前景过程复用 400 kVA 10/0.4 kV 流 UUID，废油焚烧复用废油回收再生流名称。
+EPD,ISO 14025:2026 · ISO/TS 14027:2017 · ISO/TS 14074:2022,scope_only,true,PCR Alignment & Published EPD Reconciliation,conditional,重构模型保留 PPP 截断口径但未建 Module D，且 F/G A1-A3 GWP 较原 TÜV EPD 低 51.8%-52.8%，A-E A5 较原 EPD 低 75%-89%，非气候指标（ADPE/EP-fw）差 3-6 个数量级。
+REVIEW,ISO 14071:2024 · ISO 14072:2024,scope_only,true,Critical Review Independence & Organizational Boundary,conditional,本次 R8 101 模型与自合成上游库未经外部第三方临界评审；松江 2022 核查报告边界含 8 栋混合厂房（含非变压器产线）却直接全额均摊至 170 台变压器。
+TIDAS,天工数据结构说明,scope_only,true,TIDAS Matrix Solve & Closure,scope_checked,101 项模型均无失败、0 根部截断、0 不可达节点、0 回路且最大缩放残差 1.45e-15。
+TIDAS,天工数据结构说明,scope_only,true,TIDAS UUID@Version Immutability & Flow Semantics,conflict,检出 139 项 same_id_different_content 冲突（含 5 项活体过程在同 @01.01.001 下篡改交换表），且 25-240 MVA 变压器共用 400 kVA 流标识、507/508 过程缺不确定性参数。

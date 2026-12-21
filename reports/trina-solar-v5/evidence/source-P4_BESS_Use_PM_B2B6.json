@@ -1,0 +1,1293 @@
+{
+  "processDataSet": {
+    "@xmlns": "http://lca.jrc.it/ILCD/Process",
+    "@version": "1.1",
+    "@locations": "../ILCDLocations.xml",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "@xmlns:common": "http://lca.jrc.it/ILCD/Common",
+    "@xsi:schemaLocation": "http://lca.jrc.it/ILCD/Process ../../schemas/ILCD_ProcessDataSet.xsd",
+    "processInformation": {
+      "dataSetInformation": {
+        "common:UUID": "ce6fe725-1884-5329-8a39-d1d4585641c2",
+        "name": {
+          "baseName": [
+            {
+              "@xml:lang": "en",
+              "#text": "lithium ion battery"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "锂离子电池单体"
+            }
+          ],
+          "mixAndLocationTypes": [
+            {
+              "@xml:lang": "en",
+              "#text": "20-Year RSL Operation, Losses, Auxiliaries & Year-15 PM (B2-B6)"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "20年参考寿命运行、往返损耗、辅助功耗及第15年预防性维护（B2-B6）"
+            }
+          ],
+          "treatmentStandardsRoutes": [
+            {
+              "@xml:lang": "en",
+              "#text": "2,493,816 kWh (933,816 aux + 1,560,000 RTE loss = 612.28 kWh/kWh_cap) + 11-item Year-15 PM Table 4 + 130 km EoL"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "2,493,816千瓦时运行损耗及辅机功耗（612.28 kWh/kWh装机）+ 表4全部11项第15年预防性维护换件"
+            }
+          ],
+          "functionalUnitFlowProperties": [
+            {
+              "@xml:lang": "en",
+              "#text": "1 operated Elementa container after 20-yr RSL (14,662.8 MJ)"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "完成20年服役运维的1台Elementa储能集装箱（14,662.8兆焦）"
+            }
+          ]
+        },
+        "classificationInformation": {
+          "common:classification": {
+            "common:class": [
+              {
+                "@level": "0",
+                "@classId": "C",
+                "#text": "Manufacturing"
+              },
+              {
+                "@level": "1",
+                "@classId": "27",
+                "#text": "Manufacture of electrical equipment"
+              },
+              {
+                "@level": "2",
+                "@classId": "272",
+                "#text": "Manufacture of batteries and accumulators"
+              },
+              {
+                "@level": "3",
+                "@classId": "2720",
+                "#text": "Manufacture of batteries and accumulators"
+              }
+            ]
+          }
+        },
+        "common:generalComment": [
+          {
+            "@xml:lang": "en",
+            "#text": "Captures exact MR-EPDITALY0103 Table 3 use energy (2,493,816 kWh) & Table 4 Year-15 PM (620 kg spare parts + 130 km EoL disposal)."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "完整对齐MR-EPDITALY0103表3运行功耗（2,493,816 kWh）及表4第15年11项维护换件与处置。"
+          }
+        ]
+      },
+      "quantitativeReference": {
+        "@type": "Reference flow(s)",
+        "referenceToReferenceFlow": "0"
+      },
+      "time": {
+        "common:referenceYear": 2025
+      },
+      "geography": {
+        "locationOfOperationSupplyOrProduction": {
+          "@location": "CN-AH"
+        }
+      },
+      "technology": {
+        "technologyDescriptionAndIncludedProcesses": [
+          {
+            "@xml:lang": "en",
+            "#text": "Daily 1-cycle BESS RTE dissipation, liquid-cooling HVAC/BMS aux load, and Year-15 component swap."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "每日1充放循环效率损耗、温控辅机用电及第15年核心耗材预防性更换。"
+          }
+        ]
+      }
+    },
+    "modellingAndValidation": {
+      "LCIMethodAndAllocation": {
+        "typeOfDataSet": "Unit process, black box"
+      },
+      "dataSourcesTreatmentAndRepresentativeness": {
+        "referenceToDataSource": {
+          "@type": "source data set",
+          "@refObjectId": "ab0863bc-f853-58f7-97d7-57c8ce728a48",
+          "@version": "01.01.000",
+          "@uri": "../sources/ab0863bc-f853-58f7-97d7-57c8ce728a48_01.01.000.xml",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Storage EPDItaly MR-EPDITALY0103 Elementa TSMG4073-H-E 4073 kWh Liquid-Cooled BESS Container"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合储能Elementa液冷电池储能集装箱意大利EPD报告（MR-EPDITALY0103）"
+            }
+          ]
+        },
+        "annualSupplyOrProductionVolume": [
+          {
+            "@xml:lang": "en",
+            "#text": "14662800000 MJ/year 20-yr BESS cycling fleet (China Trina v3 LCI)"
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "14662800000 兆焦/年 20年储能系统运行基准（中国天合v3 LCI）"
+          }
+        ],
+        "dataCutOffAndCompletenessPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "All declared BOM feedstocks, operational utilities, transport legs, and EoL mass fractions are included; capital equipment <1% excluded unless explicitly modeled."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "完整计入全部BOM原料、能源水耗、运输及退役质量闭环；除非专门建模，否则略去贡献低于1%的资本货物。"
+          }
+        ],
+        "dataSelectionAndCombinationPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "Anchored to verified Trina Solar EPD/datasheet/ESG disclosures and IEA PVPS T12-33/32:2026 coupled with closed Phase 2/4 background bridges."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "依据已核查天合光能EPD/规格书/ESG与IEA PVPS T12-33/32:2026数据，耦合Phase 2/4闭合背景桥梁。"
+          }
+        ],
+        "dataTreatmentAndExtrapolationsPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "Exact mass conservation enforced at every manufacturing, packaging, preventive maintenance, and end-of-life transfer boundary."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "生产、包装、维护更换及退役各边界严格执行质量守恒核算。"
+          }
+        ],
+        "useAdviceForDataSet": [
+          {
+            "@xml:lang": "en",
+            "#text": "Authorized for Trina Solar Cradle-to-Grave modeling and cross-scenario sensitivity comparison."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "用于天合光能全生命周期建模及跨情景敏感性分析。"
+          }
+        ]
+      },
+      "completeness": {
+        "completenessProductModel": "All relevant flows quantified"
+      },
+      "complianceDeclarations": {
+        "compliance": [
+          {
+            "common:reviewCompliance": "Not defined",
+            "common:qualityCompliance": "Not defined",
+            "common:nomenclatureCompliance": "Fully compliant",
+            "common:documentationCompliance": "Fully compliant",
+            "common:methodologicalCompliance": "Fully compliant",
+            "common:approvalOfOverallCompliance": "Not defined",
+            "common:referenceToComplianceSystem": {
+              "@uri": "../sources/1adb438d-4a8b-4919-885e-0a66da3c0f2a.xml",
+              "@type": "source data set",
+              "@version": "20.20.002",
+              "@refObjectId": "1adb438d-4a8b-4919-885e-0a66da3c0f2a",
+              "common:shortDescription": [
+                {
+                  "@xml:lang": "en",
+                  "#text": "ISO 14044:2006. Environmental Management - Life Cycle Assessment - Requirements and guidelines."
+                },
+                {
+                  "@xml:lang": "zh",
+                  "#text": "ISO 14044:2006 环境管理 生命周期评价 要求与指南。"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "validation": {
+        "review": {
+          "@type": "Not reviewed",
+          "common:reviewDetails": [
+            {
+              "@xml:lang": "en",
+              "#text": "Verified via conservation audit, 25-method EF 3.1 flat-graph cross-check, and bin/gate.py --strict."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "已通过守恒审计、25项EF 3.1扁平网络交叉核对及严格门禁检验。"
+            }
+          ],
+          "common:dataQualityIndicators": {
+            "common:dataQualityIndicator": [
+              {
+                "@name": "Technological representativeness",
+                "@value": "Very good"
+              },
+              {
+                "@name": "Time representativeness",
+                "@value": "Very good"
+              },
+              {
+                "@name": "Geographical representativeness",
+                "@value": "Very good"
+              },
+              {
+                "@name": "Completeness",
+                "@value": "Good"
+              },
+              {
+                "@name": "Precision",
+                "@value": "Good"
+              },
+              {
+                "@name": "Methodological appropriateness and consistency",
+                "@value": "Very good"
+              },
+              {
+                "@name": "Overall quality",
+                "@value": "Good"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "administrativeInformation": {
+      "common:commissionerAndGoal": {
+        "common:referenceToCommissioner": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        },
+        "common:intendedApplications": [
+          {
+            "@xml:lang": "en",
+            "#text": "Cradle-to-Grave Trina Solar enterprise multi-product & system LCA modeling."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "用于天合光能全企业多产品及系统级全生命周期建模。"
+          }
+        ]
+      },
+      "dataEntryBy": {
+        "common:timeStamp": "2026-12-18T08:30:00Z",
+        "common:referenceToDataSetFormat": {
+          "@uri": "../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml",
+          "@type": "source data set",
+          "@version": "03.00.003",
+          "@refObjectId": "a97a0155-0234-4b87-b4ce-a45da52f2a40",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "ILCD format"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "ILCD 数据格式"
+            }
+          ]
+        },
+        "common:referenceToPersonOrEntityEnteringTheData": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      },
+      "publicationAndOwnership": {
+        "common:copyright": "false",
+        "common:licenseType": "Free of charge for all users and uses",
+        "common:dataSetVersion": "01.01.000",
+        "common:dateOfLastRevision": "2026-12-18T08:30:00Z",
+        "common:permanentDataSetURI": "https://lcdn.tiangong.earth/datasetdetail/process.xhtml?uuid=ce6fe725-1884-5329-8a39-d1d4585641c2&version=01.01.000",
+        "common:referenceToOwnershipOfDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      }
+    },
+    "exchanges": {
+      "exchange": [
+        {
+          "@dataSetInternalID": "0",
+          "exchangeDirection": "Output",
+          "meanAmount": "14662.8",
+          "resultingAmount": "14662.8",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "5a009c90-4389-49a0-84c7-235f34180fb5",
+            "@version": "01.01.001",
+            "@uri": "../flows/5a009c90-4389-49a0-84c7-235f34180fb5_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "lithium ion battery; polar baking; production mix, at plant; rated capacity 1000 mAh"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "锂离子电池单体; 极片烘烤; 生产混合，在工厂; 额定容量1000 mAh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "ab0863bc-f853-58f7-97d7-57c8ce728a48",
+                "@version": "01.01.000",
+                "@uri": "../sources/ab0863bc-f853-58f7-97d7-57c8ce728a48_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Storage EPDItaly MR-EPDITALY0103 Elementa TSMG4073-H-E 4073 kWh Liquid-Cooled BESS Container"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合储能Elementa液冷电池储能集装箱意大利EPD报告（MR-EPDITALY0103）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "20-yr operated & maintained Elementa TSMG4073-H-E container (14,662.8 MJ = 4,073 kWh)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "完成20年运维服务的Elementa 4073 kWh储能系统（14,662.8兆焦）。"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "1",
+          "exchangeDirection": "Input",
+          "meanAmount": "14662.8",
+          "resultingAmount": "14662.8",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "5a009c90-4389-49a0-84c7-235f34180fb5",
+            "@version": "01.01.001",
+            "@uri": "../flows/5a009c90-4389-49a0-84c7-235f34180fb5_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "lithium ion battery; polar baking; production mix, at plant; rated capacity 1000 mAh"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "锂离子电池单体; 极片烘烤; 生产混合，在工厂; 额定容量1000 mAh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "ab0863bc-f853-58f7-97d7-57c8ce728a48",
+                "@version": "01.01.000",
+                "@uri": "../sources/ab0863bc-f853-58f7-97d7-57c8ce728a48_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Storage EPDItaly MR-EPDITALY0103 Elementa TSMG4073-H-E 4073 kWh Liquid-Cooled BESS Container"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合储能Elementa液冷电池储能集装箱意大利EPD报告（MR-EPDITALY0103）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Installed Elementa container from P3_BESS_Inst_A5."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "来自P3_BESS_Inst_A5的已安装储能集装箱。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "2",
+          "exchangeDirection": "Input",
+          "meanAmount": "8977737.6",
+          "resultingAmount": "8977737.6",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "064abae5-5596-52df-96a2-4cca49b46098",
+            "@version": "00.00.001",
+            "@uri": "../flows/064abae5-5596-52df-96a2-4cca49b46098_00.00.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; grid-average electricity supply; consumption mix, to user, Anhui; 35–330 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 电网平均供电; 消费组合，到用户，安徽; 35–330千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "ab0863bc-f853-58f7-97d7-57c8ce728a48",
+                "@version": "01.01.000",
+                "@uri": "../sources/ab0863bc-f853-58f7-97d7-57c8ce728a48_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Storage EPDItaly MR-EPDITALY0103 Elementa TSMG4073-H-E 4073 kWh Liquid-Cooled BESS Container"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合储能Elementa液冷电池储能集装箱意大利EPD报告（MR-EPDITALY0103）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "20-yr auxiliary (933,816 kWh) + RTE loss (1,560,000 kWh) via CN-AH grid."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "20年辅助功耗与往返损耗合计（安徽电网）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "3",
+          "exchangeDirection": "Input",
+          "meanAmount": "65",
+          "resultingAmount": "65",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "7c9988b6-d0cf-4a08-801a-097d31f374d7",
+            "@version": "01.01.000",
+            "@uri": "../flows/7c9988b6-d0cf-4a08-801a-097d31f374d7_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Air or vacuum pumps, air or other gas compressors; Finished product, manufactured; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "空气泵或真空泵，空气或其他气体压缩机; 成品，已制造; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "ab0863bc-f853-58f7-97d7-57c8ce728a48",
+                "@version": "01.01.000",
+                "@uri": "../sources/ab0863bc-f853-58f7-97d7-57c8ce728a48_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Storage EPDItaly MR-EPDITALY0103 Elementa TSMG4073-H-E 4073 kWh Liquid-Cooled BESS Container"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合储能Elementa液冷电池储能集装箱意大利EPD报告（MR-EPDITALY0103）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Year-15 PM replacement: 1x Air Conditioner + 3x Dehumidifier compressor units (65 kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "第15年PM更换：1台空调+3台除湿机核心泵阀（65千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "4",
+          "exchangeDirection": "Input",
+          "meanAmount": "35",
+          "resultingAmount": "35",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "041fa2b1-7c58-489b-bec5-5b2bd58de19e",
+            "@version": "01.01.001",
+            "@uri": "../flows/041fa2b1-7c58-489b-bec5-5b2bd58de19e_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Aluminum frame; For photovoltaic modules; production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "铝制框架; 用于光伏组件; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "ab0863bc-f853-58f7-97d7-57c8ce728a48",
+                "@version": "01.01.000",
+                "@uri": "../sources/ab0863bc-f853-58f7-97d7-57c8ce728a48_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Storage EPDItaly MR-EPDITALY0103 Elementa TSMG4073-H-E 4073 kWh Liquid-Cooled BESS Container"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合储能Elementa液冷电池储能集装箱意大利EPD报告（MR-EPDITALY0103）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Year-15 PM replacement: heat exchanger aluminum fins & enclosures (35 kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "第15年PM更换：换热器铝翅片及外壳（35千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "5",
+          "exchangeDirection": "Input",
+          "meanAmount": "90",
+          "resultingAmount": "90",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "baf8f353-c23d-50d4-9e98-20e58fa509df",
+            "@version": "01.01.000",
+            "@uri": "../flows/baf8f353-c23d-50d4-9e98-20e58fa509df_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "304 stainless steel cold-rolled plate; EAF/AOD refining, casting, rolling and pickling (06Cr19Ni10); Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "304不锈钢冷轧钢板; 电炉/AOD精炼、连铸、轧制及酸洗（06Cr19Ni10）; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "ab0863bc-f853-58f7-97d7-57c8ce728a48",
+                "@version": "01.01.000",
+                "@uri": "../sources/ab0863bc-f853-58f7-97d7-57c8ce728a48_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Storage EPDItaly MR-EPDITALY0103 Elementa TSMG4073-H-E 4073 kWh Liquid-Cooled BESS Container"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合储能Elementa液冷电池储能集装箱意大利EPD报告（MR-EPDITALY0103）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Year-15 PM replacement: 90 pcs liquid-cooling pipe assemblies (90 kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "第15年PM更换：90组液冷管路组件（90千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "6",
+          "exchangeDirection": "Input",
+          "meanAmount": "140",
+          "resultingAmount": "140",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "ce3ac926-5d6f-4558-9edc-67179d93dde4",
+            "@version": "01.01.002",
+            "@uri": "../flows/ce3ac926-5d6f-4558-9edc-67179d93dde4_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Non-alloy steel, flat-rolled; Hot-rolled, no further working; Production mix, at plant, supply geography unspecified; Carbon 0.12-0.22% by mass, width at least 600 mm"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "非合金钢，平轧板卷; 热轧，未经进一步加工; 生产混合，在工厂，供应地域未指定; 碳质量分数0.12-0.22%，宽度至少600 mm"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "ab0863bc-f853-58f7-97d7-57c8ce728a48",
+                "@version": "01.01.000",
+                "@uri": "../sources/ab0863bc-f853-58f7-97d7-57c8ce728a48_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Storage EPDItaly MR-EPDITALY0103 Elementa TSMG4073-H-E 4073 kWh Liquid-Cooled BESS Container"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合储能Elementa液冷电池储能集装箱意大利EPD报告（MR-EPDITALY0103）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Year-15 PM replacement: 10x High Voltage Box steel chassis & brackets (140 kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "第15年PM更换：10台高压箱钢质壳体及支架（140千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "7",
+          "exchangeDirection": "Input",
+          "meanAmount": "35",
+          "resultingAmount": "35",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "179b3bc5-dee8-4542-8aea-015ddf9a471b",
+            "@version": "01.01.003",
+            "@uri": "../flows/179b3bc5-dee8-4542-8aea-015ddf9a471b_01.01.003.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Cathode copper; Electrolytic refining; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "阴极铜; 电解精炼; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "ab0863bc-f853-58f7-97d7-57c8ce728a48",
+                "@version": "01.01.000",
+                "@uri": "../sources/ab0863bc-f853-58f7-97d7-57c8ce728a48_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Storage EPDItaly MR-EPDITALY0103 Elementa TSMG4073-H-E 4073 kWh Liquid-Cooled BESS Container"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合储能Elementa液冷电池储能集装箱意大利EPD报告（MR-EPDITALY0103）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Year-15 PM replacement: HV busbars, UPS & AC/DC surge wiring copper (35 kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "第15年PM更换：高压母排及UPS/防雷铜导体（35千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "8",
+          "exchangeDirection": "Input",
+          "meanAmount": "52",
+          "resultingAmount": "52",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "a8bd954c-59b3-4317-b4de-02a17d6da5ca",
+            "@version": "01.01.002",
+            "@uri": "../flows/a8bd954c-59b3-4317-b4de-02a17d6da5ca_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Printed Wire Board; Conventional industrial production; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "印制线路板; 常规工业生产; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "ab0863bc-f853-58f7-97d7-57c8ce728a48",
+                "@version": "01.01.000",
+                "@uri": "../sources/ab0863bc-f853-58f7-97d7-57c8ce728a48_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Storage EPDItaly MR-EPDITALY0103 Elementa TSMG4073-H-E 4073 kWh Liquid-Cooled BESS Container"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合储能Elementa液冷电池储能集装箱意大利EPD报告（MR-EPDITALY0103）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Year-15 PM replacement: 1x UPS, 2x PSU, 7x fuses, 4x surge/lightning protectors PCBA (52 kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "第15年PM更换：UPS/开关电源/熔断器/浪涌保护器PCBA（52千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "9",
+          "exchangeDirection": "Input",
+          "meanAmount": "25",
+          "resultingAmount": "25",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "50dd353a-b424-4589-adf0-71831c77c324",
+            "@version": "01.01.001",
+            "@uri": "../flows/50dd353a-b424-4589-adf0-71831c77c324_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Polyvinyl chloride; general-purpose plastics; production mix, at factory"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "聚氯乙烯; 通用塑料; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "ab0863bc-f853-58f7-97d7-57c8ce728a48",
+                "@version": "01.01.000",
+                "@uri": "../sources/ab0863bc-f853-58f7-97d7-57c8ce728a48_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Storage EPDItaly MR-EPDITALY0103 Elementa TSMG4073-H-E 4073 kWh Liquid-Cooled BESS Container"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合储能Elementa液冷电池储能集装箱意大利EPD报告（MR-EPDITALY0103）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Year-15 PM replacement: pipe polymer insulation & protector housings (25 kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "第15年PM更换：管路隔热及保护器壳体塑料（25千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "10",
+          "exchangeDirection": "Input",
+          "meanAmount": "89",
+          "resultingAmount": "89",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "2336f4ac-ff1c-462c-9b4a-1bf058c29ef6",
+            "@version": "01.01.002",
+            "@uri": "../flows/2336f4ac-ff1c-462c-9b4a-1bf058c29ef6_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Ultrapure water; for wafer production; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "超纯水; 用于晶圆生产; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "ab0863bc-f853-58f7-97d7-57c8ce728a48",
+                "@version": "01.01.000",
+                "@uri": "../sources/ab0863bc-f853-58f7-97d7-57c8ce728a48_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Storage EPDItaly MR-EPDITALY0103 Elementa TSMG4073-H-E 4073 kWh Liquid-Cooled BESS Container"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合储能Elementa液冷电池储能集装箱意大利EPD报告（MR-EPDITALY0103）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Year-15 PM replacement: 168 L coolant deionized water 50% fraction (89 kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "第15年PM更换：168升冷却液去离子水组分（89千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "11",
+          "exchangeDirection": "Input",
+          "meanAmount": "89",
+          "resultingAmount": "89",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "3685eaf5-415b-46b2-a350-8b8cf548abbf",
+            "@version": "01.01.000",
+            "@uri": "../flows/3685eaf5-415b-46b2-a350-8b8cf548abbf_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Ethylene glycol; Ethylene glycol production, industrial input and electrolyte solvent use; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "乙二醇; 乙二醇生产、工业投入及电解液溶剂用途; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "ab0863bc-f853-58f7-97d7-57c8ce728a48",
+                "@version": "01.01.000",
+                "@uri": "../sources/ab0863bc-f853-58f7-97d7-57c8ce728a48_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Storage EPDItaly MR-EPDITALY0103 Elementa TSMG4073-H-E 4073 kWh Liquid-Cooled BESS Container"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合储能Elementa液冷电池储能集装箱意大利EPD报告（MR-EPDITALY0103）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Year-15 PM replacement: 168 L coolant ethylene glycol 50% fraction (89 kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "第15年PM更换：168升冷却液乙二醇组分（89千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        },
+        {
+          "@dataSetInternalID": "12",
+          "exchangeDirection": "Input",
+          "meanAmount": "80.6",
+          "resultingAmount": "80.6",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "c5e42fb7-86d9-4993-94af-4e0e01f587b4",
+            "@version": "01.01.002",
+            "@uri": "../flows/c5e42fb7-86d9-4993-94af-4e0e01f587b4_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Articulated Truck; HDV, Gross mass above 49 t, diesel driven, cargo; Consumption mix, to consumer; Gross mass above 49 t/ typical payload capacity"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "铰接式卡车; HDV，总质量高于49吨，柴油驱动，货运; 消费混合，面向终端消费者; 总质量高于49吨/ 典型载货能力"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "ab0863bc-f853-58f7-97d7-57c8ce728a48",
+                "@version": "01.01.000",
+                "@uri": "../sources/ab0863bc-f853-58f7-97d7-57c8ce728a48_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Storage EPDItaly MR-EPDITALY0103 Elementa TSMG4073-H-E 4073 kWh Liquid-Cooled BESS Container"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合储能Elementa液冷电池储能集装箱意大利EPD报告（MR-EPDITALY0103）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Year-15 PM replaced parts 130 km EoL transport per PEFCR 7.14.2 (0.620 t x 130 km = 80.6 t*km)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "第15年PM换下备件130公里退役运输（80.6吨公里）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.72"
+        },
+        {
+          "@dataSetInternalID": "13",
+          "exchangeDirection": "Input",
+          "meanAmount": "220",
+          "resultingAmount": "220",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "283ef2df-b31d-4d34-a275-ce3e2b0fd411",
+            "@version": "01.01.002",
+            "@uri": "../flows/283ef2df-b31d-4d34-a275-ce3e2b0fd411_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Hazardous wastes incineration; Controlled high-temperature incineration; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "危险废物焚烧; 受控高温焚烧; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "ab0863bc-f853-58f7-97d7-57c8ce728a48",
+                "@version": "01.01.000",
+                "@uri": "../sources/ab0863bc-f853-58f7-97d7-57c8ce728a48_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Storage EPDItaly MR-EPDITALY0103 Elementa TSMG4073-H-E 4073 kWh Liquid-Cooled BESS Container"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合储能Elementa液冷电池储能集装箱意大利EPD报告（MR-EPDITALY0103）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Year-15 PM EoL HWD: spent glycol coolant (178 kg) + electronics (42 kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "第15年PM退役危废焚烧：废乙二醇冷却液与电子件（220千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.72"
+        },
+        {
+          "@dataSetInternalID": "14",
+          "exchangeDirection": "Input",
+          "meanAmount": "50",
+          "resultingAmount": "50",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "4f1a3f39-7b3b-11dd-ad8b-0800200c9a66",
+            "@version": "03.00.000",
+            "@uri": "../flows/4f1a3f39-7b3b-11dd-ad8b-0800200c9a66_03.00.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "waste incineration of plastics (PE, PP, PS, PB); Plastic waste incineration; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "塑料废物（PE、PP、PS、PB）焚烧处理; 塑料废物焚烧处理; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "ab0863bc-f853-58f7-97d7-57c8ce728a48",
+                "@version": "01.01.000",
+                "@uri": "../sources/ab0863bc-f853-58f7-97d7-57c8ce728a48_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Storage EPDItaly MR-EPDITALY0103 Elementa TSMG4073-H-E 4073 kWh Liquid-Cooled BESS Container"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合储能Elementa液冷电池储能集装箱意大利EPD报告（MR-EPDITALY0103）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Year-15 PM EoL MER: polymer housings/seals incineration (50 kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "第15年PM退役塑料聚合物能量回收焚烧（50千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.72"
+        },
+        {
+          "@dataSetInternalID": "15",
+          "exchangeDirection": "Input",
+          "meanAmount": "100",
+          "resultingAmount": "100",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "b53a96b0-3014-49c1-87fb-9b78ba5e4187",
+            "@version": "01.01.000",
+            "@uri": "../flows/b53a96b0-3014-49c1-87fb-9b78ba5e4187_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Inert waste; waste handling and preparation; waste flow, at point of generation"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "惰性废料; 废物处理与预处理; 废物流，在产生点"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "ab0863bc-f853-58f7-97d7-57c8ce728a48",
+                "@version": "01.01.000",
+                "@uri": "../sources/ab0863bc-f853-58f7-97d7-57c8ce728a48_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Storage EPDItaly MR-EPDITALY0103 Elementa TSMG4073-H-E 4073 kWh Liquid-Cooled BESS Container"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合储能Elementa液冷电池储能集装箱意大利EPD报告（MR-EPDITALY0103）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Year-15 PM EoL NHWD: non-recovered fraction to inert landfill (100 kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "第15年PM退役一般工业固废残渣填埋（100千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.72"
+        },
+        {
+          "@dataSetInternalID": "16",
+          "exchangeDirection": "Output",
+          "meanAmount": "250",
+          "resultingAmount": "250",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "6cb5e364-ba39-4009-8b40-a76fdc88bc42",
+            "@version": "01.01.001",
+            "@uri": "../flows/6cb5e364-ba39-4009-8b40-a76fdc88bc42_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Scrap Steel; Pretreatment, melting, sorting; Handle mixing in the factory"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "钢铁废碎料; 预处理，熔炼、分拣; 处理混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "ab0863bc-f853-58f7-97d7-57c8ce728a48",
+                "@version": "01.01.000",
+                "@uri": "../sources/ab0863bc-f853-58f7-97d7-57c8ce728a48_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Storage EPDItaly MR-EPDITALY0103 Elementa TSMG4073-H-E 4073 kWh Liquid-Cooled BESS Container"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合储能Elementa液冷电池储能集装箱意大利EPD报告（MR-EPDITALY0103）"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Year-15 PM EoL MFR: sorted stainless/steel/Cu/Al scrap metal (250 kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "第15年PM退役分选回收金属废料（250千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "7.32"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,4 @@
+﻿id,product,dqr,band,band_label,unconditional_eligible,scope_caveats,premise_conflicts,conditional_dqr
+pef-study-al-std,AL-STD-100,2.163487669782397,3,Good (2.0–3.0],false,5,1,2.1938431819481137
+pef-study-al-rec,AL-REC-100,2.0418097935443345,3,Good (2.0–3.0],false,5,0,
+pef-study-cu-hyb,CU-HYB-200,2.2331237337983127,3,Good (2.0–3.0],false,6,2,2.2697549982611362

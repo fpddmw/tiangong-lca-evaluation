@@ -1,0 +1,304 @@
+ENVIRONMENTAL PRODUCT DECLARATION
+**In accordance with ISO 14025:**
+Power Transformer
+**CHINT Electric Co.,Ltd**
+CHNT
+EPD
+WIT
+WIT ASSESSMENT
+萬泰認證
+Declared product:
+Power Transformer SZ-40000/150 and SZ-25000/132
+CHNT
+CHNT
+ENVIRONMENTAL
+PRODUCT
+DECLARATION
+<table><tr><td>Programme operator:</td><td>EPD China</td></tr><tr><td>Registration number:</td><td>EPD-CN-00016</td></tr><tr><td>Issued date:</td><td>2025-04-10</td></tr><tr><td>Valid until:</td><td>2030-04-09</td></tr></table>
+Programme Information
+<table><tr><td>EPD Owner</td><td>Name: CHINT Electric Co.,LtdContact information of EPD owner:No.3555 Sixian Road, Songjiang district, Shanghai, P.R.mxjun@chint.com13669298946</td></tr><tr><td>Product Name</td><td>Power Transformer SZ-40000/150 and SZ-25000/132</td></tr><tr><td>Production Site</td><td>No.3555 Sixian Road, Songjiang district, Shanghai, P.R. China</td></tr><tr><td>Identification of product</td><td>46121 ‘Electrical transformer’</td></tr><tr><td>Field of Application</td><td>Electric transformers</td></tr><tr><td>Programme Operator</td><td>EPD ChinaAddress: 3rd floor, Lane 320, Tianping Road, Xuhui District, ShanghaiWebsite:www.epdchina.cnEmail: info@epdchina.cn | secretary@epdchina.cn</td></tr><tr><td>LCA Practitioner</td><td>qian.zhao@dekra.com &amp; cheng.zhou@dekra.com</td></tr><tr><td>Responsibility</td><td>The EPD owner has the sole ownership, liability, and responsibility for the EPD</td></tr><tr><td>Comparability</td><td>EPDs within same category of product in different programme operator are not suggested to be compared. Full conformance with a PCR allows EPD comparability only when all stages of a life cycle have been considered. However, variations and deviations are possible even applying the same PCR.</td></tr><tr><td>Validity</td><td>The EPD is published on 2025-04-10 and valid to 2030-04-09</td></tr><tr><td>LCA Software (version)</td><td>Umberto.11.12.1</td></tr><tr><td>LCI Dataset (version)</td><td>Ecoinvent-en15804-3.10 (Rev.1,2023/11/28)</td></tr><tr><td>Year(s) of Primary Data</td><td>01/2024-12/2024</td></tr><tr><td>PCR</td><td>EPD Italy 018-Electronic and electrical products and systems – Power transformers Rev3.6</td></tr><tr><td>Other Reference Document</td><td>EN 50693</td></tr><tr><td colspan="2">Verification statement according to ISO 14025:</td></tr><tr><td colspan="2">Independent verification of the declaration and data according to ISO 14025:2010☐ internal ☑ external Third-party institution verification:&lt; Weifang Yao, WIT&gt; is an approved certification body accountable for third-part verification.Approved by: EPD China</td></tr><tr><td colspan="2">Procedure for follow-up of data during EPD validity involves a third-party verifier:☑ Yes ☐ No</td></tr></table>
+1 General Information
+1.1 Company information
+Founded in 1984, CHINT is a leading global provider of smart energy solutions. It is actively deploying “4+1” industrial sectors including smart electrics, green energy, industrial control and automation, smart home and incubator, forming an integrated whole industry chain of “ power generation, storage, transmission, substation, distribution, sales and consumption”. And it boasts an extensive business network across over 140 countries and regions as well as more than 30,000 employees and an annual sales revenue of over USD 11.4 billion. CHINT has been ranking among China’s Top 500 companies for 18 consecutive years. Its subsidiary, CHINT Electrics is the first company in China with low-voltage electrics as its main business getting listed on the A-share market as one of the Top 50 Asian listed companies.
+To comply with the trend of integrated development of modern energy, intelligent manufacturing and digital technology, CHINT has adopted “One Cloud & Two Nets” as the business strategy. CHINT Cloud fulfills digital application and services in both internal and external as the platform of intelligent technology and data application. Based on the Industrial Internet of Things (IIoT), CHINT built an intelligent manufacturing system and realizes intelligent application in electrical industry. Relying on the Energy Internet of Things (EIoT), CHINT built its smart energy system and develops the regional EIoT mode.
+Focusing on energy system of supply, storage, transmission, distribution and consumption, CHINT has core businesses of clean energy, energy distribution, big data and energy value-added services. Furthermore, CHINT pillar businesses include photovoltaic equipment, energy storage, power transmission & distribution, low-voltage apparatuses, intelligent terminals, software development and control automation. With developing into a platformbased enterprise, CHINT provides a package of energy solutions for public institutions, industrial & commercial users and end users, by building a regional smart energy operation network.
+Name and location of production site(s) within the organization
+Table1. Location of PV module assembly sites
+<table><tr><td colspan="3">Module</td></tr><tr><td>Component / Process</td><td>Manufacturing company name and address</td><td>Manufacturing country</td></tr><tr><td>Modules assembly</td><td>CHINT Electric Co.,LtdNo.3555 Sixian Road, Songjiang district, Shanghai, P.R. China (Postal Code 201611)</td><td>China</td></tr></table>
+1.2 Scope and type of EPD
+The system boundary considered in this LCA study is from the cradle to the grave. According to the PCR, the life cycle stage must refer to segmentation in the following three modules:
+**Manufacturing stage** contains extraction and processing of raw materials, including plastic, metal, rubber, paper, etc., and the transportation of the raw material to the factory.
+Production of the finished product packaging, including packaging to distribute the transformer in the reference market segment;
+Generation of process waste, including its transportation to the disposal site;
+Energy and material consumption associated to plant operations which are not directly linked to transformer manufacturing.
+**Distribution stage** covers Product distribution after manufacturing;
+**Installation stage** covers:
+End of life of the packaging;
+Energy consumption associated to installation and setup (oil filling, internal transportation of additional parts, etc.);
+Scrap generated during the installation stage;
+General waste arising from installation stage;
+**Use& Maintence stage:**
+Electricity loss in use stage of product;
+Any maintenance process and related consumptions
+**EOL stage:**
+Operations to remove the transformer
+Transportation of the transformer to the collection site;
+Disassembly operations, including internal transportation and product dismantling;
+Distribution and destination of the various material flows to be sent for recycling or disposal or incineration;
+Figure 1 below illustrates the system boundaries for the Power transformers, including raw material production and transportation, manufacturing, distribution, installation, and End-of-life.
+Figure 1 System boundary of target products
+**Top Process Flow (Green Arrows):**
+Manufacturing → Distribution → Installation → USE & Maintenance → EOL
+
+**Detailed Flowchart (within dashed boundary):**
+
+*   **Manufacturing Stage:**
+*   "Raw material" → "Factory"
+*   "Energy & Resources" → "Factory"
+*   "Factory" → "Waste"
+*   "Factory" → "Transport"
+
+*   **Distribution Stage:**
+*   "Transport" → "Installation"
+
+*   **Installation Stage:**
+*   "Energy & Resources" → "Installation"
+*   "Installation" → "Waste"
+*   "Installation" → "Use"
+
+*   **Use Stage:**
+*   "Energy & Resources" → "Use"
+*   "Use" → "Waste"
+*   "Use" → Branching to EOL options:
+*   → "Landfill"
+*   → "Incineratio"
+*   → "Recycle"
+Note: For illustrative purposes only, landfill is not involved in this product calculation model.
+Detailed information on the segmentation for the manufacturing 、 distribution 、 installation 、 use & maintence、EOL are presented in the following.
+Table 2: Division and declarations of life cycle stages according to the PCR
+<table><tr><td>PHASES</td><td>MANUFACTURING STAGE</td><td>DISTRIBUTION STAGE</td><td>INSTALLATION STAGE</td><td>USE &amp; Maintenance STAGE</td><td>END-OF-LIFE STAGE De-installation</td><td>BENEFITS &amp; LOADS*</td></tr><tr><td></td><td colspan="5">IN ACCORDANCE TO EN 50693</td><td></td></tr><tr><td>Phases declared</td><td>X</td><td>X</td><td>X</td><td>X</td><td>X</td><td>ND</td></tr></table>
+Note: X=Declared Module, ND=Module not Declared in this LCA study
+2 Detailed Product Description
+Description of the product
+Within this EPD, Power Transformer SZ-40000/150 and SZ-25000/132 are analyzed, there are a static piece of apparatus with two or more windings which, by electromagnetic induction,transforms a system of alternating voltage and current into another system of voltage and current usually of different values and at the same frequency for the purpose of transmitting electrical power.
+Table 3. Information of target product
+<table><tr><td>Operating power in VA</td><td>40000000</td><td>25000000</td></tr><tr><td>Operating primary voltage in V</td><td>150000</td><td>132000</td></tr><tr><td>Country for installation and operating</td><td>Italy</td><td>Italy</td></tr><tr><td>Name, model and type of product</td><td>Power Transformer SZ-40000/150</td><td>Power Transformer SZ-25000/132</td></tr><tr><td>Total product mass, excluding packaging</td><td>79300 kg</td><td>59100 kg</td></tr><tr><td>Functional unit</td><td>PCS</td><td>PCS</td></tr><tr><td>Production period</td><td>01/01/2024 to 31/12/2024</td><td>01/01/2024 to 31/12/2024</td></tr><tr><td>Production process</td><td>Assembly, testing, etc</td><td>Assembly, testing, etc</td></tr></table>
+Description of the production processes
+A flowchart depicting the production process stages of target product is shown in Figure 2 below.
+Figure 2 production processes of Power Transformer of CHINT
+变压器一级工序工艺流程控制图
+Process Flow Control Diagram of Transformer Primary Process
+适用范围：液浸式变压器
+版本：2020Rev 1.0
+
+**图例**
+作业
+检查
+外部
+
+**原材料类 Raw materials**
+铜线 Copper wire
+硅钢片 Silicon steel sheet
+钢材 steel products
+绝缘纸板 Insulating paperboard
+层压木 laminated wood
+变压器油 transformer oil
+
+**绝缘件加工 ZDJB-JY**
+Processing of insulating parts
+
+**交付检查 Delivery inspection**
+
+**线圈绕制 ZDJB-XQ**
+Coil winding
+
+**交付检查 Delivery inspection**
+
+**铁心制造 ZDJB-TX**
+Core manufacturing
+
+**交付检查 Delivery inspection**
+
+**钢铁制件 ZDJB-TC**
+Iron and steel parts
+
+**交付检查 Delivery inspection**
+
+**组件类 Component class**
+开关 switch
+套管 bushing
+片散 Flakiness
+温度计 thermometer
+光纤 Optical fiber
+气体继电器 Gas relay implement
+压力释放阀 Pressure release valve
+波纹油枕 Corrugated conservator
+
+**器身装配 ZDJB-QS**
+Active part assembly
+
+**半成品测试 Semi finished product test**
+
+**交付检查 Delivery inspection**
+
+**总装配 ZDJB-ZZ**
+General assembly
+
+**外协类**
+油箱
+夹件
+绝缘件
+磁屏蔽
+机加工件
+Outsourcing
+tank
+Clamp
+Insulating parts
+Magnetic shielding
+Machined parts
+
+**试验 ZDJB-SY**
+test
+
+**拆解 ZDJB-CJ**
+disassemble
+
+**交付入库 Delivery and warehousing**
+
+**安装调试 ZDJB-AZ**
+Installation and commissioning
+
+**客户交付 Customer Delivery**
+
+**一级工艺文件**
+Q/ZDGB0401-2020 三级工艺体系实施规则
+Q/ZDJ0205.11-B 人员技能管理办法
+Q/ZDGB0904-2021 工艺管理办法
+Q/ZDG0805 工艺要求工艺纪律管理
+Q/ZDJ0200-B 变压器质量管控点管理方法
+Q/ZDGB1001-2020 工装管理
+工艺文件完整性及审批程序
+工艺纪律检查管理办法
+
+编制
+审核
+批准
+正泰电气电力变压器制造部
+Table 4-1 : SZ-40000/150_Main product components and packaging materials per unit.
+<table><tr><td>Product components</td><td>Weight, kg</td><td>Weight-% (versus the product)</td></tr><tr><td colspan="3">Raw materials</td></tr><tr><td>acrylonitrile-butadiene-styrene copolymer</td><td>1.875</td><td>0.00%</td></tr><tr><td>aluminium, cast alloy</td><td>145.2</td><td>0.18%</td></tr><tr><td>brass</td><td>42</td><td>0.05%</td></tr><tr><td>cable, unspecified</td><td>462.5</td><td>0.58%</td></tr><tr><td>chemi-thermomechanical pulp</td><td>200</td><td>0.25%</td></tr><tr><td>copper, cathode</td><td>7973.93</td><td>10.06%</td></tr><tr><td>epoxy resin, liquid</td><td>215.95</td><td>0.27%</td></tr><tr><td>glass fibre reinforced plastic, polyamide, injection moulded</td><td>6.40469</td><td>0.01%</td></tr><tr><td>kraft paper</td><td>35.9</td><td>0.05%</td></tr><tr><td>light emitting diode</td><td>0.13</td><td>0.00%</td></tr><tr><td>lubricating oil</td><td>19950</td><td>25.17%</td></tr><tr><td>nylon 6</td><td>0.573</td><td>0.00%</td></tr><tr><td>polycarbonate</td><td>0.18</td><td>0.00%</td></tr><tr><td>printed paper</td><td>1300</td><td>1.64%</td></tr><tr><td>steel, chromium steel 18/8</td><td>363</td><td>0.46%</td></tr><tr><td>steel, low-alloyed</td><td>15830</td><td>19.97%</td></tr><tr><td>steel, low-alloyed</td><td>24004</td><td>30.29%</td></tr><tr><td>steel, unalloyed</td><td>8494</td><td>10.72%</td></tr><tr><td>synthetic rubber</td><td>223.756</td><td>0.28%</td></tr><tr><td colspan="3">Packaging materials</td></tr><tr><td>furniture, wooden</td><td>3180</td><td>/</td></tr></table>
+Table 4-2 : SZ-25000/132_Main product components and packaging materials per unit.
+<table><tr><td>Product components</td><td>Weight, kg</td><td>Weight-% (versus the product)</td></tr><tr><td colspan="3">Raw materials</td></tr><tr><td>acrylonitrile-butadiene-styrene copolymer</td><td>1.88</td><td>0.00%</td></tr><tr><td>aluminium, cast alloy</td><td>141.60</td><td>0.24%</td></tr><tr><td>brass</td><td>42.00</td><td>0.07%</td></tr><tr><td>cable, unspecified</td><td>356.50</td><td>0.61%</td></tr><tr><td>chemi-thermomechanical pulp</td><td>184.00</td><td>0.32%</td></tr><tr><td>copper, cathode</td><td>6946.93</td><td>11.98%</td></tr><tr><td>epoxy resin, liquid</td><td>33.80</td><td>0.06%</td></tr><tr><td>glass fibre reinforced plastic, polyamide, injection moulded</td><td>6.40</td><td>0.01%</td></tr><tr><td>kraft paper</td><td>32.00</td><td>0.06%</td></tr><tr><td>light emitting diode</td><td>0.13</td><td>0.00%</td></tr><tr><td>lubricating oil</td><td>15000.00</td><td>25.88%</td></tr><tr><td>nylon 6</td><td>0.57</td><td>0.00%</td></tr></table>
+<table><tr><td>Product components</td><td>Weight, kg</td><td>Weight-% (versus the product)</td></tr><tr><td>polycarbonate</td><td>0.18</td><td>0.00%</td></tr><tr><td>printed paper</td><td>1116.00</td><td>1.93%</td></tr><tr><td>steel, chromium steel 18/8</td><td>370.80</td><td>0.64%</td></tr><tr><td>steel, low-alloyed</td><td>11285.00</td><td>19.47%</td></tr><tr><td>steel, electric, low-alloyed</td><td>17000.00</td><td>29.33%</td></tr><tr><td>steel, unalloyed</td><td>5236.00</td><td>9.03%</td></tr><tr><td>synthetic rubber</td><td>215.36</td><td>0.37%</td></tr><tr><td colspan="3">Packaging materials</td></tr><tr><td>wooden</td><td>2452</td><td>/</td></tr></table>
+Included products do not contain the substances included in the "Candidate List of SVHC" document issued by the European Chemicals Agency (http://echa.europa.eu/candidate-list-table).
+Functional unit and Reference service life (RSL)
+The functional unit is the product category unit to be referred to when determining environmental impacts. To assess the environmental impacts of different products, the functional units of these products must be equivalent to interpret the results.
+In this study, the functional unit is specified in terms of pcs. The functional unit is in 1 pcs of Power Transformer. The functional unit is per pcs of Power Transformer with a RSL of 35 years.
+3 LCA results
+3.1 Environmental Impacts
+The results of the underlying LCA are provided in this section as environmental impacts, resource use, output flows, and additional information on biogenic carbon.
+Table 5-1 : SZ-40000/150_ Environmental impacts
+<table><tr><td colspan="8">RESULTS OF THE LCA -Environmental impacts per functional unit for Power Transformer SZ-40000/150</td></tr><tr><td>Core indicator</td><td>Unit</td><td>Total</td><td>MANUFACTURING STAGE</td><td>DISTRIBUTION STAGE</td><td>INSTALLATION STAGE</td><td>USE &amp; Maintenance STAGE</td><td>END-OF-LIFE STAGE De-installation</td></tr><tr><td>Global warming potential - Total (GWP-total)</td><td>kg CO2-Eq</td><td>1.06E+07</td><td>2.47E+05</td><td>2.98E+04</td><td>3.80E+03</td><td>1.02E+07</td><td>9.14E+04</td></tr><tr><td>Global warming potential - biogenic (GWP-biogenic)</td><td>kg CO2-Eq</td><td>3.47E+05</td><td>-4.44E+03</td><td>9.88E+00</td><td>4.53E+03</td><td>3.48E+05</td><td>1.34E+03</td></tr><tr><td>Global warming potential - land use and land use change (GWP-luluc)</td><td>kg CO2-Eq</td><td>3.04E+04</td><td>2.55E+02</td><td>1.97E+01</td><td>8.23E-01</td><td>3.01E+04</td><td>1.57E+01</td></tr><tr><td>Global warming potential - fossil fuels (GWP-fossil)</td><td>kg CO2-Eq</td><td>1.02E+07</td><td>2.51E+05</td><td>2.98E+04</td><td>1.47E+03</td><td>9.87E+06</td><td>9.01E+04</td></tr><tr><td>Depletion potential of the stratospheric ozone layer (ODP)</td><td>kg CFC-11-Eq</td><td>1.87E-01</td><td>3.47E-03</td><td>5.38E-04</td><td>2.64E-05</td><td>1.82E-01</td><td>8.57E-04</td></tr><tr><td>Photochemical ozone creation potential (POCP)</td><td>kg NMVOC-Eq</td><td>2.95E+04</td><td>2.13E+03</td><td>2.95E+02</td><td>1.30E+01</td><td>2.69E+04</td><td>1.86E+02</td></tr><tr><td>Eutrophication potential - freshwater (EP-freshwater)</td><td>kg P-Eq</td><td>9.64E+03</td><td>4.40E+02</td><td>1.80E+00</td><td>2.36E-01</td><td>9.18E+03</td><td>1.57E+01</td></tr><tr><td>Eutrophication potential - marine (EP-marine)</td><td>kg N-Eq</td><td>9.67E+03</td><td>4.30E+02</td><td>8.54E+01</td><td>3.53E+00</td><td>9.10E+03</td><td>4.75E+01</td></tr><tr><td>Eutrophication potential - terrestrial (EP-terrestrial)</td><td>mol N-Eq</td><td>8.83E+04</td><td>5.28E+03</td><td>9.43E+02</td><td>3.81E+01</td><td>8.16E+04</td><td>5.02E+02</td></tr><tr><td>Acidification potential, accumulated Exceedance (AP)</td><td>mol H+-Eq</td><td>6.41E+04</td><td>5.67E+03</td><td>3.21E+02</td><td>8.84E+00</td><td>5.80E+04</td><td>1.45E+02</td></tr><tr><td>Abiotic depletion potential - fossil resources (ADPF)</td><td>MJ</td><td>2.34E+08</td><td>3.81E+06</td><td>4.07E+05</td><td>2.18E+04</td><td>2.29E+08</td><td>5.16E+05</td></tr><tr><td>Abiotic depletion potential - non-fossil resources (ADPE)</td><td>kg Sb-Eq</td><td>1.97E+02</td><td>6.36E+01</td><td>7.66E-02</td><td>4.87E-03</td><td>1.33E+02</td><td>2.15E-01</td></tr><tr><td>Water (user) deprivation potential (WDP)</td><td>m3 world-Eq deprived</td><td>6.37E+06</td><td>1.15E+05</td><td>1.83E+03</td><td>2.30E+02</td><td>6.25E+06</td><td>5.62E+03</td></tr></table>
+Table 5-2 : SZ-25000/132_ Environmental impacts
+<table><tr><td colspan="8">RESULTS OF THE LCA –Environmental impacts per functional unit for Power Transformer SZ-25000/132</td></tr><tr><td>Core indicator</td><td>Unit</td><td>Total</td><td>MANUFAC TURING STAGE</td><td>DISTRIBU TION STAGE</td><td>INSTALLA TION STAGE</td><td>USE &amp; Maintenance STAGE</td><td>END-OF-LIFE STAGE De-installation</td></tr><tr><td>Global warming potential - Total (GWP-total)</td><td>kg CO2-Eq</td><td>7.10E+06</td><td>1.87E+05</td><td>2.26E+04</td><td>3.10E+03</td><td>6.82E+06</td><td>6.88E+04</td></tr><tr><td>Global warming potential - biogenic (GWP-biogenic)</td><td>kg CO2-Eq</td><td>2.33E+05</td><td>-3.58E+03</td><td>7.25E+00</td><td>3.64E+03</td><td>2.32E+05</td><td>1.03E+03</td></tr><tr><td>Global warming potential - land use and land use change (GWP-luluc)</td><td>kg CO2-Eq</td><td>2.03E+04</td><td>2.01E+02</td><td>1.49E+01</td><td>7.66E-01</td><td>2.00E+04</td><td>1.17E+01</td></tr><tr><td>Global warming potential - fossil fuels (GWP-fossil)</td><td>kg CO2-Eq</td><td>6.85E+06</td><td>1.90E+05</td><td>2.25E+04</td><td>1.30E+03</td><td>6.57E+06</td><td>6.77E+04</td></tr><tr><td>Depletion potential of the stratospheric ozone layer (ODP)</td><td>kg CFC-11-Eq</td><td>1.25E-01</td><td>2.61E-03</td><td>4.06E-04</td><td>2.30E-05</td><td>1.21E-01</td><td>6.43E-04</td></tr></table>
+<table><tr><td>Photochemical ozone creation potential (POCP)</td><td>kg NMVOC-Eq</td><td>2.00E+04</td><td>1.70E+03</td><td>2.26E+02</td><td>1.19E+01</td><td>1.79E+04</td><td>1.41E+02</td></tr><tr><td>Eutrophication potential - freshwater (EP- freshwater)</td><td>kg P-Eq</td><td>6.50E+03</td><td>3.73E+02</td><td>1.35E+00</td><td>2.23E-01</td><td>6.11E+03</td><td>1.18E+01</td></tr><tr><td>Eutrophication potential - marine (EP-marine)</td><td>kg N-Eq</td><td>6.51E+03</td><td>3.46E+02</td><td>6.56E+01</td><td>3.26E+00</td><td>6.06E+03</td><td>3.72E+01</td></tr><tr><td>Eutrophication potential - terrestrial (EP-terrestrial)</td><td>mol N-Eq</td><td>5.98E+04</td><td>4.31E+03</td><td>7.24E+02</td><td>3.52E+01</td><td>5.43E+04</td><td>3.81E+02</td></tr><tr><td>Acidification potential, accumulated Exceedance (AP)</td><td>mol H+-Eq</td><td>4.38E+04</td><td>4.81E+03</td><td>2.47E+02</td><td>8.13E+00</td><td>3.86E+04</td><td>1.10E+02</td></tr><tr><td>Abiotic depletion potential - fossil resources (ADPF)</td><td>MJ</td><td>1.56E+08</td><td>2.89E+06</td><td>3.08E+05</td><td>1.94E+04</td><td>1.53E+08</td><td>3.88E+05</td></tr><tr><td>Abiotic depletion potential - non-fossil resources (ADPE)</td><td>kg Sb-Eq</td><td>1.44E+02</td><td>5.51E+01</td><td>5.75E-02</td><td>4.34E-03</td><td>8.86E+01</td><td>1.61E-01</td></tr><tr><td>Water (user) deprivation potential (WDP)</td><td>m3 world- Eq deprived</td><td>4.26E+06</td><td>9.00E+04</td><td>1.38E+03</td><td>2.06E+02</td><td>4.16E+06</td><td>4.18E+03</td></tr></table>
+3.2 Resource use and waste categories
+Table 6-1 : SZ-40000/150_ Resource use and waste categories
+<table><tr><td colspan="8">RESULTS OF THE LCA –Resource use and waste categories per functional unit for Power Transformer SZ-40000/150</td></tr><tr><td>Core indicator</td><td>Unit</td><td>Total</td><td>MANUFACTURING STAGE</td><td>DISTRIBUTION STAGE</td><td>INSTALLATION STAGE</td><td>USE &amp; Maintenance STAGE</td><td>END-OF-LIFE STAGE De-installation</td></tr><tr><td>Total use of non renewable primary energy (PENRT)</td><td>MJ</td><td>2.34E+08</td><td>3.81E+06</td><td>4.08E+05</td><td>2.18E+04</td><td>2.29E+08</td><td>5.16E+05</td></tr><tr><td>Use of non renewable primary energy as energy carrier (PENRE)</td><td>MJ</td><td>2.34E+08</td><td>3.78E+06</td><td>4.08E+05</td><td>2.18E+04</td><td>2.29E+08</td><td>5.16E+05</td></tr><tr><td>Use of non renewable primary energy resources used as raw materials (PENRM)</td><td>MJ</td><td>1.29E+04</td><td>1.29E+04</td><td>0.00E+00</td><td>0.00E+00</td><td>0.00E+00</td><td>0.00E+00</td></tr><tr><td>Total use of renewable primary energy (PERT)</td><td>MJ</td><td>6.34E+07</td><td>4.33E+05</td><td>6.00E+03</td><td>1.32E+03</td><td>6.29E+07</td><td>2.06E+04</td></tr><tr><td>Use of renewable primary energy as energy carrier (PERE)</td><td>MJ</td><td>6.34E+07</td><td>4.33E+05</td><td>6.00E+03</td><td>1.32E+03</td><td>6.29E+07</td><td>2.06E+04</td></tr><tr><td>Use of renewable primary energy resources used as raw materials (PERM)</td><td>MJ</td><td>8.32E+04</td><td>8.32E+04</td><td>0.00E+00</td><td>0.00E+00</td><td>0.00E+00</td><td>0.00E+00</td></tr><tr><td>Use of secondary materials (SM)</td><td>MJ</td><td>7.12E+04</td><td>3.29E+04</td><td>1.97E+02</td><td>8.58E+00</td><td>3.80E+04</td><td>2.20E+02</td></tr><tr><td>Use of renewable secondary fuels (RSF)</td><td>MJ</td><td>2.95E+03</td><td>2.62E+03</td><td>1.79E+00</td><td>7.38E-02</td><td>3.05E+02</td><td>1.62E+01</td></tr><tr><td>Net use of fresh water (FW)</td><td>m3</td><td>2.01E+05</td><td>2.39E+03</td><td>5.05E+01</td><td>5.70E+00</td><td>1.98E+05</td><td>1.54E+02</td></tr><tr><td>Non-hazardous waste disposed (NHWD)</td><td>kg</td><td>4.72E+07</td><td>2.23E+06</td><td>1.15E+04</td><td>2.84E+03</td><td>4.49E+07</td><td>7.60E+04</td></tr><tr><td>Hazardous waste disposed (HWD)</td><td>kg</td><td>6.52E+05</td><td>5.95E+04</td><td>6.15E+02</td><td>4.31E+01</td><td>5.81E+05</td><td>1.06E+04</td></tr><tr><td>Radioactive waste disposed (RWD) - Total</td><td>kg</td><td>1.63E+03</td><td>3.73E+00</td><td>1.09E-01</td><td>3.26E-02</td><td>1.63E+03</td><td>4.15E-01</td></tr><tr><td>Materials for recycling (MFR)</td><td>kg</td><td>4.64E+04</td><td>0.00E+00</td><td>0.00E+00</td><td>1.59E+03</td><td>0.00E+00</td><td>4.49E+04</td></tr><tr><td>Materials for energy</td><td>kg</td><td>0.00E+00</td><td>0.00E+00</td><td>0.00E+00</td><td>0.00E+00</td><td>0.00E+00</td><td>0.00E+00</td></tr></table>
+<table><tr><td>recovery (MER)</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>Exported energy, electric (EEE)</td><td>MJ</td><td>9.61E+04</td><td>0.00E+00</td><td>0.00E+00</td><td>1.47E+04</td><td>0.00E+00</td><td>8.14E+04</td></tr><tr><td>Exported energy, thermal (EET)</td><td>MJ</td><td>2.18E+05</td><td>0.00E+00</td><td>0.00E+00</td><td>1.47E+04</td><td>0.00E+00</td><td>2.04E+05</td></tr><tr><td>Use of non-renewable secondary fuels (NRSF)</td><td>MJ</td><td>/</td><td>/</td><td>/</td><td>/</td><td>/</td><td>/</td></tr><tr><td>Components for reuse (CRU)</td><td>kg</td><td>/</td><td>/</td><td>/</td><td>/</td><td>/</td><td>/</td></tr></table>
+Table 6-2 : SZ-25000/132_ Resource use and waste categories
+<table><tr><td colspan="8">RESULTS OF THE LCA -Resource use and waste categories per functional unit for Power Transformer SZ-25000/132</td></tr><tr><td>Core indicator</td><td>Unit</td><td>Total</td><td>MANUFACTURING STAGE</td><td>DISTRIBUTION STAGE</td><td>INSTALLATION STAGE</td><td>USE &amp; Maintenance STAGE</td><td>END-OF-LIFE STAGE De-installation</td></tr><tr><td>Total use of non renewable primary energy (PENRT)</td><td>MJ</td><td>1.56E+08</td><td>2.89E+06</td><td>3.08E+05</td><td>1.94E+04</td><td>1.53E+08</td><td>3.88E+05</td></tr><tr><td>Use of non renewable primary energy as energy carrier (PENRE)</td><td>MJ</td><td>1.56E+08</td><td>2.88E+06</td><td>3.08E+05</td><td>1.94E+04</td><td>1.53E+08</td><td>3.88E+05</td></tr><tr><td>Use of non renewable primary energy resources used as raw materials (PENRM)</td><td>MJ</td><td>8.35E+03</td><td>8.35E+03</td><td>0.00E+00</td><td>0.00E+00</td><td>0.00E+00</td><td>0.00E+00</td></tr><tr><td>Total use of renewable primary energy (PERT)</td><td>MJ</td><td>4.23E+07</td><td>3.52E+05</td><td>4.51E+03</td><td>1.28E+03</td><td>4.19E+07</td><td>1.55E+04</td></tr><tr><td>Use of renewable primary energy as energy carrier (PERE)</td><td>MJ</td><td>4.23E+07</td><td>3.52E+05</td><td>4.51E+03</td><td>1.28E+03</td><td>4.19E+07</td><td>1.55E+04</td></tr><tr><td>Use of renewable primary energy resources used as raw materials (PERM)</td><td>MJ</td><td>6.65E+04</td><td>6.65E+04</td><td>0.00E+00</td><td>0.00E+00</td><td>0.00E+00</td><td>0.00E+00</td></tr><tr><td>Use of secondary materials (SM)</td><td>MJ</td><td>4.93E+04</td><td>2.37E+04</td><td>1.49E+02</td><td>7.41E+00</td><td>2.53E+04</td><td>1.65E+02</td></tr><tr><td>Use of renewable secondary fuels (RSF)</td><td>MJ</td><td>2.24E+03</td><td>2.02E+03</td><td>1.34E+00</td><td>6.05E-02</td><td>2.04E+02</td><td>1.21E+01</td></tr><tr><td>Net use of fresh water (FW)</td><td>m3</td><td>1.34E+05</td><td>2.00E+03</td><td>3.79E+01</td><td>5.30E+00</td><td>1.32E+05</td><td>1.13E+02</td></tr><tr><td>Non-hazardous waste disposed (NHWD)</td><td>kg</td><td>3.18E+07</td><td>1.82E+06</td><td>8.67E+03</td><td>2.39E+03</td><td>2.99E+07</td><td>5.97E+04</td></tr><tr><td>Hazardous waste disposed (HWD)</td><td>kg</td><td>4.42E+05</td><td>4.63E+04</td><td>4.65E+02</td><td>3.74E+01</td><td>3.87E+05</td><td>7.98E+03</td></tr><tr><td>Radioactive waste disposed (RWD) - Total</td><td>kg</td><td>1.09E+03</td><td>2.94E+00</td><td>8.15E-02</td><td>3.18E-02</td><td>1.08E+03</td><td>3.12E-01</td></tr><tr><td>Materials for recycling (MFR)</td><td>kg</td><td>3.35E+04</td><td>0.00E+00</td><td>0.00E+00</td><td>1.23E+03</td><td>0.00E+00</td><td>3.23E+04</td></tr><tr><td>Materials for energy recovery (MER)</td><td>kg</td><td>0.00E+00</td><td>0.00E+00</td><td>0.00E+00</td><td>0.00E+00</td><td>0.00E+00</td><td>0.00E+00</td></tr><tr><td>Exported energy, electric (EEE)</td><td>MJ</td><td>7.27E+04</td><td>0.00E+00</td><td>0.00E+00</td><td>1.13E+04</td><td>0.00E+00</td><td>6.14E+04</td></tr><tr><td>Exported energy, thermal (EET)</td><td>MJ</td><td>1.65E+05</td><td>0.00E+00</td><td>0.00E+00</td><td>1.13E+04</td><td>0.00E+00</td><td>1.53E+05</td></tr><tr><td>Use of non-renewable secondary fuels (NRSF)</td><td>MJ</td><td>/</td><td>/</td><td>/</td><td>/</td><td>/</td><td>/</td></tr><tr><td>Components for reuse (CRU)</td><td>kg</td><td>/</td><td>/</td><td>/</td><td>/</td><td>/</td><td>/</td></tr></table>
+3.3 Information on biogenic carbon content
+Information on biogenic carbon content which shall be included in the EPD as follows:
+Table 7-1 : SZ-40000/150_ Resource use and waste categories
+<table><tr><td>Biogenic carbon content</td><td>Unit (expressed per functional unit)</td></tr><tr><td>Biogenic carbon content in product</td><td>-6.01E+02 kg C</td></tr><tr><td>Biogenic carbon content in accompanying packaging</td><td>0 kg C</td></tr><tr><td colspan="2">NOTE: 1 kg biogenic carbon is equivalent to 44/12 kg of CO2.</td></tr></table>
+Table 7-2 : SZ-25000/132_ Resource use and waste categories
+<table><tr><td>Biogenic carbon content</td><td>Unit (expressed per functional unit)</td></tr><tr><td>Biogenic carbon content in product</td><td>-4.27E+02 kg C</td></tr><tr><td>Biogenic carbon content in accompanying packaging</td><td>0 kg C</td></tr><tr><td colspan="2">NOTE: 1 kg biogenic carbon is equivalent to 44/12 kg of CO2.</td></tr></table>
+4 Supplementary information
+4.1 Calculation rules
+functional unit:
+In this study, the functional unit is specified in terms of pcs. The functional unit is in 1 pcs of Power Transformer. The functional unit is per pcs of Power Transformer with a RSL of 35 years.
+Assumptions:
+1. As for the transportation for the unspecified distance such as the transport of end of life stage, there is an assumption of 1500 km of the transport in Europe according to PCR.
+2. For EOL stage, products are disposed of locally, the materials’ disposal rate and recycling rate of each material are followed the specific data from EN 50693 2019.
+3. The data of energy consumption and pollutants emission in the raw material acquisition stage are from the Ecoinvent 3.10 database published by the European Ecoinvent Center.
+4. The emission factors of electricity for manufacturing in China and for use in Europe are both from the Ecoinvent. In the evaluation process, Umberto software was used for modeling and calculation.
+Cut off rules
+1. Environmental impacts relating to personnel, infrastructure, and production equipment not directly consumed in the process are excluded from the system boundary.
+2. Some materials whose mass less than 0.1% of the product are ignored. The total exclusion shall not exceed 1% of the total weight of the product.
+3. Some of the general solid waste in the manufacturing stage is not included in the calculation because it is recycled in its disposal stage, Incineration models are used for solid waste that cannot be recycled, but the environmental impact of its transshipment to the recycling company is included in the assessment.
+Data quality
+In this EPD, both primary and secondary data are used. Site specific foreground data have been provided by CHINT Electric Co.,Ltd. Main data sources are the bill of materials available on the enterprise resource planning. For all processes for which primary are not available, generic data originating from the ecoinvent v3.10 database, allocation cut-off by classification, are used. The ecoinvent database is available in the Umberto.11.12.1 software used for the calculations. The ecoinvent v3.10 by cut-off classification system processes are used to model the background system of the processes. The raw material inputs are modelled with data from ecoinvent representing a global market (GLO) or rest-of-world (ROW) coverage. These datasets are assumed to be representative.
+Allocation of input and output flows
+The energy involved in the production stage of the product is electricity, natural gas, etc., for the production of the product, diesel for forklift trucks, and the use of refrigerant for the chiller in the workshop. The energy consumption of the production part is apportioned according to the total production capacity of the product in the workshop involved and the capacity of the product itself. The details are given in the following:
+E = \frac {\text {Environmental impacts}}{\text {Total (Output} * \text {Capacity)}} \times \text {Target Product Capacity} \# (1)
+Total (Output ∗ Capacity) is 46588188 kVA, target Product Capicity is 40000 kVA, the specific allocation results are shown in Table 8, 9, and 10.
+Allocation by reuse, recycling and recovery process
+Final waste treatment processes (all modeled as incineration), where waste production is linked to the product life cycle, has been included in the study.
+For recovery and recycling processes, which take place outside the boundaries of the product system, only impacts related to the transportation of the waste to the treatment platform has been taken into account.
+4.2 Scenarios and additional technical information
+**Description of the processes included in raw materials extraction, raw materials transport and product assembly.**
+**Raw materials extraction and production** : This stage mainly includes the mining, transportation and production of raw materials, using the factors of the database to calculate, the production of raw materials such as steel products, copper products, aluminum products, steel plate rolling and copper wire drawing processes energy consumption are also included.
+**Raw materials transport**: Concerning raw material transportation, all the raw materials are sourced from domestic suppliers and are transported by truck, unspecified lorry is used for modeling in this study. The study applies an aggregated approach to raw materials transportation summarizing all the transport data by multiplying the weight and the transportation distance.
+**Manufacturing**: The energy involved in the production stage of the product is electricity, natural gas, etc., for the production of the product, diesel for forklift trucks, and the use of refrigerant for the chiller in the workshop. The energy consumption of the production part is apportioned according to the total production capacity of the product in the workshop involved and the capacity of the product itself. The details are given in the following:
+E = \frac {\text {Environmental impacts}}{\text {Total (Output} * \text {Capacity)}} \times \text {Target Product Capacity} \# (1)
+Total (Output ∗ Capacity) is 46588188kVA, target Product Capicity is 40000 kVA, the specific allocation results are shown in Table 8, 9, and 10.
+Specific data are shown in the following table (data period is 01/01/2024 to 31/12/2024):
+Table 8: Energy consumption of relative workshops
+<table><tr><td>Item</td><td>Amount</td><td>Unit</td></tr><tr><td>Grid electricity consumption</td><td>12800886.81</td><td>kWh</td></tr><tr><td>Photovoltaic electricity consumption</td><td>460240</td><td>kWh</td></tr><tr><td>Natural gas consumption</td><td>1369633</td><td> $m^{3}$ </td></tr><tr><td>Diesel consumption</td><td>10.28</td><td>t</td></tr><tr><td>Refrigerant -R22- Production workshop</td><td>116</td><td>kg</td></tr></table>
+Table 9: Production capacity of related products
+<table><tr><td>Product</td><td>Capacity (kVA)</td><td>Product yield * Capacity (kVA)</td></tr><tr><td>Target product 1 : SZ-40000/150</td><td>40000kVA</td><td>/</td></tr><tr><td>Target product 2 : SZ-25000/132</td><td>25000kVA</td><td>/</td></tr><tr><td>All relevant workshop products</td><td>/</td><td>46588188</td></tr></table>
+Table 10-1 : SZ-40000/150_Allocation results for SZ-40000/150
+<table><tr><td>Item</td><td>Single target value</td><td>Unit</td></tr><tr><td>Grid electricity consumption</td><td>10990.67155</td><td>kWh</td></tr><tr><td>Photovoltaic electricity consumption</td><td>395.1559567</td><td>kWh</td></tr><tr><td>Natural Gas</td><td>1175.948719</td><td> $m^{3}$ </td></tr><tr><td>Natural Gas</td><td>41124.22025</td><td>MJ</td></tr><tr><td>Diesel</td><td>8.827924366</td><td>kg</td></tr><tr><td>Diesel</td><td>376.99651</td><td>MJ</td></tr></table>
+<table><tr><td>Refrigerant - R22</td><td>0.12758711</td><td>kg</td></tr></table>
+Table 10-2 : SZ-25000/132_Allocation results for SZ-25000/132
+<table><tr><td>Item</td><td>Single target value</td><td>Unit</td></tr><tr><td>Grid electricity consumption</td><td>6869.1697</td><td>kWh</td></tr><tr><td>Photovoltaic electricity consumption</td><td>246.9725</td><td>kWh</td></tr><tr><td>Natural Gas</td><td>734.9679</td><td> $m^{3}$ </td></tr><tr><td>Natural Gas</td><td>25702.6377</td><td>MJ</td></tr><tr><td>Diesel</td><td>5.5175</td><td>kg</td></tr><tr><td>Diesel</td><td>235.6228</td><td>MJ</td></tr><tr><td>Refrigerant - R22</td><td>0.0622</td><td>kg</td></tr></table>
+Note:The calorific value of diesel oil is derived from GB/T 2589-2020 General Principles for the calculation of comprehensive Energy consumption，the calorific value of diesel is here 42705 kJ/kg. The calorific value of natural gas is according to Gas Quality Report provided by the factory, is 34971.1 kJ/m<sup>3</sup>.
+**Product distribution**: The products are assumed to be transported to Europe for application.
+Table 11: Product distributions for the Power Transformer SZ-40000/150 and SZ-25000/132
+<table><tr><td>Product</td><td>Start point</td><td>Terminal</td><td>Land-Transport distance (km)</td><td>Maritime-Transport distance (km)</td><td>Product Mass (kg)</td><td>Corresponding packaging (kg)</td></tr><tr><td>110042 (SZ-25000/132)</td><td>Shanghai Songjiang District Zhengtai Smart Electric Port</td><td>Genoa Port, site coordinates: 44°28&#x27;16.7&quot;N 7°43&#x27;50.2&quot;E</td><td>100+80</td><td>16094</td><td>59100</td><td>2452</td></tr><tr><td>110035 (SZ-40000/150)</td><td>Shanghai Songjiang District Zhengtai Smart Electric Port</td><td>Port of Palermo, site coordinates: 37°56&#x27;58.8&quot;N 12°36&#x27;26.9&quot;E</td><td>100+80</td><td>15406</td><td>79300</td><td>3180</td></tr></table>
+Description of the processes for others
+**Installation**: This stage in the study contains end of life of the packaging and energy consumption associated to installation and setup, including gasoline for transportation to and from the site, diesel for crane and forklift during installation, electricity for commissioning and testing, and the use of oil:
+Table 12: Installation energy details for SZ-40000/150 and SZ-2500/132
+<table><tr><td>Energy</td><td>Project 1</td><td>Project 2</td><td>Project 3</td><td>Consumption</td><td>Unit</td></tr><tr><td>Electricity</td><td>Debugging, testing, acceptance, handover: 7.5KW * 6 hours = 45kWh</td><td>Vacuum oil filter machine oil filtration: 48kW*10 hours=480kW (total oil weight 13300kg)</td><td></td><td>525</td><td>kWh</td></tr><tr><td>Gasoline</td><td>Gasoline: Round trip to the site: 1 vehicle, 10L/hour, 2 times, each 1 hour; Total = 20L</td><td>Unit conversion=20*0.74</td><td></td><td>638.2352</td><td>MJ</td></tr><tr><td>Diesel</td><td>Diesel: Forklift 1, 6L/hour, 1 time/2 hours, total = 12L;</td><td>10-ton crane: working 16 hours, consuming diesel: 16*4 liters=64 liters</td><td>1 crane, 30L/hour, 1 time/2 hours, total = 60L</td><td>4907.6586</td><td>MJ</td></tr><tr><td>Motor Oil</td><td>Motor oil: Elevator chain, guide rail lubrication / 4L</td><td>888 kg/m3</td><td></td><td>3.552</td><td>kg</td></tr></table>
+Note:The calorific value of gasoline and diesel oil is derived from GB/T 2589-2020 General Principles for
+the calculation of comprehensive Energy consumption，the calorific value of gasoline is here 43124 kJ/m3，the calorific value of diesel is here 42705 kJ/kg.
+The density of diesel is taken as 0.845 kg/L, sourced from GB 19147-2016 "Automotive Diesel Fuel"; the density of gasoline is taken as 0.74 kg/L, sourced from GB 17930-2016 "Automotive Gasoline".
+Uses and maintenance:
+As for use phase, the total energy consumed shall be expressed in kWh and it can be calculated via the following formula according to PCR:
+E _ {d} [ k W h ] = [ P _ {l o a d} * k _ {l o a d} ^ {2} + P _ {n o l o a d} ] * t _ {y e a r} * R S L + P _ {a u x} * f _ {a u x} * t _ {y e a r} * R S L
+Where:
+$P_{load}$ is the load loss of the transformer at $75^{\circ}\mathrm{C}$ reference temperature at nominal power. It is expressed in kW.
+kload represents an average load factor for the equipment. For calculations based on this PCR, 70% of nominal power shall be adopted.
+Pnoload is the power dissipated in case no losses shall occur. It is expressed in kW.
+$P_{aux}$ is the power loss due to auxiliary activities at no load (such as cooling). It is expressed in kW.
+$f_{aux}$ represents the fraction of time in which ancillary equipment is operating. It is expressed in % over 1 year.
+$t_{year}$ is the total amount of hours during a year. For this calculation, 8 760 hours shall be considered.
+RSL represents the Reference Service Life, defined as 35 years for EPDs based on this PCR.
+All parameters and calculation results are shown in the table below:
+Table 13: Ed calculated of target product
+<table><tr><td>Item</td><td>Amount of SZ-40000/150</td><td>Amount of SZ-25000/132</td><td>Unit</td></tr><tr><td> $P_{load}$ </td><td>162.2</td><td>107</td><td>kW</td></tr><tr><td> $k_{load}$ </td><td>0.7</td><td>0.7</td><td>/</td></tr><tr><td> $P_{noload}$ </td><td>18.75</td><td>13</td><td>kW</td></tr><tr><td> $P_{aux}$ </td><td>/</td><td>/</td><td>kW</td></tr><tr><td> $f_{aux}$ </td><td>/</td><td>/</td><td>/</td></tr><tr><td> $t_{year}$ </td><td>8760</td><td>8760</td><td>hour</td></tr><tr><td>RSL</td><td>35</td><td>35</td><td>year</td></tr><tr><td> $E_d$ </td><td>30116705</td><td>20060838</td><td>kWh</td></tr></table>
+In the maintenance stage, the replacement of 2 gaskets (80kg), including the upstream and downstream transport and waste stages) is included in the calculation, because the product does not need to replace the insulation oil under normal circumstances, so the use of insulation oil is not calculated.
+**Decommission and waste transport:** For the end-of-life stage, the disassembly model is simulated using the crane from the installation phase, using 1 crane, 30L/hour, 1 time/2 hours, total = 60L. For waste transport, 1500km transportation distance from installation site to waste treatment site is assumed.
+**After de-installation,** the factors of manual disassembly are used in the calculation of waste processing stage. The materials’ disposal rate and recycling rate of each material are followed the specific data from EN 50693 2019. Here is the table of the summary disposal material amount of target product during end-of-life:
+Table 14-1 : SZ-40000/150_Waste treatment scenario
+<table><tr><td>Waste type</td><td>Disposal rate</td><td>Raw materials</td><td>Packaging waste</td><td>Production waste</td><td>Maintenance waste</td><td>Unit</td></tr><tr><td>Steel</td><td>20%</td><td>9738.2</td><td>0</td><td>0</td><td>0</td><td>kg</td></tr><tr><td>Aluminium</td><td>30%</td><td>43.56</td><td>0</td><td>0</td><td>0</td><td>kg</td></tr></table>
+<table><tr><td>Copper</td><td>40%</td><td>3206.372</td><td>0</td><td>0</td><td>0</td><td>kg</td></tr><tr><td>ABS</td><td>40%</td><td>0.75</td><td>0</td><td>0</td><td>0</td><td>kg</td></tr><tr><td>Other Plastic</td><td>50%</td><td>111.5538</td><td>0</td><td>0</td><td>0</td><td>kg</td></tr><tr><td>Rubber</td><td>50%</td><td>111.878</td><td>0</td><td>0</td><td>80</td><td>kg</td></tr><tr><td>Electrical and electronic cables</td><td>100%</td><td>462.5</td><td>0</td><td>0</td><td>0</td><td>kg</td></tr><tr><td>wood</td><td>50%</td><td>0</td><td>1590</td><td>0</td><td>0</td><td>kg</td></tr><tr><td>Paper</td><td>50%</td><td>767.95</td><td>0</td><td>0</td><td>0</td><td>kg</td></tr><tr><td>Hazardous waste</td><td>100%</td><td>19950</td><td>0</td><td>170.1205</td><td>0</td><td>kg</td></tr><tr><td>Solid waste</td><td>100%</td><td>0</td><td>0</td><td>170.3780</td><td>0</td><td>kg</td></tr></table>
+Table 14-2 : SZ-25000/132_Waste treatment scenario
+<table><tr><td>Waste type</td><td>Disposal rate</td><td>Raw materials</td><td>Packaging waste</td><td>Production waste</td><td>Maintenance waste</td><td>Unit</td></tr><tr><td>Steel</td><td>20%</td><td>6738.57</td><td>0</td><td>0</td><td>0</td><td>kg</td></tr><tr><td>Aluminium</td><td>30%</td><td>42.59</td><td>0</td><td>0</td><td>0</td><td>kg</td></tr><tr><td>Copper</td><td>40%</td><td>2635.91</td><td>0</td><td>0</td><td>0</td><td>kg</td></tr><tr><td>ABS</td><td>40%</td><td>0.75</td><td>0</td><td>0</td><td>0</td><td>kg</td></tr><tr><td>Other Plastic</td><td>50%</td><td>107.02</td><td>0</td><td>0</td><td>0</td><td>kg</td></tr><tr><td>Rubber</td><td>50%</td><td>67.90</td><td>0</td><td>0</td><td>80</td><td>kg</td></tr><tr><td>Electrical and electronic cables</td><td>100%</td><td>356.50</td><td>0</td><td>0</td><td>0</td><td>kg</td></tr><tr><td>wood</td><td>50%</td><td>0</td><td>1226</td><td>0</td><td>0</td><td>kg</td></tr><tr><td>Paper</td><td>50%</td><td>666.00</td><td>0</td><td>0</td><td>0</td><td>kg</td></tr><tr><td>Hazardous waste</td><td>100%</td><td>15000.00</td><td>0</td><td>106.33</td><td>0</td><td>kg</td></tr><tr><td>Solid waste</td><td>100%</td><td>0</td><td>0</td><td>106.49</td><td>0</td><td>kg</td></tr></table>
+4.3 Other optional additional environmental information
+In this study, it is important to note that different electricity grid mixes are used for different stages of the life cycle. Specifically, the manufacturing of the product took place in Shanghai, China, Enterprises have photovoltaic electricity consumption, the use of multi-Si photovoltaic panels. Electricity mix for Eastern Power Grid of China was used for modelling. As for the installation、use &maintence stage, European market average electricity mix is used. The detailed information can be found in Table 15.
+Table 15: Electricity profiles applied
+<table><tr><td>Consumption type</td><td>Electricity process type</td></tr><tr><td>Electricity use in manufacturing stage-grid power</td><td>Electricity, medium voltage {CN-ECGC}| market group for | Cut-off, U</td></tr><tr><td>Electricity use in manufacturing stage-Photovoltaic power</td><td>Electricity production, photovoltaic, 3kWp slanted-roof installation, multi-Si, panel, mounted</td></tr><tr><td>Electricity use in the installation、use &amp;maintence module</td><td>Market group for electricity, low voltage - RER (Europe)</td></tr></table>
+References
+[1] EPD China General Programme Instructions V 3.0
+[2] EN 50693:2019, Product category rules for life cycle assessments of electronic and electrical products and systems.
+[3] Ecoinvent, 2023. Swiss Centre for Life Cycle Assessment, v3.9.1 (www.ecoinvent.ch).
+[4] EN 15804:2012+A2:2019/AC:2021, Sustainability of construction works - Environmental product declaration - Core rules for the product category of construction products.
+[5] ISO 14025:2006, Environmental labels and declarations-Type III environmental declarations-Principles and procedures.
+[6] ISO 14040: 2006/Amd 1:2020 Environmental management - Life cycle assessment - Principles and framework Amendment 1 (ISO 2020).
+[7] ISO 14044: 2006/Amd 2:2020 Environmental management - Life cycle assessment - Requirements and guidelines Amendment 2 (ISO 2020).
+[8] EPDItaly007 —PCR for Electronic and Electrical Products and Systems, Rev. 3.1
+[9] EPD Italy 018-Electronic and electrical products and systems – Power transformers, Rev3.6
+ENVIRONMENTAL
+PRODUCT
+DECLARATION

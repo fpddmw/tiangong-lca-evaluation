@@ -1,0 +1,743 @@
+{
+  "processDataSet": {
+    "@xmlns": "http://lca.jrc.it/ILCD/Process",
+    "@version": "1.1",
+    "@locations": "../ILCDLocations.xml",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "@xmlns:common": "http://lca.jrc.it/ILCD/Common",
+    "@xsi:schemaLocation": "http://lca.jrc.it/ILCD/Process ../../schemas/ILCD_ProcessDataSet.xsd",
+    "processInformation": {
+      "dataSetInformation": {
+        "common:UUID": "0131b816-1671-55a0-84db-04d687317be5",
+        "name": {
+          "baseName": [
+            {
+              "@xml:lang": "en",
+              "#text": "Electricity, alternating current"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "电力，交流电"
+            }
+          ],
+          "mixAndLocationTypes": [
+            {
+              "@xml:lang": "en",
+              "#text": "Consumption mix, grid-average at user, CN-JS"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "终端消费电网混合，中国江苏"
+            }
+          ],
+          "treatmentStandardsRoutes": [
+            {
+              "@xml:lang": "en",
+              "#text": "2024-2025 regional electricity grid mix (coal 66.5%, gas 9.0%, nuc 7.5%, hydro 1.5%, wind 7.5%, solar 8.0%) + 6% T&D"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "2024-2025区域电网电源结构（含6%输配电损耗）"
+            }
+          ],
+          "functionalUnitFlowProperties": [
+            {
+              "@xml:lang": "en",
+              "#text": "1 MJ electricity delivered (CN-JS)"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "1兆焦终端交付电力（中国江苏）"
+            }
+          ]
+        },
+        "classificationInformation": {
+          "common:classification": {
+            "common:class": [
+              {
+                "@level": "0",
+                "@classId": "D",
+                "#text": "Electricity, gas, steam and air conditioning supply"
+              },
+              {
+                "@level": "1",
+                "@classId": "35",
+                "#text": "Electricity, gas, steam and air conditioning supply"
+              },
+              {
+                "@level": "2",
+                "@classId": "351",
+                "#text": "Electric power generation, transmission and distribution activities"
+              },
+              {
+                "@level": "3",
+                "@classId": "3513",
+                "#text": "Electric power transmission and distribution activities"
+              }
+            ]
+          }
+        },
+        "common:generalComment": [
+          {
+            "@xml:lang": "en",
+            "#text": "v3 thermodynamically & elementally closed background bridge BG_Grid_CN_JS (2024-2025 regional electricity grid mix (coal 66.5%, gas 9.0%, nuc 7.5%, hydro 1.5%, wind 7.5%, solar 8.0%) + 6% T&D). Replaces defective TianGong open-data proxies with complete EF 3.1 elementary flows (ODP, IRP, ADP-f, ADP-M&M, EP-fw, AWARE, SQP)."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "v3 热力学与元素守恒闭合背景桥梁数据集（BG_Grid_CN_JS，2024-2025区域电网电源结构（含6%输配电损耗））。替代缺陷公开库代理流，完整闭合EF 3.1全25项特征化基元流。"
+          }
+        ]
+      },
+      "quantitativeReference": {
+        "@type": "Reference flow(s)",
+        "referenceToReferenceFlow": "0"
+      },
+      "time": {
+        "common:referenceYear": 2025
+      },
+      "geography": {
+        "locationOfOperationSupplyOrProduction": {
+          "@location": "CN-JS"
+        }
+      },
+      "technology": {
+        "technologyDescriptionAndIncludedProcesses": [
+          {
+            "@xml:lang": "en",
+            "#text": "2024-2025 regional electricity grid mix (coal 66.5%, gas 9.0%, nuc 7.5%, hydro 1.5%, wind 7.5%, solar 8.0%) + 6% T&D (1 MJ electricity delivered (CN-JS)). Reference output: 1.0 unit at CN-JS."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "2024-2025区域电网电源结构（含6%输配电损耗）（1兆焦终端交付电力（中国江苏））。参考基准为CN-JS地区1.0单位。"
+          }
+        ]
+      }
+    },
+    "modellingAndValidation": {
+      "LCIMethodAndAllocation": {
+        "typeOfDataSet": "Unit process, black box"
+      },
+      "dataSourcesTreatmentAndRepresentativeness": {
+        "referenceToDataSource": {
+          "@type": "source data set",
+          "@refObjectId": "b9a86c33-6b4c-57f5-b95d-98ed329390fc",
+          "@version": "01.01.000",
+          "@uri": "../sources/b9a86c33-6b4c-57f5-b95d-98ed329390fc_01.01.000.xml",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Ember Global Electricity Review 2025, China MEE 2024-2025 Grid Factors & UNSCEAR 2020"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "Ember 2025全球电力报告、中国生态环境部电网因子及UNSCEAR 2020核循环排放"
+            }
+          ]
+        },
+        "annualSupplyOrProductionVolume": [
+          {
+            "@xml:lang": "en",
+            "#text": "1000000000 MJ/year (China regional grid LCI reference)"
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "1000000000 兆焦/年（区域电网LCI参考规模）"
+          }
+        ],
+        "dataCutOffAndCompletenessPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "All major feedstocks, thermal energy, electricity, water balance, land occupation, primary resource extraction and direct stoichiometric emissions included; minor equipment capital <1% excluded unless amortized in power leaves."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "完整计入主要原料、热电能源、水平衡、土地占用、一次资源耗竭及化学计量直接排放。"
+          }
+        ],
+        "dataSelectionAndCombinationPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "v3 Layer-0 reconstruction anchored to IEA PVPS T12-33/32:2026, Trina Solar EIA/ESG disclosures, Chinese 2024-2025 grid statistics, and active JRC EF 3.1 elementary flow CFs."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "v3底层重构依据IEA PVPS T12-33/32:2026、天合环评/ESG、2024-2025中国电网及EF 3.1特征化因子建立。"
+          }
+        ],
+        "dataTreatmentAndExtrapolationsPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "Direct combustion, calcination, and reduction CO2 computed from exact carbon stoichiometry; water flows carried in homogeneous kg and basin-net m3 elementary AWARE flows."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "直接燃烧、煅烧与还原碳排放按化学计量守恒核算；工业用水统一以千克计并与AWARE净取水闭合。"
+          }
+        ],
+        "useAdviceForDataSet": [
+          {
+            "@xml:lang": "en",
+            "#text": "Authorized for local Trina Solar v3 multi-indicator LCA modeling; all 25 EF 3.1 categories active."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "用于天合光能v3全指标LCA本地建模，全部25项EF 3.1指标激活可算。"
+          }
+        ]
+      },
+      "completeness": {
+        "completenessProductModel": "All relevant flows quantified"
+      },
+      "complianceDeclarations": {
+        "compliance": [
+          {
+            "common:reviewCompliance": "Not defined",
+            "common:qualityCompliance": "Not defined",
+            "common:nomenclatureCompliance": "Fully compliant",
+            "common:documentationCompliance": "Fully compliant",
+            "common:methodologicalCompliance": "Fully compliant",
+            "common:approvalOfOverallCompliance": "Not defined",
+            "common:referenceToComplianceSystem": {
+              "@uri": "../sources/1adb438d-4a8b-4919-885e-0a66da3c0f2a.xml",
+              "@type": "source data set",
+              "@version": "20.20.002",
+              "@refObjectId": "1adb438d-4a8b-4919-885e-0a66da3c0f2a",
+              "common:shortDescription": [
+                {
+                  "@xml:lang": "en",
+                  "#text": "ISO 14044:2006. Environmental Management - Life Cycle Assessment - Requirements and guidelines."
+                },
+                {
+                  "@xml:lang": "zh",
+                  "#text": "ISO 14044:2006 环境管理 生命周期评价 要求与指南。"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "validation": {
+        "review": {
+          "@type": "Not reviewed",
+          "common:reviewDetails": [
+            {
+              "@xml:lang": "en",
+              "#text": "Local engineering unit-process bridge authored for Trina Solar v3 run; verified via native engine + bin/lca-check + gate --strict."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "面向天合光能v3生产的本地背景桥梁单元过程，已通过原生引擎、lca-check及严格门禁检验。"
+            }
+          ],
+          "common:dataQualityIndicators": {
+            "common:dataQualityIndicator": [
+              {
+                "@name": "Technological representativeness",
+                "@value": "Fair"
+              },
+              {
+                "@name": "Time representativeness",
+                "@value": "Good"
+              },
+              {
+                "@name": "Geographical representativeness",
+                "@value": "Good"
+              },
+              {
+                "@name": "Completeness",
+                "@value": "Fair"
+              },
+              {
+                "@name": "Precision",
+                "@value": "Fair"
+              },
+              {
+                "@name": "Methodological appropriateness and consistency",
+                "@value": "Good"
+              },
+              {
+                "@name": "Overall quality",
+                "@value": "Fair"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "administrativeInformation": {
+      "common:commissionerAndGoal": {
+        "common:referenceToCommissioner": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        },
+        "common:intendedApplications": [
+          {
+            "@xml:lang": "en",
+            "#text": "Cradle-to-Grave Trina Solar multi-product, full 25-indicator EF 3.1 LCA modeling."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "用于天合光能多产品全生命周期及EF 3.1全25项指标评价建模。"
+          }
+        ]
+      },
+      "dataEntryBy": {
+        "common:timeStamp": "2026-12-18T12:00:00Z",
+        "common:referenceToDataSetFormat": {
+          "@uri": "../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml",
+          "@type": "source data set",
+          "@version": "03.00.003",
+          "@refObjectId": "a97a0155-0234-4b87-b4ce-a45da52f2a40",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "ILCD format"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "ILCD 数据格式"
+            }
+          ]
+        },
+        "common:referenceToPersonOrEntityEnteringTheData": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      },
+      "publicationAndOwnership": {
+        "common:copyright": "false",
+        "common:licenseType": "Free of charge for all users and uses",
+        "common:dataSetVersion": "01.01.000",
+        "common:dateOfLastRevision": "2026-12-18T12:00:00Z",
+        "common:permanentDataSetURI": "https://lcdn.tiangong.earth/datasetdetail/process.xhtml?uuid=0131b816-1671-55a0-84db-04d687317be5&version=01.01.000",
+        "common:referenceToOwnershipOfDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      }
+    },
+    "exchanges": {
+      "exchange": [
+        {
+          "@dataSetInternalID": "0",
+          "exchangeDirection": "Output",
+          "meanAmount": "1",
+          "resultingAmount": "1",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "773e8abe-634a-547f-b9ac-bcbe87228609",
+            "@version": "00.00.001",
+            "@uri": "../flows/773e8abe-634a-547f-b9ac-bcbe87228609_00.00.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; grid-average electricity supply; consumption mix, to user, Jiangsu; 35–330 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 电网平均供电; 消费组合，到用户，江苏; 35–330千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "b9a86c33-6b4c-57f5-b95d-98ed329390fc",
+                "@version": "01.01.000",
+                "@uri": "../sources/b9a86c33-6b4c-57f5-b95d-98ed329390fc_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Ember Global Electricity Review 2025, China MEE 2024-2025 Grid Factors & UNSCEAR 2020"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Ember 2025全球电力报告、中国生态环境部电网因子及UNSCEAR 2020核循环排放"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Delivered LV/MV grid electricity at CN-JS (1 MJ; 6% T&D loss)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "中国江苏电网终端交付电力（1兆焦，含6%输配电损耗）。"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "1",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.7049",
+          "resultingAmount": "0.7049",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "7037c6a8-722a-473f-bcff-a0a5a914a058",
+            "@version": "01.01.003",
+            "@uri": "../flows/7037c6a8-722a-473f-bcff-a0a5a914a058_01.01.003.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; coal-fired generation; production mix; 35–330 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 燃煤发电; 生产组合; 35–330千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "b9a86c33-6b4c-57f5-b95d-98ed329390fc",
+                "@version": "01.01.000",
+                "@uri": "../sources/b9a86c33-6b4c-57f5-b95d-98ed329390fc_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Ember Global Electricity Review 2025, China MEE 2024-2025 Grid Factors & UNSCEAR 2020"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Ember 2025全球电力报告、中国生态环境部电网因子及UNSCEAR 2020核循环排放"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Coal-fired thermal power generation share 66.5% * 1.06 T&D."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "燃煤火电占比66.5%（含1.06输配损耗）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "2",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.0954",
+          "resultingAmount": "0.0954",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "318dabc5-4cf9-4c9c-aa99-5798178048a0",
+            "@version": "01.01.000",
+            "@uri": "../flows/318dabc5-4cf9-4c9c-aa99-5798178048a0_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; natural-gas combined-cycle combined heat and power; at power plant; 35–330 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 天然气联合循环热电联产; 在电厂; 35–330千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "b9a86c33-6b4c-57f5-b95d-98ed329390fc",
+                "@version": "01.01.000",
+                "@uri": "../sources/b9a86c33-6b4c-57f5-b95d-98ed329390fc_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Ember Global Electricity Review 2025, China MEE 2024-2025 Grid Factors & UNSCEAR 2020"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Ember 2025全球电力报告、中国生态环境部电网因子及UNSCEAR 2020核循环排放"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Natural gas CCGT power generation share 9.0% * 1.06 T&D."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "燃气联合循环发电占比9.0%（含1.06输配损耗）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "3",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.0795",
+          "resultingAmount": "0.0795",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "55c35512-7167-4889-9e37-5199d9646f32",
+            "@version": "01.01.003",
+            "@uri": "../flows/55c35512-7167-4889-9e37-5199d9646f32_01.01.003.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; nuclear power generation; at power plant; 35–330 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 核电; 在电厂; 35–330千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "b9a86c33-6b4c-57f5-b95d-98ed329390fc",
+                "@version": "01.01.000",
+                "@uri": "../sources/b9a86c33-6b4c-57f5-b95d-98ed329390fc_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Ember Global Electricity Review 2025, China MEE 2024-2025 Grid Factors & UNSCEAR 2020"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Ember 2025全球电力报告、中国生态环境部电网因子及UNSCEAR 2020核循环排放"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Nuclear PWR power generation share 7.5% * 1.06 T&D."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "压水堆核电占比7.5%（含1.06输配损耗）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "4",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.0159",
+          "resultingAmount": "0.0159",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "2d1d284e-b0ec-498e-8691-4aa107cac2fe",
+            "@version": "01.01.003",
+            "@uri": "../flows/2d1d284e-b0ec-498e-8691-4aa107cac2fe_01.01.003.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; hydropower generation; production mix; 35–330 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 水力发电; 生产组合; 35–330千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "b9a86c33-6b4c-57f5-b95d-98ed329390fc",
+                "@version": "01.01.000",
+                "@uri": "../sources/b9a86c33-6b4c-57f5-b95d-98ed329390fc_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Ember Global Electricity Review 2025, China MEE 2024-2025 Grid Factors & UNSCEAR 2020"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Ember 2025全球电力报告、中国生态环境部电网因子及UNSCEAR 2020核循环排放"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Hydropower generation share 1.5% * 1.06 T&D."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "水电占比1.5%（含1.06输配损耗）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "5",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.0795",
+          "resultingAmount": "0.0795",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "2a297e9f-2c81-4273-9a52-89eaa3f56693",
+            "@version": "01.01.003",
+            "@uri": "../flows/2a297e9f-2c81-4273-9a52-89eaa3f56693_01.01.003.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; wind power generation; production mix; 35–330 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 风力发电; 生产组合; 35–330千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "b9a86c33-6b4c-57f5-b95d-98ed329390fc",
+                "@version": "01.01.000",
+                "@uri": "../sources/b9a86c33-6b4c-57f5-b95d-98ed329390fc_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Ember Global Electricity Review 2025, China MEE 2024-2025 Grid Factors & UNSCEAR 2020"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Ember 2025全球电力报告、中国生态环境部电网因子及UNSCEAR 2020核循环排放"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Wind power generation share 7.5% * 1.06 T&D."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "风电占比7.5%（含1.06输配损耗）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "6",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.0848",
+          "resultingAmount": "0.0848",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "a43f59bc-4263-40de-af1e-d067f0b792d2",
+            "@version": "01.01.002",
+            "@uri": "../flows/a43f59bc-4263-40de-af1e-d067f0b792d2_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; photovoltaic generation, monocrystalline silicon; at power plant; 35–330 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 光伏发电，单晶硅; 在电厂; 35–330千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "b9a86c33-6b4c-57f5-b95d-98ed329390fc",
+                "@version": "01.01.000",
+                "@uri": "../sources/b9a86c33-6b4c-57f5-b95d-98ed329390fc_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Ember Global Electricity Review 2025, China MEE 2024-2025 Grid Factors & UNSCEAR 2020"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Ember 2025全球电力报告、中国生态环境部电网因子及UNSCEAR 2020核循环排放"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Utility solar PV power generation share 8.0% * 1.06 T&D."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "集中式光伏发电占比8.0%（含1.06输配损耗）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        }
+      ]
+    }
+  }
+}

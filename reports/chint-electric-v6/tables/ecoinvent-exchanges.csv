@@ -1,0 +1,6 @@
+﻿id,product,database_version,additional_variance,log_variance,propagated,premise_status,premise_conflicts,conditional_additional_variance
+eco_a_grid_elec,product-a,ecoinvent-v3-2013-methodology-applied-to-tidas,0.0007,0.0013,false,no_conflict_found,0,
+eco_e_wuhan_steam,product-e,ecoinvent-v3-2013-methodology-applied-to-tidas,0.0031999999999999997,0.0037999999999999996,false,no_conflict_found,0,
+eco_a_alloy_steel,product-a,ecoinvent-v3-2013-methodology-applied-to-tidas,0.010625,0.011225,false,no_conflict_found,0,
+eco_a_b6_it_elec,product-a,ecoinvent-v3-2013-methodology-applied-to-tidas,0.0013,0.0018999999999999998,false,no_conflict_found,0,
+eco_h_b6_cn_elec,product-h,ecoinvent-v3-2013-methodology-applied-to-tidas,0.012025000000000001,0.012625,false,no_conflict_found,0,

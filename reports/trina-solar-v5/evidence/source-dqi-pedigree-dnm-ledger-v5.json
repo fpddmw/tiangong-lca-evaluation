@@ -1,0 +1,2596 @@
+{
+  "schema_version": 5,
+  "project": "trina-solar",
+  "release": "v5",
+  "standards": [
+    "EU PEF (EU) 2021/2279 Annex I",
+    "ILCD Handbook DQR",
+    "US EPA LCA DQI (EPA/600/R-16/096)",
+    "ecoinvent v3 Pedigree Matrix"
+  ],
+  "coverage_summary": {
+    "processes_total": 140,
+    "processes_with_7dim_dqi": 140,
+    "dqi_process_coverage_pct": 100.0,
+    "non_ref_positive_exchanges_total": 1418,
+    "exchanges_with_lognormal_uncertainty": 1418,
+    "uncertainty_exchange_coverage_pct": 100.0,
+    "models_retained_total": 191,
+    "third_party_review_status": "Not reviewed (140/140 self-assessed local DQI; no independent critical review)"
+  },
+  "pef_single_score_weighted_study_dqr": {
+    "A_NEG9R28": {
+      "weighting_basis": "JRC EUR 31414 EN 2023 PEF 16-category single score",
+      "TeR": 1.411,
+      "GeR": 1.206,
+      "TiR": 1.206,
+      "P": 2.103,
+      "DQR": 1.481,
+      "third_party_review_status": "Not reviewed (self-assessed DQI across 140/140 processes)"
+    },
+    "B_NEG18R28": {
+      "weighting_basis": "JRC EUR 31414 EN 2023 PEF 16-category single score",
+      "TeR": 1.411,
+      "GeR": 1.205,
+      "TiR": 1.205,
+      "P": 2.103,
+      "DQR": 1.481,
+      "third_party_review_status": "Not reviewed (self-assessed DQI across 140/140 processes)"
+    },
+    "C_NEG19RC20": {
+      "weighting_basis": "JRC EUR 31414 EN 2023 PEF 16-category single score",
+      "TeR": 1.427,
+      "GeR": 1.213,
+      "TiR": 1.213,
+      "P": 2.107,
+      "DQR": 1.49,
+      "third_party_review_status": "Not reviewed (self-assessed DQI across 140/140 processes)"
+    },
+    "D_NEG21C20": {
+      "weighting_basis": "JRC EUR 31414 EN 2023 PEF 16-category single score",
+      "TeR": 1.422,
+      "GeR": 1.211,
+      "TiR": 1.211,
+      "P": 2.105,
+      "DQR": 1.487,
+      "third_party_review_status": "Not reviewed (self-assessed DQI across 140/140 processes)"
+    },
+    "E_DEG21C20": {
+      "weighting_basis": "JRC EUR 31414 EN 2023 PEF 16-category single score",
+      "TeR": 2.401,
+      "GeR": 1.996,
+      "TiR": 1.996,
+      "P": 2.498,
+      "DQR": 2.223,
+      "third_party_review_status": "Not reviewed (self-assessed DQI across 140/140 processes)"
+    },
+    "F_FixOrigin": {
+      "weighting_basis": "JRC EUR 31414 EN 2023 PEF 16-category single score",
+      "TeR": 2.99,
+      "GeR": 1.996,
+      "TiR": 1.996,
+      "P": 2.498,
+      "DQR": 2.37,
+      "third_party_review_status": "Not reviewed (self-assessed DQI across 140/140 processes)"
+    },
+    "G_Elementa": {
+      "weighting_basis": "JRC EUR 31414 EN 2023 PEF 16-category single score",
+      "TeR": 3.0,
+      "GeR": 2.0,
+      "TiR": 2.0,
+      "P": 2.5,
+      "DQR": 2.375,
+      "third_party_review_status": "Not reviewed (self-assessed DQI across 140/140 processes)"
+    },
+    "S_Plant_1kWh": {
+      "weighting_basis": "JRC EUR 31414 EN 2023 PEF 16-category single score",
+      "TeR": 1.351,
+      "GeR": 1.176,
+      "TiR": 1.176,
+      "P": 2.088,
+      "DQR": 1.448,
+      "third_party_review_status": "Not reviewed (self-assessed DQI across 140/140 processes)"
+    }
+  },
+  "paired_monte_carlo_comparisons": {
+    "D_720W_TOPCon_vs_E_655W_PERC": {
+      "n_trials": 10000,
+      "seed": 202612,
+      "p_D_better_than_E_per_wp": 1.0,
+      "p_D_better_than_E_per_kwh": 0.999,
+      "d_per_wp_ci90": [
+        0.28269,
+        0.30094,
+        0.31935
+      ],
+      "e_per_wp_ci90": [
+        0.30509,
+        0.32466,
+        0.34458
+      ],
+      "delta_D_minus_E_per_wp_ci90": [
+        -0.03355,
+        -0.02372,
+        -0.01392
+      ],
+      "d_per_kwh_g_ci90": [
+        6.544,
+        7.187,
+        7.869
+      ],
+      "e_per_kwh_g_ci90": [
+        7.165,
+        7.89,
+        8.658
+      ],
+      "delta_D_minus_E_per_kwh_g_ci90": [
+        -1.088,
+        -0.703,
+        -0.327
+      ]
+    },
+    "B_490W_vs_A_480W_Changzhou_Twin": {
+      "n_trials": 10000,
+      "seed": 202613,
+      "p_B_higher_than_A": 0.9999,
+      "delta_B_minus_A_per_wp_ci90": [
+        0.01052,
+        0.02127,
+        0.03209
+      ],
+      "delta_B_minus_A_g_per_kwh_ci90": [
+        0.298,
+        0.602,
+        0.909
+      ]
+    }
+  },
+  "single_product_pedigree_90ci": {
+    "A_NEG9R28": {
+      "mean": 0.008247695731242136,
+      "p05": 0.007610058377694556,
+      "p50": 0.00823558960393685,
+      "p95": 0.008941483446487588,
+      "cv_pct": 4.89,
+      "n_trials": 5000
+    },
+    "B_NEG18R28": {
+      "mean": 0.008844567798270964,
+      "p05": 0.008157008472338197,
+      "p50": 0.008831092198120269,
+      "p95": 0.009586407567588762,
+      "cv_pct": 4.96,
+      "n_trials": 5000
+    },
+    "C_NEG19RC20": {
+      "mean": 0.00837714555012889,
+      "p05": 0.007731270827011923,
+      "p50": 0.008370194033846475,
+      "p95": 0.009044939993726782,
+      "cv_pct": 4.81,
+      "n_trials": 5000
+    },
+    "D_NEG21C20": {
+      "mean": 0.0071684191448996085,
+      "p05": 0.006609424571884159,
+      "p50": 0.007156937524580864,
+      "p95": 0.007780296122689026,
+      "cv_pct": 4.97,
+      "n_trials": 5000
+    },
+    "E_DEG21C20": {
+      "mean": 0.007876553548712311,
+      "p05": 0.007263355777888482,
+      "p50": 0.007862656670429482,
+      "p95": 0.00854216927495757,
+      "cv_pct": 4.95,
+      "n_trials": 5000
+    },
+    "F_FixOrigin": {
+      "mean": 3.0674892921642645,
+      "p05": 2.7288684534453846,
+      "p50": 3.058500989563099,
+      "p95": 3.4439634202664067,
+      "cv_pct": 7.13,
+      "n_trials": 5000
+    },
+    "G_Elementa": {
+      "mean": 612.1173178005849,
+      "p05": 536.5330403018932,
+      "p50": 610.5671831014387,
+      "p95": 694.3832758936765,
+      "cv_pct": 7.84,
+      "n_trials": 5000
+    },
+    "S_Plant_1kWh": {
+      "mean": 0.012413136274231932,
+      "p05": 0.01137528685439295,
+      "p50": 0.01238946501421229,
+      "p95": 0.013531149668604685,
+      "cv_pct": 5.33,
+      "n_trials": 5000
+    }
+  },
+  "process_inventory_dqi_table": [
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Ag_Paste_PV_CN",
+      "process_uuid": "34eb422c-86f3-574e-851c-db904e060535",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 7,
+      "mean_rsd95_pct": 15.29
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Al_Frame_Extrusion_CN",
+      "process_uuid": "e59b7af4-b373-5ba2-a2c4-2483cce5e63a",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 8,
+      "mean_rsd95_pct": 16.82
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Alloy_Steel_Plate_CN",
+      "process_uuid": "cc083659-4c9d-5354-97fe-b724690a9acc",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 4,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_CaO_Lime_CN",
+      "process_uuid": "f0d8555d-ecd4-5dbb-ab88-8656370d2bcb",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 12,
+      "mean_rsd95_pct": 19.21
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Cardboard_CN",
+      "process_uuid": "c0a5a236-d828-519a-8572-9e132bc5a91a",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 10,
+      "mean_rsd95_pct": 17.54
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Carton_Corrugated_CN",
+      "process_uuid": "73efe6e9-9c2c-51ec-9343-f2235fd552f7",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 7,
+      "mean_rsd95_pct": 19.38
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Cathode_Copper_CN",
+      "process_uuid": "4e7f94c3-ffdd-5436-8bc6-4f661c59f0f1",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 19,
+      "mean_rsd95_pct": 19.27
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Cement_OPC_CN",
+      "process_uuid": "04928269-2461-5838-a026-e606410717ae",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 9,
+      "mean_rsd95_pct": 18.01
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_DMC_Solvent_CN",
+      "process_uuid": "78e963c7-95c4-5c4e-b1a0-230346f96d6b",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 10,
+      "mean_rsd95_pct": 17.54
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Diesel_CN",
+      "process_uuid": "36706608-83a5-5f03-86e5-6e85b7b69391",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 13,
+      "mean_rsd95_pct": 23.37
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_EVA_Film_CN",
+      "process_uuid": "1c312e30-5085-5d4c-8751-4ebd6545eb7c",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 10,
+      "mean_rsd95_pct": 17.54
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_EthyleneGlycol_CN",
+      "process_uuid": "005e890d-1998-51d3-9234-802ae70c1492",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 9,
+      "mean_rsd95_pct": 16.42
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Ethylene_CN",
+      "process_uuid": "132e1087-7fd0-59be-a7b1-cb532d73d2ee",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 9,
+      "mean_rsd95_pct": 18.01
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Flux_Solder_CN",
+      "process_uuid": "776f0654-8f1c-51e3-b8eb-8b82b04dd3eb",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 6,
+      "mean_rsd95_pct": 15.63
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Glass_Flat_CN",
+      "process_uuid": "a8bd97ab-a23d-57e8-b815-060658cb9b3a",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 13,
+      "mean_rsd95_pct": 18.75
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Grid_CN",
+      "process_uuid": "564255bf-fc84-57cf-b944-bfe4274fbfd6",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 6,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Grid_CN_AH",
+      "process_uuid": "8794d69b-4f6e-54ef-bf0e-b831ef8ba997",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 6,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Grid_CN_JS",
+      "process_uuid": "0131b816-1671-55a0-84db-04d687317be5",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 6,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Grid_CN_NM",
+      "process_uuid": "be40b662-511a-5b26-8aa9-d5faf5b8dc7b",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 5,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Grid_CN_QH",
+      "process_uuid": "62b12416-1e5a-5ddb-8017-f83d5b7992fd",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 5,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Grid_CN_SC",
+      "process_uuid": "df3f12f0-19cd-59d0-822b-29f4ae16ca12",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 5,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Grid_CN_TJ",
+      "process_uuid": "f77864ad-26c4-57a7-b322-62bea68303e0",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 5,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Grid_CN_XJ",
+      "process_uuid": "42ee914d-4fd9-507a-baa4-b136df891837",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 5,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Grid_CN_YN",
+      "process_uuid": "3bfb1ff1-d155-5d03-b463-68f340507d44",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 5,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Grid_CN_ZJ",
+      "process_uuid": "1356d085-6c55-5a2e-9e4a-c7bbb035e163",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 6,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_H2O2_30pct_CN",
+      "process_uuid": "51aacd23-7542-586b-9e64-a5b748840bd3",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 10,
+      "mean_rsd95_pct": 17.54
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_HCl_37pct_CN",
+      "process_uuid": "89e16040-7e2d-5f2c-93be-324732a87311",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 8,
+      "mean_rsd95_pct": 18.61
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_HFO_Marine",
+      "process_uuid": "bc68eda1-8290-5e26-9935-2d4a3c6638d1",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 11,
+      "mean_rsd95_pct": 23.91
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_HF_49pct_CN",
+      "process_uuid": "96653cfa-6973-5c48-91cd-21b0d9c0b7dc",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 14,
+      "mean_rsd95_pct": 22.04
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_HNO3_66pct_CN",
+      "process_uuid": "c4920f7c-0c15-5e7c-b607-2eb760e5626f",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 6,
+      "mean_rsd95_pct": 18.01
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_HardCoal_CN",
+      "process_uuid": "1408c459-ce0c-5b97-91dd-75154d17198f",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 9,
+      "mean_rsd95_pct": 18.97
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Haz_Waste_Incineration_CN",
+      "process_uuid": "e9091a52-7288-5ed9-8e9f-c048b4fda6e6",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 10,
+      "mean_rsd95_pct": 18.97
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_IndWater_CN",
+      "process_uuid": "990ff9d4-ed6e-59c6-8aa1-d2427113f49e",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 3,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Inert_Landfill_CN",
+      "process_uuid": "95980dcb-fa6a-513c-9b17-7e5b4cf3acbc",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 9,
+      "mean_rsd95_pct": 19.6
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Junction_Box_PA66_CN",
+      "process_uuid": "800753c9-063f-55a0-8b83-516eb09ae848",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 6,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Li2CO3_Battery_CN",
+      "process_uuid": "20b25d0b-f8e8-584c-8053-6cbf2f71b858",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 23,
+      "mean_rsd95_pct": 18.84
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Limestone_CN",
+      "process_uuid": "138569ee-5791-5e55-bb25-99b00e836e44",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 5,
+      "mean_rsd95_pct": 18.97
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_MGSi_CN",
+      "process_uuid": "369985e1-2a9d-5475-a915-35665c0c5432",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 10,
+      "mean_rsd95_pct": 17.54
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_N2_Cryo_CN",
+      "process_uuid": "a68e4cc6-b56b-5ab1-bd5b-a12645f52228",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 2,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_NH3_Anhydrous_CN",
+      "process_uuid": "59680c2c-9e58-5976-93a4-58f3a7437b58",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 8,
+      "mean_rsd95_pct": 18.61
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_NaOH_45pct_CN",
+      "process_uuid": "a5f0f096-6a98-5fc4-9e5f-198c66040562",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 8,
+      "mean_rsd95_pct": 18.61
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Naphtha_CN",
+      "process_uuid": "30f0c9e4-c546-5e2e-aeb9-1cd0ec41e84a",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 11,
+      "mean_rsd95_pct": 23.91
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_NatGas_CN",
+      "process_uuid": "175ecc14-5791-5298-85db-be1e143b2e10",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 10,
+      "mean_rsd95_pct": 23.55
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Oxygen_ASU_CN",
+      "process_uuid": "4dd32ed5-23a0-5046-9f25-ccc99fe29b9f",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 2,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_PA66_GF30_CN",
+      "process_uuid": "60f6b2cc-10df-5f39-a8e7-4ad50f431b33",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 11,
+      "mean_rsd95_pct": 17.15
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_PCBA_Electronics_CN",
+      "process_uuid": "8959e21d-9ecf-594a-b816-17e3e214d9f1",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 12,
+      "mean_rsd95_pct": 16.34
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_PE_Packaging_Film_CN",
+      "process_uuid": "895dbfd0-7ff0-5834-8008-7b58fa01fb55",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 6,
+      "mean_rsd95_pct": 18.01
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_POE_Film_CN",
+      "process_uuid": "fcb8d719-5c89-56a1-b250-7f205c58f107",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 9,
+      "mean_rsd95_pct": 18.01
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Polymer_Incineration_CN",
+      "process_uuid": "ddf22102-5622-5407-9b14-deb97a9c55b6",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 6,
+      "mean_rsd95_pct": 18.01
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Primary_Aluminium_CN",
+      "process_uuid": "49886db3-8b5c-5ed6-ac54-38ee0c72e09e",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 27,
+      "mean_rsd95_pct": 19.6
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Primary_Silver_GLO",
+      "process_uuid": "de987295-1eb6-5007-bafe-cf6a0b821215",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 24,
+      "mean_rsd95_pct": 18.61
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Pwr_Coal_CN",
+      "process_uuid": "990bf7a4-af45-5f5c-b7fb-21e86aa6dc75",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 11,
+      "mean_rsd95_pct": 20.53
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Pwr_Gas_CCGT",
+      "process_uuid": "a07dafe6-42e2-5b46-80cd-cdfbd13fc07b",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 7,
+      "mean_rsd95_pct": 17.33
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Pwr_Hydro",
+      "process_uuid": "4e0f222a-cf77-5ebd-b207-ea6eaf9b801b",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 8,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Pwr_Nuclear",
+      "process_uuid": "dd23f5d2-d358-5b82-80c4-042b1297c675",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 9,
+      "mean_rsd95_pct": 25.64
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Pwr_PV_Utility",
+      "process_uuid": "09ffe35a-d745-54af-a61a-b1acf6fdc580",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 10,
+      "mean_rsd95_pct": 20.68
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Pwr_Wind",
+      "process_uuid": "feeb51a6-987a-5870-a6cc-2f4182000532",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 7,
+      "mean_rsd95_pct": 18.56
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Recycled_Silver_CN",
+      "process_uuid": "0a1f1be3-95a1-522e-903f-c99315038964",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 10,
+      "mean_rsd95_pct": 17.54
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Road_Freight_CN",
+      "process_uuid": "3f3aa43e-068b-53d5-83fb-8bc2b8bdd0aa",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 8,
+      "mean_rsd95_pct": 20.4
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Sea_Freight_Container",
+      "process_uuid": "7dc214c2-5144-5102-b161-767e1a47cdf0",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 7,
+      "mean_rsd95_pct": 21.42
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_SiH4_CN",
+      "process_uuid": "554e13b1-d0e8-59ac-b17f-bf31aa6fe563",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 8,
+      "mean_rsd95_pct": 18.61
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Silica_Filler_CN",
+      "process_uuid": "af623007-cd13-5c0e-896a-fa07652a133c",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 8,
+      "mean_rsd95_pct": 16.82
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Silicone_Sealant_CN",
+      "process_uuid": "e173bf4f-e9cd-5713-af68-4ba023c683ee",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 10,
+      "mean_rsd95_pct": 17.54
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Solar_Glass_CN",
+      "process_uuid": "714ef459-be5a-5cfb-9505-e5daad7c5722",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 9,
+      "mean_rsd95_pct": 16.42
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Steel_BF_BOF_CN",
+      "process_uuid": "c737688b-c97c-5b29-9abf-57823142283d",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 23,
+      "mean_rsd95_pct": 18.84
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Steel_EAF_CN",
+      "process_uuid": "49624628-2897-592c-9430-3ef126f5db7c",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 14,
+      "mean_rsd95_pct": 18.35
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Tinned_Cu_Ribbon_CN",
+      "process_uuid": "60d5d58c-4123-565f-8414-27a925cc1334",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 8,
+      "mean_rsd95_pct": 16.82
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_UPW_CN",
+      "process_uuid": "01c985dd-379d-5c87-b48a-23487595ce3f",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 4,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_WWTP_Industrial_CN",
+      "process_uuid": "01433be5-3d21-59c5-a320-3987b7936b11",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 6,
+      "mean_rsd95_pct": 18.01
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Wood_Pallet_CN",
+      "process_uuid": "05e5e931-f177-56bc-9764-cce3dfc52dbc",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 14,
+      "mean_rsd95_pct": 19.38
+    },
+    {
+      "run": "bg-library-closure",
+      "process_key": "BG_Zinc_Primary_CN",
+      "process_uuid": "af6a880d-c8f7-52e5-a6a8-186c220a6d67",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 17,
+      "mean_rsd95_pct": 19.98
+    },
+    {
+      "run": "bg-phase4-bridges",
+      "process_key": "BG_Al_Extrusion_General_CN",
+      "process_uuid": "b92a49c8-5fa1-5f79-bb59-61690cfc57e0",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 9,
+      "mean_rsd95_pct": 19.6
+    },
+    {
+      "run": "bg-phase4-bridges",
+      "process_key": "BG_Al_Paste_PV_CN",
+      "process_uuid": "027e87b0-fcd6-54c3-bb23-3a0346462d3f",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 7,
+      "mean_rsd95_pct": 15.29
+    },
+    {
+      "run": "bg-phase4-bridges",
+      "process_key": "BG_Brass_Alloy_CN",
+      "process_uuid": "f9c4c485-388b-59e8-bb70-0e8c3242d043",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 7,
+      "mean_rsd95_pct": 17.33
+    },
+    {
+      "run": "bg-phase4-bridges",
+      "process_key": "BG_Graphite_Anode_Battery_CN",
+      "process_uuid": "f87cd864-a924-5700-88ce-89c0992fb4a2",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 8,
+      "mean_rsd95_pct": 18.61
+    },
+    {
+      "run": "bg-phase4-bridges",
+      "process_key": "BG_Grid_AE_UAE_LV",
+      "process_uuid": "e1ed3917-f174-58d6-890a-dba3594aef3a",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 3,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-phase4-bridges",
+      "process_key": "BG_Grid_EU_RER_LV",
+      "process_uuid": "98385ae4-36fd-5453-a0e1-8151c3c1ba1e",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 6,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-phase4-bridges",
+      "process_key": "BG_Grid_US_LV",
+      "process_uuid": "0feabff9-a976-5ffa-bd55-7b35ad10043c",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 6,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-phase4-bridges",
+      "process_key": "BG_HDG_Section_Steel_CN",
+      "process_uuid": "98a15e3d-da69-5a57-929e-cbbf3b60af3e",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 11,
+      "mean_rsd95_pct": 18.45
+    },
+    {
+      "run": "bg-phase4-bridges",
+      "process_key": "BG_LFP_Cathode_Powder_CN",
+      "process_uuid": "d5c8b6aa-fad9-5b68-acc2-9cc8f80c733e",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 14,
+      "mean_rsd95_pct": 16.31
+    },
+    {
+      "run": "bg-phase4-bridges",
+      "process_key": "BG_LFP_Cell_Prismatic_CN",
+      "process_uuid": "7ffbad98-c65c-5704-bda2-85e355d4e88b",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 19,
+      "mean_rsd95_pct": 18.97
+    },
+    {
+      "run": "bg-phase4-bridges",
+      "process_key": "BG_LFP_EoL_Treatment_CN",
+      "process_uuid": "5c7def22-9f7e-55e8-afd8-b2c3c0af23c0",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 12,
+      "mean_rsd95_pct": 17.2
+    },
+    {
+      "run": "bg-phase4-bridges",
+      "process_key": "BG_LiPF6_Electrolyte_CN",
+      "process_uuid": "7f2c3151-c7dd-59e1-a92c-f240a5c16eb2",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 13,
+      "mean_rsd95_pct": 17.65
+    },
+    {
+      "run": "bg-phase4-bridges",
+      "process_key": "BG_PVC_Resin_CN",
+      "process_uuid": "7dfa56ac-49b0-5e10-b006-8a22d0da8c5a",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 10,
+      "mean_rsd95_pct": 18.97
+    },
+    {
+      "run": "bg-phase4-bridges",
+      "process_key": "BG_PV_Inverter_Utility_CN",
+      "process_uuid": "a536e9cf-5b99-51c5-86c0-4f5868449544",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 6,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-phase4-bridges",
+      "process_key": "BG_Plywood_Crate_PV_CN",
+      "process_uuid": "588bb078-eaa4-543b-b338-dd06c9b68893",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 10,
+      "mean_rsd95_pct": 17.54
+    },
+    {
+      "run": "bg-phase4-bridges",
+      "process_key": "BG_Power_Cable_Cu_CN",
+      "process_uuid": "93d00ee1-e91a-5703-8006-72c2cd95939d",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 5,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-phase4-bridges",
+      "process_key": "BG_Pwr_PV_Rooftop_CN",
+      "process_uuid": "927e3aba-8a94-51db-8c69-aaa377a534fa",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 1,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-phase4-bridges",
+      "process_key": "BG_Stainless_Steel_304_CN",
+      "process_uuid": "1a1ba45b-6870-5977-9580-056910610b46",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 18,
+      "mean_rsd95_pct": 18.01
+    },
+    {
+      "run": "bg-phase4-bridges",
+      "process_key": "BG_Transformer_2500kVA_CN",
+      "process_uuid": "6b8e2289-e161-5c78-84bf-4bf044af3d01",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 7,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "bg-phase4-bridges",
+      "process_key": "BG_Transformer_Insulating_Oil_CN",
+      "process_uuid": "065b1a92-e10c-5417-b495-b431c3da8c97",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 17,
+      "mean_rsd95_pct": 22.67
+    },
+    {
+      "run": "bg-phase4-bridges",
+      "process_key": "BG_Water_Pump_Unit_CN",
+      "process_uuid": "bd8ef826-1bad-588d-8a99-6c6adfdd7a6e",
+      "dnm_situation": "Situation 3 (Market utilities / public LCI bridges)",
+      "dqi_7dim": {
+        "Technological representativeness": "Fair",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 6,
+      "mean_rsd95_pct": 13.24
+    },
+    {
+      "run": "fg-upstream-shared",
+      "process_key": "P0_SoGSi_CN_2025",
+      "process_uuid": "38d8fe4a-cb7f-5da4-a9aa-c1f37ebb6667",
+      "dnm_situation": "Situation 2 (Tier-1 contract mfg BOM / IEA PVPS BOS)",
+      "dqi_7dim": {
+        "Technological representativeness": "Good",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 14,
+      "mean_rsd95_pct": 12.98
+    },
+    {
+      "run": "fg-upstream-shared",
+      "process_key": "P1_Ingot_Cz_Trina",
+      "process_uuid": "950b8b95-bc64-5415-b129-11fdfdecedb8",
+      "dnm_situation": "Situation 1 (Trina operational control: ESG + EIA + EPD primary)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 10,
+      "mean_rsd95_pct": 9.4
+    },
+    {
+      "run": "fg-upstream-shared",
+      "process_key": "P1_Ingot_Cz_Trina_JS",
+      "process_uuid": "d046d539-b850-51f4-9c38-efa344c692c5",
+      "dnm_situation": "Situation 1 (Trina operational control: ESG + EIA + EPD primary)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 10,
+      "mean_rsd95_pct": 9.4
+    },
+    {
+      "run": "fg-upstream-shared",
+      "process_key": "P2_Wafer_130um_Trina",
+      "process_uuid": "751b9af5-daa4-5344-ba07-598e73679635",
+      "dnm_situation": "Situation 1 (Trina operational control: ESG + EIA + EPD primary)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 9,
+      "mean_rsd95_pct": 9.63
+    },
+    {
+      "run": "fg-upstream-shared",
+      "process_key": "P3_Cell_TOPCon_AgRecycled_Trina",
+      "process_uuid": "a135d956-ab72-5098-885a-447c4fa1c573",
+      "dnm_situation": "Situation 1 (Trina operational control: ESG + EIA + EPD primary)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 28,
+      "mean_rsd95_pct": 15.02
+    },
+    {
+      "run": "fg-upstream-shared",
+      "process_key": "P3_Cell_TOPCon_Dongtai_EIA",
+      "process_uuid": "6d625cdd-1c82-522b-b6e5-daf205ed5e59",
+      "dnm_situation": "Situation 1 (Trina operational control: ESG + EIA + EPD primary)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 32,
+      "mean_rsd95_pct": 15.14
+    },
+    {
+      "run": "fg-upstream-shared",
+      "process_key": "P3_Cell_TOPCon_Trina",
+      "process_uuid": "d31eee54-ee28-5517-be60-95cc062697ad",
+      "dnm_situation": "Situation 1 (Trina operational control: ESG + EIA + EPD primary)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 28,
+      "mean_rsd95_pct": 15.02
+    },
+    {
+      "run": "fg-upstream-phase4",
+      "process_key": "P1_Ingot_Cz_Deyang_CN_SC",
+      "process_uuid": "c7aa2129-78ae-5dae-8626-b2f4941b7223",
+      "dnm_situation": "Situation 1 (Trina operational control: ESG + EIA + EPD primary)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 10,
+      "mean_rsd95_pct": 9.4
+    },
+    {
+      "run": "fg-upstream-phase4",
+      "process_key": "P2_Wafer_150um_PERC_Trina",
+      "process_uuid": "541d60af-8acc-590c-a0eb-22f1519b6dc6",
+      "dnm_situation": "Situation 1 (Trina operational control: ESG + EIA + EPD primary)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 9,
+      "mean_rsd95_pct": 9.63
+    },
+    {
+      "run": "fg-upstream-phase4",
+      "process_key": "P3_Cell_PERC_HighAl_Trina",
+      "process_uuid": "45aab1da-15cf-59ef-8be4-21abf6bf69f7",
+      "dnm_situation": "Situation 1 (Trina operational control: ESG + EIA + EPD primary)",
+      "dqi_7dim": {
+        "Technological representativeness": "Good",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 17,
+      "mean_rsd95_pct": 13.62
+    },
+    {
+      "run": "fg-upstream-phase4",
+      "process_key": "P3_Cell_PERC_Trina",
+      "process_uuid": "07261b52-0dea-5d74-a61f-6d81d53ac7d5",
+      "dnm_situation": "Situation 1 (Trina operational control: ESG + EIA + EPD primary)",
+      "dqi_7dim": {
+        "Technological representativeness": "Good",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 17,
+      "mean_rsd95_pct": 13.62
+    },
+    {
+      "run": "prod-a-neg9r28",
+      "process_key": "P4_A_NEG9R28_A1A3",
+      "process_uuid": "e8f1ee6e-d0de-55bc-aee6-4d82b7a9cf9f",
+      "dnm_situation": "Situation 1 (Trina operational control: ESG + EIA + EPD primary)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 21,
+      "mean_rsd95_pct": 11.12
+    },
+    {
+      "run": "prod-a-neg9r28",
+      "process_key": "P5_A_NEG9R28_A4_Transport",
+      "process_uuid": "d1c97568-caef-5bf3-8f6a-b9d86e67b069",
+      "dnm_situation": "Situation 2/3 (PCR use/transport/EoL foreground & scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 3,
+      "mean_rsd95_pct": 9.59
+    },
+    {
+      "run": "prod-a-neg9r28",
+      "process_key": "P6_A_NEG9R28_A5_Install",
+      "process_uuid": "9b4ba21c-b09f-5ead-88e9-894df67ff2b0",
+      "dnm_situation": "Situation 2/3 (PCR use/transport/EoL foreground & scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 10,
+      "mean_rsd95_pct": 14.96
+    },
+    {
+      "run": "prod-a-neg9r28",
+      "process_key": "P7_A_NEG9R28_B1B7_Use",
+      "process_uuid": "d4b4d6f9-db6f-554b-a32e-a2f8215d2d9d",
+      "dnm_situation": "Situation 2/3 (PCR use/transport/EoL foreground & scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 3,
+      "mean_rsd95_pct": 13.12
+    },
+    {
+      "run": "prod-a-neg9r28",
+      "process_key": "P8_A_NEG9R28_C1C4_C2G",
+      "process_uuid": "c78fe638-165b-5894-a2a6-fbb7f4948168",
+      "dnm_situation": "Situation 2/3 (PCR use/transport/EoL foreground & scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 11,
+      "mean_rsd95_pct": 14.57
+    },
+    {
+      "run": "prod-b-neg18r28",
+      "process_key": "P4_B_NEG18R28_A1A3",
+      "process_uuid": "f4845a35-7433-512e-9c20-3b58cd51d972",
+      "dnm_situation": "Situation 1 (Trina operational control: ESG + EIA + EPD primary)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 21,
+      "mean_rsd95_pct": 11.12
+    },
+    {
+      "run": "prod-b-neg18r28",
+      "process_key": "P5_B_NEG18R28_A4_Transport",
+      "process_uuid": "2b037b0d-8e93-57d1-9450-06ca7769b92e",
+      "dnm_situation": "Situation 2/3 (PCR use/transport/EoL foreground & scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 3,
+      "mean_rsd95_pct": 9.59
+    },
+    {
+      "run": "prod-b-neg18r28",
+      "process_key": "P6_B_NEG18R28_A5_Install",
+      "process_uuid": "5c19600a-fe35-5581-82bb-cbc55e671400",
+      "dnm_situation": "Situation 2/3 (PCR use/transport/EoL foreground & scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 10,
+      "mean_rsd95_pct": 14.96
+    },
+    {
+      "run": "prod-b-neg18r28",
+      "process_key": "P7_B_NEG18R28_B1B7_Use",
+      "process_uuid": "414f2af1-0b48-50f9-8a1d-2fa4e99b4b8d",
+      "dnm_situation": "Situation 2/3 (PCR use/transport/EoL foreground & scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 3,
+      "mean_rsd95_pct": 13.12
+    },
+    {
+      "run": "prod-b-neg18r28",
+      "process_key": "P8_B_NEG18R28_C1C4_C2G",
+      "process_uuid": "66b1c097-83c0-5e76-a625-313a0d011e16",
+      "dnm_situation": "Situation 2/3 (PCR use/transport/EoL foreground & scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 11,
+      "mean_rsd95_pct": 14.57
+    },
+    {
+      "run": "prod-c-neg19rc20",
+      "process_key": "P4_C_NEG19RC20_A1A3",
+      "process_uuid": "4aa72bce-c859-5a32-9b34-0e1e564f69a1",
+      "dnm_situation": "Situation 1 (Trina operational control: ESG + EIA + EPD primary)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 20,
+      "mean_rsd95_pct": 11.31
+    },
+    {
+      "run": "prod-c-neg19rc20",
+      "process_key": "P5_C_NEG19RC20_A4_Transport",
+      "process_uuid": "88746cb1-70ff-5e5d-b11e-bd8241f184f8",
+      "dnm_situation": "Situation 2/3 (PCR use/transport/EoL foreground & scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 3,
+      "mean_rsd95_pct": 9.59
+    },
+    {
+      "run": "prod-c-neg19rc20",
+      "process_key": "P6_C_NEG19RC20_A5_Install",
+      "process_uuid": "3499e211-4e21-547d-8d29-9a6265444e59",
+      "dnm_situation": "Situation 2/3 (PCR use/transport/EoL foreground & scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 10,
+      "mean_rsd95_pct": 14.96
+    },
+    {
+      "run": "prod-c-neg19rc20",
+      "process_key": "P7_C_NEG19RC20_B1B7_Use",
+      "process_uuid": "6a7da168-fea8-5d66-9c47-a40b36056a1a",
+      "dnm_situation": "Situation 2/3 (PCR use/transport/EoL foreground & scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 3,
+      "mean_rsd95_pct": 13.12
+    },
+    {
+      "run": "prod-c-neg19rc20",
+      "process_key": "P8_C_NEG19RC20_C1C4_C2G",
+      "process_uuid": "2ee18daf-258c-59f6-af6b-a9337a84d18b",
+      "dnm_situation": "Situation 2/3 (PCR use/transport/EoL foreground & scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 11,
+      "mean_rsd95_pct": 14.57
+    },
+    {
+      "run": "prod-d-neg21c20",
+      "process_key": "P4_D_NEG21C20_A1A3",
+      "process_uuid": "64487680-0583-5a79-8b47-c932e9940bee",
+      "dnm_situation": "Situation 1 (Trina operational control: ESG + EIA + EPD primary)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 21,
+      "mean_rsd95_pct": 11.12
+    },
+    {
+      "run": "prod-d-neg21c20",
+      "process_key": "P5_D_NEG21C20_A4_Transport",
+      "process_uuid": "5b34cb5c-c00c-5675-842e-ef6b698f73ff",
+      "dnm_situation": "Situation 2/3 (PCR use/transport/EoL foreground & scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 3,
+      "mean_rsd95_pct": 9.59
+    },
+    {
+      "run": "prod-d-neg21c20",
+      "process_key": "P6_D_NEG21C20_A5_Install",
+      "process_uuid": "dddde89d-c78f-549a-b8f7-c2a660e380b9",
+      "dnm_situation": "Situation 2/3 (PCR use/transport/EoL foreground & scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 10,
+      "mean_rsd95_pct": 14.96
+    },
+    {
+      "run": "prod-d-neg21c20",
+      "process_key": "P7_D_NEG21C20_B1B7_Use",
+      "process_uuid": "a5953cad-7e33-5a98-a20c-c54deb80e077",
+      "dnm_situation": "Situation 2/3 (PCR use/transport/EoL foreground & scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 3,
+      "mean_rsd95_pct": 13.12
+    },
+    {
+      "run": "prod-d-neg21c20",
+      "process_key": "P8_D_NEG21C20_C1C4_C2G",
+      "process_uuid": "348f71c0-14e9-55d5-a348-a0d08cd265ff",
+      "dnm_situation": "Situation 2/3 (PCR use/transport/EoL foreground & scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Good",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 11,
+      "mean_rsd95_pct": 16.95
+    },
+    {
+      "run": "prod-e-deg21c20",
+      "process_key": "P4_E_DEG21C20_A1A3",
+      "process_uuid": "d76b818e-0968-5d79-858b-5c74e12bd449",
+      "dnm_situation": "Situation 1 (Trina operational control: ESG + EIA + EPD primary)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 21,
+      "mean_rsd95_pct": 11.12
+    },
+    {
+      "run": "prod-e-deg21c20",
+      "process_key": "P5_E_DEG21C20_A4_Transport",
+      "process_uuid": "c25db911-8d61-5a8f-8eda-3a75de1eadd3",
+      "dnm_situation": "Situation 2/3 (PCR use/transport/EoL foreground & scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 3,
+      "mean_rsd95_pct": 9.59
+    },
+    {
+      "run": "prod-e-deg21c20",
+      "process_key": "P6_E_DEG21C20_A5_Install",
+      "process_uuid": "97f169e6-3ec4-5e73-bb05-f1de2f238a93",
+      "dnm_situation": "Situation 2/3 (PCR use/transport/EoL foreground & scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 10,
+      "mean_rsd95_pct": 14.96
+    },
+    {
+      "run": "prod-e-deg21c20",
+      "process_key": "P7_E_DEG21C20_B1B7_Use",
+      "process_uuid": "41014e62-d699-5423-a88e-9ca07f206551",
+      "dnm_situation": "Situation 2/3 (PCR use/transport/EoL foreground & scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 3,
+      "mean_rsd95_pct": 13.12
+    },
+    {
+      "run": "prod-e-deg21c20",
+      "process_key": "P8_E_DEG21C20_C1C4_C2G",
+      "process_uuid": "47e11690-6b08-51d6-9daa-7d8d97431e30",
+      "dnm_situation": "Situation 2/3 (PCR use/transport/EoL foreground & scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Good",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 11,
+      "mean_rsd95_pct": 16.95
+    },
+    {
+      "run": "prod-f-fixorigin",
+      "process_key": "P1_FixOrigin_A1A3",
+      "process_uuid": "7095c867-e562-5ae4-8616-f4c60fc317fd",
+      "dnm_situation": "Situation 2 (Tier-1 contract mfg BOM / IEA PVPS BOS)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 15,
+      "mean_rsd95_pct": 10.09
+    },
+    {
+      "run": "prod-f-fixorigin",
+      "process_key": "P2_FixOrigin_A4",
+      "process_uuid": "c2fe6b22-ace0-5dd2-bdcc-e453dfb1ad4f",
+      "dnm_situation": "Situation 2 (Tier-1 contract mfg BOM / IEA PVPS BOS)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 3,
+      "mean_rsd95_pct": 9.59
+    },
+    {
+      "run": "prod-f-fixorigin",
+      "process_key": "P3_FixOrigin_A5",
+      "process_uuid": "55f3f63b-66e0-5eaf-a2dd-9a83c76fb082",
+      "dnm_situation": "Situation 2 (Tier-1 contract mfg BOM / IEA PVPS BOS)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 10,
+      "mean_rsd95_pct": 14.96
+    },
+    {
+      "run": "prod-f-fixorigin",
+      "process_key": "P4_FixOrigin_C1C4",
+      "process_uuid": "6a3e7829-72c1-547e-bf2b-6e22568ebcfa",
+      "dnm_situation": "Situation 3 (IEA/EN 50693 EoL & plant model scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Good",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 11,
+      "mean_rsd95_pct": 16.71
+    },
+    {
+      "run": "prod-g-elementa",
+      "process_key": "P1_BESS_Core_Assembly_CN_AH",
+      "process_uuid": "1cd379ca-7803-5614-aaca-5905bfdfe2c3",
+      "dnm_situation": "Situation 1 (Trina operational control: ESG + EIA + EPD primary)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 25,
+      "mean_rsd95_pct": 9.12
+    },
+    {
+      "run": "prod-g-elementa",
+      "process_key": "P2_BESS_Dist_A4",
+      "process_uuid": "707792f8-6dff-5c12-8780-f3006f44d749",
+      "dnm_situation": "Situation 1 (Trina operational control: ESG + EIA + EPD primary)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 3,
+      "mean_rsd95_pct": 9.59
+    },
+    {
+      "run": "prod-g-elementa",
+      "process_key": "P3_BESS_Inst_A5",
+      "process_uuid": "0e7f0544-e30d-5c62-8c03-5c64e1a0bf5d",
+      "dnm_situation": "Situation 1 (Trina operational control: ESG + EIA + EPD primary)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 7,
+      "mean_rsd95_pct": 17.26
+    },
+    {
+      "run": "prod-g-elementa",
+      "process_key": "P4_BESS_Use_PM_B2B6",
+      "process_uuid": "ce6fe725-1884-5329-8a39-d1d4585641c2",
+      "dnm_situation": "Situation 1 (Trina operational control: ESG + EIA + EPD primary)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 16,
+      "mean_rsd95_pct": 8.17
+    },
+    {
+      "run": "prod-g-elementa",
+      "process_key": "P5_BESS_EoL_C1C4",
+      "process_uuid": "744e6f5c-0ec6-5458-a0bd-943eccf2a90d",
+      "dnm_situation": "Situation 2/3 (PCR use/transport/EoL foreground & scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Good",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 8,
+      "mean_rsd95_pct": 12.23
+    },
+    {
+      "run": "sys-s-pv-plant-1kwh",
+      "process_key": "P1_Plant_Construction",
+      "process_uuid": "7ede6fbd-5a2f-53a8-a792-dd5be181f1b9",
+      "dnm_situation": "Situation 2 (Tier-1 contract mfg BOM / IEA PVPS BOS)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 20,
+      "mean_rsd95_pct": 11.14
+    },
+    {
+      "run": "sys-s-pv-plant-1kwh",
+      "process_key": "P2_Plant_OM_30yr",
+      "process_uuid": "f9c81a3b-0b86-55aa-90e2-9b78c63a4530",
+      "dnm_situation": "Situation 2 (Tier-1 contract mfg BOM / IEA PVPS BOS)",
+      "dqi_7dim": {
+        "Technological representativeness": "Very good",
+        "Time representativeness": "Very good",
+        "Geographical representativeness": "Very good",
+        "Completeness": "Good",
+        "Precision": "Good",
+        "Methodological appropriateness and consistency": "Very good",
+        "Overall quality": "Good"
+      },
+      "n_pos_exchanges_with_pedigree": 11,
+      "mean_rsd95_pct": 15.23
+    },
+    {
+      "run": "sys-s-pv-plant-1kwh",
+      "process_key": "P3_Plant_EoL",
+      "process_uuid": "c415edff-da5d-5001-a6b4-912e8fa843ee",
+      "dnm_situation": "Situation 3 (IEA/EN 50693 EoL & plant model scenarios)",
+      "dqi_7dim": {
+        "Technological representativeness": "Good",
+        "Time representativeness": "Good",
+        "Geographical representativeness": "Good",
+        "Completeness": "Fair",
+        "Precision": "Fair",
+        "Methodological appropriateness and consistency": "Good",
+        "Overall quality": "Fair"
+      },
+      "n_pos_exchanges_with_pedigree": 13,
+      "mean_rsd95_pct": 16.18
+    }
+  ]
+}

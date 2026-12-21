@@ -1,0 +1,1988 @@
+{
+  "processDataSet": {
+    "@xmlns": "http://lca.jrc.it/ILCD/Process",
+    "@version": "1.1",
+    "@locations": "../ILCDLocations.xml",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "@xmlns:common": "http://lca.jrc.it/ILCD/Common",
+    "@xsi:schemaLocation": "http://lca.jrc.it/ILCD/Process ../../schemas/ILCD_ProcessDataSet.xsd",
+    "exchanges": {
+      "exchange": [
+        {
+          "meanAmount": "3.6",
+          "generalComment": [
+            {
+              "#text": "Reference output: 3.6 MJ (1 kWh) alternating current delivered to user at 35–330 kV in Italy (2023 consumption mix, incl. 2.5% T&D loss).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "定量参考产出：向意大利用户交付3.6 MJ（1 kWh）35–330千伏交流电（2023年消费组合，含2.5%输配线损）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "3.6",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "1",
+          "quantitativeReference": true,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/4d0361a3-56cc-45f9-aa42-bb9103285bf9_01.01.003.xml",
+            "@type": "flow data set",
+            "@version": "01.01.003",
+            "@refObjectId": "4d0361a3-56cc-45f9-aa42-bb9103285bf9",
+            "common:shortDescription": [
+              {
+                "#text": "Electricity, alternating current; grid-average electricity supply; Consumption mix, to consumers; 35–330 kV",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "电力，交流电; 电网平均供电; 消费组合，到用户; 35–330千伏",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/91000003-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "91000003-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "Our World in Data / Ember Energy Data (2023 national electricity mixes and carbon intensity)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "Our World in Data / Ember 能源数据集（2023年各国电力结构与碳排放强度）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "0.4217556136",
+          "generalComment": [
+            {
+              "#text": "Primary hard coal/lignite energy input (LHV): share 5.05%, net eff 37%, loss mult 1.0256.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "一次煤炭（硬煤/褐煤）低位热值投入：发电占比5.05%，净效率37%，线损放大系数1.0256。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.4217556136",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "2",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/fe0acd60-3ddc-11dd-a6fc-0050c2490048_04.00.004.xml",
+            "@type": "flow data set",
+            "@version": "04.00.004",
+            "@refObjectId": "fe0acd60-3ddc-11dd-a6fc-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "hard coal",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "硬煤",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/91000003-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "91000003-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "Our World in Data / Ember Energy Data (2023 national electricity mixes and carbon intensity)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "Our World in Data / Ember 能源数据集（2023年各国电力结构与碳排放强度）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "2.809836711",
+          "generalComment": [
+            {
+              "#text": "Primary natural gas energy input (LHV): share 45.51%, net eff 50%, loss mult 1.0256.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "一次天然气低位热值投入：发电占比45.51%，净效率50%，线损放大系数1.0256。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "2.809836711",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "3",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/fe0acd60-3ddc-11dd-a6fa-0050c2490048_04.00.004.xml",
+            "@type": "flow data set",
+            "@version": "04.00.004",
+            "@refObjectId": "fe0acd60-3ddc-11dd-a6fa-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "natural gas",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "天然气",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/91000003-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "91000003-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "Our World in Data / Ember Energy Data (2023 national electricity mixes and carbon intensity)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "Our World in Data / Ember 能源数据集（2023年各国电力结构与碳排放强度）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "0.6299429471",
+          "generalComment": [
+            {
+              "#text": "Primary solid/gaseous biomass energy input (LHV): share 6.12%, net eff 30%.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "一次生物质能源低位热值投入：发电占比6.12%，净效率30%。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.6299429471",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "4",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/fe0acd60-3ddc-11dd-a6fd-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "fe0acd60-3ddc-11dd-a6fd-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "biomass",
+                "@xml:lang": "en"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/91000003-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "91000003-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "Our World in Data / Ember Energy Data (2023 national electricity mixes and carbon intensity)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "Our World in Data / Ember 能源数据集（2023年各国电力结构与碳排放强度）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "0.3625024592",
+          "generalComment": [
+            {
+              "#text": "Primary solar energy harvested (electrical equivalent): share 11.74%.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "一次太阳能投入（发电当量）：发电占比11.74%。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.3625024592",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "5",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/04202048-6556-11dd-ad8b-0800200c9a66_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "04202048-6556-11dd-ad8b-0800200c9a66",
+            "common:shortDescription": [
+              {
+                "#text": "primary energy from solar energy",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "来自太阳能的初级能源",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/91000003-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "91000003-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "Our World in Data / Ember Energy Data (2023 national electricity mixes and carbon intensity)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "Our World in Data / Ember 能源数据集（2023年各国电力结构与碳排放强度）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "0.00105606925",
+          "generalComment": [
+            {
+              "#text": "Thermal/nuclear evaporative cooling makeup water estimate (0.002 m3/kWh thermal+nuclear).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "火电/核电冷却蒸发补水估算（按0.002 m3/kWh估算）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.00105606925",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "6",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/419682fe-60fb-4b43-be89-bf2824b51104_00.00.002.xml",
+            "@type": "flow data set",
+            "@version": "00.00.002",
+            "@refObjectId": "419682fe-60fb-4b43-be89-bf2824b51104",
+            "common:shortDescription": [
+              {
+                "#text": "water",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "水",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/91000003-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "91000003-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "Our World in Data / Ember Energy Data (2023 national electricity mixes and carbon intensity)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "Our World in Data / Ember 能源数据集（2023年各国电力结构与碳排放强度）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Estimated"
+        },
+        {
+          "meanAmount": "0.2664743103",
+          "generalComment": [
+            {
+              "#text": "Direct fossil combustion CO2 (IPCC 2006 NCV factors) plus upstream fuel-supply & power-plant infrastructure CO2.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "直接化石燃料燃烧CO2（IPCC 2006低位热值因子）加燃料上游及电站基础设施CO2。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.2664743103",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "7",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-923d-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-923d-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "carbon dioxide (fossil)",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "二氧化碳（化石源）",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/91000003-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "91000003-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "Our World in Data / Ember Energy Data (2023 national electricity mixes and carbon intensity)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "Our World in Data / Ember 能源数据集（2023年各国电力结构与碳排放强度）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "0.0004207399535",
+          "generalComment": [
+            {
+              "#text": "Direct combustion fossil CH4 plus coal-mining and natural-gas supply-chain fugitive CH4.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "直接燃烧化石源CH4及煤矿开采与天然气供应链逸散CH4。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.0004207399535",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "8",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-9610-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-9610-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "methane (fossil)",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "甲烷 (化石源)",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/91000003-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "91000003-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "Our World in Data / Ember Energy Data (2023 national electricity mixes and carbon intensity)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "Our World in Data / Ember 能源数据集（2023年各国电力结构与碳排放强度）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "3.685011937e-06",
+          "generalComment": [
+            {
+              "#text": "Combustion N2O emissions (IPCC 2006 stationary combustion defaults).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "燃料燃烧氧化亚氮排放（IPCC 2006固定源缺省因子）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "3.685011937e-06",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "9",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-94c3-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-94c3-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "nitrous oxide",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "一氧化二氮",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/91000003-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "91000003-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "Our World in Data / Ember Energy Data (2023 national electricity mixes and carbon intensity)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "Our World in Data / Ember 能源数据集（2023年各国电力结构与碳排放强度）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "0.0001441907382",
+          "generalComment": [
+            {
+              "#text": "Power-plant stack SO2 emissions calibrated to EMEP/EEA 1.A.1.a / national abatement controls.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "电站烟气二氧化硫排放（依据EMEP/EEA 1.A.1.a及区域脱硫水平标定）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.0001441907382",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "10",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/fe0acd60-3ddc-11dd-ac48-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "fe0acd60-3ddc-11dd-ac48-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "sulfur dioxide",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "二氧化硫",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/91000003-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "91000003-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "Our World in Data / Ember Energy Data (2023 national electricity mixes and carbon intensity)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "Our World in Data / Ember 能源数据集（2023年各国电力结构与碳排放强度）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "0.0002376046032",
+          "generalComment": [
+            {
+              "#text": "Power-plant stack NOx emissions calibrated to EMEP/EEA 1.A.1.a / national SCR/LNB controls.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "电站烟气氮氧化物排放（依据EMEP/EEA 1.A.1.a及区域脱硝水平标定）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.0002376046032",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "11",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/f79d0f8f-2b0e-49cb-bed0-b1ea0fbd8625_01.00.004.xml",
+            "@type": "flow data set",
+            "@version": "01.00.004",
+            "@refObjectId": "f79d0f8f-2b0e-49cb-bed0-b1ea0fbd8625",
+            "common:shortDescription": [
+              {
+                "#text": "Nitrogen oxides",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "氮氧化物",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/91000003-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "91000003-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "Our World in Data / Ember Energy Data (2023 national electricity mixes and carbon intensity)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "Our World in Data / Ember 能源数据集（2023年各国电力结构与碳排放强度）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "1.358037921e-05",
+          "generalComment": [
+            {
+              "#text": "Residual stack PM2.5 emissions after ESP/baghouse abatement (EMEP/EEA 1.A.1.a).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "电除尘/袋式除尘后剩余PM2.5排放（EMEP/EEA 1.A.1.a）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "1.358037921e-05",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "12",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-9293-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-9293-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "particles (PM2.5)",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "颗粒物 (PM2.5)",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/91000003-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "91000003-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "Our World in Data / Ember Energy Data (2023 national electricity mixes and carbon intensity)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "Our World in Data / Ember 能源数据集（2023年各国电力结构与碳排放强度）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "3.572083593e-06",
+          "generalComment": [
+            {
+              "#text": "Residual coarse particulate matter (PM2.5-PM10) from coal/oil/bio power plants.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "煤电/油电/生物质电站粗颗粒物（PM2.5–PM10）排放。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "3.572083593e-06",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "13",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-9501-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-9501-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "particles (PM2.5 - PM10)",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "颗粒物 (PM2.5 - PM10)",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/91000003-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "91000003-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "Our World in Data / Ember Energy Data (2023 national electricity mixes and carbon intensity)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "Our World in Data / Ember 能源数据集（2023年各国电力结构与碳排放强度）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "5.210740093e-05",
+          "generalComment": [
+            {
+              "#text": "Fossil fuel combustion carbon monoxide (EMEP/EEA 1.A.1.a).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "化石燃料发电一氧化碳排放（EMEP/EEA 1.A.1.a）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "5.210740093e-05",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "14",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-924e-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-924e-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "carbon monoxide (fossil)",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "一氧化碳（化石源）",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/91000003-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "91000003-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "Our World in Data / Ember Energy Data (2023 national electricity mixes and carbon intensity)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "Our World in Data / Ember 能源数据集（2023年各国电力结构与碳排放强度）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "9.044340701e-06",
+          "generalComment": [
+            {
+              "#text": "Non-methane volatile organic compounds from thermal power generation.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "火电燃烧非甲烷挥发性有机物（NMVOC）排放。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "9.044340701e-06",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "15",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-a302-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-a302-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "non-methane volatile organic compounds",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "非甲烷挥发性有机化合物",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/91000003-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "91000003-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "Our World in Data / Ember Energy Data (2023 national electricity mixes and carbon intensity)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "Our World in Data / Ember 能源数据集（2023年各国电力结构与碳排放强度）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "0.06299429471",
+          "generalComment": [
+            {
+              "#text": "Biogenic CO2 emitted from biomass power generation (100 kg/GJ_LHV).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "生物质发电排放的生物源CO2（100 kg/GJ_LHV）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.06299429471",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "16",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-9c15-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-9c15-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "carbon dioxide (biogenic)",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "二氧化碳（生物源）",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/91000003-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "91000003-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "Our World in Data / Ember Energy Data (2023 national electricity mixes and carbon intensity)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "Our World in Data / Ember 能源数据集（2023年各国电力结构与碳排放强度）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "8.532887402e-05",
+          "generalComment": [
+            {
+              "#text": "Biogenic CH4 from biomass combustion and hydropower reservoir decay proxy.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "生物质燃烧及水电站水库生物源甲烷排放。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "8.532887402e-05",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "17",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/fe0acd60-3ddc-11dd-a8e8-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "fe0acd60-3ddc-11dd-a8e8-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "methane (biogenic)",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "甲烷 (生物源)",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/91000003-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "91000003-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "Our World in Data / Ember Energy Data (2023 national electricity mixes and carbon intensity)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "Our World in Data / Ember 能源数据集（2023年各国电力结构与碳排放强度）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "5.669486524e-05",
+          "generalComment": [
+            {
+              "#text": "Biogenic carbon monoxide from biomass power combustion.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "生物质发电一氧化碳（生物源）排放。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "5.669486524e-05",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "18",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/8a313a02-e251-11e6-bf01-fe55135034f3_01.00.004.xml",
+            "@type": "flow data set",
+            "@version": "01.00.004",
+            "@refObjectId": "8a313a02-e251-11e6-bf01-fe55135034f3",
+            "common:shortDescription": [
+              {
+                "#text": "carbon monoxide (biogenic)",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "一氧化碳（生物源）",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/91000003-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "91000003-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "Our World in Data / Ember Energy Data (2023 national electricity mixes and carbon intensity)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "Our World in Data / Ember 能源数据集（2023年各国电力结构与碳排放强度）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "0.00022886",
+          "generalComment": [
+            {
+              "#text": "Grid infrastructure hot-rolled steel (HV transmission (6.82e-9 km/kWh lines/towers/substation buildings + HV substation transformers), Itten et al. 2012/2014 Tab. 4.12/4.18/4.19); links to complete 25-indicator server LCI leaf 7e5282a4@01.01.001 (CC=2.0535 kg CO2e/kg).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "电网基础设施热轧钢材投入（高压输电（6.82e-9 km/kWh线路/铁塔/变电站土建及高压变电站变压器），依据Itten等2012/2014表4.12/4.18/4.19），可链接至已验证25项指标完整服务器LCI叶过程7e5282a4@01.01.001（CC=2.0535 kg CO2e/kg）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.00022886",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "19",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/9b37701b-20f9-451d-adb2-c165ca68b2ed_01.01.001.xml",
+            "@type": "flow data set",
+            "@version": "01.01.001",
+            "@refObjectId": "9b37701b-20f9-451d-adb2-c165ca68b2ed",
+            "common:shortDescription": [
+              {
+                "#text": "Alloy steel plate; Hot rolled and further worked; Production mix, at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "合金钢板; 热轧后进一步加工; 生产混合，在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/98000010-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "98000010-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "R6 Harmonized China Electricity Grids Methodology",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "R6 中国电网统一物理核算方法",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "7.648e-05",
+          "generalComment": [
+            {
+              "#text": "Grid infrastructure primary aluminium conductor/busbar input (HV transmission (6.82e-9 km/kWh lines/towers/substation buildings + HV substation transformers), Itten et al. 2012/2014); links to complete 25-indicator server LCI leaf 648b9225@01.01.002 (CC=12.0080 kg CO2e/kg).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "电网基础设施原铝导线/母线投入（高压输电（6.82e-9 km/kWh线路/铁塔/变电站土建及高压变电站变压器），依据Itten等2012/2014），可链接至已验证25项指标完整服务器LCI叶过程648b9225@01.01.002（CC=12.0080 kg CO2e/kg）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "7.648e-05",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "20",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/42ee4a90-48c3-4c67-a58b-cd3cd7a07f74_01.01.000.xml",
+            "@type": "flow data set",
+            "@version": "01.01.000",
+            "@refObjectId": "42ee4a90-48c3-4c67-a58b-cd3cd7a07f74",
+            "common:shortDescription": [
+              {
+                "#text": "Primary aluminium; ingot, High Purity, Bayer Process for Alumina Production, Hall-Héroult Electrolysis Process; Production mix, at plant; Aluminium≥99.7%",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "原铝; 铸锭, 高纯度,  拜耳法氧化铝生产, 霍尔-埃鲁法电解铝提取,; 生产混合, 在工厂; 铝≥99.7%",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/98000010-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "98000010-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "R6 Harmonized China Electricity Grids Methodology",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "R6 中国电网统一物理核算方法",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "1.124e-05",
+          "generalComment": [
+            {
+              "#text": "Grid infrastructure refined/cathode copper winding/cable input (HV transmission (6.82e-9 km/kWh lines/towers/substation buildings + HV substation transformers), Itten et al. 2012/2014); links to complete 25-indicator server LCI leaf 3ce0205e@01.01.000 (CC=3.5653 kg CO2e/kg).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "电网基础设施精炼/阴极铜绕组与电缆投入（高压输电（6.82e-9 km/kWh线路/铁塔/变电站土建及高压变电站变压器），依据Itten等2012/2014），可链接至已验证25项指标完整服务器LCI叶过程3ce0205e@01.01.000（CC=3.5653 kg CO2e/kg）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "1.124e-05",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "21",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/176d7abf-4f6c-4584-a720-f9a518ce7d2d_01.01.003.xml",
+            "@type": "flow data set",
+            "@version": "01.01.003",
+            "@refObjectId": "176d7abf-4f6c-4584-a720-f9a518ce7d2d",
+            "common:shortDescription": [
+              {
+                "#text": "Refined copper; flash smelting route; Production mix, at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "精炼铜; 闪速熔炼路线; 生产混合，在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/98000010-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "98000010-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "R6 Harmonized China Electricity Grids Methodology",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "R6 中国电网统一物理核算方法",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "0.00011707",
+          "generalComment": [
+            {
+              "#text": "Grid infrastructure Portland cement equivalent for tower/substation concrete foundations (HV transmission (6.82e-9 km/kWh lines/towers/substation buildings + HV substation transformers), 300 kg OPC/m3 concrete + direct cement, Itten et al. 2012/2014); links to complete 25-indicator server LCI leaf aa6656f9@01.01.000 (CC=0.8925 kg CO2e/kg).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "电网基础设施塔基与变电站混凝土基础等效普通硅酸盐水泥投入（高压输电（6.82e-9 km/kWh线路/铁塔/变电站土建及高压变电站变压器），按300 kg水泥/m3混凝土折算并计入直接水泥，依据Itten等2012/2014），可链接至已验证25项指标完整服务器LCI叶过程aa6656f9@01.01.000（CC=0.8925 kg CO2e/kg）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.00011707",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "22",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/89fb85db-c8dc-426c-a4cd-52de2184a31b_01.01.001.xml",
+            "@type": "flow data set",
+            "@version": "01.01.001",
+            "@refObjectId": "89fb85db-c8dc-426c-a4cd-52de2184a31b",
+            "common:shortDescription": [
+              {
+                "#text": "Cement, ordinary Portland cement; Conventional industrial production; Production mix, at plant; Strength 42.5 MPa",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "水泥，普通硅酸盐水泥; 常规工业生产; 生产混合，在工厂; 强度42.5 MPa",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/98000010-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "98000010-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "R6 Harmonized China Electricity Grids Methodology",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "R6 中国电网统一物理核算方法",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "8.955e-09",
+          "generalComment": [
+            {
+              "#text": "Italy 2023 HV transmission grid SF6 leakage (8.96e-9 kg/kWh, +0.23 g CO2e/kWh at GWP100=25,200), directly from Terna Group 2025 ESG Indicator Tables (2,801.2 kg SF6 emitted in 2023 at 0.41% leakage / 312.80 TWh demand).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "意大利2023年高压输电网SF6逸散（8.96e-9 kg/kWh，按GWP100=25,200计+0.23 g CO2e/kWh），直接依据Terna集团2025年ESG指标表实测（2023年排放2,801.2 kg、泄漏率0.41% / 312.80 TWh需求）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "8.955e-09",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "23",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/fe0acd60-3ddc-11dd-ac51-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "fe0acd60-3ddc-11dd-ac51-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "sulphur hexafluoride",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "六氟化硫",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/98000010-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "98000010-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "R6 Harmonized China Electricity Grids Methodology",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "R6 中国电网统一物理核算方法",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Estimated"
+        },
+        {
+          "meanAmount": "0.4193717621",
+          "generalComment": [
+            {
+              "#text": "Primary crude oil energy input (Net calorific value, MJ): oil generation share 4.89%, domestic factor 0.8362, net thermal eff 36%, T&D loss mult 1.0256. ADPF CF = 1.00 MJ/MJ.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "一次原油能源投入（净热值，MJ）：燃油发电占比4.89%，国内发电比例0.8362，净热效率36%，线损放大系数1.0256。ADPF特征化因子=1.00 MJ/MJ。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.4193717621",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "24",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/fe0acd60-3ddc-11dd-a6f8-0050c2490048_04.00.004.xml",
+            "@type": "flow data set",
+            "@version": "04.00.004",
+            "@refObjectId": "fe0acd60-3ddc-11dd-a6f8-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "crude oil",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "原油",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/91000003-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "91000003-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "Our World in Data / Ember Energy Data (2023 national electricity mixes and carbon intensity)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "Our World in Data / Ember 能源数据集（2023年各国电力结构与碳排放强度）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "0.9165013712",
+          "generalComment": [
+            {
+              "#text": "Primary natural uranium resource energy equivalent (Net calorific value, MJ): effective consumption nuclear share 8.19%, LWR net thermal eff 33%, T&D loss mult 1.0256. ADPF CF = 1.00 MJ/MJ.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "一次天然铀资源热值当量投入（净热值，MJ）：消费侧等效核电占比8.19%，轻水堆净热效率33%，线损放大系数1.0256。ADPF特征化因子=1.00 MJ/MJ。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.9165013712",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "25",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/3e4d2966-6556-11dd-ad8b-0800200c9a66_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "3e4d2966-6556-11dd-ad8b-0800200c9a66",
+            "common:shortDescription": [
+              {
+                "#text": "uranium",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "铀α",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/91000003-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "91000003-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "Our World in Data / Ember Energy Data (2023 national electricity mixes and carbon intensity)",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "Our World in Data / Ember 能源数据集（2023年各国电力结构与碳排放强度）",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "0.4315717073",
+          "generalComment": [
+            {
+              "#text": "Radon-222 air emission (kBq) from uranium mining, milling & 100-yr tailings (UNSCEAR 2016 Annex B Table 5: 45.0 TBq/(GW·a) = 5.137 kBq/kWh_nuc).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "铀矿开采、水冶及百年尾矿氡-222大气排放（kBq，依据UNSCEAR 2016附件B表5：45.0 TBq/(GW·a)＝5.137 kBq/kWh核电）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.4315717073",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "26",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/fe0acd60-3ddc-11dd-abb0-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "fe0acd60-3ddc-11dd-abb0-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "radon-222",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "氡-222",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/98000010-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "98000010-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "R6 Harmonized China Electricity Grids Methodology",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "R6 中国电网统一物理核算方法",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "0.002668643139",
+          "generalComment": [
+            {
+              "#text": "Carbon-14 air emission (kBq) from European PWR/BWR operation + 55% La Hague reprocessing share (UNSCEAR 2016 Annex B Tables 11 & 13: 0.0318 kBq/kWh_nuc).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "欧洲PWR/BWR核电机组运行及55%拉阿格后处理碳-14大气排放（kBq，依据UNSCEAR 2016附件B表11、表13：0.0318 kBq/kWh核电）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.002668643139",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "27",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-9257-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-9257-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "carbon-14",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "碳-14",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/98000010-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "98000010-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "R6 Harmonized China Electricity Grids Methodology",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "R6 中国电网统一物理核算方法",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "25.1287126",
+          "generalComment": [
+            {
+              "#text": "Krypton-85 air emission (kBq) from European 55% La Hague fuel reprocessing share (UNSCEAR 2016 Annex B Table 13: 299.1 kBq/kWh_nuc).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "欧洲55%拉阿格乏燃料后处理氪-85大气排放（kBq，依据UNSCEAR 2016附件B表13：299.1 kBq/kWh核电）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "25.1287126",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "28",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/32cc103e-6556-11dd-ad8b-0800200c9a66_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "32cc103e-6556-11dd-ad8b-0800200c9a66",
+            "common:shortDescription": [
+              {
+                "#text": "krypton-85",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "氪-85",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/98000010-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "98000010-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "R6 Harmonized China Electricity Grids Methodology",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "R6 中国电网统一物理核算方法",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "0.0731753806",
+          "generalComment": [
+            {
+              "#text": "Xenon-133 representative reactor noble gas air emission (kBq) (UNSCEAR 2016 Annex B Table 11: 0.871 kBq/kWh_nuc).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "核电机组运行惰性气体代表核素氙-133大气排放（kBq，依据UNSCEAR 2016附件B表11：0.871 kBq/kWh核电）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.0731753806",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "29",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-94dd-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-94dd-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "xenon-133",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "氙-133",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/98000010-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "98000010-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "R6 Harmonized China Electricity Grids Methodology",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "R6 中国电网统一物理核算方法",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "0.02046866864",
+          "generalComment": [
+            {
+              "#text": "Tritium (Hydrogen-3) air emission (kBq) from European PWR/BWR operation + reprocessing (UNSCEAR 2016 Annex B Tables 11 & 13: 0.244 kBq/kWh_nuc).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "欧洲PWR/BWR核电运行及后处理氚（H-3）大气排放（kBq，依据UNSCEAR 2016附件B表11、表13：0.244 kBq/kWh核电）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.02046866864",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "30",
+          "quantitativeReference": false,
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/29063b54-6556-11dd-ad8b-0800200c9a66_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "29063b54-6556-11dd-ad8b-0800200c9a66",
+            "common:shortDescription": [
+              {
+                "#text": "hydrogen-3",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "氚",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": {
+              "@uri": "../sources/98000010-0001-4000-8000-000000000001_01.01.000.xml",
+              "@type": "source data set",
+              "@version": "01.01.000",
+              "@refObjectId": "98000010-0001-4000-8000-000000000001",
+              "common:shortDescription": [
+                {
+                  "#text": "R6 Harmonized China Electricity Grids Methodology",
+                  "@xml:lang": "en"
+                },
+                {
+                  "#text": "R6 中国电网统一物理核算方法",
+                  "@xml:lang": "zh"
+                }
+              ]
+            }
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        }
+      ]
+    },
+    "processInformation": {
+      "time": {
+        "common:referenceYear": 2023,
+        "common:timeRepresentativenessDescription": [
+          {
+            "#text": "Calendar year 2023 official generation mix and emission statistics (Ember/OWID, EEA, ISPRA, REE, UPME, Coordinador).",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "2023自然年官方发电结构与排放统计（Ember/OWID、EEA、ISPRA、REE、UPME、Coordinador）。",
+            "@xml:lang": "zh"
+          }
+        ]
+      },
+      "geography": {
+        "locationOfOperationSupplyOrProduction": {
+          "@location": "IT",
+          "descriptionOfRestrictions": [
+            {
+              "#text": "Italy grid boundary at 35–330 kV. Note: referenced Flow UUID carries legacy metadata locationOfSupply='CN'; Process geography=IT governs regional specificity.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "意大利35–330千伏电网边界。注：所引用Flow UUID原有metadata标注locationOfSupply='CN'，实际区域属性由本Process地理字段IT界定。",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      },
+      "technology": {
+        "technologicalApplicability": [
+          {
+            "#text": "Applicable to EN 15804+A2 / EF 3.1 transformer B6 use-stage and EoL electricity modeling in G_IT_HV (HV). Upgraded to cradle-to-consumer boundary including T&D infrastructure metals/cement (linkable to clean public LCI providers), T&D SF6 leakage, crude oil and uranium primary MJ (ADPF), and UNSCEAR 2016 nuclear radionuclide emissions.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "适用于G_IT_HV（HV）区域EN 15804+A2 / EF 3.1变压器B6使用阶段与生命末期用电建模。已升级为从摇篮到用户完整边界，包含输配网基础设施金属与水泥（可洁净链接公共库背景过程）、电网SF6逸散、原油与铀一次资源MJ（ADPF）及UNSCEAR 2016核燃料循环放射性排放。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "technologyDescriptionAndIncludedProcesses": [
+          {
+            "#text": "Italy 2023 HV (35-330 kV) consumption mix combining 83.62% domestic generation (Terna/Ember 2023: Gas 45.51%, Coal 5.05%, Oil 4.89%, Hydro 15.49%, Solar 11.74%, Wind 9.02%, Bioenergy 6.12%, Geothermal 2.18%) and 16.38% net imports (51.25 TWh / 312.80 TWh demand, predominantly low-carbon FR/CH nuclear-hydro at ~0.040 kg CO2e/kWh), plus 2.5% HV transmission losses. Reconciles ISPRA 2023 direct consumption factor (~0.256 kg CO2/kWh) with full upstream fuel/life-cycle GHG (~0.282 kg CO2e/kWh).",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "意大利2023年高压（35–330 kV）消费电力组合，结合83.62%国内发电（Terna/Ember 2023：气电45.51%、煤电5.05%、油电4.89%、水电15.49%、光伏11.74%、风电9.02%、生物质6.12%、地热2.18%）与16.38%净进口（51.25/312.80 TWh，主要来自法国核电与瑞士水电，约0.040 kg CO2e/kWh），并计入2.5%高压输电线损。与ISPRA 2023消费端直接排放因子（约0.256 kg CO2/kWh）叠加全上游生命周期排放（约0.282 kg CO2e/kWh）完全自洽。",
+            "@xml:lang": "zh"
+          }
+        ]
+      },
+      "dataSetInformation": {
+        "name": {
+          "baseName": [
+            {
+              "#text": "Electricity, alternating current",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "电力，交流电",
+              "@xml:lang": "zh"
+            }
+          ],
+          "mixAndLocationTypes": [
+            {
+              "#text": "consumption mix, 35–330 kV, Italy",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "消费组合，35–330千伏，意大利",
+              "@xml:lang": "zh"
+            }
+          ],
+          "treatmentStandardsRoutes": [
+            {
+              "#text": "2023 national/regional grid consumption mix with T&D losses and upstream fuel-cycle burdens",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "2023年国家/区域电网消费组合（含输配损耗与上游燃料周期负荷）",
+              "@xml:lang": "zh"
+            }
+          ],
+          "functionalUnitFlowProperties": [
+            {
+              "#text": "1 kWh = 3.6 MJ electricity delivered at 35–330 kV",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "1 kWh＝3.6 MJ交付交流电（35–330千伏）",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        "common:UUID": "90000003-0002-4000-8000-000000000002",
+        "common:generalComment": [
+          {
+            "#text": "Italy 2023 HV (35-330 kV) consumption mix combining 83.62% domestic generation (Terna/Ember 2023: Gas 45.51%, Coal 5.05%, Oil 4.89%, Hydro 15.49%, Solar 11.74%, Wind 9.02%, Bioenergy 6.12%, Geothermal 2.18%) and 16.38% net imports (51.25 TWh / 312.80 TWh demand, predominantly low-carbon FR/CH nuclear-hydro at ~0.040 kg CO2e/kWh), plus 2.5% HV transmission losses. Reconciles ISPRA 2023 direct consumption factor (~0.256 kg CO2/kWh) with full upstream fuel/life-cycle GHG (~0.282 kg CO2e/kWh). EF 3.1 Climate Change total = 0.2823 kg CO2e/kWh (0.07842 kg CO2e/MJ). [v01.01.001 Cradle-to-Consumer Upgrade]: Added T&D grid infrastructure materials (steel 2.289e-04 kg, aluminium 7.648e-05 kg, copper 1.124e-05 kg, cement equiv 1.171e-04 kg/kWh), T&D SF6 leakage (8.955e-09 kg/kWh = +0.00023 kg CO2e/kWh), primary crude oil (0.4194 MJ NCV/kWh), uranium (0.9165 MJ NCV/kWh), and nuclear radionuclide air emissions (0.0274 kBq U-235 eq/kWh).",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "意大利2023年高压（35–330 kV）消费电力组合，结合83.62%国内发电（Terna/Ember 2023：气电45.51%、煤电5.05%、油电4.89%、水电15.49%、光伏11.74%、风电9.02%、生物质6.12%、地热2.18%）与16.38%净进口（51.25/312.80 TWh，主要来自法国核电与瑞士水电，约0.040 kg CO2e/kWh），并计入2.5%高压输电线损。与ISPRA 2023消费端直接排放因子（约0.256 kg CO2/kWh）叠加全上游生命周期排放（约0.282 kg CO2e/kWh）完全自洽。 EF 3.1 气候变化总排放 = 0.2823 kg CO2e/kWh（0.07842 kg CO2e/MJ）。【v01.01.001 从摇篮到用户完整电网升级】：增补输配网基础设施物料（热轧钢 2.289e-04 kg、原铝 7.648e-05 kg、阴极铜 1.124e-05 kg、水泥当量 1.171e-04 kg/kWh）、电网SF6泄漏（8.955e-09 kg/kWh＝+0.00023 kg CO2e/kWh）、一次原油资源投入（0.4194 MJ低位热值/kWh）、天然铀资源投入（0.9165 MJ低位热值/kWh）及核燃料循环放射性核素大气排放（0.0274 kBq U-235 eq/kWh）。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "classificationInformation": {
+          "common:classification": {
+            "@name": "ISIC Rev.5",
+            "common:class": [
+              {
+                "#text": "Electricity, gas, steam and air conditioning supply",
+                "@level": "0",
+                "@classId": "D"
+              },
+              {
+                "#text": "Electricity, gas, steam and air conditioning supply",
+                "@level": "1",
+                "@classId": "35"
+              },
+              {
+                "#text": "Electric power generation, transmission and distribution activities",
+                "@level": "2",
+                "@classId": "351"
+              },
+              {
+                "#text": "Electric power transmission and distribution activities",
+                "@level": "3",
+                "@classId": "3513"
+              }
+            ]
+          }
+        }
+      },
+      "quantitativeReference": {
+        "@type": "Reference flow(s)",
+        "functionalUnitOrOther": [
+          {
+            "#text": "Delivery of 3.6 MJ (1 kWh) alternating current at 35–330 kV consumer boundary in Italy (2023).",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "2023年在意大利35–330千伏用户边界交付3.6 MJ（1 kWh）交流电。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "referenceToReferenceFlow": "1"
+      }
+    },
+    "modellingAndValidation": {
+      "validation": {
+        "review": {
+          "@type": "Not reviewed",
+          "common:reviewDetails": [
+            {
+              "#text": "Author mass/energy balance, stoichiometric verification, and EF 3.1 alignment checks completed; no external critical review claimed.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "已完成作者质量/能量平衡、化学计量核对与EF 3.1一致性检验；不声称第三方外部关键评审。",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      },
+      "LCIMethodAndAllocation": {
+        "typeOfDataSet": "Unit process, single operation",
+        "LCIMethodPrinciple": "Attributional",
+        "LCIMethodApproaches": "Not applicable"
+      },
+      "complianceDeclarations": {
+        "compliance": {
+          "common:reviewCompliance": "Not defined",
+          "common:qualityCompliance": "Not defined",
+          "common:nomenclatureCompliance": "Not defined",
+          "common:documentationCompliance": "Not defined",
+          "common:methodologicalCompliance": "Not defined",
+          "common:approvalOfOverallCompliance": "Not defined",
+          "common:referenceToComplianceSystem": {
+            "@uri": "../sources/c84c4185-d1b0-44fc-823e-d2ec630c7906_00.00.001.xml",
+            "@type": "source data set",
+            "@version": "00.00.001",
+            "@refObjectId": "c84c4185-d1b0-44fc-823e-d2ec630c7906",
+            "common:shortDescription": [
+              {
+                "#text": "Environmental Footprint (EF) 3.1",
+                "@xml:lang": "en"
+              }
+            ]
+          }
+        }
+      },
+      "dataSourcesTreatmentAndRepresentativeness": {
+        "dataCollectionPeriod": [
+          {
+            "#text": "Calendar year 2023.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "2023自然年。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "referenceToDataSource": [
+          {
+            "@uri": "../sources/91000003-0001-4000-8000-000000000001_01.01.000.xml",
+            "@type": "source data set",
+            "@version": "01.01.000",
+            "@refObjectId": "91000003-0001-4000-8000-000000000001",
+            "common:shortDescription": [
+              {
+                "#text": "Our World in Data / Ember Energy Data (2023 national electricity mixes and carbon intensity)",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "Our World in Data / Ember 能源数据集（2023年各国电力结构与碳排放强度）",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          {
+            "@uri": "../sources/94000001-0030-4000-8000-000000000001_01.01.000.xml",
+            "@type": "source data set",
+            "@version": "01.01.000",
+            "@refObjectId": "94000001-0030-4000-8000-000000000001",
+            "common:shortDescription": [
+              {
+                "#text": "Itten, Frischknecht & Stucki (2012/2014) Life Cycle Inventories of Electricity Mixes and Grid",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "Itten, Frischknecht & Stucki (2012/2014) 电力组合与电网生命周期清单报告及EcoSpold数据集",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          {
+            "@uri": "../sources/94000001-0030-4000-8000-000000000002_01.01.000.xml",
+            "@type": "source data set",
+            "@version": "01.01.000",
+            "@refObjectId": "94000001-0030-4000-8000-000000000002",
+            "common:shortDescription": [
+              {
+                "#text": "UNSCEAR (2016) Annex B: Radiation Exposures from Electricity Generation",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "联合国原子辐射效应科学委员会 UNSCEAR (2016) 附件B：发电辐射照射",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          {
+            "@uri": "../sources/94000001-0030-4000-8000-000000000004_01.01.000.xml",
+            "@type": "source data set",
+            "@version": "01.01.000",
+            "@refObjectId": "94000001-0030-4000-8000-000000000004",
+            "common:shortDescription": [
+              {
+                "#text": "Terna Group (2025) ESG Indicator Tables: 2023-2025 SF6 Transmission Grid Leakage",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "意大利国家电网 Terna 集团 (2025) ESG指标表：2023–2025年高压输电网SF6泄漏数据",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        ],
+        "annualSupplyOrProductionVolume": [
+          {
+            "#text": "1126080000000.00 MJ/year (312.8000 TWh/year, 2023 national electricity scale)",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "1126080000000.00 MJ/年（2023年全国/系统电量规模 312.8000 TWh/年）",
+            "@xml:lang": "zh"
+          }
+        ],
+        "dataCutOffAndCompletenessPrinciples": [
+          {
+            "#text": "Power-plant capital manufacturing is approximated via IPCC/Ember technology GHG adders; transmission line and substation infrastructure metals are not separately itemized as product flows. Oil thermal primary MJ and uranium MJ omitted due to closed Flow scope.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "电站建设与上游燃料周期GHG已按IPCC/Ember分技术系数计入，输电线路与变电站设备金属物料未单列产品流；原油与铀矿资源投入受限于闭环Flow集合未单列。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "dataSelectionAndCombinationPrinciples": [
+          {
+            "#text": "Bottom-up fuel-weighted calculation from Ember/OWID 2023 generation data cross-checked against national grid authorities. EF 3.1 climate intensity = 0.2823 kg CO2e/kWh.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "基于Ember/OWID 2023分电源数据按热效率与燃烧因子自下而上核算，并与各国电网主管机构公开因子交叉核对。EF 3.1气候变化强度为 0.2823 kg CO2e/kWh。",
+            "@xml:lang": "zh"
+          }
+        ]
+      },
+      "completeness": {
+        "completenessOtherProblemField": [
+          {
+            "#text": "Power-plant capital manufacturing is approximated via IPCC/Ember technology GHG adders; T&D network infrastructure covers steel, aluminium, copper, and foundation concrete-equivalent OPC cement (minor insulating plastics/oils/land occupation excluded, <1% mass/GWP). Radionuclide releases reflect UNSCEAR 2016 100-yr tailings norm.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "电站建设GHG已按IPCC/Ember分技术系数计入；输配电网基础设施涵盖钢材、原铝、阴极铜及基础混凝土等效硅酸盐水泥（次要绝缘塑料/矿物油/占地略去，质量与GWP贡献<1%）；核素排放采用UNSCEAR 2016百年尾矿基准。",
+            "@xml:lang": "zh"
+          }
+        ]
+      }
+    },
+    "administrativeInformation": {
+      "dataEntryBy": {
+        "common:timeStamp": "2026-12-18T06:25:00Z",
+        "common:referenceToDataSetFormat": {
+          "@uri": "../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40_03.00.003.xml",
+          "@type": "source data set",
+          "@version": "03.00.003",
+          "@refObjectId": "a97a0155-0234-4b87-b4ce-a45da52f2a40",
+          "common:shortDescription": [
+            {
+              "#text": "ILCD format",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "ILCD 数据格式",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        "common:referenceToPersonOrEntityEnteringTheData": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工LCA数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      },
+      "dataGenerator": {
+        "common:referenceToPersonOrEntityGeneratingTheDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工LCA数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      },
+      "publicationAndOwnership": {
+        "common:copyright": "false",
+        "common:licenseType": "Free of charge for all users and uses",
+        "common:dataSetVersion": "01.01.001",
+        "common:dateOfLastRevision": "2026-12-18T06:25:00Z",
+        "common:permanentDataSetURI": "https://lcdn.tiangong.earth/datasetdetail/process.xhtml?uuid=90000003-0002-4000-8000-000000000002&version=01.01.001",
+        "common:referenceToOwnershipOfDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工LCA数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      },
+      "common:commissionerAndGoal": {
+        "common:intendedApplications": [
+          {
+            "#text": "Downstream B6 operational electricity losses and C1-C3 dismantling power for CHINT transformer LCAs in Italy.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "用于正泰电气变压器产品在意大利市场B6运行损耗及C1–C3拆解环节的下游用电评价。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "common:referenceToCommissioner": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工LCA数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

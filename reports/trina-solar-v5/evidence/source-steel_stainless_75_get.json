@@ -1,0 +1,1571 @@
+{
+  "processDataSet": {
+    "@xmlns": "http://lca.jrc.it/ILCD/Process",
+    "@version": "1.1",
+    "exchanges": {
+      "exchange": [
+        {
+          "meanAmount": "1",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Reference product: 1 kg 304 (06Cr19Ni10) cold-rolled stainless steel plate.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "参考产品：1 kg 304（06Cr19Ni10）不锈钢冷轧钢板。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "1",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "1",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/baf8f353-c23d-50d4-9e98-20e58fa509df_01.01.000.xml",
+            "@type": "flow data set",
+            "@version": "01.01.000",
+            "@refObjectId": "baf8f353-c23d-50d4-9e98-20e58fa509df",
+            "common:shortDescription": [
+              {
+                "#text": "304 stainless steel cold-rolled plate; EAF/AOD refining, casting, rolling and pickling (06Cr19Ni10); Production mix, at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "304不锈钢冷轧钢板; 电炉/AOD精炼、连铸、轧制及酸洗（06Cr19Ni10）; 生产混合，在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Measured"
+        },
+        {
+          "meanAmount": "0.9291",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Stainless steel scrap feed (18,582 t / 20,000 t steelmaking output, Taizhou Huadi EIA 2025).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "不锈钢废钢原料（18,582 t / 20,000 t 产钢，台州华迪环评 2025）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.9291",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "2",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/6cb5e364-ba39-4009-8b40-a76fdc88bc42_01.01.001.xml",
+            "@type": "flow data set",
+            "@version": "01.01.001",
+            "@refObjectId": "6cb5e364-ba39-4009-8b40-a76fdc88bc42",
+            "common:shortDescription": [
+              {
+                "#text": "Scrap Steel; Pretreatment, melting, sorting; Handle mixing in the factory",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "钢铁废碎料; 预处理，熔炼、分拣; 处理混合，在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Measured"
+        },
+        {
+          "meanAmount": "0.092",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Ferrochromium alloy (1,840 t / 20,000 t steelmaking output, Taizhou Huadi EIA 2025).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "铬铁合金（1,840 t / 20,000 t 产钢，台州华迪环评 2025）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.092",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "3",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/507d2e71-fcff-422a-bd1a-7c6010870255_01.01.002.xml",
+            "@type": "flow data set",
+            "@version": "01.01.002",
+            "@refObjectId": "507d2e71-fcff-422a-bd1a-7c6010870255",
+            "common:shortDescription": [
+              {
+                "#text": "Low carbon ferrochrome; Production mix, at plant; Medium to low carbon, with carbon content less than 0.65%",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "铬铁合金; 生产混合，在工厂; 中低碳，碳含量小于0.65%",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Measured"
+        },
+        {
+          "meanAmount": "0.0026",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Electrolytic nickel (52 t / 20,000 t steelmaking output, Taizhou Huadi EIA 2025).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "电解镍（52 t / 20,000 t 产钢，台州华迪环评 2025）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.0026",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "4",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/8a1cacfb-0b44-404e-93e0-01a9b7a4403c_01.01.002.xml",
+            "@type": "flow data set",
+            "@version": "01.01.002",
+            "@refObjectId": "8a1cacfb-0b44-404e-93e0-01a9b7a4403c",
+            "common:shortDescription": [
+              {
+                "#text": "Nickel metal (＞99.9% Ni); primary production route; Production mix, at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "镍金属; 原生生产路线; 生产混合，在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Measured"
+        },
+        {
+          "meanAmount": "0.0625",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Ferrosilicon deoxidizer/alloy (1,250 t / 20,000 t steelmaking output, Taizhou Huadi EIA 2025).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "硅铁脱氧与合金剂（1,250 t / 20,000 t 产钢，台州华迪环评 2025）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.0625",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "5",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/33cf9edf-84e6-41c7-8986-2983e91391d8_01.01.002.xml",
+            "@type": "flow data set",
+            "@version": "01.01.002",
+            "@refObjectId": "33cf9edf-84e6-41c7-8986-2983e91391d8",
+            "common:shortDescription": [
+              {
+                "#text": "Ferrosilicon; Production mix, at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "硅铁合金; 生产混合，在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Measured"
+        },
+        {
+          "meanAmount": "0.128",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Calcined quicklime flux (2,560 t / 20,000 t steelmaking output, Taizhou Huadi EIA 2025).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "生石灰造渣熔剂（2,560 t / 20,000 t 产钢，台州华迪环评 2025）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.128",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "6",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/c28c9315-f4c9-4cfc-9463-872e47fc133f_01.01.001.xml",
+            "@type": "flow data set",
+            "@version": "01.01.001",
+            "@refObjectId": "c28c9315-f4c9-4cfc-9463-872e47fc133f",
+            "common:shortDescription": [
+              {
+                "#text": "quicklime; through calcination process, industrial grade; production mixing, at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "生石灰; 经煅烧流程，工业级; 生产混合，在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Measured"
+        },
+        {
+          "meanAmount": "0.00375",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Graphite electrode for LF refining (midpoint of 2.5–5.0 kg/t steel, MEE Steelmaking BAT Table 2.2-4).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "LF 精炼石墨电极消耗（生态环境部炼钢 BAT 表 2.2-4 2.5–5.0 kg/t 均值）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.00375",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "7",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/51fda92d-7bf4-4fe0-b850-b9047b00d866_01.01.003.xml",
+            "@type": "flow data set",
+            "@version": "01.01.003",
+            "@refObjectId": "51fda92d-7bf4-4fe0-b850-b9047b00d866",
+            "common:shortDescription": [
+              {
+                "#text": "Graphite Electrode; Conventional manufacture (petroleum needle coke and coal tar pitch); Production mix, at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "石墨电极; 常规制造（针状焦与煤沥青）; 生产混合，在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Estimated"
+        },
+        {
+          "meanAmount": "0.00094",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Nitric acid for mixed-acid pickling (188 t / 200,000 t historical stainless plate/pipe balance, Taizhou Huadi EIA 2025).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "混酸酸洗用硝酸（188 t / 200,000 t 原不锈钢板管项目，台州华迪环评 2025）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.00094",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "8",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/bf883501-c052-414e-8e21-e6f53cc257ba_01.01.003.xml",
+            "@type": "flow data set",
+            "@version": "01.01.003",
+            "@refObjectId": "bf883501-c052-414e-8e21-e6f53cc257ba",
+            "common:shortDescription": [
+              {
+                "#text": "Nitric acid; industrial grade, high purity; production mix, at plant; purity is 40%",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "硝酸; 工业级，高纯度; 生产混合，在工厂; 纯度40%",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Measured"
+        },
+        {
+          "meanAmount": "0.00102",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Hydrofluoric acid for mixed-acid pickling (204 t / 200,000 t historical stainless plate/pipe balance, Taizhou Huadi EIA 2025).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "混酸酸洗用氢氟酸（204 t / 200,000 t 原不锈钢板管项目，台州华迪环评 2025）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.00102",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "9",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/457ee57b-c4d0-40b6-9e5c-e6f786d19b3a_01.01.002.xml",
+            "@type": "flow data set",
+            "@version": "01.01.002",
+            "@refObjectId": "457ee57b-c4d0-40b6-9e5c-e6f786d19b3a",
+            "common:shortDescription": [
+              {
+                "#text": "Hydrofluoric acid; for wafer production; Production mix, at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "氢氟酸; 用于晶圆生产; 生产混合，在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Measured"
+        },
+        {
+          "meanAmount": "0.05913",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Industrial oxygen for AOD decarburization (1,690 t / 20,000 t = 0.0845 kg/kg converted at 1.429 kg/Nm3).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "AOD 吹炼用工业氧气（1,690 t / 20,000 t = 0.0845 kg/kg，按 1.429 kg/Nm3 换算）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.05913",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "10",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/bd4b0f96-2090-4806-a648-335ab20ff401_01.01.003.xml",
+            "@type": "flow data set",
+            "@version": "01.01.003",
+            "@refObjectId": "bd4b0f96-2090-4806-a648-335ab20ff401",
+            "common:shortDescription": [
+              {
+                "#text": "Industrial oxygen; industrial oxygen separation; normal-condition volume basis; production mix, at plant; volume reference; 1.429 kg/Nm3",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "工业氧气; 工业氧气分离；标准状态体积基准; 生产混合，在工厂; 体积基准；1.429 kg/Nm3",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "0.089",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Liquid nitrogen for AOD/inert purging (1,780 t / 20,000 t steel, Taizhou Huadi EIA 2025).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "AOD 精炼及保护用液氮（1,780 t / 20,000 t 产钢，台州华迪环评 2025）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.089",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "11",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/febfc973-1eca-4a08-8ffb-7f8c7f4b797b_01.01.000.xml",
+            "@type": "flow data set",
+            "@version": "01.01.000",
+            "@refObjectId": "febfc973-1eca-4a08-8ffb-7f8c7f4b797b",
+            "common:shortDescription": [
+              {
+                "#text": "Nitrogen, liquid",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "液氮",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Measured"
+        },
+        {
+          "meanAmount": "0.0449",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Liquid argon for AOD decarburization stirring (898 t / 20,000 t steel, Taizhou Huadi EIA 2025).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "AOD 精炼用液态氩（898 t / 20,000 t 产钢，台州华迪环评 2025）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.0449",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "12",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/e34ce81d-4b72-4ea7-b914-9ca973e2f017_01.01.000.xml",
+            "@type": "flow data set",
+            "@version": "01.01.000",
+            "@refObjectId": "e34ce81d-4b72-4ea7-b914-9ca973e2f017",
+            "common:shortDescription": [
+              {
+                "#text": "Argon, liquid; liquid; production mix,at plant",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "液态氩; 液体; 生产混合，在工厂",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Measured"
+        },
+        {
+          "meanAmount": "0.03915",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Natural gas for ladle preheat (0.010 Nm3/kg, Huadi 2025) + annealing/reheat (1.6 MJ/kg, MEE Rolling BAT Table 2-3 = 0.04457 Nm3/kg), total 0.05457 Nm3/kg at 0.7174 kg/Nm3.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天然气消耗：钢包烘烤（0.010 Nm3/kg，台州华迪）叠加加热与冷轧退火（1.6 MJ/kg，轧钢 BAT 表 2-3 约 0.04457 Nm3/kg），合计 0.05457 Nm3/kg 按 0.7174 kg/Nm3 折算。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.03915",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "13",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/8a5de074-3cb9-4fe5-800a-aeeba8069562_01.01.001.xml",
+            "@type": "flow data set",
+            "@version": "01.01.001",
+            "@refObjectId": "8a5de074-3cb9-4fe5-800a-aeeba8069562",
+            "common:shortDescription": [
+              {
+                "#text": "drying natural gas; dehydration adsorption; production mix,at plant; dryness coefficient > 95%",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "干燥天然气; 脱水吸附; 生产混合，在工厂; 干燥系数＞95%",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "4.863",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "1–35 kV grid electricity: 2.928 MJ/kg (0.81332 kWh/kg melting/AOD/LF, Huadi 2025) + 1.935 MJ/kg (537.5 kWh/t hot+cold rolling midpoint, MEE Rolling BAT Table 2-3).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "1–35 kV 电网电力：冶炼/AOD/LF 2.928 MJ/kg（0.81332 kWh/kg，台州华迪）+ 热轧与冷轧中值 1.935 MJ/kg（537.5 kWh/t，轧钢 BAT 表 2-3）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "4.863",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "14",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/3d76981f-964a-4865-b588-0e067a2a1163_01.01.003.xml",
+            "@type": "flow data set",
+            "@version": "01.01.003",
+            "@refObjectId": "3d76981f-964a-4865-b588-0e067a2a1163",
+            "common:shortDescription": [
+              {
+                "#text": "Electricity, alternating current; grid-average electricity supply; consumption mix, to user; 1–35 kV",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "电力，交流电; 电网平均供电; 消费组合，到用户; 1–35千伏",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "0.00105",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Freshwater makeup for closed-loop cooling and pickling rinse (cooling + slag quenching 0.000754 m3/kg per Huadi 2025 + closed-loop rinse makeup; Baosteel Desheng zero-discharge reuse).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "闭路循环冷却及酸洗漂洗补充淡水（台州华迪冷却与焖渣补水 0.000754 m3/kg 叠加漂洗闭路回用补水）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.00105",
+          "exchangeDirection": "Input",
+          "@dataSetInternalID": "15",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/5fdac403-9f2c-4a10-b8d6-5367cc9d2d9b_00.00.002.xml",
+            "@type": "flow data set",
+            "@version": "00.00.002",
+            "@refObjectId": "5fdac403-9f2c-4a10-b8d6-5367cc9d2d9b",
+            "common:shortDescription": [
+              {
+                "#text": "freshwater",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "淡水",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "0.2068",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Steelmaking slag for external comprehensive utilization (4,136 t / 20,000 t, Taizhou Huadi EIA 2025; closed CaO-SiO2-Cr2O3 balance).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "炼钢炉渣（4,136 t / 20,000 t 产钢，外售综合利用，台州华迪环评 2025）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.2068",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "16",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/5a8af077-4b13-4311-abd4-e2d7316476d4_01.01.000.xml",
+            "@type": "flow data set",
+            "@version": "01.01.000",
+            "@refObjectId": "5a8af077-4b13-4311-abd4-e2d7316476d4",
+            "common:shortDescription": [
+              {
+                "#text": "slag; Steel production process; Production mixing, in the steel mill.; It is composed mainly of oxides (silicon dioxide, aluminum oxide, calcium oxide, magnesium oxide), and often contains sulfides and entrained a small amount of metals.",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "炉渣; 钢铁生产工艺; 生产混合，在钢厂; 组成以氧化物（二氧化硅，氧化铝，氧化钙，氧化镁）为主，还常含有硫化物并夹带少量金属。",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Measured"
+        },
+        {
+          "meanAmount": "0.004927",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Collected baghouse steelmaking dust (98.549 t / 20,000 t, Taizhou Huadi EIA 2025; hazardous waste handling per Baosteel Desheng approval).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "布袋收集冶炼除尘灰（98.549 t / 20,000 t 产钢，按危废规范处置，台州华迪环评与宝钢德盛批复）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.004927",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "17",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/ee3cdeee-2eb2-4d77-92e7-a0a0fea6d860_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "ee3cdeee-2eb2-4d77-92e7-a0a0fea6d860",
+            "common:shortDescription": [
+              {
+                "#text": "waste from steelproduction (unspecified)",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "钢铁生产废物（未指定）",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Measured"
+        },
+        {
+          "meanAmount": "0.132",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Direct fossil CO2 from natural gas combustion (0.1074 kg) + AOD decarburization and graphite oxidation (0.0246 kg).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "直接化石源 CO2 排放（天然气燃烧 0.1074 kg + AOD 脱碳及石墨电极氧化 0.0246 kg）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.132",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "18",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-9c13-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-9c13-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "carbon dioxide (fossil)",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "二氧化碳（化石源）",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Calculated"
+        },
+        {
+          "meanAmount": "0.00016165",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Airborne particulate matter (3.233 t / 20,000 t, Taizhou Huadi EIA 2025).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "颗粒物大气排放（3.233 t / 20,000 t 产钢，台州华迪环评 2025）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.00016165",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "19",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-91be-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-91be-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "particles (PM10)",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "颗粒物 (PM10)",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Measured"
+        },
+        {
+          "meanAmount": "0.0000187",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Nitrogen oxides air emission (0.374 t / 20,000 t, Taizhou Huadi EIA 2025).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "氮氧化物大气排放（0.374 t / 20,000 t 产钢，台州华迪环评 2025）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.0000187",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "20",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/191b44d4-90c9-465a-8802-93a651b4fd52_01.00.004.xml",
+            "@type": "flow data set",
+            "@version": "01.00.004",
+            "@refObjectId": "191b44d4-90c9-465a-8802-93a651b4fd52",
+            "common:shortDescription": [
+              {
+                "#text": "Nitrogen oxides",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "氮氧化物",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Measured"
+        },
+        {
+          "meanAmount": "0.000002",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Sulfur dioxide air emission (0.040 t / 20,000 t, Taizhou Huadi EIA 2025).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "二氧化硫大气排放（0.040 t / 20,000 t 产钢，台州华迪环评 2025）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.000002",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "21",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/fe0acd60-3ddc-11dd-ac4b-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "fe0acd60-3ddc-11dd-ac4b-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "sulfur dioxide",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "二氧化硫",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Measured"
+        },
+        {
+          "meanAmount": "0.00000975",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Chromium air emission (0.195 t / 20,000 t, Taizhou Huadi EIA 2025).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "铬及其化合物大气排放（0.195 t / 20,000 t 产钢，台州华迪环评 2025）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.00000975",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "22",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-9acc-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-9acc-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "chromium",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "铬",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Measured"
+        },
+        {
+          "meanAmount": "0.0000037",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Nickel air emission (0.074 t / 20,000 t, Taizhou Huadi EIA 2025).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "镍及其化合物大气排放（0.074 t / 20,000 t 产钢，台州华迪环评 2025）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.0000037",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "23",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-96c8-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-96c8-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "nickel",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "镍",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Measured"
+        },
+        {
+          "meanAmount": "0.0000021",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Manganese air emission (0.042 t / 20,000 t, Taizhou Huadi EIA 2025).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "锰及其化合物大气排放（0.042 t / 20,000 t 产钢，台州华迪环评 2025）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "0.0000021",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "24",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/08a91e70-3ddc-11dd-9bc7-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "08a91e70-3ddc-11dd-9bc7-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "manganese",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "锰",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Measured"
+        },
+        {
+          "meanAmount": "2.135e-12",
+          "allocations": {
+            "allocation": {}
+          },
+          "generalComment": [
+            {
+              "#text": "Dioxin (2,3,7,8-TCDD TEQ) air emission (4.27e-8 t / 20,000 t, Taizhou Huadi EIA 2025).",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "二噁英大气排放（4.27e-8 t / 20,000 t 产钢，台州华迪环评 2025）。",
+              "@xml:lang": "zh"
+            }
+          ],
+          "resultingAmount": "2.135e-12",
+          "exchangeDirection": "Output",
+          "@dataSetInternalID": "25",
+          "referenceToFlowDataSet": {
+            "@uri": "../flows/fe0acd60-3ddc-11dd-ab68-0050c2490048_03.00.004.xml",
+            "@type": "flow data set",
+            "@version": "03.00.004",
+            "@refObjectId": "fe0acd60-3ddc-11dd-ab68-0050c2490048",
+            "common:shortDescription": [
+              {
+                "#text": "2,3,7,8-tetrachlorodibenzo-p-dioxin",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "2,3,7,8-四氯二苯并-p-二噁英",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          "dataDerivationTypeStatus": "Measured"
+        }
+      ]
+    },
+    "@locations": "../ILCDLocations.xml",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "LCIAResults": {
+      "LCIAResult": [
+        {
+          "key": "b5c602c6-def3-11e6-bf01-fe55135034f3",
+          "meanAmount": "3.4864703236075416225e-8",
+          "referenceToLCIAMethodDataSet": {
+            "@uri": "../lciamethods/b5c602c6-def3-11e6-bf01-fe55135034f3.xml",
+            "@type": "LCIA method data set",
+            "@version": "02.00.011",
+            "@refObjectId": "b5c602c6-def3-11e6-bf01-fe55135034f3",
+            "common:shortDescription": [
+              {
+                "#text": "EF-particulate Matter",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "颗粒物",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        },
+        {
+          "key": "b5c610fe-def3-11e6-bf01-fe55135034f3",
+          "meanAmount": "0.04258523550865927735557",
+          "referenceToLCIAMethodDataSet": {
+            "@uri": "../lciamethods/b5c610fe-def3-11e6-bf01-fe55135034f3.xml",
+            "@type": "LCIA method data set",
+            "@version": "02.01.000",
+            "@refObjectId": "b5c610fe-def3-11e6-bf01-fe55135034f3",
+            "common:shortDescription": [
+              {
+                "#text": "Photochemical ozone formation - human health",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "光化学烟雾, 人类健康",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        },
+        {
+          "key": "b5c611c6-def3-11e6-bf01-fe55135034f3",
+          "meanAmount": "0.0346527586392435121173",
+          "referenceToLCIAMethodDataSet": {
+            "@uri": "../lciamethods/b5c611c6-def3-11e6-bf01-fe55135034f3.xml",
+            "@type": "LCIA method data set",
+            "@version": "01.04.000",
+            "@refObjectId": "b5c611c6-def3-11e6-bf01-fe55135034f3",
+            "common:shortDescription": [
+              {
+                "#text": "Acidification",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "酸雨",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        },
+        {
+          "key": "05316e7a-b254-4bea-9cf0-6bf33eb5c630",
+          "meanAmount": "0.000955944794656853012916541",
+          "referenceToLCIAMethodDataSet": {
+            "@uri": "../lciamethods/05316e7a-b254-4bea-9cf0-6bf33eb5c630.xml",
+            "@type": "LCIA method data set",
+            "@version": "01.00.000",
+            "@refObjectId": "05316e7a-b254-4bea-9cf0-6bf33eb5c630",
+            "common:shortDescription": [
+              {
+                "#text": "Ecotoxicity, freshwater",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "生态毒性, 淡水",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        },
+        {
+          "key": "7cfdcfcf-b222-4b26-888a-a55f9fbf7ac8",
+          "meanAmount": "9.50073226570097307588e-14",
+          "referenceToLCIAMethodDataSet": {
+            "@uri": "../lciamethods/7cfdcfcf-b222-4b26-888a-a55f9fbf7ac8.xml",
+            "@type": "LCIA method data set",
+            "@version": "01.00.000",
+            "@refObjectId": "7cfdcfcf-b222-4b26-888a-a55f9fbf7ac8",
+            "common:shortDescription": [
+              {
+                "#text": "Human toxicity, non-cancer",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "人类毒性, 非致癌",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        },
+        {
+          "key": "8c3141e9-1f15-43b5-bff2-182e49893a46",
+          "meanAmount": "9.2266753400000022094e-14",
+          "referenceToLCIAMethodDataSet": {
+            "@uri": "../lciamethods/8c3141e9-1f15-43b5-bff2-182e49893a46.xml",
+            "@type": "LCIA method data set",
+            "@version": "01.00.000",
+            "@refObjectId": "8c3141e9-1f15-43b5-bff2-182e49893a46",
+            "common:shortDescription": [
+              {
+                "#text": "Human toxicity, non-cancer_organics",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "人类毒性, 非致癌-有机物",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        },
+        {
+          "key": "fd530f00-9325-424a-92ef-aaac67922fd9",
+          "meanAmount": "1.43160884100000034281e-7",
+          "referenceToLCIAMethodDataSet": {
+            "@uri": "../lciamethods/fd530f00-9325-424a-92ef-aaac67922fd9.xml",
+            "@type": "LCIA method data set",
+            "@version": "01.00.000",
+            "@refObjectId": "fd530f00-9325-424a-92ef-aaac67922fd9",
+            "common:shortDescription": [
+              {
+                "#text": "Ecotoxicity, freshwater-organics",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "生态毒性, 淡水-有机物",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        },
+        {
+          "key": "6209b35f-9447-40b5-b68c-a1099e3674a0",
+          "meanAmount": "1.2707486157301822",
+          "referenceToLCIAMethodDataSet": {
+            "@uri": "../lciamethods/6209b35f-9447-40b5-b68c-a1099e3674a0.xml",
+            "@type": "LCIA method data set",
+            "@version": "01.00.000",
+            "@refObjectId": "6209b35f-9447-40b5-b68c-a1099e3674a0",
+            "common:shortDescription": [
+              {
+                "#text": "Climate change",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "气候变化",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        },
+        {
+          "key": "7fce5b3a-66b8-4ce1-91e8-a925aee1f186",
+          "meanAmount": "1.2707486157301822",
+          "referenceToLCIAMethodDataSet": {
+            "@uri": "../lciamethods/7fce5b3a-66b8-4ce1-91e8-a925aee1f186.xml",
+            "@type": "LCIA method data set",
+            "@version": "01.00.000",
+            "@refObjectId": "7fce5b3a-66b8-4ce1-91e8-a925aee1f186",
+            "common:shortDescription": [
+              {
+                "#text": "Climate change-Fossil",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "气候变化-化石源",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        },
+        {
+          "key": "b5c614d2-def3-11e6-bf01-fe55135034f3",
+          "meanAmount": "0.06102548121530821583",
+          "referenceToLCIAMethodDataSet": {
+            "@uri": "../lciamethods/b5c614d2-def3-11e6-bf01-fe55135034f3.xml",
+            "@type": "LCIA method data set",
+            "@version": "01.02.009",
+            "@refObjectId": "b5c614d2-def3-11e6-bf01-fe55135034f3",
+            "common:shortDescription": [
+              {
+                "#text": "Eutrophication, terrestrial",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "富营养化, 陆地",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        },
+        {
+          "key": "b5c619fa-def3-11e6-bf01-fe55135034f3",
+          "meanAmount": "0.0149695739434500409108",
+          "referenceToLCIAMethodDataSet": {
+            "@uri": "../lciamethods/b5c619fa-def3-11e6-bf01-fe55135034f3.xml",
+            "@type": "LCIA method data set",
+            "@version": "02.00.010",
+            "@refObjectId": "b5c619fa-def3-11e6-bf01-fe55135034f3",
+            "common:shortDescription": [
+              {
+                "#text": "Eutrophication marine",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "富营养化, 海水",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        },
+        {
+          "key": "b2ad66ce-c78d-11e6-9d9d-cec0c932ce01",
+          "meanAmount": "18.927856355658062089782",
+          "referenceToLCIAMethodDataSet": {
+            "@uri": "../lciamethods/b2ad66ce-c78d-11e6-9d9d-cec0c932ce01.xml",
+            "@type": "LCIA method data set",
+            "@version": "03.00.014",
+            "@refObjectId": "b2ad66ce-c78d-11e6-9d9d-cec0c932ce01",
+            "common:shortDescription": [
+              {
+                "#text": "Water use",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "水资源消耗",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        },
+        {
+          "key": "9d1d43a2-e1aa-4c16-acd4-3dd8a6a2fb85",
+          "meanAmount": "2.7405692570097086648e-15",
+          "referenceToLCIAMethodDataSet": {
+            "@uri": "../lciamethods/9d1d43a2-e1aa-4c16-acd4-3dd8a6a2fb85.xml",
+            "@type": "LCIA method data set",
+            "@version": "01.00.000",
+            "@refObjectId": "9d1d43a2-e1aa-4c16-acd4-3dd8a6a2fb85",
+            "common:shortDescription": [
+              {
+                "#text": "Human toxicity, non-cancer_inorganics",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "人类毒性, 非致癌-无机物",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        },
+        {
+          "key": "dacd48b5-4da5-49aa-aff4-cd5f5495c037",
+          "meanAmount": "0.00095580163377275301288226",
+          "referenceToLCIAMethodDataSet": {
+            "@uri": "../lciamethods/dacd48b5-4da5-49aa-aff4-cd5f5495c037.xml",
+            "@type": "LCIA method data set",
+            "@version": "01.00.000",
+            "@refObjectId": "dacd48b5-4da5-49aa-aff4-cd5f5495c037",
+            "common:shortDescription": [
+              {
+                "#text": "Ecotoxicity, freshwater-inorganics",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "生态毒性, 淡水-无机物",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "@xmlns:common": "http://lca.jrc.it/ILCD/Common",
+    "processInformation": {
+      "time": {
+        "common:referenceYear": 2024,
+        "common:dataSetValidUntil": 2030,
+        "common:timeRepresentativenessDescription": [
+          {
+            "#text": "Representative of current Chinese industrial production (2022–2025 EIA & BAT disclosures).",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "代表中国当前工业生产水平（依据 2022–2025 年公开环评及国家最佳可行技术指南）。",
+            "@xml:lang": "zh"
+          }
+        ]
+      },
+      "geography": {
+        "locationOfOperationSupplyOrProduction": {
+          "@location": "CN",
+          "descriptionOfRestrictions": [
+            {
+              "#text": "China national/provincial industrial production data from disclosed Chinese EIA reports and MEE BAT guidelines.",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "中国国家及省级公开环评与生态环境部最佳可行技术指南数据。",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      },
+      "technology": {
+        "technologicalApplicability": [
+          {
+            "#text": "Representative gate-to-gate unit process for LifeCycleModel linking.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "用于生命周期模型串联的代表性大门到大门单元过程。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "technologyDescriptionAndIncludedProcesses": [
+          {
+            "#text": "Scrap-dominant EAF/IF melting (~1600 C), AOD decarburization refining (~1550 C with O2/Ar/N2), LF alloying, casting, hot/cold rolling, annealing, and closed-loop water-reuse HNO3/HF pickling with baghouse/SCR ultra-low emission controls.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "废钢电炉/中频炉熔炼（约 1600 C）、AOD 吹氧脱碳精炼（约 1550 C）、LF 成分微调、连铸、热轧/冷轧、光亮/酸洗退火及全厂生产废水回用与布袋除尘超低排放治理。",
+            "@xml:lang": "zh"
+          }
+        ]
+      },
+      "dataSetInformation": {
+        "name": {
+          "baseName": [
+            {
+              "#text": "304 stainless steel cold-rolled plate",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "304不锈钢冷轧钢板",
+              "@xml:lang": "zh"
+            }
+          ],
+          "mixAndLocationTypes": [
+            {
+              "#text": "Production mix, at plant",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "生产混合，在工厂",
+              "@xml:lang": "zh"
+            }
+          ],
+          "treatmentStandardsRoutes": [
+            {
+              "#text": "EAF/IF + AOD + LF refining, continuous casting, hot/cold rolling, HNO3/HF pickling",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "废钢电炉/中频炉 + AOD + LF 精炼、连铸、热/冷轧及硝酸-氢氟酸酸洗",
+              "@xml:lang": "zh"
+            }
+          ],
+          "functionalUnitFlowProperties": [
+            {
+              "#text": "Mass basis; 1 kg quantitative reference (06Cr19Ni10)",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "质量基准；1 kg 定量参考（06Cr19Ni10）",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        "common:UUID": "75a6910b-cfd9-50d3-9dba-64d20b48eafb",
+        "common:generalComment": [
+          {
+            "#text": "Gate-to-gate unit process for Chinese 304 (06Cr19Ni10) cold-rolled stainless steel plate production via scrap-based EAF/IF + AOD + LF refining, hot/cold rolling, annealing, and HNO3/HF pickling. Built exclusively from public Chinese EIA disclosures (Taizhou Huadi 2025; Baosteel Desheng 2022) and MEE steelmaking/rolling BAT guidelines (2009). A07 mass balance: reactive solid/liquid/gas inputs total ~1.3436 kg (0.9291 kg SS scrap, 0.0920 kg FeCr, 0.0026 kg Ni, 0.0625 kg FeSi, 0.1280 kg quicklime, 0.00375 kg graphite, 0.00094 kg HNO3, 0.00102 kg HF, 0.0845 kg O2, 0.03915 kg NG) plus 0.1339 kg inert N2/Ar purge gases and 1.05 kg cooling/rinse water; non-aqueous/non-purge outputs total 1.3439 kg (1.0000 kg 304 plate, 0.2068 kg slag, 0.00493 kg baghouse dust, 0.1320 kg direct CO2, and 0.00020 kg PM/NOx/SO2/metals), closing within <0.03%.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "中国产 304（06Cr19Ni10）不锈钢冷轧钢板大门到大门单元过程，涵盖废钢电炉/中频炉熔炼、AOD/LF 精炼、连铸、热轧/冷轧退火及硝酸/氢氟酸混酸酸洗，全部采用中国公开环评（台州华迪 2025、宝钢德盛 2022）及国家生态环境部最佳可行技术指南数据构建。A07 质量平衡：反应性固体/液体/燃气及氧气输入约 1.3436 kg（不锈钢废料 0.9291 kg、铬铁 0.0920 kg、电解镍 0.0026 kg、硅铁 0.0625 kg、生石灰 0.1280 kg、石墨电极 0.00375 kg、硝酸 0.00094 kg、氢氟酸 0.00102 kg、工业氧气 0.0845 kg、天然气 0.03915 kg），另计 0.1339 kg 惰性氮气/氩气保护气及 1.05 kg 闭路循环冷却与漂洗补充淡水；产出 1.0000 kg 304 不锈钢板、0.2068 kg 炉渣、0.00493 kg 除尘灰、0.1320 kg 直接 CO2 及 0.00020 kg 颗粒物/NOx/SO2/重金属（非惰性非水蒸发质量合计 1.3439 kg），闭合误差 <0.03%。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "classificationInformation": {
+          "common:classification": {
+            "common:class": [
+              {
+                "#text": "Manufacturing",
+                "@level": "0",
+                "@classId": "C"
+              },
+              {
+                "#text": "Manufacture of basic metals",
+                "@level": "1",
+                "@classId": "24"
+              },
+              {
+                "#text": "Manufacture of basic iron and steel",
+                "@level": "2",
+                "@classId": "241"
+              },
+              {
+                "#text": "Manufacture of basic iron and steel",
+                "@level": "3",
+                "@classId": "2410"
+              }
+            ]
+          }
+        }
+      },
+      "quantitativeReference": {
+        "@type": "Reference flow(s)",
+        "functionalUnitOrOther": [
+          {
+            "#text": "Quantitative reference: 1 kg of 304 stainless steel cold-rolled plate, output.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "定量参考：1 kg 304 不锈钢冷轧钢板，方向为产出。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "referenceToReferenceFlow": "1"
+      }
+    },
+    "@xsi:schemaLocation": "http://lca.jrc.it/ILCD/Process ../../schemas/ILCD_ProcessDataSet.xsd",
+    "modellingAndValidation": {
+      "validation": {
+        "review": {
+          "@type": "Not reviewed"
+        }
+      },
+      "completeness": {
+        "completenessElementaryFlows": {}
+      },
+      "LCIMethodAndAllocation": {
+        "typeOfDataSet": "Unit process, single operation"
+      },
+      "complianceDeclarations": {
+        "compliance": {
+          "common:reviewCompliance": "Not defined",
+          "common:qualityCompliance": "Not defined",
+          "common:nomenclatureCompliance": "Not defined",
+          "common:documentationCompliance": "Not defined",
+          "common:methodologicalCompliance": "Not defined",
+          "common:approvalOfOverallCompliance": "Not defined",
+          "common:referenceToComplianceSystem": {
+            "@uri": "../sources/1adb438d-4a8b-4919-885e-0a66da3c0f2a_20.20.002.xml",
+            "@type": "source data set",
+            "@version": "20.20.002",
+            "@refObjectId": "1adb438d-4a8b-4919-885e-0a66da3c0f2a",
+            "common:shortDescription": [
+              {
+                "#text": "ISO 14044:2006 Environmental management — Life cycle assessment — Requirements and guidelines",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "ISO 14044:2006 环境管理——生命周期评价——要求与指南",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        }
+      },
+      "dataSourcesTreatmentAndRepresentativeness": {
+        "samplingProcedure": [
+          {
+            "#text": "Compiled from disclosed plant-level environmental impact assessment material/energy balances and national BAT guidelines.",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "基于公开工业项目环境影响报告物料与能耗平衡及国家最佳可行技术指南整理。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "referenceToDataSource": [
+          {
+            "@uri": "../sources/0fd029e1-001a-5847-96ef-756cc2c9ee6d_01.01.000.xml",
+            "@type": "source data set",
+            "@version": "01.01.000",
+            "@refObjectId": "0fd029e1-001a-5847-96ef-756cc2c9ee6d",
+            "common:shortDescription": [
+              {
+                "#text": "Taizhou Huadi Industrial Co., Ltd. (2025). EIA Report for 20,000 t/a High-Purity 304 Stainless Steel Melt/AOD Expansion & 200,000 t/a Historical Stainless Material Balance.",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "台州华迪实业有限公司 (2025)：年产2万吨304特种不锈钢精炼技改及原20万吨不锈钢板管项目环境影响报告书（公开版）",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          {
+            "@uri": "../sources/7ef0c452-1a0c-59bd-a384-d888dfec0ee9_01.01.000.xml",
+            "@type": "source data set",
+            "@version": "01.01.000",
+            "@refObjectId": "7ef0c452-1a0c-59bd-a384-d888dfec0ee9",
+            "common:shortDescription": [
+              {
+                "#text": "Ministry of Ecology and Environment of China (2009). Guideline on Available Technologies of Pollution Prevention and Control for Steelmaking Industry (Trial).",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "原环境保护部（现生态环境部）(2009)：《钢铁行业炼钢工艺污染防治最佳可行技术指南（试行）》",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          {
+            "@uri": "../sources/3ab601cc-6086-5313-926c-3aebe391cbca_01.01.000.xml",
+            "@type": "source data set",
+            "@version": "01.01.000",
+            "@refObjectId": "3ab601cc-6086-5313-926c-3aebe391cbca",
+            "common:shortDescription": [
+              {
+                "#text": "Ministry of Ecology and Environment of China (2009). Guideline on Available Technologies of Pollution Prevention and Control for Steel Rolling Industry (Trial).",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "原环境保护部（现生态环境部）(2009)：《钢铁行业轧钢工艺污染防治最佳可行技术指南（试行）》",
+                "@xml:lang": "zh"
+              }
+            ]
+          },
+          {
+            "@uri": "../sources/627a9618-8991-5e1d-a4ff-af10c67cbcac_01.01.000.xml",
+            "@type": "source data set",
+            "@version": "01.01.000",
+            "@refObjectId": "627a9618-8991-5e1d-a4ff-af10c67cbcac",
+            "common:shortDescription": [
+              {
+                "#text": "Fujian Department of Ecology and Environment (2022). EIA Approval Min Huan Ping Shen [2022] No. 1 for Baosteel Desheng Green Stainless Steel Capacity Replacement Project.",
+                "@xml:lang": "en"
+              },
+              {
+                "#text": "福建省生态环境厅 (2022)：关于批复宝钢德盛精品不锈钢绿色产业基地项目—钢铁产能置换项目环境影响报告书的函（闽环评审〔2022〕1 号）",
+                "@xml:lang": "zh"
+              }
+            ]
+          }
+        ],
+        "annualSupplyOrProductionVolume": [
+          {
+            "#text": "1 kg/year; reference-flow fallback for unit process (reference plant capacities: 20,000,000–200,000,000 kg/year Taizhou Huadi EIA; macro context only: China 2024 crude stainless steel = 39441100000 kg/year, 300-series = 20291400000 kg/year, CISA).",
+            "@xml:lang": "en"
+          },
+          {
+            "#text": "1 kg/年；单元过程参考流回退记录（参照工厂产能 20,000,000–200,000,000 kg/年，台州华迪环评；宏观背景参考：2024 年中国不锈钢粗钢产量 39441100000 kg/年，其中 300 系 20291400000 kg/年，中钢协）。",
+            "@xml:lang": "zh"
+          }
+        ],
+        "dataCutOffAndCompletenessPrinciples": [
+          {
+            "#text": "在完整性方面，本数据集已包含所有已知的、对系统功能有显著贡献的物质流、能量流和排放流。数据切断方面，排除行政管理、研发、员工通勤等非生产活动;忽略非核心辅助设施建设投入;切断占比低于1%且无显著毒性的微量辅助材料及非核心再生处置过程。\t",
+            "@xml:lang": "zh"
+          },
+          {
+            "#text": "In terms of completeness, this dataset has included all known material flows, energy flows and emission flows that significantly contribute to the system function. In terms of data cutting, administrative management, research and development, employee commuting, etc. are excluded as non-production activities; non-core auxiliary construction investment is ignored; minor auxiliary materials with a proportion lower than 1% and no significant toxicity are cut off, as well as non-core recycling disposal processes.",
+            "@xml:lang": "en"
+          }
+        ]
+      }
+    },
+    "administrativeInformation": {
+      "dataEntryBy": {
+        "common:timeStamp": "2026-11-17T00:00:00Z",
+        "common:referenceToDataSetFormat": {
+          "@uri": "../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml",
+          "@type": "source data set",
+          "@version": "03.00.003",
+          "@refObjectId": "a97a0155-0234-4b87-b4ce-a45da52f2a40",
+          "common:shortDescription": [
+            {
+              "#text": "ILCD format",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "ILCD 数据格式",
+              "@xml:lang": "zh"
+            }
+          ]
+        },
+        "common:referenceToPersonOrEntityEnteringTheData": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工 LCA 数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      },
+      "publicationAndOwnership": {
+        "common:copyright": "false",
+        "common:licenseType": "Free of charge for all users and uses",
+        "common:dataSetVersion": "01.01.000",
+        "common:dateOfLastRevision": "2026-11-17T00:00:00Z",
+        "common:permanentDataSetURI": "https://lcdn.tiangong.earth/datasetdetail/process.xhtml?uuid=7e5282a4-cf59-47cc-8d4a-383e1ea8d3f2&version=01.01.001",
+        "common:referenceToOwnershipOfDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工 LCA 数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      },
+      "common:commissionerAndGoal": {
+        "common:intendedApplications": [
+          {
+            "#text": "针对合金钢板的从摇篮到大门生产过程进行建模，量化合金钢板全生命周期的环境足迹。",
+            "@xml:lang": "zh"
+          },
+          {
+            "#text": "Model the production process of alloy steel from the \"cradle\" to the \"gate\", and quantify the environmental footprint of the entire life cycle of alloy steel.",
+            "@xml:lang": "en"
+          }
+        ],
+        "common:referenceToCommissioner": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8_01.00.001.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "#text": "Tiangong LCA Data Working Group",
+              "@xml:lang": "en"
+            },
+            {
+              "#text": "天工LCA数据团队",
+              "@xml:lang": "zh"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,908 @@
+{
+  "processDataSet": {
+    "@xmlns": "http://lca.jrc.it/ILCD/Process",
+    "@version": "1.1",
+    "@locations": "../ILCDLocations.xml",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "@xmlns:common": "http://lca.jrc.it/ILCD/Common",
+    "@xsi:schemaLocation": "http://lca.jrc.it/ILCD/Process ../../schemas/ILCD_ProcessDataSet.xsd",
+    "processInformation": {
+      "dataSetInformation": {
+        "common:UUID": "dd23f5d2-d358-5b82-80c4-042b1297c675",
+        "name": {
+          "baseName": [
+            {
+              "@xml:lang": "en",
+              "#text": "Electricity, alternating current"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "电力，交流电"
+            }
+          ],
+          "mixAndLocationTypes": [
+            {
+              "@xml:lang": "en",
+              "#text": "Generation mix, at busbar, China"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "核电机组上网发电混合，中国"
+            }
+          ],
+          "treatmentStandardsRoutes": [
+            {
+              "@xml:lang": "en",
+              "#text": "Pressurized Water Reactor (PWR) nuclear power fuel cycle & O&M (1 MJ_e)"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "压水堆核电机组燃料循环与发电运行（1兆焦电）"
+            }
+          ],
+          "functionalUnitFlowProperties": [
+            {
+              "@xml:lang": "en",
+              "#text": "1 MJ nuclear electricity at busbar"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "1兆焦核电厂上网电力"
+            }
+          ]
+        },
+        "classificationInformation": {
+          "common:classification": {
+            "common:class": [
+              {
+                "@level": "0",
+                "@classId": "D",
+                "#text": "Electricity, gas, steam and air conditioning supply"
+              },
+              {
+                "@level": "1",
+                "@classId": "35",
+                "#text": "Electricity, gas, steam and air conditioning supply"
+              },
+              {
+                "@level": "2",
+                "@classId": "351",
+                "#text": "Electric power generation, transmission and distribution activities"
+              },
+              {
+                "@level": "3",
+                "@classId": "3511",
+                "#text": "Electric power generation activities from non-renewable sources"
+              }
+            ]
+          }
+        },
+        "common:generalComment": [
+          {
+            "@xml:lang": "en",
+            "#text": "v3 thermodynamically & elementally closed background bridge BG_Pwr_Nuclear (Pressurized Water Reactor (PWR) nuclear power fuel cycle & O&M (1 MJ_e)). Replaces defective TianGong open-data proxies with complete EF 3.1 elementary flows (ODP, IRP, ADP-f, ADP-M&M, EP-fw, AWARE, SQP)."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "v3 热力学与元素守恒闭合背景桥梁数据集（BG_Pwr_Nuclear，压水堆核电机组燃料循环与发电运行（1兆焦电））。替代缺陷公开库代理流，完整闭合EF 3.1全25项特征化基元流。"
+          }
+        ]
+      },
+      "quantitativeReference": {
+        "@type": "Reference flow(s)",
+        "referenceToReferenceFlow": "0"
+      },
+      "time": {
+        "common:referenceYear": 2025
+      },
+      "geography": {
+        "locationOfOperationSupplyOrProduction": {
+          "@location": "CN"
+        }
+      },
+      "technology": {
+        "technologyDescriptionAndIncludedProcesses": [
+          {
+            "@xml:lang": "en",
+            "#text": "Pressurized Water Reactor (PWR) nuclear power fuel cycle & O&M (1 MJ_e) (1 MJ nuclear electricity at busbar). Reference output: 1.0 unit at CN."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "压水堆核电机组燃料循环与发电运行（1兆焦电）（1兆焦核电厂上网电力）。参考基准为CN地区1.0单位。"
+          }
+        ]
+      }
+    },
+    "modellingAndValidation": {
+      "LCIMethodAndAllocation": {
+        "typeOfDataSet": "Unit process, black box"
+      },
+      "dataSourcesTreatmentAndRepresentativeness": {
+        "referenceToDataSource": {
+          "@type": "source data set",
+          "@refObjectId": "b9a86c33-6b4c-57f5-b95d-98ed329390fc",
+          "@version": "01.01.000",
+          "@uri": "../sources/b9a86c33-6b4c-57f5-b95d-98ed329390fc_01.01.000.xml",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Ember Global Electricity Review 2025, China MEE 2024-2025 Grid Factors & UNSCEAR 2020"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "Ember 2025全球电力报告、中国生态环境部电网因子及UNSCEAR 2020核循环排放"
+            }
+          ]
+        },
+        "annualSupplyOrProductionVolume": [
+          {
+            "@xml:lang": "en",
+            "#text": "100000000 MJ/year (China Trina v3 LCI reference scale)"
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "100000000 兆焦/年（中国天合光能v3 LCI参考规模）"
+          }
+        ],
+        "dataCutOffAndCompletenessPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "All major feedstocks, thermal energy, electricity, water balance, land occupation, primary resource extraction and direct stoichiometric emissions included; minor equipment capital <1% excluded unless amortized in power leaves."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "完整计入主要原料、热电能源、水平衡、土地占用、一次资源耗竭及化学计量直接排放。"
+          }
+        ],
+        "dataSelectionAndCombinationPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "v3 Layer-0 reconstruction anchored to IEA PVPS T12-33/32:2026, Trina Solar EIA/ESG disclosures, Chinese 2024-2025 grid statistics, and active JRC EF 3.1 elementary flow CFs."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "v3底层重构依据IEA PVPS T12-33/32:2026、天合环评/ESG、2024-2025中国电网及EF 3.1特征化因子建立。"
+          }
+        ],
+        "dataTreatmentAndExtrapolationsPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "Direct combustion, calcination, and reduction CO2 computed from exact carbon stoichiometry; water flows carried in homogeneous kg and basin-net m3 elementary AWARE flows."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "直接燃烧、煅烧与还原碳排放按化学计量守恒核算；工业用水统一以千克计并与AWARE净取水闭合。"
+          }
+        ],
+        "useAdviceForDataSet": [
+          {
+            "@xml:lang": "en",
+            "#text": "Authorized for local Trina Solar v3 multi-indicator LCA modeling; all 25 EF 3.1 categories active."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "用于天合光能v3全指标LCA本地建模，全部25项EF 3.1指标激活可算。"
+          }
+        ]
+      },
+      "completeness": {
+        "completenessProductModel": "All relevant flows quantified"
+      },
+      "complianceDeclarations": {
+        "compliance": [
+          {
+            "common:reviewCompliance": "Not defined",
+            "common:qualityCompliance": "Not defined",
+            "common:nomenclatureCompliance": "Fully compliant",
+            "common:documentationCompliance": "Fully compliant",
+            "common:methodologicalCompliance": "Fully compliant",
+            "common:approvalOfOverallCompliance": "Not defined",
+            "common:referenceToComplianceSystem": {
+              "@uri": "../sources/1adb438d-4a8b-4919-885e-0a66da3c0f2a.xml",
+              "@type": "source data set",
+              "@version": "20.20.002",
+              "@refObjectId": "1adb438d-4a8b-4919-885e-0a66da3c0f2a",
+              "common:shortDescription": [
+                {
+                  "@xml:lang": "en",
+                  "#text": "ISO 14044:2006. Environmental Management - Life Cycle Assessment - Requirements and guidelines."
+                },
+                {
+                  "@xml:lang": "zh",
+                  "#text": "ISO 14044:2006 环境管理 生命周期评价 要求与指南。"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "validation": {
+        "review": {
+          "@type": "Not reviewed",
+          "common:reviewDetails": [
+            {
+              "@xml:lang": "en",
+              "#text": "Local engineering unit-process bridge authored for Trina Solar v3 run; verified via native engine + bin/lca-check + gate --strict."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "面向天合光能v3生产的本地背景桥梁单元过程，已通过原生引擎、lca-check及严格门禁检验。"
+            }
+          ],
+          "common:dataQualityIndicators": {
+            "common:dataQualityIndicator": [
+              {
+                "@name": "Technological representativeness",
+                "@value": "Fair"
+              },
+              {
+                "@name": "Time representativeness",
+                "@value": "Good"
+              },
+              {
+                "@name": "Geographical representativeness",
+                "@value": "Good"
+              },
+              {
+                "@name": "Completeness",
+                "@value": "Fair"
+              },
+              {
+                "@name": "Precision",
+                "@value": "Fair"
+              },
+              {
+                "@name": "Methodological appropriateness and consistency",
+                "@value": "Good"
+              },
+              {
+                "@name": "Overall quality",
+                "@value": "Fair"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "administrativeInformation": {
+      "common:commissionerAndGoal": {
+        "common:referenceToCommissioner": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        },
+        "common:intendedApplications": [
+          {
+            "@xml:lang": "en",
+            "#text": "Cradle-to-Grave Trina Solar multi-product, full 25-indicator EF 3.1 LCA modeling."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "用于天合光能多产品全生命周期及EF 3.1全25项指标评价建模。"
+          }
+        ]
+      },
+      "dataEntryBy": {
+        "common:timeStamp": "2026-12-18T12:00:00Z",
+        "common:referenceToDataSetFormat": {
+          "@uri": "../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml",
+          "@type": "source data set",
+          "@version": "03.00.003",
+          "@refObjectId": "a97a0155-0234-4b87-b4ce-a45da52f2a40",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "ILCD format"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "ILCD 数据格式"
+            }
+          ]
+        },
+        "common:referenceToPersonOrEntityEnteringTheData": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      },
+      "publicationAndOwnership": {
+        "common:copyright": "false",
+        "common:licenseType": "Free of charge for all users and uses",
+        "common:dataSetVersion": "01.01.000",
+        "common:dateOfLastRevision": "2026-12-18T12:00:00Z",
+        "common:permanentDataSetURI": "https://lcdn.tiangong.earth/datasetdetail/process.xhtml?uuid=dd23f5d2-d358-5b82-80c4-042b1297c675&version=01.01.000",
+        "common:referenceToOwnershipOfDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      }
+    },
+    "exchanges": {
+      "exchange": [
+        {
+          "@dataSetInternalID": "0",
+          "exchangeDirection": "Output",
+          "meanAmount": "1",
+          "resultingAmount": "1",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "55c35512-7167-4889-9e37-5199d9646f32",
+            "@version": "01.01.003",
+            "@uri": "../flows/55c35512-7167-4889-9e37-5199d9646f32_01.01.003.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; nuclear power generation; at power plant; 35–330 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 核电; 在电厂; 35–330千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "b9a86c33-6b4c-57f5-b95d-98ed329390fc",
+                "@version": "01.01.000",
+                "@uri": "../sources/b9a86c33-6b4c-57f5-b95d-98ed329390fc_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Ember Global Electricity Review 2025, China MEE 2024-2025 Grid Factors & UNSCEAR 2020"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Ember 2025全球电力报告、中国生态环境部电网因子及UNSCEAR 2020核循环排放"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Reference PWR nuclear electricity at busbar (1 MJ)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "压水堆核电厂上网电力参考产出（1兆焦）。"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "1",
+          "exchangeDirection": "Input",
+          "meanAmount": "3.03",
+          "resultingAmount": "3.03",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "3e4d2966-6556-11dd-ad8b-0800200c9a66",
+            "@version": "03.00.004",
+            "@uri": "../flows/3e4d2966-6556-11dd-ad8b-0800200c9a66_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "uranium"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "铀α"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "b9a86c33-6b4c-57f5-b95d-98ed329390fc",
+                "@version": "01.01.000",
+                "@uri": "../sources/b9a86c33-6b4c-57f5-b95d-98ed329390fc_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Ember Global Electricity Review 2025, China MEE 2024-2025 Grid Factors & UNSCEAR 2020"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Ember 2025全球电力报告、中国生态环境部电网因子及UNSCEAR 2020核循环排放"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Primary uranium nuclear fuel resource energy at 33% thermal efficiency (3.03 MJ/MJ_e; EF 3.1 ADP-f)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "一次铀燃料资源耗竭（按33%热效率计3.03兆焦/兆焦电）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "2",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.0005",
+          "resultingAmount": "0.0005",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "eb84226d-129f-49d8-8d69-cc484b7a6cbf",
+            "@version": "03.00.004",
+            "@uri": "../flows/eb84226d-129f-49d8-8d69-cc484b7a6cbf_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "industrial area"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "工业用地占用"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "b9a86c33-6b4c-57f5-b95d-98ed329390fc",
+                "@version": "01.01.000",
+                "@uri": "../sources/b9a86c33-6b4c-57f5-b95d-98ed329390fc_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Ember Global Electricity Review 2025, China MEE 2024-2025 Grid Factors & UNSCEAR 2020"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Ember 2025全球电力报告、中国生态环境部电网因子及UNSCEAR 2020核循环排放"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Nuclear power plant & uranium milling site occupation (m2*a/MJ)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "核电厂及铀水冶场地工业用地占用。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "3",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.0025",
+          "resultingAmount": "0.0025",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "5fdac403-9f2c-4a10-b8d6-5367cc9d2d9b",
+            "@version": "00.00.002",
+            "@uri": "../flows/5fdac403-9f2c-4a10-b8d6-5367cc9d2d9b_00.00.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "freshwater"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "淡水"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "b9a86c33-6b4c-57f5-b95d-98ed329390fc",
+                "@version": "01.01.000",
+                "@uri": "../sources/b9a86c33-6b4c-57f5-b95d-98ed329390fc_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Ember Global Electricity Review 2025, China MEE 2024-2025 Grid Factors & UNSCEAR 2020"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Ember 2025全球电力报告、中国生态环境部电网因子及UNSCEAR 2020核循环排放"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "PWR steam condenser cooling water withdrawal (m3/MJ)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "核电机组二回路冷凝冷却取水。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "4",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.00185",
+          "resultingAmount": "0.00185",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "5e50fc01-19c6-4377-a1cc-bc65a12498ea",
+            "@version": "00.00.002",
+            "@uri": "../flows/5e50fc01-19c6-4377-a1cc-bc65a12498ea_00.00.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Water"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "水"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "b9a86c33-6b4c-57f5-b95d-98ed329390fc",
+                "@version": "01.01.000",
+                "@uri": "../sources/b9a86c33-6b4c-57f5-b95d-98ed329390fc_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Ember Global Electricity Review 2025, China MEE 2024-2025 Grid Factors & UNSCEAR 2020"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Ember 2025全球电力报告、中国生态环境部电网因子及UNSCEAR 2020核循环排放"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Cooled condenser water returned to sea/river basin (m3/MJ)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "冷却排水回归水体（净蒸发0.65升/兆焦）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "5",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.0033",
+          "resultingAmount": "0.0033",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-923d-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-923d-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "carbon dioxide (fossil)"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "二氧化碳（化石源）"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "b9a86c33-6b4c-57f5-b95d-98ed329390fc",
+                "@version": "01.01.000",
+                "@uri": "../sources/b9a86c33-6b4c-57f5-b95d-98ed329390fc_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Ember Global Electricity Review 2025, China MEE 2024-2025 Grid Factors & UNSCEAR 2020"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Ember 2025全球电力报告、中国生态环境部电网因子及UNSCEAR 2020核循环排放"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Uranium mining, enrichment & fuel fabrication lifecycle CO2."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "铀采选、浓缩及燃料组件制备过程二氧化碳。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "6",
+          "exchangeDirection": "Output",
+          "meanAmount": "120",
+          "resultingAmount": "120",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "fe0acd60-3ddc-11dd-abb0-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/fe0acd60-3ddc-11dd-abb0-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "radon-222"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "氡-222"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "b9a86c33-6b4c-57f5-b95d-98ed329390fc",
+                "@version": "01.01.000",
+                "@uri": "../sources/b9a86c33-6b4c-57f5-b95d-98ed329390fc_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Ember Global Electricity Review 2025, China MEE 2024-2025 Grid Factors & UNSCEAR 2020"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Ember 2025全球电力报告、中国生态环境部电网因子及UNSCEAR 2020核循环排放"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Uranium mill tailings radon-222 emission (120 kBq/MJ; UNSCEAR/ecoinvent EF 3.1 IRP)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "铀尾矿氡-222释放（120千贝可/兆焦，EF 3.1电离辐射基准）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "50.45"
+        },
+        {
+          "@dataSetInternalID": "7",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.0015",
+          "resultingAmount": "0.0015",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-9258-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-9258-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "carbon-14"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "碳-14"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "b9a86c33-6b4c-57f5-b95d-98ed329390fc",
+                "@version": "01.01.000",
+                "@uri": "../sources/b9a86c33-6b4c-57f5-b95d-98ed329390fc_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Ember Global Electricity Review 2025, China MEE 2024-2025 Grid Factors & UNSCEAR 2020"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Ember 2025全球电力报告、中国生态环境部电网因子及UNSCEAR 2020核循环排放"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "PWR reactor operation & reprocessing C-14 discharge (1.5 Bq/MJ; EF 3.1 IRP)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "核电机组碳-14受控排放（1.5贝可/兆焦）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "50.45"
+        },
+        {
+          "@dataSetInternalID": "8",
+          "exchangeDirection": "Output",
+          "meanAmount": "1.2e-10",
+          "resultingAmount": "1.2e-10",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "fe0acd60-3ddc-11dd-a90b-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/fe0acd60-3ddc-11dd-a90b-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Halon-1301"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "卤代烃-1301"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "b9a86c33-6b4c-57f5-b95d-98ed329390fc",
+                "@version": "01.01.000",
+                "@uri": "../sources/b9a86c33-6b4c-57f5-b95d-98ed329390fc_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Ember Global Electricity Review 2025, China MEE 2024-2025 Grid Factors & UNSCEAR 2020"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Ember 2025全球电力报告、中国生态环境部电网因子及UNSCEAR 2020核循环排放"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Nuclear island fire-suppression trace halon-1301."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "核电消防安全系统痕量哈龙1301。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "50.45"
+        },
+        {
+          "@dataSetInternalID": "9",
+          "exchangeDirection": "Output",
+          "meanAmount": "6e-06",
+          "resultingAmount": "6e-06",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-9789-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-9789-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "phosphate"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "磷酸盐"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "b9a86c33-6b4c-57f5-b95d-98ed329390fc",
+                "@version": "01.01.000",
+                "@uri": "../sources/b9a86c33-6b4c-57f5-b95d-98ed329390fc_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Ember Global Electricity Review 2025, China MEE 2024-2025 Grid Factors & UNSCEAR 2020"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "Ember 2025全球电力报告、中国生态环境部电网因子及UNSCEAR 2020核循环排放"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Uranium acid leaching/milling phosphate trace."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "铀湿法冶炼痕量磷酸盐。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        }
+      ]
+    }
+  }
+}

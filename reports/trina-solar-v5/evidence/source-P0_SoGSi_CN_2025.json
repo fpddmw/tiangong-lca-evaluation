@@ -1,0 +1,1183 @@
+{
+  "processDataSet": {
+    "@xmlns": "http://lca.jrc.it/ILCD/Process",
+    "@version": "1.1",
+    "@locations": "../ILCDLocations.xml",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "@xmlns:common": "http://lca.jrc.it/ILCD/Common",
+    "@xsi:schemaLocation": "http://lca.jrc.it/ILCD/Process ../../schemas/ILCD_ProcessDataSet.xsd",
+    "processInformation": {
+      "dataSetInformation": {
+        "common:UUID": "38d8fe4a-cb7f-5da4-a9aa-c1f37ebb6667",
+        "name": {
+          "baseName": [
+            {
+              "@xml:lang": "en",
+              "#text": "Solar-grade polycrystalline silicon"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "太阳能级多晶硅"
+            }
+          ],
+          "mixAndLocationTypes": [
+            {
+              "@xml:lang": "en",
+              "#text": "Procurement mix, China 2024-2025 polysilicon fleet (90% Siemens / 10% FBR)"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "采购组合，中国2024-2025年多晶硅行业混合（90%西门子法/10%流化床法）"
+            }
+          ],
+          "treatmentStandardsRoutes": [
+            {
+              "@xml:lang": "en",
+              "#text": "Modified Siemens (52.7 kWh/kg) + FBR (10.8 kWh/kg) weighted 90:10"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "改良西门子法（90%）与硅烷流化床法（10%）加权工艺"
+            }
+          ],
+          "functionalUnitFlowProperties": [
+            {
+              "@xml:lang": "en",
+              "#text": "6N Solar-grade polysilicon (>=99.9999% Si)"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "6N太阳级多晶硅（纯度>=99.9999%）"
+            }
+          ]
+        },
+        "classificationInformation": {
+          "common:classification": {
+            "common:class": [
+              {
+                "@level": "0",
+                "@classId": "C",
+                "#text": "Manufacturing"
+              },
+              {
+                "@level": "1",
+                "@classId": "20",
+                "#text": "Manufacture of chemicals and chemical products"
+              },
+              {
+                "@level": "2",
+                "@classId": "201",
+                "#text": "Manufacture of basic chemicals, fertilizers and nitrogen compounds, plastics and synthetic rubber in primary forms"
+              },
+              {
+                "@level": "3",
+                "@classId": "2011",
+                "#text": "Manufacture of basic chemicals"
+              }
+            ]
+          }
+        },
+        "common:generalComment": [
+          {
+            "@xml:lang": "en",
+            "#text": "Trina Solar foreground upstream unit process P0_SoGSi_CN_2025 (Modified Siemens (52.7 kWh/kg) + FBR (10.8 kWh/kg) weighted 90:10). Stoichiometric mass, fluorine, water, and energy balances verified in conservation_audit.py."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "天合光能上游前景单元过程P0_SoGSi_CN_2025（改良西门子法（90%）与硅烷流化床法（10%）加权工艺）。质量、氟、水与能量守恒均经conservation_audit.py校验闭合。"
+          }
+        ]
+      },
+      "quantitativeReference": {
+        "@type": "Reference flow(s)",
+        "referenceToReferenceFlow": "0"
+      },
+      "time": {
+        "common:referenceYear": 2025
+      },
+      "geography": {
+        "locationOfOperationSupplyOrProduction": {
+          "@location": "CN"
+        }
+      },
+      "technology": {
+        "technologyDescriptionAndIncludedProcesses": [
+          {
+            "@xml:lang": "en",
+            "#text": "Modified Siemens (52.7 kWh/kg) + FBR (10.8 kWh/kg) weighted 90:10 (6N Solar-grade polysilicon (>=99.9999% Si)) at CN."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "CN基地改良西门子法（90%）与硅烷流化床法（10%）加权工艺（6N太阳级多晶硅（纯度>=99.9999%））。"
+          }
+        ]
+      }
+    },
+    "modellingAndValidation": {
+      "LCIMethodAndAllocation": {
+        "typeOfDataSet": "Unit process, black box"
+      },
+      "dataSourcesTreatmentAndRepresentativeness": {
+        "referenceToDataSource": {
+          "@type": "source data set",
+          "@refObjectId": "fb40ca0e-5ebf-5b86-b48c-661464d4a77b",
+          "@version": "01.01.000",
+          "@uri": "../sources/fb40ca0e-5ebf-5b86-b48c-661464d4a77b_01.01.000.xml",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "IEA PVPS Task 12 (2026): Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, Report T12-33:2026"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统生命周期清单与评价报告 T12-33:2026"
+            }
+          ]
+        },
+        "annualSupplyOrProductionVolume": [
+          {
+            "@xml:lang": "en",
+            "#text": "100000000 kg/year (Trina Solar external polysilicon procurement equivalent scale)"
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "100000000 千克/年（天合光能太阳级多晶硅等效采购规模）"
+          }
+        ],
+        "dataCutOffAndCompletenessPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "All wafers, wet chemicals, specialty gases, silver paste, water, electricity, combustion emissions, wastewater loads, and CaF2/inert solid wastes are included; capital equipment <1% excluded."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "完整覆盖硅片、湿电子化学品、特种气体、银浆、超纯水、电力、燃烧排放、废水及CaF2污泥等固废，仅略去贡献低于1%的设备折旧。"
+          }
+        ],
+        "dataSelectionAndCombinationPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "Anchored to Trina 2025 ESG intensity disclosures, Dongtai 10 GW TOPCon EIA, and IEA PVPS Task 12 T12-33:2026."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "采用天合光能2025年ESG强度披露、东台10GW电池环评实测清单与IEA PVPS T12-33:2026权威参数构建。"
+          }
+        ],
+        "dataTreatmentAndExtrapolationsPrinciples": [
+          {
+            "@xml:lang": "en",
+            "#text": "Mass/elemental conservation enforced between HF intake, CaO neutralization, CaF2 dry-solids cake (KDZX(2024) No.136), and effluent fluoride; non-hazardous waste wired to Class-I landfill."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "严格执行HF进料、CaO中和、非危废氟化钙污泥及废水氟离子元素质量守恒。"
+          }
+        ],
+        "useAdviceForDataSet": [
+          {
+            "@xml:lang": "en",
+            "#text": "Authorized for Trina Solar candidate LCA models; includes explicit Dongtai 70 MWh/MW and CN-JS ingot sensitivity variants."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "用于天合光能候选全生命周期建模，配套东台70兆瓦时/兆瓦及江苏拉晶敏感性对照数据集。"
+          }
+        ]
+      },
+      "completeness": {
+        "completenessProductModel": "All relevant flows quantified"
+      },
+      "complianceDeclarations": {
+        "compliance": [
+          {
+            "common:reviewCompliance": "Not defined",
+            "common:qualityCompliance": "Not defined",
+            "common:nomenclatureCompliance": "Fully compliant",
+            "common:documentationCompliance": "Fully compliant",
+            "common:methodologicalCompliance": "Fully compliant",
+            "common:approvalOfOverallCompliance": "Not defined",
+            "common:referenceToComplianceSystem": {
+              "@uri": "../sources/1adb438d-4a8b-4919-885e-0a66da3c0f2a.xml",
+              "@type": "source data set",
+              "@version": "20.20.002",
+              "@refObjectId": "1adb438d-4a8b-4919-885e-0a66da3c0f2a",
+              "common:shortDescription": [
+                {
+                  "@xml:lang": "en",
+                  "#text": "ISO 14044:2006. Environmental Management - Life Cycle Assessment - Requirements and guidelines."
+                },
+                {
+                  "@xml:lang": "zh",
+                  "#text": "ISO 14044:2006 环境管理 生命周期评价 要求与指南。"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "validation": {
+        "review": {
+          "@type": "Not reviewed",
+          "common:reviewDetails": [
+            {
+              "@xml:lang": "en",
+              "#text": "Local foreground unit process verified by conservation_audit.py and bin/gate.py strict checks."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "本地前景单元过程，已通过守恒审计与严格门禁检验。"
+            }
+          ],
+          "common:dataQualityIndicators": {
+            "common:dataQualityIndicator": [
+              {
+                "@name": "Technological representativeness",
+                "@value": "Good"
+              },
+              {
+                "@name": "Time representativeness",
+                "@value": "Good"
+              },
+              {
+                "@name": "Geographical representativeness",
+                "@value": "Good"
+              },
+              {
+                "@name": "Completeness",
+                "@value": "Fair"
+              },
+              {
+                "@name": "Precision",
+                "@value": "Fair"
+              },
+              {
+                "@name": "Methodological appropriateness and consistency",
+                "@value": "Good"
+              },
+              {
+                "@name": "Overall quality",
+                "@value": "Fair"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "administrativeInformation": {
+      "common:commissionerAndGoal": {
+        "common:referenceToCommissioner": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        },
+        "common:intendedApplications": [
+          {
+            "@xml:lang": "en",
+            "#text": "Trina Solar Cradle-to-Grave multi-product LCA modeling and EPD reconciliation."
+          },
+          {
+            "@xml:lang": "zh",
+            "#text": "用于天合光能多产品从摇篮到坟墓LCA建模与EPD对标验证。"
+          }
+        ]
+      },
+      "dataEntryBy": {
+        "common:timeStamp": "2026-12-18T06:15:00Z",
+        "common:referenceToDataSetFormat": {
+          "@uri": "../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml",
+          "@type": "source data set",
+          "@version": "03.00.003",
+          "@refObjectId": "a97a0155-0234-4b87-b4ce-a45da52f2a40",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "ILCD format"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "ILCD 数据格式"
+            }
+          ]
+        },
+        "common:referenceToPersonOrEntityEnteringTheData": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      },
+      "publicationAndOwnership": {
+        "common:copyright": "false",
+        "common:licenseType": "Free of charge for all users and uses",
+        "common:dataSetVersion": "01.01.000",
+        "common:dateOfLastRevision": "2026-12-18T06:15:00Z",
+        "common:permanentDataSetURI": "https://lcdn.tiangong.earth/datasetdetail/process.xhtml?uuid=38d8fe4a-cb7f-5da4-a9aa-c1f37ebb6667&version=01.01.000",
+        "common:referenceToOwnershipOfDataSet": {
+          "@uri": "../contacts/f4b4c314-8c4c-4c83-968f-5b3c7724f6a8.xml",
+          "@type": "contact data set",
+          "@version": "01.00.001",
+          "@refObjectId": "f4b4c314-8c4c-4c83-968f-5b3c7724f6a8",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trina Solar LCA Workbench Engineering Team"
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天合光能LCA工作台工程组"
+            }
+          ]
+        }
+      }
+    },
+    "exchanges": {
+      "exchange": [
+        {
+          "@dataSetInternalID": "0",
+          "exchangeDirection": "Output",
+          "meanAmount": "1",
+          "resultingAmount": "1",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "6af0fa67-92dc-4ccf-abfb-392cf91ffdde",
+            "@version": "01.01.005",
+            "@uri": "../flows/6af0fa67-92dc-4ccf-abfb-392cf91ffdde_01.01.005.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Solar-grade polycrystalline silicon; production and preparation of solar grade polysilicon; production mix, at the plant; Purity class 5N–6N"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "太阳能级多晶硅; 太阳能级多晶硅的生产制备; 生产混合，在工厂; 纯度等级5N–6N"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "fb40ca0e-5ebf-5b86-b48c-661464d4a77b",
+                "@version": "01.01.000",
+                "@uri": "../sources/fb40ca0e-5ebf-5b86-b48c-661464d4a77b_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, Report T12-33:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统生命周期清单与评价报告 T12-33:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Reference 6N solar-grade polysilicon output (1 kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "6N太阳级多晶硅参考产出（1千克）。"
+            }
+          ]
+        },
+        {
+          "@dataSetInternalID": "1",
+          "exchangeDirection": "Input",
+          "meanAmount": "1.13",
+          "resultingAmount": "1.13",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "a6d054f8-9f86-4ea8-a1cc-5dd5bd58de98",
+            "@version": "01.01.002",
+            "@uri": "../flows/a6d054f8-9f86-4ea8-a1cc-5dd5bd58de98_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Metallurgical silicon; Electrocarbon reduction method; at plant; purity is 99.9%"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "冶金硅; 电碳还原法; 在工厂; 纯度99.9%"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "fb40ca0e-5ebf-5b86-b48c-661464d4a77b",
+                "@version": "01.01.000",
+                "@uri": "../sources/fb40ca0e-5ebf-5b86-b48c-661464d4a77b_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, Report T12-33:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统生命周期清单与评价报告 T12-33:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Metallurgical-grade silicon feed (1.13 kg/kg SoG-Si per IEA PVPS T12-33:2026)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "工业硅原料投入（依据IEA PVPS T12-33:2026，1.13千克/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.56"
+        },
+        {
+          "@dataSetInternalID": "2",
+          "exchangeDirection": "Input",
+          "meanAmount": "61.1226",
+          "resultingAmount": "61.1226",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "4fb5c3b4-4797-5cd5-8a79-90fd14cc0328",
+            "@version": "00.00.001",
+            "@uri": "../flows/4fb5c3b4-4797-5cd5-8a79-90fd14cc0328_00.00.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; grid-average electricity supply; consumption mix, to user, Xinjiang; 35–330 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 电网平均供电; 消费组合，到用户，新疆; 35–330千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "fb40ca0e-5ebf-5b86-b48c-661464d4a77b",
+                "@version": "01.01.000",
+                "@uri": "../sources/fb40ca0e-5ebf-5b86-b48c-661464d4a77b_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, Report T12-33:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统生命周期清单与评价报告 T12-33:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Xinjiang polysilicon base electricity share (35% of 174.636 MJ/kg = 61.123 MJ/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "新疆多晶硅基地电网电力（占35%，61.123兆焦/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.56"
+        },
+        {
+          "@dataSetInternalID": "3",
+          "exchangeDirection": "Input",
+          "meanAmount": "43.659",
+          "resultingAmount": "43.659",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "0cc4eeb9-c846-582f-9e32-973cd29fd669",
+            "@version": "00.00.001",
+            "@uri": "../flows/0cc4eeb9-c846-582f-9e32-973cd29fd669_00.00.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; grid-average electricity supply; Consumption mix, to consumers, Inner Mongolia; 35–330 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 电网平均供电; 消费组合，到用户，内蒙古; 35–330千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "fb40ca0e-5ebf-5b86-b48c-661464d4a77b",
+                "@version": "01.01.000",
+                "@uri": "../sources/fb40ca0e-5ebf-5b86-b48c-661464d4a77b_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, Report T12-33:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统生命周期清单与评价报告 T12-33:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Inner Mongolia polysilicon base electricity share (25% of 174.636 MJ/kg = 43.659 MJ/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "内蒙古多晶硅基地电网电力（占25%，43.659兆焦/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.56"
+        },
+        {
+          "@dataSetInternalID": "4",
+          "exchangeDirection": "Input",
+          "meanAmount": "43.659",
+          "resultingAmount": "43.659",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "1d661ab2-bf5d-5560-8d52-28a856a5c18e",
+            "@version": "00.00.001",
+            "@uri": "../flows/1d661ab2-bf5d-5560-8d52-28a856a5c18e_00.00.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; grid-average electricity supply; consumption mix, to user, Sichuan; 35–330 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 电网平均供电; 消费组合，到用户，四川; 35–330千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "fb40ca0e-5ebf-5b86-b48c-661464d4a77b",
+                "@version": "01.01.000",
+                "@uri": "../sources/fb40ca0e-5ebf-5b86-b48c-661464d4a77b_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, Report T12-33:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统生命周期清单与评价报告 T12-33:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Sichuan hydro-weighted polysilicon electricity share (25% of 174.636 MJ/kg = 43.659 MJ/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "四川水电为主多晶硅基地电力（占25%，43.659兆焦/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.56"
+        },
+        {
+          "@dataSetInternalID": "5",
+          "exchangeDirection": "Input",
+          "meanAmount": "26.1954",
+          "resultingAmount": "26.1954",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "54c3b132-ff6c-5f25-a217-a54cdb7e965c",
+            "@version": "00.00.001",
+            "@uri": "../flows/54c3b132-ff6c-5f25-a217-a54cdb7e965c_00.00.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Electricity, alternating current; grid-average electricity supply; consumption mix, to user, Qinghai; 35–330 kV"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "电力，交流电; 电网平均供电; 消费组合，到用户，青海; 35–330千伏"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "2feea4f2-50f2-55c4-97e6-c3c44be292f4",
+                "@version": "01.01.000",
+                "@uri": "../sources/2feea4f2-50f2-55c4-97e6-c3c44be292f4_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar Co., Ltd. 2025 Sustainability / ESG Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能股份有限公司2025年度可持续发展（ESG）报告"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Qinghai clean-grid polysilicon base share (15% of 174.636 MJ/kg = 26.195 MJ/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "青海清洁电网多晶硅基地电力（占15%，26.195兆焦/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.56"
+        },
+        {
+          "@dataSetInternalID": "6",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.6084269663",
+          "resultingAmount": "0.6084269663",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "7766e51e-0b64-4fbb-89cb-489c33293137",
+            "@version": "01.01.000",
+            "@uri": "../flows/7766e51e-0b64-4fbb-89cb-489c33293137_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Pipeline-quality natural gas; compressed and pipeline-delivered; case gas quality compliant with GB 50251-2003; single Jiangsu NGCC-CHP project, at plant, 2012; density 0.6982 kg/m3; LHV 33.812 MJ/m3; CH4 96.226 mol%"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "管输品质天然气; 经压缩和管道输送；案例气质符合GB 50251—2003; 2012年江苏单一燃气联合循环热电联产项目，在电厂; 密度0.6982 kg/m3；低位热值33.812 MJ/m3；CH4 96.226 mol%"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "fb40ca0e-5ebf-5b86-b48c-661464d4a77b",
+                "@version": "01.01.000",
+                "@uri": "../sources/fb40ca0e-5ebf-5b86-b48c-661464d4a77b_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, Report T12-33:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统生命周期清单与评价报告 T12-33:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Thermal steam & reduction heating natural gas (21.66 MJ/kg = 0.6084 m3/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "工艺蒸汽与加热天然气燃料（21.66兆焦/千克 = 0.6084立方米/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.56"
+        },
+        {
+          "@dataSetInternalID": "7",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.35",
+          "resultingAmount": "0.35",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "f11b71fc-9fa7-4095-a8aa-fde6cc8b90a6",
+            "@version": "01.01.001",
+            "@uri": "../flows/f11b71fc-9fa7-4095-a8aa-fde6cc8b90a6_01.01.001.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Hydrochloric acid solution; Industrial reagent input; At plant; Solution concentration 37%"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "盐酸溶液; 工业试剂投入; 厂内; 溶液浓度37%"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "fb40ca0e-5ebf-5b86-b48c-661464d4a77b",
+                "@version": "01.01.000",
+                "@uri": "../sources/fb40ca0e-5ebf-5b86-b48c-661464d4a77b_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, Report T12-33:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统生命周期清单与评价报告 T12-33:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Hydrochlorination/chlorosilane closed-loop HCl makeup (0.35 kg/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "氢氯化闭路循环补充盐酸（0.35千克/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.56"
+        },
+        {
+          "@dataSetInternalID": "8",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.15",
+          "resultingAmount": "0.15",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "e0abcced-0611-4c24-9290-5a2c5a0c4169",
+            "@version": "01.01.002",
+            "@uri": "../flows/e0abcced-0611-4c24-9290-5a2c5a0c4169_01.01.002.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Sodium hydroxide; industrial grade; Production mix, at plant; purity: 95%-98%"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "氢氧化钠; 工业级; 生产混合，在工厂; 纯度：95%–98%"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "fb40ca0e-5ebf-5b86-b48c-661464d4a77b",
+                "@version": "01.01.000",
+                "@uri": "../sources/fb40ca0e-5ebf-5b86-b48c-661464d4a77b_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, Report T12-33:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统生命周期清单与评价报告 T12-33:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Off-gas scrubber 45% NaOH neutralization reagent (0.15 kg/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "尾气碱洗塔用45%氢氧化钠溶液（0.15千克/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.56"
+        },
+        {
+          "@dataSetInternalID": "9",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.2",
+          "resultingAmount": "0.2",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "67bb2ea6-2fd8-43c5-b227-bca12040b773",
+            "@version": "01.01.004",
+            "@uri": "../flows/67bb2ea6-2fd8-43c5-b227-bca12040b773_01.01.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Nitrogen gas; Gaseous industrial supply; At steel plant, Hunan, 2018–2020"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "氮气; 气态工业供应; 在钢厂，湖南，2018—2020年"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "fb40ca0e-5ebf-5b86-b48c-661464d4a77b",
+                "@version": "01.01.000",
+                "@uri": "../sources/fb40ca0e-5ebf-5b86-b48c-661464d4a77b_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, Report T12-33:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统生命周期清单与评价报告 T12-33:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Reactor inert purge cryogenic nitrogen gas (0.20 kg/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "反应器惰性吹扫氮气（0.20千克/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.56"
+        },
+        {
+          "@dataSetInternalID": "10",
+          "exchangeDirection": "Input",
+          "meanAmount": "25",
+          "resultingAmount": "25",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "81960a30-5488-4358-a28a-a0ee1f43f0f2",
+            "@version": "03.00.000",
+            "@uri": "../flows/81960a30-5488-4358-a28a-a0ee1f43f0f2_03.00.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Water for industrial use; Conventional industrial water supply; Production mix, at plant"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "工业用水; 常规工业用水供应; 生产混合，在工厂"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "fb40ca0e-5ebf-5b86-b48c-661464d4a77b",
+                "@version": "01.01.000",
+                "@uri": "../sources/fb40ca0e-5ebf-5b86-b48c-661464d4a77b_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, Report T12-33:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统生命周期清单与评价报告 T12-33:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Cooling & scrubbing industrial water intake (25.0 kg/kg SoG-Si via BG_IndWater_CN)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "冷却与洗涤工业用水消耗（25.0千克/千克，BG_IndWater_CN）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.56"
+        },
+        {
+          "@dataSetInternalID": "11",
+          "exchangeDirection": "Input",
+          "meanAmount": "0.13",
+          "resultingAmount": "0.13",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "b53a96b0-3014-49c1-87fb-9b78ba5e4187",
+            "@version": "01.01.000",
+            "@uri": "../flows/b53a96b0-3014-49c1-87fb-9b78ba5e4187_01.01.000.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Inert waste; waste handling and preparation; waste flow, at point of generation"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "惰性废料; 废物处理与预处理; 废物流，在产生点"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "fb40ca0e-5ebf-5b86-b48c-661464d4a77b",
+                "@version": "01.01.000",
+                "@uri": "../sources/fb40ca0e-5ebf-5b86-b48c-661464d4a77b_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, Report T12-33:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统生命周期清单与评价报告 T12-33:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Hydrolyzed silica / silicon residue mass closing 1.13 kg MG-Si -> 1.00 kg SoG-Si (0.13 kg/kg)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "水解硅渣与残硅一般固废处置（闭合1.13千克工业硅至1千克多晶硅，0.13千克/千克）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "13.24"
+        },
+        {
+          "@dataSetInternalID": "12",
+          "exchangeDirection": "Output",
+          "meanAmount": "1.204685393",
+          "resultingAmount": "1.204685393",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-923d-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-923d-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "carbon dioxide (fossil)"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "二氧化碳（化石源）"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "fb40ca0e-5ebf-5b86-b48c-661464d4a77b",
+                "@version": "01.01.000",
+                "@uri": "../sources/fb40ca0e-5ebf-5b86-b48c-661464d4a77b_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, Report T12-33:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统生命周期清单与评价报告 T12-33:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Stoichiometric CO2 combustion from natural gas thermal energy (1.98 kg/m3)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天然气热能燃烧化学计量二氧化碳排放（1.98千克/立方米）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "10.56"
+        },
+        {
+          "@dataSetInternalID": "13",
+          "exchangeDirection": "Output",
+          "meanAmount": "0.001095168539",
+          "resultingAmount": "0.001095168539",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "f79d0f8f-2b0e-49cb-bed0-b1ea0fbd8625",
+            "@version": "01.00.004",
+            "@uri": "../flows/f79d0f8f-2b0e-49cb-bed0-b1ea0fbd8625_01.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Nitrogen oxides"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "氮氧化物"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "dd2351c9-1d9d-535d-912b-de83d2e1989a",
+                "@version": "01.01.000",
+                "@uri": "../sources/dd2351c9-1d9d-535d-912b-de83d2e1989a_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Trina Solar (Dongtai) 10 GW High-Efficiency TOPCon Solar Cell Project Environmental Impact Assessment Report"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "天合光能（东台）年产10GW高效TOPCon太阳能电池项目环境影响报告表"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Low-NOx gas burner NOx emission (1.8 g/m3)."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "低氮天然气燃烧器氮氧化物排放（1.8克/立方米）。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "26.13"
+        },
+        {
+          "@dataSetInternalID": "14",
+          "exchangeDirection": "Output",
+          "meanAmount": "6.084269663e-05",
+          "resultingAmount": "6.084269663e-05",
+          "dataDerivationTypeStatus": "Calculated",
+          "referenceToFlowDataSet": {
+            "@type": "flow data set",
+            "@refObjectId": "08a91e70-3ddc-11dd-9610-0050c2490048",
+            "@version": "03.00.004",
+            "@uri": "../flows/08a91e70-3ddc-11dd-9610-0050c2490048_03.00.004.xml",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "methane (fossil)"
+              },
+              {
+                "@xml:lang": "zh",
+                "#text": "甲烷 (化石源)"
+              }
+            ]
+          },
+          "referencesToDataSource": {
+            "referenceToDataSource": [
+              {
+                "@type": "source data set",
+                "@refObjectId": "fb40ca0e-5ebf-5b86-b48c-661464d4a77b",
+                "@version": "01.01.000",
+                "@uri": "../sources/fb40ca0e-5ebf-5b86-b48c-661464d4a77b_01.01.000.xml",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "IEA PVPS Task 12 (2026): Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, Report T12-33:2026"
+                  },
+                  {
+                    "@xml:lang": "zh",
+                    "#text": "国际能源署光伏系统计划第12工作组（2026）：光伏系统生命周期清单与评价报告 T12-33:2026"
+                  }
+                ]
+              }
+            ]
+          },
+          "generalComment": [
+            {
+              "@xml:lang": "en",
+              "#text": "Trace unburned CH4 slip from gas burner."
+            },
+            {
+              "@xml:lang": "zh",
+              "#text": "天然气燃烧痕量甲烷逃逸。"
+            }
+          ],
+          "uncertaintyDistributionType": "log-normal",
+          "relativeStandardDeviation95In": "26.13"
+        }
+      ]
+    }
+  }
+}

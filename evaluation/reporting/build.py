@@ -373,10 +373,11 @@ def render_report(store, *, evaluation=None, decisions=None, out_dir=None):
             + "; ".join(f"[{e['code']}] {e['message']}" for e in dec_checked["errors"]),
         )
 
+    slim_intake = {k: ("<frozen-source>" if k == "project_root" else v) for k, v in intake.items()}
     slim_baseline = _slim_baseline_for_record(baseline, baseline_sha256=baseline_sha256)
     record_core = dict(
         schema="lca-report-record/6",
-        intake=intake,
+        intake=slim_intake,
         baseline=slim_baseline,
         audit=audit,
         decisions=dec_checked,

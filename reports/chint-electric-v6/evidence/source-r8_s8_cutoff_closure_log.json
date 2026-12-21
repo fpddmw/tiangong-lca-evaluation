@@ -1,0 +1,617 @@
+{
+  "closed_exchanges_count": 68,
+  "entries": [
+    {
+      "process": "process-u2a-tail-oil-r6.json",
+      "orig_flow": "81960a30-5488-4358-a28a-a0ee1f43f0f2 (Water for industrial use; Conventional industrial water supply; Production mix, at plant)",
+      "orig_dir": "Input",
+      "orig_amt": 0.7984,
+      "mapped_to": "EL_FRESHWATER_IN (5fdac403, m3)",
+      "mapped_amt": 0.0007984,
+      "basis": "kg/1000 -> EF 3.1 elementary freshwater withdrawal"
+    },
+    {
+      "process": "process-u2a-tail-oil-r6.json",
+      "orig_flow": "44ae72c1-903e-42e9-b768-b2c98c32666a (hazardous waste (unspecified))",
+      "orig_dir": "Output",
+      "orig_amt": 0.000914,
+      "mapped_to": "Input 41d7636c-7bf1-40f4-a605-e1a8d11e41d9@03.00.000",
+      "mapped_amt": 0.000914,
+      "basis": "Converted unlinked hazardous waste output (44ae72c1) to native R8 W_hw08_mixed incineration service."
+    },
+    {
+      "process": "process-u2a-tail-oil-r6.json",
+      "orig_flow": "d7151f8c-e8c1-4fd7-aee1-c64da9f4ff12 (Wastewater; Sent to industrial wastewater treatment plant; At point of generation; downstream fate unspecified, China)",
+      "orig_dir": "Output",
+      "orig_amt": 0.3183,
+      "mapped_to": "EL_WATER_OUT (5e50fc01, m3)",
+      "mapped_amt": 0.00031830000000000004,
+      "basis": "kg/1000 -> EF 3.1 elementary treated return water"
+    },
+    {
+      "process": "process-u2-transformer-oil-r6.json",
+      "orig_flow": "d48c4fb3-6802-4dfe-93de-a81498304c5c (Fuel gas, ethylene cracking, methane-rich; Naphtha steam cracking route, secondary byproduct; Production mix, at plant; 45 % Fe (mass fraction), 9.6 MJ/kg net calorific value)",
+      "orig_dir": "Input",
+      "orig_amt": 0.02126,
+      "mapped_to": "EL_NG_MJ (fe0acd60-a6fa, MJ)",
+      "mapped_amt": 0.97796,
+      "basis": "46.0 MJ/kg methane-rich refinery fuel gas (stack CO2 already reported)"
+    },
+    {
+      "process": "process-u2-transformer-oil-r6.json",
+      "orig_flow": "d1e0e36c-07f0-4a75-bdcb-efb5d9e2ac36 (Tap water; Water production supply; Production mix, in the factory)",
+      "orig_dir": "Input",
+      "orig_amt": 0.0836,
+      "mapped_to": "EL_FRESHWATER_IN (5fdac403, m3)",
+      "mapped_amt": 8.36e-05,
+      "basis": "kg/1000 -> EF 3.1 elementary freshwater withdrawal"
+    },
+    {
+      "process": "process-u2-transformer-oil-r6.json",
+      "orig_flow": "81960a30-5488-4358-a28a-a0ee1f43f0f2 (Water for industrial use; Conventional industrial water supply; Production mix, at plant)",
+      "orig_dir": "Input",
+      "orig_amt": 0.05225,
+      "mapped_to": "EL_FRESHWATER_IN (5fdac403, m3)",
+      "mapped_amt": 5.2249999999999996e-05,
+      "basis": "kg/1000 -> EF 3.1 elementary freshwater withdrawal"
+    },
+    {
+      "process": "process-u2-transformer-oil-r6.json",
+      "orig_flow": "44ae72c1-903e-42e9-b768-b2c98c32666a (hazardous waste (unspecified))",
+      "orig_dir": "Output",
+      "orig_amt": 6.62e-05,
+      "mapped_to": "Input 41d7636c-7bf1-40f4-a605-e1a8d11e41d9@03.00.000",
+      "mapped_amt": 6.62e-05,
+      "basis": "Converted unlinked hazardous waste output (44ae72c1) to native R8 W_hw08_mixed incineration service."
+    },
+    {
+      "process": "process-u3-magnet-wire-r6.json",
+      "orig_flow": "e4d87634-a041-48d6-b071-da57551c8ab5 (Mineral Oil; Liquid oil derived from crude petroleum refining; Supply mix and point of delivery unspecified)",
+      "orig_dir": "Input",
+      "orig_amt": 0.0002,
+      "mapped_to": "Input 66628f20-9d33-4997-bd6c-6357453fa268@01.01.000",
+      "mapped_amt": 0.0002,
+      "basis": "Rewired unlinked mineral oil (e4d87634) natively to R8 lubricating oil."
+    },
+    {
+      "process": "process-u3-magnet-wire-r6.json",
+      "orig_flow": "81960a30-5488-4358-a28a-a0ee1f43f0f2 (Water for industrial use; Conventional industrial water supply; Production mix, at plant)",
+      "orig_dir": "Input",
+      "orig_amt": 0.1688,
+      "mapped_to": "EL_FRESHWATER_IN (5fdac403, m3)",
+      "mapped_amt": 0.0001688,
+      "basis": "kg/1000 -> EF 3.1 elementary freshwater withdrawal"
+    },
+    {
+      "process": "process-u3-magnet-wire-r6.json",
+      "orig_flow": "4fbbb5f1-560a-4052-ba0c-652c5dfc282e (Copper Scrap; Sorted for secondary copper smelting; Production mix, at plant)",
+      "orig_dir": "Output",
+      "orig_amt": 0.0079,
+      "mapped_to": "Input d9df02b7-16a1-453a-99b0-7421a81ae38f@01.01.001",
+      "mapped_amt": 0.0079,
+      "basis": "Converted unlinked copper scrap output (4fbbb5f1) to native R8 W_c1_c3_dismantle sorting service."
+    },
+    {
+      "process": "process-u3-magnet-wire-r6.json",
+      "orig_flow": "44ae72c1-903e-42e9-b768-b2c98c32666a (hazardous waste (unspecified))",
+      "orig_dir": "Output",
+      "orig_amt": 0.003969,
+      "mapped_to": "Input 41d7636c-7bf1-40f4-a605-e1a8d11e41d9@03.00.000",
+      "mapped_amt": 0.003969,
+      "basis": "Converted unlinked hazardous waste output (44ae72c1) to native R8 W_hw08_mixed incineration service."
+    },
+    {
+      "process": "process-u8-copper-wire-r6.json",
+      "orig_flow": "94a04f7e-2d5c-41f0-b182-d54a3b373a02 (Process Water; Industrial process water treatment; Production mix, at plant)",
+      "orig_dir": "Input",
+      "orig_amt": 0.5,
+      "mapped_to": "EL_FRESHWATER_IN (5fdac403, m3)",
+      "mapped_amt": 0.0005,
+      "basis": "kg/1000 -> EF 3.1 elementary freshwater withdrawal"
+    },
+    {
+      "process": "process-u8-copper-wire-r6.json",
+      "orig_flow": "e6d6aa78-105e-4acc-a84b-46f68765a1cc (Manufacturing rejects, discarded; for optical assembly; Production mix, at plant)",
+      "orig_dir": "Output",
+      "orig_amt": 0.011,
+      "mapped_to": "Input f24aafe3-8c41-466a-97c8-001dd37c60de@03.00.000",
+      "mapped_amt": 0.011,
+      "basis": "Converted unlinked manufacturing rejects (e6d6aa78) to native R8 W_inert_landfill disposal service."
+    },
+    {
+      "process": "process-u8-copper-wire-r6.json",
+      "orig_flow": "cacd273c-d5c5-4f38-91c2-660d8a86498b (Waste polyvinyl chloride (PVC); In line with construction industry standards and industrial application standards, it has good machinability, corrosion resistance, electrical insulation and mechanical strength, and is used in the construction field and industrial applications, native; Production mixing, in the factory)",
+      "orig_dir": "Output",
+      "orig_amt": 0.009,
+      "mapped_to": "Input 4f1a3f3c-7b3b-11dd-ad8b-0800200c9a66@01.01.001",
+      "mapped_amt": 0.009,
+      "basis": "Converted unlinked waste PVC output (cacd273c) to native R8 W_plastics_incin incineration service."
+    },
+    {
+      "process": "process-u11-brass-r6.json",
+      "orig_flow": "94a04f7e-2d5c-41f0-b182-d54a3b373a02 (Process Water; Industrial process water treatment; Production mix, at plant)",
+      "orig_dir": "Input",
+      "orig_amt": 0.6,
+      "mapped_to": "EL_FRESHWATER_IN (5fdac403, m3)",
+      "mapped_amt": 0.0006,
+      "basis": "kg/1000 -> EF 3.1 elementary freshwater withdrawal"
+    },
+    {
+      "process": "process-u11-brass-r6.json",
+      "orig_flow": "e6d6aa78-105e-4acc-a84b-46f68765a1cc (Manufacturing rejects, discarded; for optical assembly; Production mix, at plant)",
+      "orig_dir": "Output",
+      "orig_amt": 0.0342,
+      "mapped_to": "Input f24aafe3-8c41-466a-97c8-001dd37c60de@03.00.000",
+      "mapped_amt": 0.0342,
+      "basis": "Converted unlinked manufacturing rejects (e6d6aa78) to native R8 W_inert_landfill disposal service."
+    },
+    {
+      "process": "process-u11-brass-r6.json",
+      "orig_flow": "287392ff-8f7d-5f75-9812-f9539c93c847 (Spent refractory material from copper alloy melting; Removed furnace lining from brass and bronze melting; Waste collection for treatment, at plant, China)",
+      "orig_dir": "Output",
+      "orig_amt": 0.005,
+      "mapped_to": "Input f24aafe3-8c41-466a-97c8-001dd37c60de@03.00.000",
+      "mapped_amt": 0.005,
+      "basis": "Converted unlinked spent refractory output (287392ff) to native R8 W_inert_landfill disposal service."
+    },
+    {
+      "process": "process-u1-crgo-r6.json",
+      "orig_flow": "e4d87634-a041-48d6-b071-da57551c8ab5 (Mineral Oil; Liquid oil derived from crude petroleum refining; Supply mix and point of delivery unspecified)",
+      "orig_dir": "Input",
+      "orig_amt": 0.000526,
+      "mapped_to": "Input 66628f20-9d33-4997-bd6c-6357453fa268@01.01.000",
+      "mapped_amt": 0.000526,
+      "basis": "Rewired unlinked mineral oil (e4d87634) natively to R8 lubricating oil."
+    },
+    {
+      "process": "process-u1-crgo-r6.json",
+      "orig_flow": "81960a30-5488-4358-a28a-a0ee1f43f0f2 (Water for industrial use; Conventional industrial water supply; Production mix, at plant)",
+      "orig_dir": "Input",
+      "orig_amt": 3.63,
+      "mapped_to": "EL_FRESHWATER_IN (5fdac403, m3)",
+      "mapped_amt": 0.00363,
+      "basis": "kg/1000 -> EF 3.1 elementary freshwater withdrawal"
+    },
+    {
+      "process": "process-u1-crgo-r6.json",
+      "orig_flow": "0b094d75-e8be-46c2-99f7-42991ca221eb (Steel scrap; from fabrication, offcuts and chips; at plant, CN)",
+      "orig_dir": "Output",
+      "orig_amt": 0.114,
+      "mapped_to": "Input d9df02b7-16a1-453a-99b0-7421a81ae38f@01.01.001",
+      "mapped_amt": 0.114,
+      "basis": "Converted unlinked steel scrap output (0b094d75) to native R8 W_c1_c3_dismantle sorting service."
+    },
+    {
+      "process": "process-u1-crgo-r6.json",
+      "orig_flow": "d7184b4f-1fa2-4f86-b004-3b1e9752f060 (slag; Smelting by-product slag, untreated; At point of generation)",
+      "orig_dir": "Output",
+      "orig_amt": 0.022,
+      "mapped_to": "Input f24aafe3-8c41-466a-97c8-001dd37c60de@03.00.000",
+      "mapped_amt": 0.022,
+      "basis": "Converted unlinked slag output (d7184b4f) to native R8 W_inert_landfill disposal service."
+    },
+    {
+      "process": "process-1085ca73-plastics-fittings.json",
+      "orig_flow": "9be4d01d-a957-445a-9ce6-70b0418cd0f6 (Waste Plastic; Sorted for mechanical recycling; Production mix, at plant)",
+      "orig_dir": "Output",
+      "orig_amt": 0.05,
+      "mapped_to": "Input 4f1a3f3c-7b3b-11dd-ad8b-0800200c9a66@01.01.001",
+      "mapped_amt": 0.05,
+      "basis": "Converted unlinked waste plastic output (9be4d01d) to native R8 W_plastics_incin incineration service."
+    },
+    {
+      "process": "process-1085ca73-plastics-fittings.json",
+      "orig_flow": "fd63f7c9-7a88-4228-a28d-18add612deba (Landfill, mixed; MSW,C&D,haz,CCR; at plant)",
+      "orig_dir": "Output",
+      "orig_amt": 0.02,
+      "mapped_to": "Input f24aafe3-8c41-466a-97c8-001dd37c60de@03.00.000",
+      "mapped_amt": 0.02,
+      "basis": "Converted unlinked mixed landfill waste (fd63f7c9) to native R8 W_inert_landfill disposal service."
+    },
+    {
+      "process": "process-250ef2b3-paper-pulp.json",
+      "orig_flow": "d7151f8c-e8c1-4fd7-aee1-c64da9f4ff12 (Wastewater; Sent to industrial wastewater treatment plant; At point of generation; downstream fate unspecified, China)",
+      "orig_dir": "Output",
+      "orig_amt": 0.05,
+      "mapped_to": "EL_WATER_OUT (5e50fc01, m3)",
+      "mapped_amt": 0.045,
+      "basis": "250ef2b3 m3-tagged effluent return (90% of 0.05 m3 intake)"
+    },
+    {
+      "process": "process-321a9e2d-insulation-paper.json",
+      "orig_flow": "81960a30-5488-4358-a28a-a0ee1f43f0f2 (Water for industrial use; Conventional industrial water supply; Production mix, at plant)",
+      "orig_dir": "Input",
+      "orig_amt": 20.0,
+      "mapped_to": "EL_FRESHWATER_IN (5fdac403, m3)",
+      "mapped_amt": 0.02,
+      "basis": "kg/1000 -> EF 3.1 elementary freshwater withdrawal"
+    },
+    {
+      "process": "process-321a9e2d-insulation-paper.json",
+      "orig_flow": "d7151f8c-e8c1-4fd7-aee1-c64da9f4ff12 (Wastewater; Sent to industrial wastewater treatment plant; At point of generation; downstream fate unspecified, China)",
+      "orig_dir": "Output",
+      "orig_amt": 20.0,
+      "mapped_to": "EL_WATER_OUT (5e50fc01, m3)",
+      "mapped_amt": 0.02,
+      "basis": "kg/1000 -> EF 3.1 elementary treated return water"
+    },
+    {
+      "process": "process-u-steam.json",
+      "orig_flow": "65ca3c50-2294-4615-bb75-a88596dda64e (Soft water; Water that contains no or very little soluble calcium and magnesium compounds; Mixed production, in the factory)",
+      "orig_dir": "Input",
+      "orig_amt": 1.03,
+      "mapped_to": "EL_FRESHWATER_IN (5fdac403, m3)",
+      "mapped_amt": 0.00103,
+      "basis": "kg/1000 -> EF 3.1 elementary freshwater withdrawal"
+    },
+    {
+      "process": "process-u-steam.json",
+      "orig_flow": "d7151f8c-e8c1-4fd7-aee1-c64da9f4ff12 (Wastewater; Sent to industrial wastewater treatment plant; At point of generation; downstream fate unspecified, China)",
+      "orig_dir": "Output",
+      "orig_amt": 0.03,
+      "mapped_to": "EL_WATER_OUT (5e50fc01, m3)",
+      "mapped_amt": 2.9999999999999997e-05,
+      "basis": "kg/1000 -> EF 3.1 elementary treated return water"
+    },
+    {
+      "process": "process-u-hydrogen.json",
+      "orig_flow": "65ca3c50-2294-4615-bb75-a88596dda64e (Soft water; Water that contains no or very little soluble calcium and magnesium compounds; Mixed production, in the factory)",
+      "orig_dir": "Input",
+      "orig_amt": 18.58,
+      "mapped_to": "EL_FRESHWATER_IN (5fdac403, m3)",
+      "mapped_amt": 0.01858,
+      "basis": "kg/1000 -> EF 3.1 elementary freshwater withdrawal"
+    },
+    {
+      "process": "process-u-hydrogen.json",
+      "orig_flow": "df413bba-3c03-412b-a80a-c6082b6b9b33 (Cooling water; Industrial cooling water treatment; Production mix, at plant)",
+      "orig_dir": "Input",
+      "orig_amt": 300.4,
+      "mapped_to": "removed (closed-loop recirculation)",
+      "mapped_amt": 0.0,
+      "basis": "Makeup freshwater & blowdown already accounted separately in process; avoids double-counting"
+    },
+    {
+      "process": "process-u-hydrogen.json",
+      "orig_flow": "d7151f8c-e8c1-4fd7-aee1-c64da9f4ff12 (Wastewater; Sent to industrial wastewater treatment plant; At point of generation; downstream fate unspecified, China)",
+      "orig_dir": "Output",
+      "orig_amt": 14.11,
+      "mapped_to": "EL_WATER_OUT (5e50fc01, m3)",
+      "mapped_amt": 0.01411,
+      "basis": "kg/1000 -> EF 3.1 elementary treated return water"
+    },
+    {
+      "process": "process-u-ferrosilicon.json",
+      "orig_flow": "b9bbfbd4-65fa-4a8b-b19e-37f97ee2bef9 (coke; coking; production mix, in the coking plant; mass reference; 28.2 MJ/kg net calorific value)",
+      "orig_dir": "Input",
+      "orig_amt": 0.416244105647,
+      "mapped_to": "EL_COAL_MJ (fe0acd60-a6fc, MJ)",
+      "mapped_amt": 11.821332600374799,
+      "basis": "28.4 MJ/kg primary coal/coke resource (stack CO2 already reported)"
+    },
+    {
+      "process": "process-u-ferrosilicon.json",
+      "orig_flow": "53d568bb-1c0d-4ede-984d-9b175232addb (Coal; rank, preparation and heating value unspecified; Mine and provider unspecified)",
+      "orig_dir": "Input",
+      "orig_amt": 0.654097880303,
+      "mapped_to": "EL_COAL_MJ (fe0acd60-a6fc, MJ)",
+      "mapped_amt": 16.352447007574998,
+      "basis": "25.0 MJ/kg primary coal/coke resource (stack CO2 already reported)"
+    },
+    {
+      "process": "process-u-ferrosilicon.json",
+      "orig_flow": "421db3a5-394d-410b-8ebf-af23a37fc878 (Steel Plate; hot rolled, low alloy high strength; production mix, at plant)",
+      "orig_dir": "Input",
+      "orig_amt": 0.00413658738532,
+      "mapped_to": "Input ce3ac926-5d6f-4558-9edc-67179d93dde4@01.01.001",
+      "mapped_amt": 0.00413658738532,
+      "basis": "Rewired unlinked steel plate (421db3a5) natively to R8 non-alloy steel."
+    },
+    {
+      "process": "process-u-ferrosilicon.json",
+      "orig_flow": "81960a30-5488-4358-a28a-a0ee1f43f0f2 (Water for industrial use; Conventional industrial water supply; Production mix, at plant)",
+      "orig_dir": "Input",
+      "orig_amt": 8.61707638981,
+      "mapped_to": "EL_FRESHWATER_IN (5fdac403, m3)",
+      "mapped_amt": 0.00861707638981,
+      "basis": "kg/1000 -> EF 3.1 elementary freshwater withdrawal"
+    },
+    {
+      "process": "process-u-ferrosilicon.json",
+      "orig_flow": "aec6f1a5-7b09-4704-870d-434d3ada0edd (lubricating oil; Synthetic PAO lubricating oil formulation; Production mix, at plant; PAO (poly alpha olefin))",
+      "orig_dir": "Input",
+      "orig_amt": 0.000103412616339,
+      "mapped_to": "Input 66628f20-9d33-4997-bd6c-6357453fa268@01.01.000",
+      "mapped_amt": 0.000103412616339,
+      "basis": "Rewired unlinked lubricating oil (aec6f1a5) natively to R8 lubricating oil."
+    },
+    {
+      "process": "process-u-ferrosilicon.json",
+      "orig_flow": "4940061a-037d-4176-966a-b86722951eb3 (Structural steel for buildings; Reinforcing bars mixed with non-alloy steel angle bars; Production in a mixed form, in the factory)",
+      "orig_dir": "Input",
+      "orig_amt": 0.00333333333333,
+      "mapped_to": "Input ce3ac926-5d6f-4558-9edc-67179d93dde4@01.01.001",
+      "mapped_amt": 0.00333333333333,
+      "basis": "Rewired unlinked structural steel (4940061a) natively to R8 non-alloy steel."
+    },
+    {
+      "process": "process-u-ferrosilicon.json",
+      "orig_flow": "1353805b-3da0-40ca-b078-e13d736ea3e1 (Rigid Truck transport; MDV, Total weight 7.0-8.5 t, diesel driven, cargo; consumption mix, to consumer; 7.0-8.5 t gross weight / typical payload capacity)",
+      "orig_dir": "Input",
+      "orig_amt": 1.72801064883,
+      "mapped_to": "Input f4476f27-538c-439a-81eb-5ae5388e7cce@01.01.001",
+      "mapped_amt": 1.72801064883,
+      "basis": "Rewired unlinked truck transport (1353805b) natively to R8 U_hdt_cn_25t_r6."
+    },
+    {
+      "process": "process-u-ferrosilicon.json",
+      "orig_flow": "d7151f8c-e8c1-4fd7-aee1-c64da9f4ff12 (Wastewater; Sent to industrial wastewater treatment plant; At point of generation; downstream fate unspecified, China)",
+      "orig_dir": "Output",
+      "orig_amt": 2.14541613659,
+      "mapped_to": "EL_WATER_OUT (5e50fc01, m3)",
+      "mapped_amt": 0.00214541613659,
+      "basis": "kg/1000 -> EF 3.1 elementary treated return water"
+    },
+    {
+      "process": "process-u-ferrosilicon.json",
+      "orig_flow": "876ac59e-0c27-496e-99e6-e0852350bcd6 (used oil)",
+      "orig_dir": "Output",
+      "orig_amt": 0.000103412616339,
+      "mapped_to": "Input 41d7636c-7bf1-40f4-a605-e1a8d11e41d9@03.00.000",
+      "mapped_amt": 0.000103412616339,
+      "basis": "Converted unlinked used oil output (876ac59e) to native R8 W_hw08_mixed incineration service."
+    },
+    {
+      "process": "process-u-ferrosilicon.json",
+      "orig_flow": "e95bbc9f-8b86-44c2-827f-c1f0fdbc82ae (Micro silicon powder; high-value utilization; at plant)",
+      "orig_dir": "Output",
+      "orig_amt": 0.26026019283,
+      "mapped_to": "Input f24aafe3-8c41-466a-97c8-001dd37c60de@03.00.000",
+      "mapped_amt": 0.26026019283,
+      "basis": "Converted unlinked microsilica dust/residue (e95bbc9f) to native R8 W_inert_landfill disposal service."
+    },
+    {
+      "process": "process-u-ferrosilicon.json",
+      "orig_flow": "3d5c3ea8-6026-4797-bca0-4139b2f823cd (ferroalloy slag; Ferroalloy smelting waste slag; Production mix, at plant)",
+      "orig_dir": "Output",
+      "orig_amt": 0.0443878371696,
+      "mapped_to": "Input f24aafe3-8c41-466a-97c8-001dd37c60de@03.00.000",
+      "mapped_amt": 0.0443878371696,
+      "basis": "Converted unlinked ferroalloy slag output (3d5c3ea8) to native R8 W_inert_landfill disposal service."
+    },
+    {
+      "process": "process-u-ferrosilicon.json",
+      "orig_flow": "04d3fab8-c5d0-41c5-87b6-449116c1dbab (Waste Polyethylene terephthalate; Waste at point of generation; Production mix, at plant)",
+      "orig_dir": "Output",
+      "orig_amt": 5.17063081696e-05,
+      "mapped_to": "Input 4f1a3f3c-7b3b-11dd-ad8b-0800200c9a66@01.01.001",
+      "mapped_amt": 5.17063081696e-05,
+      "basis": "Converted unlinked waste PET output (04d3fab8) to native R8 W_plastics_incin incineration service."
+    },
+    {
+      "process": "process-u-ferrosilicon.json",
+      "orig_flow": "e617b821-bde1-4b31-b1e2-dc752866cf78 (mineral waste; Production mix, at plant)",
+      "orig_dir": "Output",
+      "orig_amt": 0.00155118924509,
+      "mapped_to": "Input f24aafe3-8c41-466a-97c8-001dd37c60de@03.00.000",
+      "mapped_amt": 0.00155118924509,
+      "basis": "Converted unlinked mineral waste output (e617b821) to native R8 W_inert_landfill disposal service."
+    },
+    {
+      "process": "process-u-ferrosilicon.json",
+      "orig_flow": "31915784-9764-49fd-96b4-c3f25f8a0380 (Scrap metal; Waste metal scrap at plant; Technology-specific, at plant)",
+      "orig_dir": "Output",
+      "orig_amt": 0.00124095139607,
+      "mapped_to": "Input d9df02b7-16a1-453a-99b0-7421a81ae38f@01.01.001",
+      "mapped_amt": 0.00124095139607,
+      "basis": "Converted unlinked scrap metal output (31915784) to native R8 W_c1_c3_dismantle sorting service."
+    },
+    {
+      "process": "process-u-ferrosilicon.json",
+      "orig_flow": "0b094d75-e8be-46c2-99f7-42991ca221eb (Steel scrap; from fabrication, offcuts and chips; at plant, CN)",
+      "orig_dir": "Output",
+      "orig_amt": 0.00333333333333,
+      "mapped_to": "Input d9df02b7-16a1-453a-99b0-7421a81ae38f@01.01.001",
+      "mapped_amt": 0.00333333333333,
+      "basis": "Converted unlinked steel scrap output (0b094d75) to native R8 W_c1_c3_dismantle sorting service."
+    },
+    {
+      "process": "process-u-ferrosilicon.json",
+      "orig_flow": "e617b821-bde1-4b31-b1e2-dc752866cf78 (mineral waste; Production mix, at plant)",
+      "orig_dir": "Output",
+      "orig_amt": 0.0075,
+      "mapped_to": "Input f24aafe3-8c41-466a-97c8-001dd37c60de@03.00.000",
+      "mapped_amt": 0.0075,
+      "basis": "Converted unlinked mineral waste output (e617b821) to native R8 W_inert_landfill disposal service."
+    },
+    {
+      "process": "process-u-nitrogen.json",
+      "orig_flow": "df413bba-3c03-412b-a80a-c6082b6b9b33 (Cooling water; Industrial cooling water treatment; Production mix, at plant)",
+      "orig_dir": "Input",
+      "orig_amt": 50.0,
+      "mapped_to": "removed (closed-loop recirculation)",
+      "mapped_amt": 0.0,
+      "basis": "Makeup freshwater & blowdown already accounted separately in process; avoids double-counting"
+    },
+    {
+      "process": "process-u-nitrogen.json",
+      "orig_flow": "81960a30-5488-4358-a28a-a0ee1f43f0f2 (Water for industrial use; Conventional industrial water supply; Production mix, at plant)",
+      "orig_dir": "Input",
+      "orig_amt": 0.9,
+      "mapped_to": "EL_FRESHWATER_IN (5fdac403, m3)",
+      "mapped_amt": 0.0009,
+      "basis": "kg/1000 -> EF 3.1 elementary freshwater withdrawal"
+    },
+    {
+      "process": "process-u-nitrogen.json",
+      "orig_flow": "d7151f8c-e8c1-4fd7-aee1-c64da9f4ff12 (Wastewater; Sent to industrial wastewater treatment plant; At point of generation; downstream fate unspecified, China)",
+      "orig_dir": "Output",
+      "orig_amt": 0.18,
+      "mapped_to": "EL_WATER_OUT (5e50fc01, m3)",
+      "mapped_amt": 0.00017999999999999998,
+      "basis": "kg/1000 -> EF 3.1 elementary treated return water"
+    },
+    {
+      "process": "process-u-mgo.json",
+      "orig_flow": "e617b821-bde1-4b31-b1e2-dc752866cf78 (mineral waste; Production mix, at plant)",
+      "orig_dir": "Output",
+      "orig_amt": 0.0881,
+      "mapped_to": "Input f24aafe3-8c41-466a-97c8-001dd37c60de@03.00.000",
+      "mapped_amt": 0.0881,
+      "basis": "Converted unlinked mineral waste output (e617b821) to native R8 W_inert_landfill disposal service."
+    },
+    {
+      "process": "process-u-aluminum.json",
+      "orig_flow": "537d7b03-8294-4f9e-b44d-20855a409a7f (Cleaned coal; washing and processing; production mix, in the coal washing plant; Default net calorific value 26.377 MJ/kg (GB/T 2589—2020))",
+      "orig_dir": "Input",
+      "orig_amt": 0.139592,
+      "mapped_to": "EL_COAL_MJ (fe0acd60-a6fc, MJ)",
+      "mapped_amt": 3.7969023999999996,
+      "basis": "27.2 MJ/kg primary coal/coke resource (stack CO2 already reported)"
+    },
+    {
+      "process": "process-u-aluminum.json",
+      "orig_flow": "0a62d0e6-3e0a-43b3-b10f-7a8a89ce01ef (Aluminum slag; Bayer process route; Production mix, at plant)",
+      "orig_dir": "Output",
+      "orig_amt": 0.020408,
+      "mapped_to": "Input f24aafe3-8c41-466a-97c8-001dd37c60de@03.00.000",
+      "mapped_amt": 0.020408,
+      "basis": "Converted unlinked aluminum slag output (0a62d0e6) to native R8 W_inert_landfill disposal service."
+    },
+    {
+      "process": "process-u-epoxy.json",
+      "orig_flow": "44ae72c1-903e-42e9-b768-b2c98c32666a (hazardous waste (unspecified))",
+      "orig_dir": "Output",
+      "orig_amt": 0.015,
+      "mapped_to": "Input 41d7636c-7bf1-40f4-a605-e1a8d11e41d9@03.00.000",
+      "mapped_amt": 0.015,
+      "basis": "Converted unlinked hazardous waste output (44ae72c1) to native R8 W_hw08_mixed incineration service."
+    },
+    {
+      "process": "process-u-wood-packing.json",
+      "orig_flow": "85dabc2a-0536-4c6d-9e44-d7541b093b13 (Steel, low-alloyed; Continuous casting process; production mix, at plant)",
+      "orig_dir": "Input",
+      "orig_amt": 0.015,
+      "mapped_to": "Input 9b37701b-20f9-451d-adb2-c165ca68b2ed@01.01.001",
+      "mapped_amt": 0.015,
+      "basis": "Rewired unlinked low-alloy steel (85dabc2a) natively to R8 alloy steel plate."
+    },
+    {
+      "process": "process-u-wood-packing.json",
+      "orig_flow": "2ef9d37a-2fbf-42f6-8ccf-5d6677d5cfd8 (Wood waste; Non-agglomerated wood waste; composition and treatment unspecified; At waste generation; geography and downstream route unspecified; Mass reference:1kg collected waste; constituent mass and fate specified by the generating Process.)",
+      "orig_dir": "Output",
+      "orig_amt": 0.05,
+      "mapped_to": "Input 5f5a176e-cae4-4978-be10-76bf7b92a3d6@01.01.002",
+      "mapped_amt": 0.05,
+      "basis": "Converted unlinked wood waste output (2ef9d37a) to native R8 W_wood_incin service input."
+    },
+    {
+      "process": "process-u-porcelain.json",
+      "orig_flow": "94a04f7e-2d5c-41f0-b182-d54a3b373a02 (Process Water; Industrial process water treatment; Production mix, at plant)",
+      "orig_dir": "Input",
+      "orig_amt": 0.85,
+      "mapped_to": "EL_FRESHWATER_IN (5fdac403, m3)",
+      "mapped_amt": 0.00085,
+      "basis": "kg/1000 -> EF 3.1 elementary freshwater withdrawal"
+    },
+    {
+      "process": "process-u-porcelain.json",
+      "orig_flow": "e6d6aa78-105e-4acc-a84b-46f68765a1cc (Manufacturing rejects, discarded; for optical assembly; Production mix, at plant)",
+      "orig_dir": "Output",
+      "orig_amt": 0.06,
+      "mapped_to": "Input f24aafe3-8c41-466a-97c8-001dd37c60de@03.00.000",
+      "mapped_amt": 0.06,
+      "basis": "Converted unlinked manufacturing rejects (e6d6aa78) to native R8 W_inert_landfill disposal service."
+    },
+    {
+      "process": "process-u-porcelain.json",
+      "orig_flow": "fd63f7c9-7a88-4228-a28d-18add612deba (Landfill, mixed; MSW,C&D,haz,CCR; at plant)",
+      "orig_dir": "Output",
+      "orig_amt": 0.02,
+      "mapped_to": "Input f24aafe3-8c41-466a-97c8-001dd37c60de@03.00.000",
+      "mapped_amt": 0.02,
+      "basis": "Converted unlinked mixed landfill waste (fd63f7c9) to native R8 W_inert_landfill disposal service."
+    },
+    {
+      "process": "process-u-gasoline.json",
+      "orig_flow": "94a04f7e-2d5c-41f0-b182-d54a3b373a02 (Process Water; Industrial process water treatment; Production mix, at plant)",
+      "orig_dir": "Input",
+      "orig_amt": 0.55,
+      "mapped_to": "EL_FRESHWATER_IN (5fdac403, m3)",
+      "mapped_amt": 0.00055,
+      "basis": "kg/1000 -> EF 3.1 elementary freshwater withdrawal"
+    },
+    {
+      "process": "process-u-lube-oil.json",
+      "orig_flow": "94a04f7e-2d5c-41f0-b182-d54a3b373a02 (Process Water; Industrial process water treatment; Production mix, at plant)",
+      "orig_dir": "Input",
+      "orig_amt": 0.6,
+      "mapped_to": "EL_FRESHWATER_IN (5fdac403, m3)",
+      "mapped_amt": 0.0006,
+      "basis": "kg/1000 -> EF 3.1 elementary freshwater withdrawal"
+    },
+    {
+      "process": "process-u-lube-oil.json",
+      "orig_flow": "44ae72c1-903e-42e9-b768-b2c98c32666a (hazardous waste (unspecified))",
+      "orig_dir": "Output",
+      "orig_amt": 0.005,
+      "mapped_to": "Input 41d7636c-7bf1-40f4-a605-e1a8d11e41d9@03.00.000",
+      "mapped_amt": 0.005,
+      "basis": "Converted unlinked hazardous waste output (44ae72c1) to native R8 W_hw08_mixed incineration service."
+    },
+    {
+      "process": "process-u-plywood.json",
+      "orig_flow": "2ef9d37a-2fbf-42f6-8ccf-5d6677d5cfd8 (Wood waste; Non-agglomerated wood waste; composition and treatment unspecified; At waste generation; geography and downstream route unspecified; Mass reference:1kg collected waste; constituent mass and fate specified by the generating Process.)",
+      "orig_dir": "Output",
+      "orig_amt": 0.111111,
+      "mapped_to": "Input 5f5a176e-cae4-4978-be10-76bf7b92a3d6@01.01.002",
+      "mapped_amt": 0.111111,
+      "basis": "Converted unlinked wood waste output (2ef9d37a) to native R8 W_wood_incin service input."
+    },
+    {
+      "process": "process-u-sawnwood.json",
+      "orig_flow": "260672cc-62f0-48c3-b09e-22e71519be74 (Heat; Industrial heat generation, natural gas fuel; Production mix, at plant)",
+      "orig_dir": "Input",
+      "orig_amt": 2.97,
+      "mapped_to": "EL_NG_MJ + EL_CO2_FOSSIL (85% boiler eff)",
+      "mapped_amt": 3.494117647058824,
+      "basis": "Kiln heat closed via IPCC 2006 NG EF (56.1 kg CO2/GJ) at 85% thermal efficiency"
+    },
+    {
+      "process": "process-u-sawnwood.json",
+      "orig_flow": "2ef9d37a-2fbf-42f6-8ccf-5d6677d5cfd8 (Wood waste; Non-agglomerated wood waste; composition and treatment unspecified; At waste generation; geography and downstream route unspecified; Mass reference:1kg collected waste; constituent mass and fate specified by the generating Process.)",
+      "orig_dir": "Output",
+      "orig_amt": 0.9608,
+      "mapped_to": "Input 5f5a176e-cae4-4978-be10-76bf7b92a3d6@01.01.002",
+      "mapped_amt": 0.9608,
+      "basis": "Converted unlinked wood waste output (2ef9d37a) to native R8 W_wood_incin service input."
+    },
+    {
+      "process": "process-u-glass-insulator.json",
+      "orig_flow": "b5e4fcbb-ad3f-4511-b007-67131b98866a (Steel; Steel production; Production mixing, in the factory)",
+      "orig_dir": "Input",
+      "orig_amt": 0.005,
+      "mapped_to": "Input ce3ac926-5d6f-4558-9edc-67179d93dde4@01.01.001",
+      "mapped_amt": 0.005,
+      "basis": "Rewired unlinked steel (b5e4fcbb) natively to R8 non-alloy steel."
+    },
+    {
+      "process": "process-u-glass-insulator.json",
+      "orig_flow": "b53a96b0-3014-49c1-87fb-9b78ba5e4187 (Inert waste; waste handling and preparation; waste flow, at point of generation)",
+      "orig_dir": "Output",
+      "orig_amt": 0.05,
+      "mapped_to": "Input f24aafe3-8c41-466a-97c8-001dd37c60de@03.00.000",
+      "mapped_amt": 0.05,
+      "basis": "Converted unlinked inert waste output (b53a96b0) to native R8 W_inert_landfill disposal service."
+    },
+    {
+      "process": "process-u-glass-insulator.json",
+      "orig_flow": "d7151f8c-e8c1-4fd7-aee1-c64da9f4ff12 (Wastewater; Sent to industrial wastewater treatment plant; At point of generation; downstream fate unspecified, China)",
+      "orig_dir": "Output",
+      "orig_amt": 0.002,
+      "mapped_to": "EL_WATER_OUT (5e50fc01, m3)",
+      "mapped_amt": 2e-06,
+      "basis": "kg/1000 -> EF 3.1 elementary treated return water"
+    }
+  ]
+}
