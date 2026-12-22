@@ -29,4 +29,4 @@ description: 方面 Ⅵ（VI_enterprise_consistency · 企业多产品一致性�
 - `power`：厂月电力平衡、损耗与加权因子
 - `rights`：跨厂绿电/权益凭证防重复分配
 - `gases`：化石/生物源/土地利用变化温室气体分项对账
-- `benchmark` / `compare`：七项可比性门控的外部参照与声明数值核对
+- `benchmark`：七项可比性门控的外部 EPD/文献对标（兼容简单数值对照入口 `compare`）

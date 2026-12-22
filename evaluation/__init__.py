@@ -1,6 +1,6 @@
 """Subject-neutral LCA data quality evaluation & decision-chain workbench (v7)."""
 
-EVALUATOR_VERSION = "7.0.0"
+EVALUATOR_VERSION = "7.1.0"
 
 from .analysis import CALCULATORS, calculator, list_calculators
 from .audit_check import check_evaluation

@@ -23,6 +23,7 @@ from copy import deepcopy
 from pathlib import Path
 
 from .analysis import completeness_methods as cm
+from .analysis import COMPAT_CALCULATORS
 from .analysis import data_quality as dq
 from .analysis import exchange_quality as eq
 from .analysis import measure
@@ -58,14 +59,14 @@ ASPECTS_META = {
         code="II",
         title="系统边界、完整性与物理守恒",
         standards=["PEF", "EPA", "ISO", "CFP", "GB", "GBCFP", "ILCD", "GHG", "CN"],
-        tools=["completeness", "balance", "graph-check", "omission-impact", "cutoff", "cutoff-details", "epa-completeness"],
+        tools=["completeness", "balance", "graph-check", "omission-impact", "cutoff-details", "epa-completeness"],
     ),
     "III_data_quality": dict(
         id="III_data_quality",
         code="III",
         title="数据质量、代表性与可辨识性",
         standards=["PEF", "EPA", "ILCD", "CN", "FORMAT"],
-        tools=["pef-dnm", "pef-dqr", "dqr", "epa-dqi", "epa-review", "ilcd-dqr", "evidence", "quality", "bounds"],
+        tools=["pef-dnm", "pef-dqr", "epa-dqi", "epa-review", "ilcd-dqr", "evidence", "quality", "bounds"],
     ),
     "IV_modelling": dict(
         id="IV_modelling",
@@ -79,14 +80,14 @@ ASPECTS_META = {
         code="V",
         title="不确定性、敏感性与结论稳健性",
         standards=["ECO", "ISO", "GB", "EPD", "GHG"],
-        tools=["pedigree", "pedigree-uncertainty", "monte-carlo", "simulate", "scenarios", "flip", "morris", "sensitivity"],
+        tools=["pedigree-uncertainty", "monte-carlo", "simulate", "scenarios", "flip", "morris", "sensitivity"],
     ),
     "VI_enterprise_consistency": dict(
         id="VI_enterprise_consistency",
         code="VI",
         title="企业多产品一致性、组织总账与外部参照",
         standards=["REVIEW", "EPD", "GHG", "CN"],
-        tools=["reconcile", "shared-process", "power", "rights", "gases", "benchmark", "compare"],
+        tools=["reconcile", "shared-process", "power", "rights", "gases", "benchmark"],
     ),
 }
 
@@ -101,6 +102,9 @@ _TOOL_DEFAULT_ASPECT = {}
 for _aid in ASPECTS_ORDER:
     for _tool in ASPECTS_META[_aid]["tools"]:
         _TOOL_DEFAULT_ASPECT.setdefault(_tool, _aid)
+for _compat_tool, _primary_tool in COMPAT_CALCULATORS.items():
+    if _primary_tool in _TOOL_DEFAULT_ASPECT:
+        _TOOL_DEFAULT_ASPECT.setdefault(_compat_tool, _TOOL_DEFAULT_ASPECT[_primary_tool])
 
 _MULTI_IMPACT_RE = re.compile(
     r"(?i)\b(?:ef\s*3|ef\s*2|ef\s*16|ef3\.1|recipe|traci|cml|impact\s*world|multi[-_ ]?impact|"

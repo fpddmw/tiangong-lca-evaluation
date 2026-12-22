@@ -237,17 +237,41 @@ def run_baseline(store):
                     if isinstance(nm, str) and nm.strip():
                         lcia_names[row["id"]] = nm.strip()
             panels = {}
+            influences = detail["graph"].get("influences", {})
+            zero_cf_axes = []
             for axis_id, total in scores.items():
+                inf = influences.get(axis_id, {})
+                cf_nonzero = int(inf.get("cf_nonzero", 0))
+                active_cf = int(inf.get("active_cf", 0))
+                term_pos = float(inf.get("term_positive", 0.0))
+                term_neg = float(inf.get("term_negative_magnitude", 0.0))
+                contrib = contribution(
+                    dict(
+                        total=total,
+                        unit=units[axis_id][1],
+                        values={k: v[axis_id] for k, v in detail["direct"].items()},
+                    )
+                )
+                if cf_nonzero == 0:
+                    zero_reason = "no_factor"
+                    zero_cf_axes.append(axis_id)
+                elif term_pos == 0.0 and term_neg == 0.0:
+                    zero_reason = "no_active_inventory"
+                elif (
+                    term_pos > 0.0
+                    and term_neg > 0.0
+                    and abs(contrib["net"]) <= 1e-9 * (term_pos + term_neg)
+                ):
+                    zero_reason = "cancellation"
+                else:
+                    zero_reason = None
                 panels[axis_id] = dict(
                     name=resolve_axis_name(axis_id, lcia_names.get(axis_id) or item["methods"].get(axis_id)),
                     version=units[axis_id][0],
-                    **contribution(
-                        dict(
-                            total=total,
-                            unit=units[axis_id][1],
-                            values={k: v[axis_id] for k, v in detail["direct"].items()},
-                        )
-                    ),
+                    cf_nonzero=cf_nonzero,
+                    active_cf=active_cf,
+                    zero_reason=zero_reason,
+                    **contrib,
                 )
             decl_check = _reconcile_declarations(store, intake, item, panels, detail["graph"]["cutoff_ports"])
             models_out[case] = dict(
@@ -272,6 +296,7 @@ def run_baseline(store):
                     unreachable=detail["graph"]["unreachable"],
                     link_conflicts=detail["graph"]["link_review"],
                     axes_without_cf=detail["graph"]["axes_without_cf"],
+                    zero_cf_axes=zero_cf_axes,
                     cycles=detail["graph"]["stability"].get("cycles", []),
                     spectral_radius=detail["graph"]["stability"].get("absolute_radius"),
                 ),

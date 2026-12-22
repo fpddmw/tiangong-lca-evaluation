@@ -999,6 +999,263 @@ class Stage2DualIntakeTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 intake_directory(pkg_bad, study="vals-bad-unit", base=base)
 
+    def test_delivery_pkg_metadata_and_zero_reason_axes(self):
+        """lca-delivery-pkg/1 source_schema/source_release_sha256 preserved & zero_reason distinguishes no_factor/no_active_inventory/cancellation."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pkg = root / "pkg-zero"
+            base = root / "studies"
+            (pkg / "models" / "A").mkdir(parents=True)
+
+            # 2-process, 2-elementary-flow, 4-axis model:
+            # axis 0 (climate): active positive -> zero_reason=None
+            # axis 1 (cancer): all-zero CF row -> zero_reason="no_factor"
+            # axis 2 (mineral): nonzero CF on flow 1, but flow 1 has zero inventory -> zero_reason="no_active_inventory"
+            # axis 3 (water): +5.0 from p1 and -5.0 from p2 -> net 0 -> zero_reason="cancellation"
+            prepared_obj = {
+                "modelHash": "mh-zero-4axis",
+                "model": {
+                    "reference": {"instanceId": "i1", "exchangeId": "1"},
+                    "instances": [
+                        {
+                            "id": "i1",
+                            "process": {"id": "p1", "version": "01.00.000"},
+                            "exchanges": [
+                                {"id": "1", "flow": {"id": "prod-a", "version": "01.00.000"}, "direction": "Output", "amount": 1.0, "unit": "kg"},
+                                {"id": "2", "flow": {"id": "mid-b", "version": "01.00.000"}, "direction": "Input", "amount": 1.0, "unit": "kg"},
+                            ],
+                        },
+                        {
+                            "id": "i2",
+                            "process": {"id": "p2", "version": "01.00.000"},
+                            "exchanges": [
+                                {"id": "1", "flow": {"id": "mid-b", "version": "01.00.000"}, "direction": "Output", "amount": 1.0, "unit": "kg"},
+                            ],
+                        },
+                    ],
+                    "connections": [
+                        {
+                            "supplier": {"instanceId": "i2", "exchangeId": "1"},
+                            "consumer": {"instanceId": "i1", "exchangeId": "2"},
+                        }
+                    ],
+                    "cutoffs": [],
+                },
+                "numeric": {
+                    "reference": {"flow": {"id": "prod-a", "version": "01.00.000"}, "unit": "kg"},
+                    "views": [
+                        {"port": {"instanceId": "i1", "exchangeId": "1"}},
+                        {"port": {"instanceId": "i2", "exchangeId": "1"}},
+                    ],
+                    "inventoryAxes": ["co2", "cu-ore", "water-in"],
+                    "methodAxes": [
+                        {"id": "6209b35f-9447-40b5-b68c-a1099e3674a0", "version": "01.00.000", "unit": "kg CO2e"},
+                        {"id": "2299222a-bbd8-474f-9d4f-4dd1f18aea7c", "version": "01.00.000", "unit": "CTUh"},
+                        {"id": "b2ad6494-c78d-11e6-9d9d-cec0c932ce01", "version": "01.00.000", "unit": "kg Sb eq"},
+                        {"id": "b2ad66ce-c78d-11e6-9d9d-cec0c932ce01", "version": "01.00.000", "unit": "m3 world eq"},
+                    ],
+                    "a": [[0.0, 0.0], [1.0, 0.0]],
+                    "b": [[10.0, 0.0], [0.0, 0.0], [5.0, -5.0]],
+                    "c": [
+                        [1.0, 0.0, 0.0],
+                        [0.0, 0.0, 0.0],
+                        [0.0, 1.37e-3, 0.0],
+                        [0.0, 0.0, 1.0],
+                    ],
+                    "y": [1.0, 0.0],
+                },
+            }
+            prep_bytes = (json.dumps(prepared_obj, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+            (pkg / "models" / "A" / "prepared.json").write_bytes(prep_bytes)
+            write_json(
+                pkg / "models" / "A" / "result.json",
+                {
+                    "modelHash": "mh-zero-4axis",
+                    "preparedArtifactSha256": sha(prep_bytes),
+                    "completeLciaScores": True,
+                    "x": [1.0, 1.0],
+                    "g": [10.0, 0.0, 0.0],
+                    "h": [10.0, 0.0, 0.0, 0.0],
+                },
+            )
+            write_json(
+                pkg / "models" / "A" / "calc_lcia.json",
+                {
+                    "count": 4,
+                    "items": [
+                        {"id": "6209b35f-9447-40b5-b68c-a1099e3674a0", "version": "01.00.000", "unit": "kg CO2e", "amount": 10.0},
+                        {"id": "2299222a-bbd8-474f-9d4f-4dd1f18aea7c", "version": "01.00.000", "unit": "CTUh", "amount": 0.0},
+                        {"id": "b2ad6494-c78d-11e6-9d9d-cec0c932ce01", "version": "01.00.000", "unit": "kg Sb eq", "amount": 0.0},
+                        {"id": "b2ad66ce-c78d-11e6-9d9d-cec0c932ce01", "version": "01.00.000", "unit": "m3 world eq", "amount": 0.0},
+                    ],
+                },
+            )
+            write_json(
+                pkg / "manifest.json",
+                {
+                    "schema": "lca-delivery-pkg/1",
+                    "company": "零值诊断试件",
+                    "version": "v1",
+                    "release_sha256": "a" * 64,
+                    "products": [{"id": "A", "name": "产品 A"}],
+                    "models": [{"case": "mA", "product": "A", "directory": "models/A"}],
+                },
+            )
+
+            intake = intake_directory(pkg, study="zero-diag-v1", base=base)
+            self.assertEqual(intake["source_schema"], "lca-delivery-pkg/1")
+            self.assertEqual(intake["source_release_sha256"], "a" * 64)
+
+            baseline = run_baseline(StudyStore("zero-diag-v1", base=base))
+            mA = baseline["models"]["mA"]
+            panels = mA["panels"]
+            self.assertIsNone(panels["6209b35f-9447-40b5-b68c-a1099e3674a0"]["zero_reason"])
+            self.assertEqual(panels["2299222a-bbd8-474f-9d4f-4dd1f18aea7c"]["zero_reason"], "no_factor")
+            self.assertEqual(panels["2299222a-bbd8-474f-9d4f-4dd1f18aea7c"]["cf_nonzero"], 0)
+            self.assertEqual(panels["b2ad6494-c78d-11e6-9d9d-cec0c932ce01"]["zero_reason"], "no_active_inventory")
+            self.assertEqual(panels["b2ad6494-c78d-11e6-9d9d-cec0c932ce01"]["cf_nonzero"], 1)
+            self.assertEqual(panels["b2ad6494-c78d-11e6-9d9d-cec0c932ce01"]["active_cf"], 0)
+            self.assertEqual(panels["b2ad66ce-c78d-11e6-9d9d-cec0c932ce01"]["zero_reason"], "cancellation")
+            self.assertEqual(mA["graph_summary"]["zero_cf_axes"], ["2299222a-bbd8-474f-9d4f-4dd1f18aea7c"])
+
+            # Within-process elementary-flow cancellation & same-PID multi-instance cancellation
+            pkg_wc = root / "pkg-within-cancel"
+            (pkg_wc / "models" / "B").mkdir(parents=True)
+            prep_wc = {
+                "modelHash": "mh-wc",
+                "model": {
+                    "reference": {"instanceId": "i1", "exchangeId": "1"},
+                    "instances": [
+                        {
+                            "id": "i1",
+                            "process": {"id": "same-pid", "version": "01.00.000"},
+                            "exchanges": [
+                                {"id": "1", "flow": {"id": "prod-b", "version": "01.00.000"}, "direction": "Output", "amount": 1.0, "unit": "kg"},
+                                {"id": "2", "flow": {"id": "mid-b", "version": "01.00.000"}, "direction": "Input", "amount": 1.0, "unit": "kg"},
+                            ],
+                        },
+                        {
+                            "id": "i2",
+                            "process": {"id": "same-pid", "version": "01.00.000"},
+                            "exchanges": [
+                                {"id": "1", "flow": {"id": "mid-b", "version": "01.00.000"}, "direction": "Output", "amount": 1.0, "unit": "kg"},
+                            ],
+                        },
+                    ],
+                    "connections": [
+                        {"supplier": {"instanceId": "i2", "exchangeId": "1"}, "consumer": {"instanceId": "i1", "exchangeId": "2"}}
+                    ],
+                    "cutoffs": [],
+                },
+                "numeric": {
+                    "reference": {"flow": {"id": "prod-b", "version": "01.00.000"}, "unit": "kg"},
+                    "views": [
+                        {"port": {"instanceId": "i1", "exchangeId": "1"}},
+                        {"port": {"instanceId": "i2", "exchangeId": "1"}},
+                    ],
+                    "inventoryAxes": ["co2-bio-in", "co2-bio-out", "shared-water"],
+                    "methodAxes": [
+                        {"id": "706261af-a357-4cc0-a50a-f3033fcbd556", "version": "01.00.000", "unit": "kg CO2e"},
+                        {"id": "b2ad66ce-c78d-11e6-9d9d-cec0c932ce01", "version": "01.00.000", "unit": "m3 world eq"},
+                    ],
+                    "a": [[0.0, 0.0], [1.0, 0.0]],
+                    # Axis 0: within-process cancellation on i1 (+4.0 * 1.0 + 4.0 * -1.0 = 0)
+                    # Axis 1: same-PID multi-instance cancellation (i1: +3.0, i2: -3.0 on shared-water -> g=0)
+                    "b": [[4.0, 0.0], [4.0, 0.0], [3.0, -3.0]],
+                    "c": [[1.0, -1.0, 0.0], [0.0, 0.0, 1.0]],
+                    "y": [1.0, 0.0],
+                },
+            }
+            prep_wc_bytes = (json.dumps(prep_wc, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+            (pkg_wc / "models" / "B" / "prepared.json").write_bytes(prep_wc_bytes)
+            write_json(
+                pkg_wc / "models" / "B" / "result.json",
+                {
+                    "modelHash": "mh-wc",
+                    "preparedArtifactSha256": sha(prep_wc_bytes),
+                    "completeLciaScores": True,
+                    "x": [1.0, 1.0],
+                    "g": [4.0, 4.0, 0.0],
+                    "h": [0.0, 0.0],
+                },
+            )
+            write_json(
+                pkg_wc / "models" / "B" / "calc_lcia.json",
+                {
+                    "count": 2,
+                    "items": [
+                        {"id": "706261af-a357-4cc0-a50a-f3033fcbd556", "version": "01.00.000", "unit": "kg CO2e", "amount": 0.0},
+                        {"id": "b2ad66ce-c78d-11e6-9d9d-cec0c932ce01", "version": "01.00.000", "unit": "m3 world eq", "amount": 0.0},
+                    ],
+                },
+            )
+            write_json(
+                pkg_wc / "manifest.json",
+                {
+                    "schema": "lca-delivery-pkg/1",
+                    "company": "进程内抵消试件",
+                    "version": "v1",
+                    "products": [{"id": "B", "name": "产品 B"}],
+                    "models": [{"case": "mB", "product": "B", "directory": "models/B"}],
+                },
+            )
+            intake_directory(pkg_wc, study="within-cancel-v1", base=base)
+            b_wc = run_baseline(StudyStore("within-cancel-v1", base=base))
+            self.assertEqual(b_wc["models"]["mB"]["panels"]["706261af-a357-4cc0-a50a-f3033fcbd556"]["zero_reason"], "cancellation")
+            self.assertEqual(b_wc["models"]["mB"]["panels"]["b2ad66ce-c78d-11e6-9d9d-cec0c932ce01"]["zero_reason"], "cancellation")
+
+    def test_split_release_unassigned_case_assignment_deferred(self):
+        """Split releases exporting extra models flagged missing=['case_assignment'] route them to deferred."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            proj_root = _build_release_fixture(root)
+            comp_dir = proj_root / "acme-ceramics"
+            files_dir = comp_dir / "trajectory" / "_files"
+            snap_path = comp_dir / "trajectory" / "t1" / "manifest.json"
+            rel_path = comp_dir / "releases" / "v1" / "delivery.json"
+            idx_path = proj_root / ".release-index" / "acme-ceramics" / "v1.json"
+
+            # Add an extra site model triplet NOT in plan.expected_models, flagged missing=['case_assignment']
+            extra_prep, extra_res, extra_lcia = _minimal_matrix_triplet(42.0)
+            extra_blobs = {
+                "runs/r1/work/site-x/output/prepared.json": extra_prep,
+                "runs/r1/work/site-x/output/result.json": (json.dumps(extra_res) + "\n").encode(),
+                "runs/r1/work/site-x/calc_lcia.json": (json.dumps(extra_lcia) + "\n").encode(),
+            }
+            snap = json.loads(snap_path.read_text(encoding="utf-8"))
+            delivery = json.loads(rel_path.read_text(encoding="utf-8"))
+            for rel_p, raw in extra_blobs.items():
+                h = sha(raw)
+                (files_dir / h).write_bytes(raw)
+                snap["files"][rel_p] = h
+                delivery["files"]["t1"][rel_p] = h
+            snap_bytes = (json.dumps(snap) + "\n").encode()
+            snap_path.write_bytes(snap_bytes)
+            delivery["lock"]["t1"] = sha(snap_bytes)
+            delivery["models"].append(
+                dict(label="t1", directory="runs/r1/work/site-x", layout="native", products=["A"], missing=[])
+            )
+            delivery["warnings"].append(
+                dict(directory="runs/r1/work/site-x", missing=["case_assignment"])
+            )
+            deliv_bytes = (json.dumps(delivery) + "\n").encode()
+            rel_path.write_bytes(deliv_bytes)
+            idx = json.loads(idx_path.read_text(encoding="utf-8"))
+            idx["sha256"] = sha(deliv_bytes)
+            write_json(idx_path, idx)
+
+            base = root / "studies"
+            intake = intake_release("美瓷科技", projects=proj_root, study="acme-split-v1", base=base)
+            self.assertEqual([m["case"] for m in intake["models"]], ["mA"])
+            self.assertEqual(intake["excluded_models"], [])
+            doc_paths = {d["source_path"] for d in intake["documents"].values()}
+            for rel_p in extra_blobs:
+                self.assertNotIn(rel_p, doc_paths)
+            deferred_unassigned = {
+                d["path"] for d in intake["deferred"] if d["reason"] == "unassigned_split_release_model"
+            }
+            self.assertEqual(deferred_unassigned, set(extra_blobs))
+
 
 if __name__ == "__main__":
     unittest.main()

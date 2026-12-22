@@ -193,6 +193,14 @@ def profile(prepared, x, vector, name):
         changes = total[axis, row_i] * a[row_i, col_j] * solution[col_j]
         n_edges = len(changes)
         peak = int(np.argmax(np.abs(changes))) if n_edges else None
+        nz_f = np.flatnonzero(c[axis])
+        if len(nz_f):
+            elem_terms = (c[axis, nz_f][:, None] * b[nz_f, :]) * solution[None, :]
+            term_pos = float(np.sum(elem_terms[elem_terms > 0]))
+            term_neg = float(-np.sum(elem_terms[elem_terms < 0]))
+        else:
+            term_pos = 0.0
+            term_neg = 0.0
         influences[key] = dict(
             tested=n_edges,
             slopes=[
@@ -207,8 +215,10 @@ def profile(prepared, x, vector, name):
             ],
             pair=[int(row_i[peak]), int(col_j[peak])] if n_edges else None,
             log_slope=float(changes[peak]) if n_edges else 0.0,
-            cf_nonzero=int(np.count_nonzero(c[axis])),
+            cf_nonzero=int(len(nz_f)),
             active_cf=int(np.count_nonzero((c[axis] != 0) & active)),
+            term_positive=term_pos,
+            term_negative_magnitude=term_neg,
         )
     from .analysis.diagnostic import cycles
     from .analysis.diagnostic import paths as trace_paths

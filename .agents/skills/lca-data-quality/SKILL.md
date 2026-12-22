@@ -26,7 +26,7 @@ description: 方面 Ⅲ（III_data_quality · 数据质量、代表性与可辨�
    - 依赖共表分摊或多个不相交凭证时，使用 `evidence` 与 `bounds` 检验同源证据冲突与参数可辨识区间；`standards_eval.py` 自动输出原卡与条件重算双结果及三态前提状态（`conflict` / `no_conflict_found` / `unverified`）。
 
 ## 对应纯算子 (`bin/lca-eval calc`)
-- `pef-dnm` / `pef-dqr` / `dqr`
+- `pef-dnm` / `pef-dqr`（兼容旧聚合入口 `dqr`）
 - `epa-dqi` / `epa-review`
 - `ilcd-dqr`
 - `evidence` / `quality` / `bounds`

@@ -533,6 +533,14 @@ def intake_release(
         require(k not in expected_map, f"duplicate expected model {k}")
         expected_map[k] = x
 
+    unassigned_case_dirs = {
+        w.get("directory")
+        for w in (d.get("warnings") or [])
+        if isinstance(w, dict)
+        and w.get("directory")
+        and w.get("missing") == ["case_assignment"]
+    }
+
     seen_delivery_models = set()
     for cand in d.get("models", []):
         k = (cand["label"], cand["directory"])
@@ -574,6 +582,14 @@ def intake_release(
                         missing=cand["missing"],
                     )
                 )
+                continue
+            if expected_map and (lbl, prefix) not in expected_map and prefix in unassigned_case_dirs:
+                snap = snaps[lbl]
+                view = Mapped(snap, prefix, cand["layout"])
+                require(all(d["files"][lbl][f] == v for f, v in view.archive.items()), "release model binding mismatch")
+                for p_arc in sorted(view.archive):
+                    claimed_paths.add((lbl, p_arc))
+                    deferred.append(dict(label=lbl, path=p_arc, reason="unassigned_split_release_model"))
                 continue
             case_id = ident(exp.get("case") or f"m{idx}")
             require(case_id not in seen_cases, f"duplicate model case id {case_id}")
@@ -1469,6 +1485,8 @@ def intake_directory(
             version=ver,
             title=title or manifest.get("title") or f"{comp} · 生命周期数据质量评测 ({ver})",
             release_sha256=raw_digest,
+            source_schema=manifest.get("schema").strip() if isinstance(manifest.get("schema"), str) and manifest.get("schema").strip() else None,
+            source_release_sha256=manifest.get("release_sha256").strip() if isinstance(manifest.get("release_sha256"), str) and manifest.get("release_sha256").strip() else None,
             warnings=[],
             timeline_limitation=raw_hist.get("limitation"),
             scope=manifest.get("scope", ""),

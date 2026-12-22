@@ -54,7 +54,18 @@ def _slim_baseline_for_record(baseline, *, baseline_sha256=""):
         slim_panels = {
             ax: {
                 k: p[k]
-                for k in ("name", "version", "unit", "net", "positive", "negative_magnitude", "cancellation")
+                for k in (
+                    "name",
+                    "version",
+                    "unit",
+                    "net",
+                    "positive",
+                    "negative_magnitude",
+                    "cancellation",
+                    "cf_nonzero",
+                    "active_cf",
+                    "zero_reason",
+                )
                 if k in p
             }
             for ax, p in m.get("panels", {}).items()

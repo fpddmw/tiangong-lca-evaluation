@@ -12,18 +12,18 @@
 
 ### 1. `evaluation.json`（`schema: "lca-eval/7"`，客观数据质量评测底稿）
 - **`facts`（原件核实事实台账）**：记录关键参数的真实来源类型 `fact_type`（15 类合法枚举：`metered`、`unverified_measure`、`verified_calculation`、`allocated_by_runtime`、`allocated_by_mass`、`allocated_by_output`、`allocated_by_economic`、`unmetered_shared`、`unverified_calculation`、`engineering_estimate`、`industry_proxy`、`literature_default`、`secondary_database`、`missing`、`unknown`）、可选宣称证据层级 `evidence_level_claimed`（`E1`–`E5`）、`independent_verified`、`years` / `geography_match`、非豁免根因路由 `root_cause`、原件定位 `refs` 及可选数值自动绑定 `value` + `value_ref`。
-- **`calculations`（嵌入纯 LCA 算子复算）**：由程序确定性执行 39 个内置纯算子（LP 联合可行域、守恒平衡、多情景、配对蒙特卡洛、电力/权益/温室气体对账等），支持自动归属至方面 Ⅰ–Ⅵ 及 `source_bindings` 原件实值核验。
+- **`calculations`（嵌入纯 LCA 算子复算）**：由程序确定性执行内置纯算子（35 个推荐主算子 + 4 个向后兼容子入口，共 39 个可调用算子：LP 联合可行域、守恒平衡、多情景、配对蒙特卡洛、电力/权益/温室气体对账等），支持自动归属至方面 Ⅰ–Ⅵ 及 `source_bindings` 原件实值核验。
 - **`standards`（五类国际与国家标准独立核算）**：`pef`、`epa`、`ilcd`、`ecoinvent`、`normative`（覆盖 `ISO40`、`ISO`、`CFP`、`GB`、`GBCFP`、`FORMAT`、`GHG`、`EPD`、`REVIEW`、`CN`、`TIDAS`）。
 - **`aspects`（六大评价方面结构化发现）**：按以下六个规范键组织（亦兼容顶层 `findings` 附 `aspect` 字段；方面级状态 `clear` / `conditional` / `gaps_found` / `conflict` / `not_evaluated` / `not_applicable` 由系统自动派生，仅 `not_applicable` 可附非空 `basis` 显式声明）：
 
 | 评价方面键 (`aspect_id`) | 中文名称 | 映射国际/国家权威标准 | 核心内置纯算子 |
 |---|---|---|---|
 | **`I_significance`** | Ⅰ. 重要性与关键议题 | EU PEF §6.3、ISO 14040/14044、GB/T 24040/24044、GHG Ch.6–7 | `solve`, `contribution`, `pef-hotspots`, `difference` |
-| **`II_completeness`** | Ⅱ. 系统边界、完整性与物理守恒 | EU PEF §4.6.3–4.6.4、US EPA 表 12、ISO 14044/14067、GB/T 24044/24067-2024、ILCD、GHG、CN 2025 | `completeness`, `balance`, `graph-check`, `omission-impact`, `cutoff`, `cutoff-details`, `epa-completeness` |
-| **`III_data_quality`** | Ⅲ. 数据质量、代表性与可辨识性 | EU PEF DNM/DQR（单碳 `GWP100` 自动 `not_applicable`）、US EPA DQI/表 10、JRC ILCD DQR、CN 2025 附件 8、GB/T 43620 / ISO 14048 | `pef-dnm`, `pef-dqr`, `dqr`, `epa-dqi`, `epa-review`, `ilcd-dqr`, `evidence`, `quality`, `bounds` |
+| **`II_completeness`** | Ⅱ. 系统边界、完整性与物理守恒 | EU PEF §4.6.3–4.6.4、US EPA 表 12、ISO 14044/14067、GB/T 24044/24067-2024、ILCD、GHG、CN 2025 | `completeness`, `balance`, `graph-check`, `omission-impact`, `cutoff-details`, `epa-completeness` |
+| **`III_data_quality`** | Ⅲ. 数据质量、代表性与可辨识性 | EU PEF DNM/DQR（单碳 `GWP100` 自动 `not_applicable`）、US EPA DQI/表 10、JRC ILCD DQR、CN 2025 附件 8、GB/T 43620 / ISO 14048 | `pef-dnm`, `pef-dqr`, `epa-dqi`, `epa-review`, `ilcd-dqr`, `evidence`, `quality`, `bounds` |
 | **`IV_modelling`** | Ⅳ. 前景过程结构、多功能性与分配 | ISO 14044 / GB/T 24044 分配层级、EU PEF §4.4–4.5 / CFF、ILCD、GHG Ch.9、CN 2025 附件 9、TIDAS | `multifunctionality`, `allocation`, `substitution`, `cff`, `bounds` |
-| **`V_uncertainty`** | Ⅴ. 不确定性、敏感性与结论稳健性 | ecoinvent v3 Pedigree (§10.1–2 表 10.3–10.5，显式 `propagated`)、ISO 14044 / ISO/TS 14074、GB/T 24044、GHG Ch.10 | `pedigree`, `pedigree-uncertainty`, `monte-carlo`, `simulate`, `scenarios`, `flip`, `morris`, `sensitivity` |
-| **`VI_enterprise_consistency`** | Ⅵ. 企业多产品一致性、组织总账与外部参照 | ISO 14072 组织总账、ISO 14071 评审独立性、ISO 14025/14027 EPD/PCR 可比性、GHG Ch.11–13、CN 2025 附件 1–7 | `reconcile`, `shared-process`, `power`, `rights`, `gases`, `benchmark`, `compare` |
+| **`V_uncertainty`** | Ⅴ. 不确定性、敏感性与结论稳健性 | ecoinvent v3 Pedigree (§10.1–2 表 10.3–10.5，显式 `propagated`)、ISO 14044 / ISO/TS 14074、GB/T 24044、GHG Ch.10 | `pedigree-uncertainty`, `monte-carlo`, `simulate`, `scenarios`, `flip`, `morris`, `sensitivity` |
+| **`VI_enterprise_consistency`** | Ⅵ. 企业多产品一致性、组织总账与外部参照 | ISO 14072 组织总账、ISO 14071 评审独立性、ISO 14025/14027 EPD/PCR 可比性、GHG Ch.11–13、CN 2025 附件 1–7 | `reconcile`, `shared-process`, `power`, `rights`, `gases`, `benchmark` |
 
   每条 finding 包含 `id`、`stage`、`products`、`standard_refs`、`status`（`verified`/`conditional`/`omitted`/`missing`/`incomplete`/`conflict`/`unknown`/`inapplicable`）、`severity`（`S0`–`S3`/`SU`）、`impact_share_est`（`[0.0, 1.0]`）、非豁免根因 `root_cause`、`remediation_action`、`summary`、`limitation`、`refs` 及可选 `recompute_ref`。
 - **`declared_claims`（生产自声明主张客观核验，可选；若 `intake.declared_claims` 非空则须逐条作答）**：状态取 `met`、`conditional`、`not_met`、`refuted`、`unknown`、`scope_only`、`undelivered`，显式绑定 `mapped_aspects` 与 `mapped_standards`。

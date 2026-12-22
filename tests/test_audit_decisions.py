@@ -1097,19 +1097,19 @@ class DecisionChainDiffAndCLIV7Test(unittest.TestCase):
             # Copy identical files? Actually make a direct clone of s1 with evaluator_version='7.1.0'
             import shutil
 
-            s1_clone_dir = root / "studies" / "ceramics-v1-eval71"
+            s1_clone_dir = root / "studies" / "ceramics-v1-eval-next"
             shutil.copytree(s1.path, s1_clone_dir)
             clone_in = json.loads((s1_clone_dir / "intake.json").read_text(encoding="utf-8"))
-            clone_in["id"] = "ceramics-v1-eval71"
-            clone_in["evaluator_version"] = "7.1.0"
+            clone_in["id"] = "ceramics-v1-eval-next"
+            clone_in["evaluator_version"] = "9.9.0"
             write_json(s1_clone_dir / "intake.json", clone_in)
-            diff_ev = compare_studies("ceramics-v1", "ceramics-v1-eval71", base=root / "studies")
+            diff_ev = compare_studies("ceramics-v1", "ceramics-v1-eval-next", base=root / "studies")
             self.assertTrue(diff_ev["evaluator_changed"])
             self.assertFalse(diff_ev["models_changed"])
             self.assertFalse(diff_ev["evidence_changed"])
             self.assertEqual(diff_ev["attribution"], "evaluator_version_changed")
             self.assertEqual(diff_ev["versions"]["before"]["evaluator_version"], EVALUATOR_VERSION)
-            self.assertEqual(diff_ev["versions"]["after"]["evaluator_version"], "7.1.0")
+            self.assertEqual(diff_ev["versions"]["after"]["evaluator_version"], "9.9.0")
             self.assertIsNotNone(s3)
 
             # SDK v7 properties & calculator

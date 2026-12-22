@@ -12,7 +12,7 @@ from pathlib import Path
 import unittest
 
 from evaluation import native
-from evaluation.analysis import CALCULATORS, calculator, list_calculators
+from evaluation.analysis import CALCULATORS, COMPAT_CALCULATORS, calculator, list_calculators
 from evaluation.analysis.diagnostic import aggregation, categories, chain, convergence, cycles, paths, stability, stages
 from evaluation.materials import classify
 
@@ -31,6 +31,12 @@ class AuthoritativeCalculatorOraclesTest(unittest.TestCase):
     def test_calculator_registry_and_examples(self):
         self.assertGreaterEqual(len(CALCULATORS), 35)
         self.assertEqual(len(list_calculators()), len(CALCULATORS))
+        primary_rows = list_calculators(primary_only=True)
+        self.assertEqual(len(primary_rows), len(CALCULATORS) - len(COMPAT_CALCULATORS))
+        self.assertTrue(all(r["primary"] and "prefer" not in r for r in primary_rows))
+        for compat_name, preferred in COMPAT_CALCULATORS.items():
+            self.assertIn(compat_name, CALCULATORS)
+            self.assertIn(preferred, CALCULATORS)
         for p in sorted(METHODS_DIR.glob("*.json")):
             if p.stem in CALCULATORS:
                 with self.subTest(calculator=p.stem):
