@@ -173,15 +173,29 @@ def extract_drivers(
     hb = float(sb["h"][ax_idx_b])
     db = _direct_by_process(sb, ax_idx_b)
 
+    # Align by base_uuid (stripping @version) so minor version bumps pair properly rather than
+    # splitting into synthetic +new / -old entries; preserve full uuid@version strings for auditability.
+    def _group_by_base_uuid(dmap: Dict[str, float]) -> Tuple[Dict[str, float], Dict[str, List[str]]]:
+        vals: Dict[str, float] = defaultdict(float)
+        refs: Dict[str, List[str]] = defaultdict(list)
+        for pkey, val in sorted(dmap.items()):
+            bu = pkey.split("@", 1)[0]
+            vals[bu] += val
+            refs[bu].append(pkey)
+        return dict(vals), dict(refs)
+
+    da_base, refs_a = _group_by_base_uuid(da)
+    db_base, refs_b = _group_by_base_uuid(db)
+
     delta = ha - hb
     rel_delta = (delta / hb) if abs(hb) > 0 else None
-    all_procs = sorted(set(da) | set(db))
+    all_base_uuids = sorted(set(da_base) | set(db_base))
 
     rows = []
     cancelled_shared_gross = 0.0
-    for pid in all_procs:
-        va = da.get(pid, 0.0)
-        vb = db.get(pid, 0.0)
+    for bu in all_base_uuids:
+        va = da_base.get(bu, 0.0)
+        vb = db_base.get(bu, 0.0)
         dv = va - vb
         shared_overlap = min(abs(va), abs(vb)) if (va * vb > 0) else 0.0
         cancelled_shared_gross += shared_overlap
@@ -190,9 +204,15 @@ def extract_drivers(
         # Relative change sensitivity of r = (H_A - H_B) / H_B to a common multiplicative scale (1+eps)
         # applied identically to both va and vb: dr/deps = (va*hb - vb*ha) / hb^2
         common_rel_sens = ((va * hb - vb * ha) / (hb * hb)) if abs(hb) > 0 else None
+        pa_refs = refs_a.get(bu) or []
+        pb_refs = refs_b.get(bu) or []
+        disp_proc = pa_refs[0] if (pa_refs and pa_refs == pb_refs) else bu
         rows.append(
             {
-                "process": pid,
+                "process": disp_proc,
+                "base_uuid": bu,
+                "processes_a": pa_refs,
+                "processes_b": pb_refs,
                 "value_a": va,
                 "value_b": vb,
                 "delta_a_minus_b": dv,
@@ -220,6 +240,12 @@ def extract_drivers(
     return {
         "schema": "lca-bench-drivers/1",
         "claim_kind": claim_kind,
+        "match_mode": "base_uuid_exact",
+        "match_caveat": (
+            "Processes paired strictly by base UUID (ignoring @version); cross-product wrappers "
+            "assigning distinct UUIDs to identical upstream sources or split twin-layer processes "
+            "require physical-flow verification."
+        ),
         "axis_id": resolved_ax,
         "unit_a": unit_a,
         "unit_b": unit_b,
@@ -313,17 +339,17 @@ def probe_modeling_reflexivity(
     lo, hi = min(active_a, active_b), max(active_a, active_b)
     # Also inspect active elementary flows per column for processes unique to A vs unique to B
     # (catches bilateral asymmetry even when shared upstream processes mask model-level flow counts)
-    set_a = set(sa["col_procs"])
-    set_b = set(sb["col_procs"])
+    set_a = {p.split("@", 1)[0] for p in sa["col_procs"]}
+    set_b = {p.split("@", 1)[0] for p in sb["col_procs"]}
     uniq_a = {
         sa["col_procs"][j]: int(np.count_nonzero(np.abs(sa["b"][:, j]) > 0))
         for j in range(len(sa["col_procs"]))
-        if sa["col_procs"][j] not in set_b
+        if sa["col_procs"][j].split("@", 1)[0] not in set_b
     }
     uniq_b = {
         sb["col_procs"][j]: int(np.count_nonzero(np.abs(sb["b"][:, j]) > 0))
         for j in range(len(sb["col_procs"]))
-        if sb["col_procs"][j] not in set_a
+        if sb["col_procs"][j].split("@", 1)[0] not in set_a
     }
     max_ua = max(uniq_a.values(), default=0)
     max_ub = max(uniq_b.values(), default=0)

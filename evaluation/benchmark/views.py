@@ -524,9 +524,9 @@ def verify_ex_post_record(
             st = c.get("state")
             if st not in ALLOWED_CLAIM_STATES:
                 errors.append(f"claim_alignments[{idx}].state invalid: {st!r}")
-            elif scope == "single_run" and not allow_external_countercheck and st in R11_POOLING_ONLY_STATES:
+            elif scope in ("single_run", "temporal") and not allow_external_countercheck and st in R11_POOLING_ONLY_STATES:
                 errors.append(
-                    f"R11 violation at claim_alignments[{idx}]: single_run without external countercheck "
+                    f"R11 violation at claim_alignments[{idx}]: {scope} without external countercheck "
                     f"forbids {st!r} (must use 'bounded_uncalibrated')"
                 )
             if not str(c.get("claim_kind") or "").strip():

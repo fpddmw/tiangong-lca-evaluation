@@ -290,17 +290,27 @@ class BenchmarkViewsEngineeringGuardsTest(unittest.TestCase):
             )
             ep_vman = ep_view / "view_manifest.json"
 
-            # Guard 5: Rule R11 blocks single_run self-certification of appropriately_bounded / missed_available_evidence
-            ep_r11_path = root / "03_ex_post_out/r11_bad.json"
-            write_json(
-                ep_r11_path,
-                _valid_ex_post(lock["ex_ante_sha256"], scope="single_run", claim_state="appropriately_bounded"),
-            )
-            chk_r11 = verify_ex_post_record(
-                ep_r11_path, ex_ante_path=ea_path, ex_ante_lock_path=lk_path, view_manifest_path=ep_vman
-            )
-            self.assertFalse(chk_r11["ok"])
-            self.assertTrue(any("R11" in e for e in chk_r11["errors"]))
+            # Guard 5: Rule R11 blocks single_run AND temporal self-certification of appropriately_bounded / missed_available_evidence
+            for sc in ("single_run", "temporal"):
+                ep_r11_path = root / f"03_ex_post_out/r11_bad_{sc}.json"
+                write_json(
+                    ep_r11_path,
+                    _valid_ex_post(lock["ex_ante_sha256"], scope=sc, claim_state="appropriately_bounded"),
+                )
+                chk_r11 = verify_ex_post_record(
+                    ep_r11_path, ex_ante_path=ea_path, ex_ante_lock_path=lk_path, view_manifest_path=ep_vman
+                )
+                self.assertFalse(chk_r11["ok"], f"{sc} must enforce R11 without external countercheck")
+                self.assertTrue(any("R11" in e for e in chk_r11["errors"]))
+                # Allowed only when explicit external countercheck is enabled
+                chk_r11_ext = verify_ex_post_record(
+                    ep_r11_path,
+                    ex_ante_path=ea_path,
+                    ex_ante_lock_path=lk_path,
+                    view_manifest_path=ep_vman,
+                    allow_external_countercheck=True,
+                )
+                self.assertTrue(chk_r11_ext["ok"], chk_r11_ext["errors"])
 
             # Same state IS allowed under comparative_pooling (or explicit external countercheck)
             ep_pool_path = root / "03_ex_post_out/pool_ok.json"

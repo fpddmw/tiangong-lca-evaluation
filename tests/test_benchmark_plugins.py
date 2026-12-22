@@ -127,6 +127,14 @@ class BenchmarkPluginsTest(unittest.TestCase):
         # Flipping A > B requires reducing proc-spec in A by -4/6 = -66.67%
         self.assertAlmostEqual(ad["top_drivers"][0]["flip_rel_change_on_a_alone"], -4.0 / 6.0, places=9)
 
+        # Version bump on same base_uuid must pair cleanly instead of splitting into +new/-old
+        pc = _synth_prepared(shared_ef=10.0, specific_ef=6.0, specific_ver="01.02.000")
+        ad_vb = extract_drivers(pc, prepared_b=pb, claim_kind="abs_delta", axis_id="ax-gwp")
+        self.assertEqual(ad_vb["match_mode"], "base_uuid_exact")
+        self.assertAlmostEqual(ad_vb["shared_overlap_cancelled_gross"], 12.0, places=9)
+        self.assertEqual(ad_vb["top_drivers"][0]["base_uuid"], "proc-spec")
+        self.assertAlmostEqual(ad_vb["top_drivers"][0]["delta_a_minus_b"], 4.0, places=9)
+
         rd = extract_drivers(pa, prepared_b=pb, claim_kind="rel_delta", axis_id="ax-gwp")
         self.assertAlmostEqual(rd["rel_delta"], 4.0 / 12.0, places=9)
         by_proc = {r["process"]: r for r in rd["top_drivers"]}
