@@ -122,9 +122,19 @@ def main(argv=None):
     # 10. standards
     sub.add_parser("standards", help="列出内置国际/国家标准注册表、六方面框架与全部纯计算算子")
 
+    # 11. bench (v8 Layer-3 thin CLI)
+    from .benchmark.cli import add_bench_subparser, run_bench_command
+
+    add_bench_subparser(sub)
+
     args = parser.parse_args(argv)
     cmd = args.cmd
     base = args.base
+
+    if cmd == "bench":
+        out, rc = run_bench_command(args)
+        _emit(out)
+        return rc
 
     if cmd == "standards":
         _emit(
