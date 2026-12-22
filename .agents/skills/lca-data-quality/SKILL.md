@@ -11,6 +11,7 @@ description: 方面 Ⅲ（III_data_quality · 数据质量、代表性与可辨�
 1. **先建原件核实事实台账 (`facts`) 并核验 `evidence_level_claimed`（`E1`–`E5`）**：
    - 先核查关键参数的真实来源性质 `fact_type`：独立分表实测（`metered`）、共表机时/产量/质量/经济分摊（`allocated_by_runtime` / `allocated_by_output` / `allocated_by_mass` / `allocated_by_economic` / `unmetered_shared`）、已核实推算（`verified_calculation`）、未验证实测或推算（`unverified_measure` / `unverified_calculation`）、工程估算或行业/文献/二手库代理（`engineering_estimate` / `industry_proxy` / `literature_default` / `secondary_database`）或缺失/未知（`missing` / `unknown`）。
    - 若生产侧对参数宣称了证据等级（`E1`–`E5`），在 `facts` 中记录 `evidence_level_claimed`（`E1`–`E5`），与核实后的 `fact_type`、`independent_verified`、`years`、`geography_match` 逐项比对；宣称实测（如 `E1`）而原件实为共表分摊、代理或缺失时，必须写入 `aspects.III_data_quality.findings` 并标记 `conflict`。
+   - **结构化配置分节统计纪律**：统计生产侧 YAML/JSON 配置文件中的证据等级或参数占比时，必须按完整结构分节解析（明确区分数值参数条目、过程图节点与代理绑定等不同段落并单独披露分母），严禁用扁平文本正则跨节混数。
    - **`background_db_gap` 零豁免铁律**：因背景数据库缺失导致的低代表性、代理替换或时空失配，在 `facts` / `findings` / `standards` 中标注 `root_cause: "background_db_gap"` 以便路由整改，但**绝不豁免、屏蔽或上调任何客观标准评分与前提冲突判定**。
 2. **EU PEF / PEFCR / EF（表 20–25，尊重单碳范围自动豁免）**：
    - 当 `intake.indicators` 仅含单碳足迹指标（如 `["GWP100"]`）且未提交 `standards.pef` 时，系统自动将 `pef` 覆盖状态设为 `not_applicable`（避免把多类别 EF 16 项体系强加于纯碳足迹研究）。

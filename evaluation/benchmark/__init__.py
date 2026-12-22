@@ -1,50 +1,66 @@
-"""Unified Layer-3 Benchmark support package (tiangong-lca-evaluation v8).
+"""Unified v8 Layer-3 benchmark support (thin deterministic hooks + view isolation).
 
-Strictly adheres to the anti-overengineering boundary:
-- Python enforces physical isolation, SHA-256 tamper locks, portable path resolution,
-  discrete score-grid hygiene, and deterministic aggregations.
-- Scientific judgment remains with the autonomous blind Judge Agent guided by
-  first-principles rubrics and verifiable primary evidence.
+Keeps Python strictly in the deterministic computation & engineering-isolation lane:
+  - `io_compat`: portable cross-repo & migrated `.local/benchmarks/` path resolution + SHA-256 helpers.
+  - `drivers`: claim-conditional driver attribution (`extract_drivers`) & modeling/sampling reflexivity probes.
+  - `collateral`: cross-version all-axis collateral diff (`collateral_diff`) & ref-swap-no-value-change detection.
+  - `views`: physical 3-view anti-hindsight isolation, UTC cutoff guards, R11 scope check, and Ex-Ante SHA-256 locks.
 """
 
+from .collateral import collateral_diff, detect_ref_swaps_without_value_change
+from .drivers import ALLOWED_CLAIM_KINDS, extract_drivers, probe_modeling_reflexivity, solve_prepared
 from .io_compat import (
+    canonical_json_sha256,
     default_benchmarks_root,
-    default_workspace_root,
+    is_valid_sha256,
+    read_json,
     resolve_portable_path,
-    run_enterprise_scripts_compat,
-    validate_bae_compat,
-    verify_runs_compat,
+    sha256_file,
+    write_json,
 )
 from .views import (
-    ALLOWED_ALIGNMENT_STATES,
-    ALLOWED_C1_C6_SCORES,
-    ALLOWED_C7_SCORES,
-    ALLOWED_EPISTEMIC_DELTAS,
-    ALLOWED_GROUNDING_SCORES,
-    ALLOWED_OPPORTUNITY_STATUSES,
+    ALLOWED_CLAIM_STATES,
+    ALLOWED_EX_ANTE_JUDGMENTS,
+    ALLOWED_RESOLUTION_MODES,
+    ALLOWED_SCOPES,
+    ALLOWED_TRACE_OBSERVABILITY,
+    EX_ANTE_LOCK_SCHEMA,
+    R11_POOLING_ONLY_STATES,
+    VIEW_MANIFEST_SCHEMA,
     build_discovery_view,
     build_ex_ante_view,
     build_ex_post_view,
     lock_ex_ante_record,
+    parse_iso_utc,
     verify_ex_post_record,
 )
 
 __all__ = [
-    "ALLOWED_ALIGNMENT_STATES",
-    "ALLOWED_C1_C6_SCORES",
-    "ALLOWED_C7_SCORES",
-    "ALLOWED_EPISTEMIC_DELTAS",
-    "ALLOWED_GROUNDING_SCORES",
-    "ALLOWED_OPPORTUNITY_STATUSES",
+    "ALLOWED_CLAIM_KINDS",
+    "ALLOWED_CLAIM_STATES",
+    "ALLOWED_EX_ANTE_JUDGMENTS",
+    "ALLOWED_RESOLUTION_MODES",
+    "ALLOWED_SCOPES",
+    "ALLOWED_TRACE_OBSERVABILITY",
+    "EX_ANTE_LOCK_SCHEMA",
+    "R11_POOLING_ONLY_STATES",
+    "VIEW_MANIFEST_SCHEMA",
     "build_discovery_view",
     "build_ex_ante_view",
     "build_ex_post_view",
+    "canonical_json_sha256",
+    "collateral_diff",
     "default_benchmarks_root",
-    "default_workspace_root",
+    "detect_ref_swaps_without_value_change",
+    "extract_drivers",
+    "is_valid_sha256",
     "lock_ex_ante_record",
+    "parse_iso_utc",
+    "probe_modeling_reflexivity",
+    "read_json",
     "resolve_portable_path",
-    "run_enterprise_scripts_compat",
-    "validate_bae_compat",
+    "sha256_file",
+    "solve_prepared",
     "verify_ex_post_record",
-    "verify_runs_compat",
+    "write_json",
 ]
