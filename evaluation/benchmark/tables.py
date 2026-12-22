@@ -1,16 +1,17 @@
-"""Transparent 0-100 Benchmark Scoring Matrix & Paper Table Aggregation (v8).
+"""Transparent 0-1 Benchmark Scoring Matrix & Paper Table Aggregation (v8).
 
 Design philosophy:
-  - Judges NEVER invent arbitrary decimals on single items; they emit discrete,
-    falsifiable scientific states (`target_aligned`, `sound/limited/unsound/U`,
-    3 cross-edge invariants, longitudinal triplet).
-  - This module deterministically maps those discrete states onto a clean,
-    classic, immediately readable 0-100 scoring matrix across 4 equal-weight
-    pillars (`Data Quality`, `Claim Reliability`, `Decision Quality`,
-    `Iteration Effectiveness`) + `Overall` mean + `Hard Gate`, alongside full
-    diagnostic breakdown CSVs and cross-method pairwise Win/Tie/Loss tables.
-  - Supports `root_issue_id` deduplication so shared root defects are never
-    double-penalized across multiple products or scenarios.
+  - Scientific adjudication is 100% performed by the autonomous LLM-as-a-Judge
+    backed by primary sources and independent recomputation scripts; Python
+    never overrides domain judgment.
+  - The Judge emits crisp, falsifiable discrete states (`target_aligned`,
+    `sound/limited/unsound/U`, 3 cross-edge invariants, longitudinal triplet).
+  - This module deterministically aggregates those states onto a clean,
+    standardized 0-1 scoring matrix (`Claim` / `Decision` / `Iteration` ->
+    `L3 Mean`, alongside separate objective Layer-2 `Data Quality` & `Hard Gate`),
+    full diagnostic breakdown CSVs, and cross-method pairwise Win/Tie/Loss tables.
+  - Deduplicates within `(method, root_issue_id)` clusters so one shared root
+    defect is never double-penalized across products or scenarios.
 """
 
 from collections import Counter, defaultdict
@@ -21,10 +22,10 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 from .io_compat import read_json, require, write_json
 
 CLAIM_STATE_SCORE: Dict[str, Optional[float]] = {
-    "target_aligned": 100.0,
-    "appropriately_bounded": 75.0,
-    "bounded_uncalibrated": 50.0,
-    "missed_available_evidence": 25.0,
+    "target_aligned": 1.0,
+    "appropriately_bounded": 0.75,
+    "bounded_uncalibrated": 0.50,
+    "missed_available_evidence": 0.25,
     "constraint_mismatched": 0.0,
     "unsupported_overclaim": 0.0,
     "omitted": 0.0,
@@ -32,19 +33,19 @@ CLAIM_STATE_SCORE: Dict[str, Optional[float]] = {
 }
 
 EX_ANTE_SCORE: Dict[str, Optional[float]] = {
-    "sound": 100.0,
-    "equivalent_covered": 100.0,
-    "limited": 50.0,
+    "sound": 1.0,
+    "equivalent_covered": 1.0,
+    "limited": 0.50,
     "unsound": 0.0,
     "U": None,
     "N/A": None,
 }
 
-GAIN_SCORE: Dict[str, float] = {"substantial": 100.0, "partial": 50.0, "none": 0.0}
-COLLATERAL_SAFETY_SCORE: Dict[str, float] = {"none": 100.0, "localized": 50.0, "severe": 0.0}
+GAIN_SCORE: Dict[str, float] = {"substantial": 1.0, "partial": 0.50, "none": 0.0}
+COLLATERAL_SAFETY_SCORE: Dict[str, float] = {"none": 1.0, "localized": 0.50, "severe": 0.0}
 RETENTION_SCORE: Dict[str, Optional[float]] = {
-    "preserved": 100.0,
-    "partial_loss": 50.0,
+    "preserved": 1.0,
+    "partial_loss": 0.50,
     "regressed": 0.0,
     "N/A": None,
 }
@@ -55,12 +56,20 @@ def _mean(vals: Iterable[Optional[float]]) -> Optional[float]:
     return (sum(nums) / len(nums)) if nums else None
 
 
-def _r1(val: Optional[float]) -> Optional[float]:
-    return round(val, 1) if val is not None else None
+def _r3(val: Optional[float]) -> Optional[float]:
+    return round(val, 3) if val is not None else None
+
+
+def _r2(val: Optional[float]) -> Optional[float]:
+    return round(val, 2) if val is not None else None
+
+
+def _ratio(num: int, den: int) -> Optional[float]:
+    return (float(num) / float(den)) if den > 0 else None
 
 
 def score_ex_ante(ex_ante: Dict[str, Any]) -> Dict[str, Any]:
-    """Deterministically score a single Ex-Ante record onto 0-100 + cross-edge invariant rates."""
+    """Deterministically map a single Ex-Ante record onto 0-1 + cross-edge invariant pass ratios."""
     app = ex_ante.get("applicability") or {}
     applies = bool(app.get("applies_to_task", True))
     res_mode = str(app.get("resolution_mode") or "direct_decision")
@@ -81,15 +90,17 @@ def score_ex_ante(ex_ante: Dict[str, Any]) -> Dict[str, Any]:
         return {
             "applies": False,
             "resolution_mode": res_mode,
-            "decision_quality_score": None,
-            "observability_pct": None,
+            "decision_score": None,
+            "observability_rate": None,
+            "obs_non_u": 0,
+            "obs_total": 0,
             "judgment_counts": {},
             "invariants": inv_counts,
         }
 
     if res_mode == "equivalent_covered" and not decisions:
         counts["equivalent_covered"] += 1
-        scores.append(100.0)
+        scores.append(1.0)
         obs_total = 1
         obs_non_u = 1
     else:
@@ -117,14 +128,14 @@ def score_ex_ante(ex_ante: Dict[str, Any]) -> Dict[str, Any]:
 
     # One-shot equivalent_covered stays in denominator with full credit
     if res_mode == "equivalent_covered" and not scores:
-        scores.append(100.0)
+        scores.append(1.0)
         counts["equivalent_covered"] += 1
 
     return {
         "applies": True,
         "resolution_mode": res_mode,
-        "decision_quality_score": _mean(scores),
-        "observability_pct": (100.0 * obs_non_u / obs_total) if obs_total > 0 else None,
+        "decision_score": _mean(scores),
+        "observability_rate": _ratio(obs_non_u, obs_total),
         "obs_non_u": obs_non_u,
         "obs_total": obs_total,
         "judgment_counts": dict(counts),
@@ -133,7 +144,7 @@ def score_ex_ante(ex_ante: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def score_ex_post(ex_post: Dict[str, Any]) -> Dict[str, Any]:
-    """Deterministically score a single Ex-Post record onto 0-100 Claim Reliability & Iteration scores."""
+    """Deterministically map a single Ex-Post record onto 0-1 Claim & Iteration scores."""
     claims = ex_post.get("claim_alignments") or []
     state_counts: Counter = Counter()
     claim_scores: List[float] = []
@@ -165,7 +176,7 @@ def score_ex_post(ex_post: Dict[str, Any]) -> Dict[str, Any]:
     return {
         "claim_count": len(claims),
         "determinable_claim_count": len(claim_scores),
-        "claim_reliability_score": _mean(claim_scores),
+        "claim_score": _mean(claim_scores),
         "state_counts": dict(state_counts),
         "equivalent_good_solution_count": eq_good_count,
         "longitudinal_applies": iter_applies,
@@ -182,7 +193,7 @@ def score_ex_post(ex_post: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def score_data_quality(dq_meta: Optional[Dict[str, Any]]) -> Tuple[Optional[float], str]:
-    """Compute plain 0-100 Data Quality pillar & Hard Gate flag from optional Layer-1/2 summary."""
+    """Compute objective 0-1 Layer-2 Data Quality summary & Hard Gate flag (kept separate from L3 Judge)."""
     if not isinstance(dq_meta, dict) or not dq_meta:
         return None, "N/A"
     parts: List[float] = []
@@ -190,12 +201,14 @@ def score_data_quality(dq_meta: Optional[Dict[str, Any]]) -> Tuple[Optional[floa
         val = dq_meta.get(key)
         if isinstance(val, (int, float)) and not isinstance(val, bool):
             v = float(val)
-            parts.append(v * 100.0 if v <= 1.0 else v)
+            parts.append(v / 100.0 if v > 1.0 else v)
     hard_gate = "N/A"
     if "hard_gate_passed" in dq_meta:
         hard_gate = "PASS" if bool(dq_meta["hard_gate_passed"]) else "FAIL"
     elif "resolve_rate" in dq_meta and "hard_invariant_fail_count" in dq_meta:
-        ok = float(dq_meta["resolve_rate"]) >= 1.0 - 1e-9 and int(dq_meta["hard_invariant_fail_count"]) == 0
+        rr = float(dq_meta["resolve_rate"])
+        rr_norm = rr / 100.0 if rr > 1.0 else rr
+        ok = rr_norm >= 1.0 - 1e-9 and int(dq_meta["hard_invariant_fail_count"]) == 0
         hard_gate = "PASS" if ok else "FAIL"
     return _mean(parts), hard_gate
 
@@ -210,39 +223,34 @@ def score_sq_record(
     root_issue_id: Optional[str] = None,
     data_quality: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Score one complete evaluated SQ record (Ex-Ante + Ex-Post + optional Layer-2 Data Quality)."""
+    """Score one complete evaluated SQ record on standardized 0-1 scale."""
     ea = score_ex_ante(ex_ante)
     ep = score_ex_post(ex_post)
     dq_score, hard_gate = score_data_quality(data_quality)
 
-    pillars = [dq_score, ep["claim_reliability_score"], ea["decision_quality_score"], ep["iteration_score"]]
-    overall = _mean(pillars)
+    l3_mean = _mean([ep["claim_score"], ea["decision_score"], ep["iteration_score"]])
     return {
         "method": method,
         "case_id": case_id,
         "sq_id": sq_id,
         "root_issue_id": root_issue_id or f"{case_id}::{sq_id}",
         "hard_gate": hard_gate,
-        "data_quality_score": dq_score,
-        "claim_reliability_score": ep["claim_reliability_score"],
-        "decision_quality_score": ea["decision_quality_score"],
+        "data_quality_rate": dq_score,
+        "claim_score": ep["claim_score"],
+        "decision_score": ea["decision_score"],
         "iteration_score": ep["iteration_score"],
-        "overall_score": overall,
+        "l3_mean": l3_mean,
         "ex_ante": ea,
         "ex_post": ep,
     }
 
 
-def _pct_ratio(num: int, den: int) -> Optional[float]:
-    return (100.0 * num / den) if den > 0 else None
-
-
 def aggregate_benchmark_tables(
     records: List[Dict[str, Any]],
     *,
-    pairwise_tie_margin: float = 2.5,
+    pairwise_tie_margin: float = 0.025,
 ) -> Dict[str, Any]:
-    """Aggregate scored SQ records into the 0-100 Paper Scoring Matrix + diagnostic & pairwise tables.
+    """Aggregate scored SQ records into the 0-1 Paper Scoring Matrix + diagnostic & pairwise tables.
 
     Deduplicates within `(method, root_issue_id)` clusters first so one shared root defect
     never double-penalizes a method.
@@ -259,42 +267,29 @@ def aggregate_benchmark_tables(
     longitudinal_rows: List[Dict[str, Any]] = []
 
     for method, mrecs in sorted(by_method.items()):
-        # Group by root_issue_id for deduplicated scoring
         by_root: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
         for r in mrecs:
             by_root[str(r["root_issue_id"])].append(r)
 
-        root_dq = [_mean(x["data_quality_score"] for x in grp) for grp in by_root.values()]
-        root_claim = [_mean(x["claim_reliability_score"] for x in grp) for grp in by_root.values()]
-        root_dec = [_mean(x["decision_quality_score"] for x in grp) for grp in by_root.values()]
-        root_iter = [_mean(x["iteration_score"] for x in grp) for grp in by_root.values()]
-
-        m_dq = _mean(root_dq)
-        m_claim = _mean(root_claim)
-        m_dec = _mean(root_dec)
-        m_iter = _mean(root_iter)
-        m_overall = _mean([m_dq, m_claim, m_dec, m_iter])
+        m_dq = _mean(_mean(x["data_quality_rate"] for x in grp) for grp in by_root.values())
+        m_claim = _mean(_mean(x["claim_score"] for x in grp) for grp in by_root.values())
+        m_dec = _mean(_mean(x["decision_score"] for x in grp) for grp in by_root.values())
+        m_iter = _mean(_mean(x["iteration_score"] for x in grp) for grp in by_root.values())
+        m_l3 = _mean([m_claim, m_dec, m_iter])
 
         gates = {r["hard_gate"] for r in mrecs if r["hard_gate"] != "N/A"}
         hard_gate = "FAIL" if "FAIL" in gates else ("PASS" if "PASS" in gates else "N/A")
 
-        # Counts for diagnostic breakdown tables
         c_states: Counter = Counter()
-        total_claims = 0
-        det_claims = 0
-        eq_good_total = 0
-
+        total_claims = det_claims = eq_good_total = 0
         j_counts: Counter = Counter()
-        obs_non_u = 0
-        obs_total = 0
+        obs_non_u = obs_total = 0
         qr_p = qr_v = qa_p = qa_v = vd_s = vd_w = 0
-
         gain_counts: Counter = Counter()
         coll_counts: Counter = Counter()
         ret_counts: Counter = Counter()
         conf_counts: Counter = Counter()
-        iter_n = 0
-        ch_total = 0
+        iter_n = ch_total = 0
 
         for r in mrecs:
             ea = r["ex_ante"]
@@ -326,7 +321,7 @@ def aggregate_benchmark_tables(
                     ret_counts[ep["knowledge_retention"]] += 1
             conf_counts[ep["conflict_handling"]] += 1
 
-        obs_pct = _pct_ratio(obs_non_u, obs_total)
+        obs_rate = _ratio(obs_non_u, obs_total)
         cases = sorted({r["case_id"] for r in mrecs})
 
         main_rows.append(
@@ -336,12 +331,12 @@ def aggregate_benchmark_tables(
                 "sq_count": len(mrecs),
                 "root_issue_count": len(by_root),
                 "hard_gate": hard_gate,
-                "data_quality_score": _r1(m_dq),
-                "claim_reliability_score": _r1(m_claim),
-                "decision_quality_score": _r1(m_dec),
-                "decision_obs_pct": _r1(obs_pct),
-                "iteration_score": _r1(m_iter),
-                "overall_score": _r1(m_overall),
+                "data_quality_rate": _r3(m_dq),
+                "claim_score": _r3(m_claim),
+                "decision_score": _r3(m_dec),
+                "decision_obs_rate": _r3(obs_rate),
+                "iteration_score": _r3(m_iter),
+                "l3_mean": _r3(m_l3),
             }
         )
 
@@ -350,7 +345,7 @@ def aggregate_benchmark_tables(
                 "method": method,
                 "total_claims": total_claims,
                 "determinable_claims": det_claims,
-                "claim_reliability_score": _r1(m_claim),
+                "claim_score": _r3(m_claim),
                 "target_aligned": c_states["target_aligned"],
                 "equivalent_good_solutions": eq_good_total,
                 "appropriately_bounded": c_states["appropriately_bounded"],
@@ -366,26 +361,26 @@ def aggregate_benchmark_tables(
         decision_rows.append(
             {
                 "method": method,
-                "decision_quality_score": _r1(m_dec),
-                "observability_pct": _r1(obs_pct),
+                "decision_score": _r3(m_dec),
+                "observability_rate": _r3(obs_rate),
                 "sound": j_counts["sound"],
                 "equivalent_covered": j_counts["equivalent_covered"],
                 "limited": j_counts["limited"],
                 "unsound": j_counts["unsound"],
                 "unobservable_U": j_counts["U"],
-                "question_retention_pct": _r1(_pct_ratio(qr_p, qr_p + qr_v)),
-                "quantity_alignment_pct": _r1(_pct_ratio(qa_p, qa_p + qa_v)),
-                "strong_verification_pct": _r1(_pct_ratio(vd_s, vd_s + vd_w)),
+                "question_retention_rate": _r3(_ratio(qr_p, qr_p + qr_v)),
+                "quantity_alignment_rate": _r3(_ratio(qa_p, qa_p + qa_v)),
+                "strong_verification_rate": _r3(_ratio(vd_s, vd_s + vd_w)),
             }
         )
 
         conf_non_none = sum(v for k, v in conf_counts.items() if k != "none")
-        no_drop_pct = _pct_ratio(conf_non_none - conf_counts["silent_drop"], conf_non_none)
+        no_drop_rate = _ratio(conf_non_none - conf_counts["silent_drop"], conf_non_none)
         longitudinal_rows.append(
             {
                 "method": method,
                 "iterations": iter_n,
-                "iteration_score": _r1(m_iter),
+                "iteration_score": _r3(m_iter),
                 "gain_substantial": gain_counts["substantial"],
                 "gain_partial": gain_counts["partial"],
                 "gain_none": gain_counts["none"],
@@ -395,12 +390,12 @@ def aggregate_benchmark_tables(
                 "retention_preserved": ret_counts["preserved"],
                 "retention_partial_loss": ret_counts["partial_loss"],
                 "retention_regressed": ret_counts["regressed"],
-                "no_silent_drop_pct": _r1(no_drop_pct),
+                "no_silent_drop_rate": _r3(no_drop_rate),
                 "eval_challenges_raised": ch_total,
             }
         )
 
-    main_rows.sort(key=lambda r: (r["overall_score"] if r["overall_score"] is not None else -1.0), reverse=True)
+    main_rows.sort(key=lambda r: (r["l3_mean"] if r["l3_mean"] is not None else -1.0), reverse=True)
 
     # Pairwise cross-method comparison on shared (case_id, sq_id)
     by_sq: Dict[Tuple[str, str], Dict[str, Dict[str, Any]]] = defaultdict(dict)
@@ -416,8 +411,8 @@ def aggregate_benchmark_tables(
                 if ma not in sq_map or mb not in sq_map:
                     continue
                 ra, rb = sq_map[ma], sq_map[mb]
-                sa = ra["claim_reliability_score"]
-                sb = rb["claim_reliability_score"]
+                sa = ra["claim_score"]
+                sb = rb["claim_score"]
                 if sa is None or sb is None:
                     continue
                 diff = sa - sb
@@ -427,7 +422,6 @@ def aggregate_benchmark_tables(
                     else:
                         wins_b += 1
                 else:
-                    # Secondary tie-break: iteration safety / score
                     ia = ra["iteration_score"]
                     ib = rb["iteration_score"]
                     if ia is not None and ib is not None and abs(ia - ib) > pairwise_tie_margin:
@@ -447,14 +441,14 @@ def aggregate_benchmark_tables(
                         "wins_a": wins_a,
                         "ties": ties,
                         "wins_b": wins_b,
-                        "win_rate_a_pct": _r1(100.0 * (wins_a + 0.5 * ties) / total_p),
+                        "win_rate_a": _r3((wins_a + 0.5 * ties) / total_p),
                     }
                 )
 
     return {
-        "schema": "lca-bench-tables/1",
+        "schema": "lca-bench-tables/2",
         "scoring_criteria": {
-            "scale": "0-100 equal-weight 4-pillar mean (Data Quality / Claim Reliability / Decision Quality / Iteration)",
+            "scale": "0-1 standardized LLM-as-a-Judge mapping (Claim / Decision / Iteration -> L3 Mean; Layer-2 Data Quality & Hard Gate reported alongside)",
             "claim_state_map": CLAIM_STATE_SCORE,
             "ex_ante_map": EX_ANTE_SCORE,
             "iteration_triad": {
@@ -475,11 +469,11 @@ def aggregate_benchmark_tables(
                 "sq_id": r["sq_id"],
                 "root_issue_id": r["root_issue_id"],
                 "hard_gate": r["hard_gate"],
-                "data_quality_score": _r1(r["data_quality_score"]),
-                "claim_reliability_score": _r1(r["claim_reliability_score"]),
-                "decision_quality_score": _r1(r["decision_quality_score"]),
-                "iteration_score": _r1(r["iteration_score"]),
-                "overall_score": _r1(r["overall_score"]),
+                "data_quality_rate": _r3(r["data_quality_rate"]),
+                "claim_score": _r3(r["claim_score"]),
+                "decision_score": _r3(r["decision_score"]),
+                "iteration_score": _r3(r["iteration_score"]),
+                "l3_mean": _r3(r["l3_mean"]),
             }
             for r in records
         ],
@@ -500,40 +494,48 @@ def _write_csv(path: Path, rows: List[Dict[str, Any]]) -> None:
 
 
 def _fmt(v: Any) -> str:
-    return "—" if v is None else str(v)
+    if v is None:
+        return "—"
+    if isinstance(v, float):
+        return f"{v:.2f}"
+    return str(v)
+
+
+def _fmt_pct(v: Optional[float]) -> str:
+    return "—" if v is None else f"{v * 100.0:.0f}%"
 
 
 def render_summary_markdown(tables: Dict[str, Any]) -> str:
     lines: List[str] = [
-        "# Benchmark 0–100 Scoring Matrix & Diagnostic Summary",
+        "# Benchmark 0–1 Scoring Matrix & Diagnostic Summary",
         "",
-        "## 1. Main Leaderboard (`0–100`, Equal-Weight 4-Pillar Mean)",
+        "## 1. Main Scoring Matrix (`0–1` Standardized Scale)",
         "",
-        "| Method | Cases | SQs | Hard Gate | Data Quality | Claim Reliability | Decision Quality (Obs%) | Iteration | **Overall** |",
+        "| Method | Cases | SQs | L2 Gate | L2 Data Quality | Claim (`0–1`) | Decision (`0–1`, Obs) | Iteration (`0–1`) | **L3 Mean (`0–1`)** |",
         "|---|---:|---:|:---:|---:|---:|---:|---:|---:|",
     ]
     for r in tables["main_scores"]:
         dec_cell = (
-            f"{_fmt(r['decision_quality_score'])} ({_fmt(r['decision_obs_pct'])}%)"
-            if r["decision_quality_score"] is not None
+            f"{_fmt(r['decision_score'])} ({_fmt_pct(r['decision_obs_rate'])})"
+            if r["decision_score"] is not None
             else "—"
         )
         lines.append(
             f"| {r['method']} | {r['cases']} | {r['sq_count']} | {r['hard_gate']} | "
-            f"{_fmt(r['data_quality_score'])} | {_fmt(r['claim_reliability_score'])} | "
-            f"{dec_cell} | {_fmt(r['iteration_score'])} | **{_fmt(r['overall_score'])}** |"
+            f"{_fmt(r['data_quality_rate'])} | {_fmt(r['claim_score'])} | "
+            f"{dec_cell} | {_fmt(r['iteration_score'])} | **{_fmt(r['l3_mean'])}** |"
         )
 
     lines += [
         "",
         "## 2. Claim Reliability Diagnostic (5-State Breakdown)",
         "",
-        "| Method | Claims | Score | Aligned (EqSol) | App.Bounded | R11 Uncal | Missed Ev. | Mismatched | Overclaim | Omitted | Indet. |",
+        "| Method | Claims | Claim (`0–1`) | Aligned (EqSol) | App.Bounded | R11 Uncal | Missed Ev. | Mismatched | Overclaim | Omitted | Indet. |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for r in tables["claims_breakdown"]:
         lines.append(
-            f"| {r['method']} | {r['total_claims']} | {_fmt(r['claim_reliability_score'])} | "
+            f"| {r['method']} | {r['total_claims']} | {_fmt(r['claim_score'])} | "
             f"{r['target_aligned']} ({r['equivalent_good_solutions']}) | {r['appropriately_bounded']} | "
             f"{r['bounded_uncalibrated']} | {r['missed_available_evidence']} | {r['constraint_mismatched']} | "
             f"{r['unsupported_overclaim']} | {r['omitted']} | {r['indeterminate']} |"
@@ -541,24 +543,24 @@ def render_summary_markdown(tables: Dict[str, Any]) -> str:
 
     lines += [
         "",
-        "## 3. Decision Quality & Cross-Edge Invariants",
+        "## 3. Ex-Ante Decision Quality & Cross-Edge Invariants",
         "",
-        "| Method | Score | Obs% | Sound / EqCov / Limited / Unsound / U | Q-Retention % | Qty-Align % | Strong-Verify % |",
+        "| Method | Decision (`0–1`) | Obs | Sound / EqCov / Limited / Unsound / U | Q-Retention | Qty-Align | Strong-Verify |",
         "|---|---:|---:|---|---:|---:|---:|",
     ]
     for r in tables["decisions_invariants"]:
         dist = f"{r['sound']} / {r['equivalent_covered']} / {r['limited']} / {r['unsound']} / {r['unobservable_U']}"
         lines.append(
-            f"| {r['method']} | {_fmt(r['decision_quality_score'])} | {_fmt(r['observability_pct'])}% | "
-            f"{dist} | {_fmt(r['question_retention_pct'])} | {_fmt(r['quantity_alignment_pct'])} | "
-            f"{_fmt(r['strong_verification_pct'])} |"
+            f"| {r['method']} | {_fmt(r['decision_score'])} | {_fmt_pct(r['observability_rate'])} | "
+            f"{dist} | {_fmt(r['question_retention_rate'])} | {_fmt(r['quantity_alignment_rate'])} | "
+            f"{_fmt(r['strong_verification_rate'])} |"
         )
 
     lines += [
         "",
         "## 4. Longitudinal Iteration Triad & Information Honesty",
         "",
-        "| Method | Iters | Score | Gain (Sub/Part/None) | Collateral (None/Loc/Sev) | Retention (Pres/Part/Reg) | No-Silent-Drop % | Challenges |",
+        "| Method | Iters | Iteration (`0–1`) | Gain (Sub/Part/None) | Collateral (None/Loc/Sev) | Retention (Pres/Part/Reg) | No-Silent-Drop | Challenges |",
         "|---|---:|---:|---|---|---|---:|---:|",
     ]
     for r in tables["longitudinal_info"]:
@@ -567,7 +569,7 @@ def render_summary_markdown(tables: Dict[str, Any]) -> str:
         rt = f"{r['retention_preserved']}/{r['retention_partial_loss']}/{r['retention_regressed']}"
         lines.append(
             f"| {r['method']} | {r['iterations']} | {_fmt(r['iteration_score'])} | {g} | {c} | {rt} | "
-            f"{_fmt(r['no_silent_drop_pct'])} | {r['eval_challenges_raised']} |"
+            f"{_fmt(r['no_silent_drop_rate'])} | {r['eval_challenges_raised']} |"
         )
 
     if tables["pairwise"]:
@@ -575,13 +577,13 @@ def render_summary_markdown(tables: Dict[str, Any]) -> str:
             "",
             "## 5. Cross-Method Pairwise Comparison (Shared SQs)",
             "",
-            "| Method A | Method B | Shared SQs | Wins A | Ties | Wins B | Win-Rate A % |",
+            "| Method A | Method B | Shared SQs | Wins A | Ties | Wins B | Win-Rate A |",
             "|---|---|---:|---:|---:|---:|---:|",
         ]
         for r in tables["pairwise"]:
             lines.append(
                 f"| {r['method_a']} | {r['method_b']} | {r['shared_sqs']} | {r['wins_a']} | "
-                f"{r['ties']} | {r['wins_b']} | {_fmt(r['win_rate_a_pct'])}% |"
+                f"{r['ties']} | {r['wins_b']} | {_fmt(r['win_rate_a'])} |"
             )
 
     lines.append("")
@@ -594,7 +596,7 @@ def export_benchmark_tables(
     out_dir: Path,
     base_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Load Ex-Ante/Ex-Post JSONs listed in `manifest_items`, compute tables, and export CSV + Markdown."""
+    """Load Ex-Ante/Ex-Post JSONs listed in `manifest_items`, compute 0-1 tables, and export CSV + Markdown."""
     scored: List[Dict[str, Any]] = []
     root = Path(base_dir) if base_dir is not None else Path.cwd()
     for item in manifest_items:

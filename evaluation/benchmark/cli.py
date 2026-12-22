@@ -14,7 +14,7 @@ from .views import lock_ex_ante_record, verify_ex_post_record
 def add_bench_subparser(subparsers: argparse._SubParsersAction) -> None:
     p_bench = subparsers.add_parser(
         "bench",
-        help="第三层 Benchmark 工具组（主张驱动反算、跨版伴随偏移、事前锁定、事后核验与 0-100 论文出表）",
+        help="第三层 Benchmark 工具组（主张驱动反算、跨版伴随偏移、事前锁定、事后核验与 0-1 论文出表）",
     )
     bsub = p_bench.add_subparsers(dest="bench_cmd", required=True)
 
@@ -51,7 +51,7 @@ def add_bench_subparser(subparsers: argparse._SubParsersAction) -> None:
     p_vp.add_argument("--allow-external-countercheck", action="store_true")
 
     # 5. tabulate
-    p_tb = bsub.add_parser("tabulate", help="由已核验的 SQ 裁决清单生成 0-100 论文主表 CSV 与 Markdown")
+    p_tb = bsub.add_parser("tabulate", help="由已核验的 SQ 裁决清单生成 0-1 论文主表 CSV 与 Markdown")
     p_tb.add_argument("records_manifest", type=Path, help="含 [{method, case_id, sq_id, ex_ante_path, ex_post_path, ...}] 的 JSON")
     p_tb.add_argument("--out", type=Path, required=True, help="表格与摘要输出目录")
 

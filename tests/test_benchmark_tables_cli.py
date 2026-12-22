@@ -1,4 +1,4 @@
-"""Tests for 0-100 Benchmark Scoring Matrix (`tables.py`) and thin `bin/lca-eval bench` CLI."""
+"""Tests for 0-1 Benchmark Scoring Matrix (`tables.py`) and thin `bin/lca-eval bench` CLI."""
 
 import json
 from pathlib import Path
@@ -87,8 +87,8 @@ def _mk_ex_post(
 
 
 class BenchmarkTablesAndCLITest(unittest.TestCase):
-    def test_0_to_100_scoring_dedup_equivalent_covered_and_pairwise(self) -> None:
-        # Method A: strong one-shot equivalent_covered (no rework needed -> 100 on decision!)
+    def test_0_to_1_scoring_dedup_equivalent_covered_and_pairwise(self) -> None:
+        # Method A: strong one-shot equivalent_covered (no rework needed -> 1.0 on decision!)
         rec_a = score_sq_record(
             method="M_Strong",
             case_id="c1",
@@ -104,14 +104,16 @@ class BenchmarkTablesAndCLITest(unittest.TestCase):
             ),
             data_quality={"delivery_rate": 1.0, "resolve_rate": 1.0, "hard_invariant_pass_rate": 1.0, "hard_invariant_fail_count": 0},
         )
-        # Claim Reliability: (100 + 75) / 2 = 87.5 (indeterminate excluded!)
-        # Decision Quality: 100.0 (equivalent_covered earns full credit!)
-        # Iteration: (100 + 100 + 100) / 3 = 100.0
-        # Data Quality: 100.0, Hard Gate: PASS
-        self.assertAlmostEqual(rec_a["claim_reliability_score"], 87.5, places=6)
-        self.assertAlmostEqual(rec_a["decision_quality_score"], 100.0, places=6)
-        self.assertAlmostEqual(rec_a["iteration_score"], 100.0, places=6)
-        self.assertAlmostEqual(rec_a["overall_score"], (100.0 + 87.5 + 100.0 + 100.0) / 4.0, places=6)
+        # Claim: (1.0 + 0.75) / 2 = 0.875 (indeterminate excluded!)
+        # Decision: 1.0 (equivalent_covered earns full credit!)
+        # Iteration: (1.0 + 1.0 + 1.0) / 3 = 1.0
+        # L3 Mean: (0.875 + 1.0 + 1.0) / 3 = 0.958333...
+        # Layer 2 Data Quality: 1.0 (kept separate from L3 Mean), Hard Gate: PASS
+        self.assertAlmostEqual(rec_a["claim_score"], 0.875, places=6)
+        self.assertAlmostEqual(rec_a["decision_score"], 1.0, places=6)
+        self.assertAlmostEqual(rec_a["iteration_score"], 1.0, places=6)
+        self.assertAlmostEqual(rec_a["l3_mean"], (0.875 + 1.0 + 1.0) / 3.0, places=6)
+        self.assertAlmostEqual(rec_a["data_quality_rate"], 1.0, places=6)
         self.assertEqual(rec_a["hard_gate"], "PASS")
 
         # Method B: weak on same SQ-1, duplicated twice under the SAME root_issue_id + 1 clean SQ-2
@@ -152,13 +154,13 @@ class BenchmarkTablesAndCLITest(unittest.TestCase):
         self.assertEqual(tables["main_scores"][1]["method"], "M_Weak")
         self.assertEqual(tables["main_scores"][1]["root_issue_count"], 2)
         self.assertEqual(tables["main_scores"][1]["hard_gate"], "FAIL")
-        # Pairwise on shared SQ-1: M_Strong (87.5) beats M_Weak (12.5)
         self.assertEqual(len(tables["pairwise"]), 1)
         pw = tables["pairwise"][0]
         self.assertEqual(pw["shared_sqs"], 1)
-        self.assertEqual(pw["wins_a"], 1)  # M_Strong sorted before M_Weak
+        self.assertEqual(pw["wins_a"], 1)
+        self.assertAlmostEqual(pw["win_rate_a"], 1.0, places=6)
 
-    def test_bench_cli_tabulate_and_collateral_diff(self) -> None:
+    def test_bench_cli_tabulate(self) -> None:
         repo_root = Path(__file__).resolve().parent.parent
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -191,9 +193,9 @@ class BenchmarkTablesAndCLITest(unittest.TestCase):
             )
             res = json.loads(proc.stdout)
             self.assertEqual(res["main_scores"][0]["method"], "M_Demo")
-            self.assertAlmostEqual(res["main_scores"][0]["claim_reliability_score"], 75.0, places=6)
-            self.assertAlmostEqual(res["main_scores"][0]["decision_quality_score"], 75.0, places=6)
-            self.assertAlmostEqual(res["main_scores"][0]["iteration_score"], 100.0, places=6)
+            self.assertAlmostEqual(res["main_scores"][0]["claim_score"], 0.75, places=6)
+            self.assertAlmostEqual(res["main_scores"][0]["decision_score"], 0.75, places=6)
+            self.assertAlmostEqual(res["main_scores"][0]["iteration_score"], 1.0, places=6)
             self.assertTrue((out_dir / "table_main_scores.csv").is_file())
             self.assertTrue((out_dir / "benchmark_summary.md").is_file())
 

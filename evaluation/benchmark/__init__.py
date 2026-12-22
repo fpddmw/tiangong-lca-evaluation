@@ -1,11 +1,11 @@
-"""Unified v8 Layer-3 benchmark support (thin deterministic hooks, view locks, and 0-100 paper tables).
+"""Unified v8 Layer-3 benchmark support (thin deterministic hooks, view locks, and 0-1 paper tables).
 
 Keeps Python strictly in the deterministic computation & engineering-isolation lane:
   - `io_compat`: portable cross-repo & migrated `.local/benchmarks/` path resolution + SHA-256 helpers.
   - `drivers`: claim-conditional driver attribution (`extract_drivers`) & modeling/sampling reflexivity probes.
   - `collateral`: cross-version all-axis collateral diff (`collateral_diff`) & ref-swap-no-value-change detection.
   - `views`: physical 3-view anti-hindsight isolation, UTC cutoff guards, R11 scope check, and Ex-Ante SHA-256 locks.
-  - `tables`: transparent 0-100 4-pillar paper scoring matrix, root-issue deduplication, diagnostic & pairwise tables.
+  - `tables`: transparent 0-1 LLM-as-a-Judge scoring matrix, root-issue deduplication, diagnostic & pairwise tables.
 """
 
 from .collateral import collateral_diff, detect_ref_swaps_without_value_change
