@@ -1,6 +1,7 @@
-"""Subject-neutral LCA data quality evaluation & decision-chain workbench (v7)."""
+"""Subject-neutral LCA data quality evaluation (v7.1) & Layer-3 benchmark workbench (v8)."""
 
 EVALUATOR_VERSION = "7.1.0"
+BENCHMARK_VERSION = "8.0.0"
 
 from .analysis import CALCULATORS, calculator, list_calculators
 from .audit_check import check_evaluation
@@ -22,6 +23,7 @@ from .store import StudyStore, archive_view
 __all__ = [
     "ASPECTS_META",
     "ASPECTS_ORDER",
+    "BENCHMARK_VERSION",
     "CALCULATORS",
     "EVALUATOR_VERSION",
     "ROOT_CAUSES",

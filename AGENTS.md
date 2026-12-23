@@ -1,6 +1,6 @@
-# LCA 数据质量评测与决策链工作台（研究与评审侧 · v7）
+# LCA 数据质量评测与 B³AE 科学基准工作台（评测与研究侧 · Layer 2 v7.1 + Layer 3 v8）
 
-本仓提供**主体中立**的生命周期（LCA）数据质量客观评测与建模决策链整理工作台（`EVALUATOR_VERSION = 7.0.0`）。待评数据集无论来自人类团队还是 AI 工具，均执行相同的**六大评价方面（Ⅰ–Ⅵ）× 国际/国家权威标准**体系、原生矩阵独立复算与反向回读核验（v7 已彻底废除旧版自创 `L1–L4` / `V1–V4` 分级）。详细指南见 [README.md](README.md)、[docs/workbench.md](docs/workbench.md) 与 [docs/standards-guide.md](docs/standards-guide.md)。
+本仓提供**主体中立**的生命周期（LCA）三层评测与基准工作台：Layer 1 为确定性矩阵/算子与防穿越隔离底座，Layer 2（`EVALUATOR_VERSION = 7.1.0`）对任意单交付数据集执行**六大评价方面（Ⅰ–Ⅵ）× 国际/国家权威标准**客观盲评，Layer 3（`BENCHMARK_VERSION = 8.0.0`，已承接原归档研究仓 `tiangong-lca-research`）在物理隔离三视图上开展 B³AE 跨方法自主科学基准评测与动态 BAE 沉淀。详细指南见 [README.md](README.md)、[docs/workbench.md](docs/workbench.md) 与 [docs/standards-guide.md](docs/standards-guide.md)。
 
 ## 严格边界与安全红线
 
@@ -25,6 +25,8 @@
    - `bin/lca-eval check <study> --eval <path> [--decisions <path>] --save`
    - `bin/lca-eval report <study>`（输出 3 册统一报告 `index.html`/`report.md`、`aspects.html`/`aspects.md`、`decisions.html`/`decisions.md` + `remediation_backlog.json` + 6 张标准化分析 CSV `tables/*.csv` + 双向证据定位，并自动通过 `verify` 独立反向回读核验）
    - 版本对照：`bin/lca-eval diff <before> <after>`（清晰区分 `production_version` 与 `evaluator_version` 变化）；只读查看历史归档：`bin/lca-eval archive <study>`。
+5. **Layer 3 跨方法 B³AE 自主基准评测（`lca-benchmark-judge` + `bin/lca-eval bench`）**：
+   - 开展跨 Method 对照、事前/事后决策归因或动态 BAE 复盘时，读取 [.agents/skills/lca-benchmark-judge/SKILL.md](.agents/skills/lca-benchmark-judge/SKILL.md)，基于物理隔离三视图（`evaluation.benchmark.views`）与 5 个薄 CLI 命令（`drivers` / `collateral-diff` / `lock-ex-ante` / `verify-ex-post` / `tabulate`）开展自主复算与 0–1 透明出表（区分 `L3 Core` 与 `Iteration`，按 `artifact_only` / `artifact_and_trace` 分层）。
 
 ## 必须守住的三项科学硬不变量
 

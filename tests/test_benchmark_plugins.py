@@ -192,6 +192,27 @@ class BenchmarkPluginsTest(unittest.TestCase):
         self.assertEqual(sw2["shifted_exchange_id_swap_count"], 1)
         self.assertEqual(sw2["total_ref_swap_no_value_change_count"], 1)
 
+    def test_hotspot_claim_kind_and_real_prepared_uncertainty_observability(self) -> None:
+        pa = _synth_prepared(shared_ef=10.0, specific_ef=6.0)
+        hs = extract_drivers(pa, claim_kind="hotspot", axis_id="ax-gwp")
+        self.assertEqual(hs["claim_kind"], "hotspot")
+        self.assertAlmostEqual(hs["hotspot_summary"]["top1_gross_share"], 10.0 / 16.0, places=9)
+        self.assertAlmostEqual(hs["hotspot_summary"]["top3_gross_coverage"], 1.0, places=9)
+        self.assertEqual(hs["top_process_drivers"][0]["rank"], 1)
+
+        # Strip uncertainty keys to match real tiangong-lca prepared.json -> must NOT report fake 0!
+        pa_real = _synth_prepared(root_uuid="root-v1", rsd95=None)
+        pb_real = _synth_prepared(root_uuid="root-v2", rsd95=None)
+        for pdoc in (pa_real, pb_real):
+            for inst in pdoc["model"]["instances"]:
+                for ex in inst["exchanges"]:
+                    ex.pop("relativeStandardDeviation95In", None)
+        r_unobs = probe_modeling_reflexivity(pa_real, prepared_b=pb_real, axis_id="ax-gwp")
+        p_blk = r_unobs["pairing_and_uncertainty_drift"]
+        self.assertEqual(p_blk["uncertainty_observability"], "not_observable_in_prepared")
+        self.assertIsNone(p_blk["same_amount_uncertainty_drift_count"])
+        self.assertIn("uncertainty_note", p_blk)
+
 
 if __name__ == "__main__":
     unittest.main()

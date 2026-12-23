@@ -362,6 +362,57 @@ class BenchmarkViewsEngineeringGuardsTest(unittest.TestCase):
             self.assertFalse(chk_tamper["ok"])
             self.assertIn("ex_ante_tampered_after_lock", chk_tamper["errors"])
 
+    def test_strict_enums_and_basis_scope_guards(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            ev_src = root / "src/model_v1.json"
+            write_json(ev_src, {"amount": 10.0})
+            ea_view = root / "ea_view"
+            build_ex_ante_view(
+                ea_view,
+                case_id="synth_case",
+                sq_id="SQ-SYNTH-01",
+                neutral_question="neutral",
+                decision_cutoff="2026-12-18T21:19:00Z",
+                info_boundary={},
+                file_mounts=[(ev_src, "evidence/model_v1.json")],
+            )
+            ea_vman = ea_view / "view_manifest.json"
+
+            # Reject missing judgment_basis_scope, invalid cross_edge enum, and trace='none' with artifact_and_trace
+            for mutate in (
+                lambda d: d["decisions"][0].pop("judgment_basis_scope"),
+                lambda d: d["decisions"][0]["cross_edge_checks"].__setitem__("question_retention", "maybe"),
+                lambda d: (
+                    d["applicability"].__setitem__("trace_observability", "none"),
+                    d["decisions"][0].__setitem__("judgment_basis_scope", "artifact_and_trace"),
+                ),
+            ):
+                bad = _valid_ex_ante()
+                mutate(bad)
+                bp = root / f"bad_{id(mutate)}/ex_ante.json"
+                write_json(bp, bad)
+                with self.assertRaises(ValueError):
+                    lock_ex_ante_record(bp, view_manifest_path=ea_vman)
+
+            # Lock good ex_ante, then reject invalid Ex-Post longitudinal enum / conflict_handling / claim_kind
+            good_ea = root / "good/ex_ante.json"
+            write_json(good_ea, _valid_ex_ante())
+            lk = lock_ex_ante_record(good_ea, view_manifest_path=ea_vman)
+            lk_p = good_ea.with_name("ex_ante.lock.json")
+
+            bad_ep = _valid_ex_post(lk["ex_ante_sha256"])
+            bad_ep["longitudinal_effect"]["epistemic_gain"] = "moderate"
+            bad_ep["information_audit"]["conflict_handling"] = "ignored"
+            bad_ep["claim_alignments"][0]["claim_kind"] = "bogus_kind"
+            ep_p = root / "bad_ep/ex_post.json"
+            write_json(ep_p, bad_ep)
+            chk = verify_ex_post_record(ep_p, ex_ante_path=good_ea, ex_ante_lock_path=lk_p)
+            self.assertFalse(chk["ok"])
+            self.assertTrue(any("epistemic_gain" in e for e in chk["errors"]))
+            self.assertTrue(any("conflict_handling" in e for e in chk["errors"]))
+            self.assertTrue(any("claim_kind" in e for e in chk["errors"]))
+
 
 if __name__ == "__main__":
     unittest.main()

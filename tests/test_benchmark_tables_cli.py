@@ -9,6 +9,7 @@ import unittest
 
 from evaluation.benchmark.io_compat import write_json
 from evaluation.benchmark.tables import aggregate_benchmark_tables, score_sq_record
+from evaluation.intake import intake_directory
 
 
 def _mk_ex_ante(judgments, *, res_mode="direct_decision", inv=("pass", "pass", "strong")):
@@ -198,6 +199,109 @@ class BenchmarkTablesAndCLITest(unittest.TestCase):
             self.assertAlmostEqual(res["main_scores"][0]["iteration_score"], 1.0, places=6)
             self.assertTrue((out_dir / "table_main_scores.csv").is_file())
             self.assertTrue((out_dir / "benchmark_summary.md").is_file())
+
+    def test_single_run_core_fairness_basis_scope_stratification_root_dedup_and_claim_compat(self) -> None:
+        # One-shot method (claim=0.875, dec=1.0, iter=None) must rank ABOVE a weaker method
+        # whose trivial safe iteration inflates 3-term l3_mean.
+        ea_art = _mk_ex_ante(["sound", "limited"])
+        ea_art["decisions"][0]["judgment_basis_scope"] = "artifact_only"
+        ea_art["decisions"][1]["judgment_basis_scope"] = "artifact_and_trace"
+        ep_oneshot = _mk_ex_post(["target_aligned", "appropriately_bounded"])
+        ep_oneshot["longitudinal_effect"] = {"applies": False}
+        rec_oneshot = score_sq_record(
+            method="M_OneShot",
+            case_id="c1",
+            sq_id="SQ-1",
+            root_issue_id="root-1",
+            ex_ante=_mk_ex_ante(["sound", "sound"]),
+            ex_post=ep_oneshot,
+        )
+        ep_triv_iter = _mk_ex_post(
+            ["appropriately_bounded"], gain="partial", collateral="none", retention="preserved"
+        )
+        rec_triv = score_sq_record(
+            method="M_TrivialIter",
+            case_id="c1",
+            sq_id="SQ-1",
+            root_issue_id="root-1",
+            ex_ante=ea_art,
+            ex_post=ep_triv_iter,
+        )
+        # Duplicate SQ under same root-1 -> pairwise must deduplicate to shared_roots == 1
+        rec_oneshot_dup = score_sq_record(
+            method="M_OneShot",
+            case_id="c1",
+            sq_id="SQ-1b",
+            root_issue_id="root-1",
+            ex_ante=_mk_ex_ante(["sound"]),
+            ex_post=ep_oneshot,
+        )
+        rec_triv_dup = score_sq_record(
+            method="M_TrivialIter",
+            case_id="c1",
+            sq_id="SQ-1b",
+            root_issue_id="root-1",
+            ex_ante=ea_art,
+            ex_post=ep_triv_iter,
+        )
+        tables = aggregate_benchmark_tables([rec_oneshot, rec_triv, rec_oneshot_dup, rec_triv_dup])
+        self.assertEqual(tables["main_scores"][0]["method"], "M_OneShot")
+        self.assertEqual(tables["main_scores"][0]["l3_mode"], "core_only")
+        self.assertEqual(tables["main_scores"][1]["l3_mode"], "core_plus_iteration")
+        self.assertGreater(tables["main_scores"][0]["l3_core_mean"], tables["main_scores"][1]["l3_core_mean"])
+        dec_by_m = {r["method"]: r for r in tables["decisions_invariants"]}
+        self.assertAlmostEqual(dec_by_m["M_TrivialIter"]["decision_artifact_only"], 1.0, places=6)
+        self.assertAlmostEqual(dec_by_m["M_TrivialIter"]["decision_with_trace"], 0.5, places=6)
+        self.assertEqual(tables["pairwise"][0]["shared_roots"], 1)
+
+        # Verify intake_directory accepts production claim_type + evidence_refs cleanly
+        import hashlib
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            pkg = root / "pkg"
+            (pkg / "models/m1").mkdir(parents=True)
+            prep = {
+                "modelHash": "h1",
+                "model": {
+                    "reference": {"instanceId": "1", "exchangeId": "1"},
+                    "instances": [{"id": "1", "process": {"id": "p1", "version": "01.00.000"}, "exchanges": [{"id": "1", "unit": "kg", "flow": {"id": "f1", "version": "01.00.000"}, "direction": "Output"}]}],
+                    "connections": [],
+                    "cutoffs": [],
+                },
+                "numeric": {
+                    "a": [[0]], "b": [[1]], "c": [[2.0]], "y": [1],
+                    "views": [{"port": {"instanceId": "1", "exchangeId": "1"}}],
+                    "reference": {"unit": "kg", "flow": {"id": "f1", "version": "01.00.000"}},
+                    "inventoryAxes": ["co2"],
+                    "methodAxes": [{"id": "6209b35f-9447-40b5-b68c-a1099e3674a0", "version": "01.00.000", "unit": "kg CO2e"}],
+                },
+            }
+            prep_raw = json.dumps(prep).encode("utf-8")
+            (pkg / "models/m1/prepared.json").write_bytes(prep_raw)
+            write_json(pkg / "models/m1/result.json", {"modelHash": "h1", "preparedArtifactSha256": hashlib.sha256(prep_raw).hexdigest(), "completeLciaScores": True, "x": [1], "g": [1], "h": [2.0]})
+            write_json(pkg / "models/m1/calc_lcia.json", {"count": 1, "items": [{"id": "6209b35f-9447-40b5-b68c-a1099e3674a0", "version": "01.00.000", "unit": "kg CO2e", "amount": 2.0}]})
+            write_json(
+                pkg / "manifest.json",
+                {
+                    "schema": "lca-delivery-pkg/1",
+                    "company": "Demo",
+                    "version": "v1",
+                    "products": [{"id": "P1"}],
+                    "models": [{"case": "m1", "product": "P1", "directory": "models/m1"}],
+                    "declared_claims": [
+                        {
+                            "id": "CLM-1",
+                            "claim_text": "Conditional comparison claim",
+                            "products": ["P1"],
+                            "claim_type": "conditional_internal_comparison",
+                            "evidence_refs": ["enterprise/sources/a.json"],
+                        }
+                    ],
+                },
+            )
+            intake = intake_directory(pkg, study="claim-compat", base=root / "studies")
+            self.assertEqual(intake["declared_claims"][0]["kind"], "conditional_internal_comparison")
+            self.assertEqual(intake["declared_claims"][0]["evidence_refs"], ["enterprise/sources/a.json"])
 
 
 if __name__ == "__main__":

@@ -1,12 +1,14 @@
-# 天工 LCA 数据质量评测与决策链工作台 (v7)
+# 天工 LCA 数据质量评测与 B³AE 科学基准工作台（Layer 2 v7.1 + Layer 3 v8）
 
-一个**精简、主体中立、高置信度**的生命周期（LCA）数据质量客观评测与建模决策链整理工作台（`EVALUATOR_VERSION = 7.0.0`）。
+一个**精简、主体中立、高置信度**的三层生命周期（LCA）评测与跨方法科学基准工作台（Layer 2 数据质量评测器 `EVALUATOR_VERSION = 7.1.0`；Layer 3 B³AE 跨方法基准 `BENCHMARK_VERSION = 8.0.0`，已承接原归档研究仓 `tiangong-lca-research` 的跨企业基准与动态 BAE 能力）。
 
-无论待评数据集由人类 LCA 顾问、企业碳管理团队还是 AI 工具构建，本工作台一律执行**六大评价方面（Ⅰ–Ⅵ）× 五类国际与国家权威标准**、原生技术矩阵独立复算、事实前提自动对账与报告反向回读核验（已彻底废除旧版自创 `L1–L4` / `V1–V4` 分级），产出可直接交付行业评审、学术审稿与下一轮生产迭代的 **3 册统一离线报告、`remediation_backlog.json` 与 6 张标准化分析 CSV**。
+- **Layer 1（确定性数学与物理隔离底座）**：原生技术矩阵独立重解（$Mx=f,\; g=Bx,\; h=Cg$）、39 个纯 LCA 算子、主张条件驱动反算（`extract_drivers`）、建模/抽样自反探针、全模型跨版伴随偏移（`collateral_diff`）与三视图防穿越 SHA-256 锁。
+- **Layer 2（单交付主体中立数据质量盲评 · v7.1）**：无论待评数据集由人类 LCA 顾问、企业碳管理团队还是 AI 工具构建，一律执行**六大评价方面（Ⅰ–Ⅵ）× 五类国际与国家权威标准**、事实前提自动对账（`background_db_gap` 零豁免）与报告反向回读核验，产出 **3 册统一离线报告、`remediation_backlog.json` 与 6 张标准化分析 CSV**。
+- **Layer 3（B³AE 跨方法自主科学基准 · v8）**：在物理隔离三视图（`01_discovery_view` → `02_ex_ante_view` + SHA-256 锁 → `03_ex_post_view`）上评价方法本身的认识论决策能力（3 条跨边不变量、按 `artifact_only` / `artifact_and_trace` 分层）、纵向迭代三联量与主张五态对位（含防自签规则 `R11` 与反身修正 `eval_challenges`），并生成透明 0–1 论文主表与诊断表。
 
 ## 核心能力
 
-- **主体中立的双模式接入与 `self_eval/` 严格隔离**：既支持无缝对接冻结生产发布包（`lca-handoff/1` + `lca-release/1`），也支持直接接收任意人类/第三方本地冻结数据集目录（`--dir`）；在 `intake` 阶段自动严格隔离 `self_eval/`（含 `self-eval/`）、自评意见与可执行脚本，并显式锁定 `boundary`、`indicators`（自动适配单碳足迹 `GWP100` 与多指标 `EF3.1-25`）、`background_db` 与 `declared_claims`。
+- **主体中立的双模式接入与 `self_eval/` 严格隔离**：既支持无缝对接冻结生产发布包（`lca-handoff/1` + `lca-release/1`，`--company`），也支持直接接收生产仓导出的最小稳定交付包（`lca-delivery-pkg/1`）或任意人类/第三方本地冻结数据集目录（`--dir`）；在 `intake` 阶段自动严格隔离 `self_eval/`（含 `self-eval/`）、自评意见与可执行脚本，并显式锁定 `boundary`、`indicators`（自动适配单碳足迹 `GWP100` 与多指标 `EF3.1-25`）、`background_db` 与 `declared_claims`。
 - **原生矩阵独立复算与物理体检**：直接重解技术矩阵（$Mx=f,\; g=Bx,\; h=Cg$）、核验声明值与截断端口、诊断图拓扑与循环回路、核查 TIDAS 过程清单与引用一致性，显式保留未交付产品与缺件排除模型分母。
 - **六大评价方面（Ⅰ–Ⅵ）× 五类国际/国家权威标准严格独立对标**：
   - **方面 Ⅰ（`I_significance` · 重要性与关键议题）**：EU PEF §6.3 四层热点、ISO 14040/14044、GB/T 24040/24044、GHG Ch.6–7
@@ -43,6 +45,13 @@ bin/lca-eval report demo-v1
 bin/lca-eval verify .local/studies/demo-v1/report/<edition>
 bin/lca-eval diff demo-v1 demo-v2
 bin/lca-eval archive <v7-or-legacy-v6-v5-study>
+
+# 6. Layer-3 B³AE 跨方法科学基准薄 CLI (`bin/lca-eval bench`)
+bin/lca-eval bench drivers model_a/prepared.json --prepared-b model_b/prepared.json --claim-kind abs_delta --reflexivity
+bin/lca-eval bench collateral-diff before_scores.json after_scores.json --claimed-model M1 --claimed-axis <uuid>
+bin/lca-eval bench lock-ex-ante out/SQ-1/ex_ante.json --view-manifest views/02_ex_ante_view/SQ-1/view_manifest.json
+bin/lca-eval bench verify-ex-post out/SQ-1/ex_post.json --ex-ante out/SQ-1/ex_ante.json --lock out/SQ-1/ex_ante.lock.json --view-manifest views/03_ex_post_view/SQ-1/view_manifest.json
+bin/lca-eval bench tabulate records_manifest.json --out bench_tables/
 ```
 
 ## 离线交付物速览

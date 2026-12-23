@@ -1,6 +1,6 @@
-# LCA 数据质量评测与决策链工作台指南 (v7)
+# LCA 数据质量评测与 B³AE 科学基准工作台指南（v7.1 / v8）
 
-本工作台（`EVALUATOR_VERSION = 7.0.0`）是一个**主体中立**的生命周期（LCA）数据质量客观评测与建模决策链整理工具。无论待评数据集由人类咨询团队、企业 ESG 团队还是 AI 代理产出，均执行完全一致的**六大评价方面（Ⅰ–Ⅵ）× 国际/国家权威标准**体系、独立技术矩阵复算、三项科学硬不变量与反向回读核验。
+本工作台整合三层能力：Layer 1 确定性矩阵/算子与防穿越隔离底座、Layer 2 主体中立数据质量盲评（`EVALUATOR_VERSION = 7.1.0`）以及 Layer 3 B³AE 跨方法科学基准（`BENCHMARK_VERSION = 8.0.0`，已承接原归档研究仓 `tiangong-lca-research`）。无论待评数据集由人类咨询团队、企业 ESG 团队还是 AI 代理产出，Layer 2 均执行一致的**六大评价方面（Ⅰ–Ⅵ）× 国际/国家权威标准**、原生技术矩阵复算、三项科学硬不变量与反向回读核验；Layer 3 则在物理隔离三视图上独立评估方法本身的认识论决策质量、纵向迭代效应与跨方法主张对齐度。
 
 > **v7 架构演进说明**：v7 已彻底废除旧版自创 `L1–L4` / `V1–V4` 分级与 `verdicts` / `lifecycle_audit` 结构，改以**六大评价方面（Ⅰ–Ⅵ）直接映射国际/国家权威标准**、客观核验生产自声明主张（`declared_claims`），并导出可直接驱动下一版本迭代的 `remediation_backlog.json` 与 6 张标准化分析 CSV。历史 v6 / v5 研究保持只读归档，可通过 `archive` 无损查阅。
 
@@ -113,3 +113,17 @@
 
 - **`diff`（`lca-diff/7`）**：在 `versions.before` 与 `versions.after` 中独立记录 `production_version`、`evaluator_version`、`study_schema`、`branch`、`boundary`、`indicators`，清晰区分 `evaluator_version_changed` 与生产侧 `model_and_evidence_changed` / `model_changed` / `evidence_changed` / `re_evaluation_only`；自动识别更名文档，在单位/需求量/方法版本一致前提下计算模型差额，并逐项输出六大方面状态变化、标准摘要对比、整改清单收敛情况（`closed` / `added` / `persisting`）及 `declared_claims` 状态演变。
 - **`archive`**：无损只读查看任意 v7 研究或旧版 v6（`lca-eval-study/6`，历史归档）/ v5（`lock.json`）研究目录元数据与报告列表；工作台严禁改写历史归档，重评旧数据须另立研究代号执行全新 v7 `intake`。
+
+---
+
+## 七、Layer 3 B³AE 跨方法科学基准薄工具组（`bin/lca-eval bench` · v8）
+
+Layer 3 位于 `evaluation/benchmark/`，坚持极薄确定性定位：Python 只负责矩阵反算、物理隔离锁与无畸变汇总，科学裁决与个案深挖由独立自主 Judge（遵循 `.agents/skills/lca-benchmark-judge/SKILL.md`）配合一次性复算脚本完成。三视图构建函数（`build_discovery_view` / `build_ex_ante_view` / `build_ex_post_view`）与换引检测（`detect_ref_swaps_without_value_change`）通过 Python API 调用，`bin/lca-eval bench` 保持 5 条薄子命令：
+
+| 子命令 | 用途与关键护栏 |
+|---|---|
+| `bench drivers` | 反算 5 类主张形式（`level` / `hotspot` / `abs_delta` / `rel_delta` / `ranking`）的精确驱动权重与翻转临界值；加 `--reflexivity` 输出 1:1 传递边方差、双侧流深度与配对漂移（真实 `prepared.json` 缺少不确定度字段时诚实标注 `not_observable_in_prepared` 与 `None`）。 |
+| `bench collateral-diff` | 全模型 × 全轴跨版本伴随偏移求差，区分声明修改范围与未说明伴随偏移，并统计位一致保留模型数（`prepared_sha256`）。 |
+| `bench lock-ex-ante` | 强校验 `ex_ante.json` 结构、3 条跨边不变量枚举、必填 `judgment_basis_scope`、可观测边界（`U`/`N/A`）与 `view_manifest.json` 引用存在性，随后写入只读 SHA-256 锁（`ex_ante.lock.json`）。 |
+| `bench verify-ex-post` | 核验 Ex-Ante 未被篡改、纵向三联量与信息冲突处理合法枚举、主张形式合法性、规则 `R11`（`single_run`/`temporal` 无外部反查禁止自签 `appropriately_bounded`/`missed_available_evidence`）、引用存在性与复算脚本 SHA-256。 |
+| `bench tabulate` | 由已核验 SQ 清单生成透明 0–1 论文主表与诊断表（将无畸变的单轮核心 `L3 Core (Claim+Decision)` 与 `Iteration` / `L3 Full` 分列；按 `artifact_only` vs `artifact_and_trace` 分层报告 `Decision`；在 `(case_id, root_issue_id)` 根因聚类上执行 `Claim > Decision > Iteration` 成对比较）。 |

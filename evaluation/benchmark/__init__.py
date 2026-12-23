@@ -8,6 +8,8 @@ Keeps Python strictly in the deterministic computation & engineering-isolation l
   - `tables`: transparent 0-1 LLM-as-a-Judge scoring matrix, root-issue deduplication, diagnostic & pairwise tables.
 """
 
+BENCHMARK_VERSION = "8.0.0"
+
 from .collateral import collateral_diff, detect_ref_swaps_without_value_change
 from .drivers import ALLOWED_CLAIM_KINDS, extract_drivers, probe_modeling_reflexivity, solve_prepared
 from .io_compat import (
@@ -51,6 +53,7 @@ from .views import (
 )
 
 __all__ = [
+    "BENCHMARK_VERSION",
     "ALLOWED_CLAIM_KINDS",
     "ALLOWED_CLAIM_STATES",
     "ALLOWED_EX_ANTE_JUDGMENTS",

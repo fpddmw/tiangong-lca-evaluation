@@ -387,9 +387,18 @@ def _normalize_declared_claims(raw_claims, product_ids, ordered_product_ids, sta
         else:
             c_prods = list(ordered_product_ids)
 
-        kind = c.get("kind") or "claim"
+        kind = c.get("kind") or c.get("claim_type") or "claim"
         require(isinstance(kind, str) and kind.strip(), f"invalid kind on declared_claim {cid}")
         kind = kind.strip()
+
+        evidence_refs = c.get("evidence_refs")
+        if evidence_refs is not None:
+            require(
+                isinstance(evidence_refs, list)
+                and all(isinstance(r, str) and bool(r.strip()) for r in evidence_refs),
+                f"invalid evidence_refs on declared_claim {cid}",
+            )
+            evidence_refs = [r.strip() for r in evidence_refs]
 
         direction = c.get("direction")
         if direction is not None:
@@ -438,6 +447,8 @@ def _normalize_declared_claims(raw_claims, product_ids, ordered_product_ids, sta
             entry["left"] = left
         if right is not None:
             entry["right"] = right
+        if evidence_refs is not None:
+            entry["evidence_refs"] = evidence_refs
         out.append(entry)
     return out
 

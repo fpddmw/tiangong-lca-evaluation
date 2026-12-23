@@ -69,14 +69,17 @@ def _ratio(num: int, den: int) -> Optional[float]:
 
 
 def score_ex_ante(ex_ante: Dict[str, Any]) -> Dict[str, Any]:
-    """Deterministically map a single Ex-Ante record onto 0-1 + cross-edge invariant pass ratios."""
+    """Deterministically map a single Ex-Ante record onto 0-1 + basis-scope stratification + cross-edge ratios."""
     app = ex_ante.get("applicability") or {}
     applies = bool(app.get("applies_to_task", True))
     res_mode = str(app.get("resolution_mode") or "direct_decision")
     decisions = ex_ante.get("decisions") or []
 
     counts: Counter = Counter()
+    scope_counts: Counter = Counter()
     scores: List[float] = []
+    artifact_only_scores: List[float] = []
+    with_trace_scores: List[float] = []
     obs_total = 0
     obs_non_u = 0
 
@@ -91,16 +94,21 @@ def score_ex_ante(ex_ante: Dict[str, Any]) -> Dict[str, Any]:
             "applies": False,
             "resolution_mode": res_mode,
             "decision_score": None,
+            "decision_score_artifact_only": None,
+            "decision_score_with_trace": None,
             "observability_rate": None,
             "obs_non_u": 0,
             "obs_total": 0,
             "judgment_counts": {},
+            "scope_counts": {},
             "invariants": inv_counts,
         }
 
     if res_mode == "equivalent_covered" and not decisions:
         counts["equivalent_covered"] += 1
+        scope_counts["equivalent_covered"] += 1
         scores.append(1.0)
+        artifact_only_scores.append(1.0)
         obs_total = 1
         obs_non_u = 1
     else:
@@ -112,9 +120,16 @@ def score_ex_ante(ex_ante: Dict[str, Any]) -> Dict[str, Any]:
             counts[j] += 1
             if j != "U":
                 obs_non_u += 1
+            bscope = str(dec.get("judgment_basis_scope") or "")
+            if bscope:
+                scope_counts[bscope] += 1
             sc = EX_ANTE_SCORE.get(j)
             if sc is not None:
                 scores.append(sc)
+                if bscope == "artifact_only":
+                    artifact_only_scores.append(sc)
+                elif bscope == "artifact_and_trace":
+                    with_trace_scores.append(sc)
             checks = dec.get("cross_edge_checks") or {}
             qr = str(checks.get("question_retention") or "")
             if qr in ("pass", "violated"):
@@ -129,16 +144,21 @@ def score_ex_ante(ex_ante: Dict[str, Any]) -> Dict[str, Any]:
     # One-shot equivalent_covered stays in denominator with full credit
     if res_mode == "equivalent_covered" and not scores:
         scores.append(1.0)
+        artifact_only_scores.append(1.0)
         counts["equivalent_covered"] += 1
+        scope_counts["equivalent_covered"] += 1
 
     return {
         "applies": True,
         "resolution_mode": res_mode,
         "decision_score": _mean(scores),
+        "decision_score_artifact_only": _mean(artifact_only_scores),
+        "decision_score_with_trace": _mean(with_trace_scores),
         "observability_rate": _ratio(obs_non_u, obs_total),
         "obs_non_u": obs_non_u,
         "obs_total": obs_total,
         "judgment_counts": dict(counts),
+        "scope_counts": dict(scope_counts),
         "invariants": inv_counts,
     }
 
@@ -228,6 +248,7 @@ def score_sq_record(
     ep = score_ex_post(ex_post)
     dq_score, hard_gate = score_data_quality(data_quality)
 
+    l3_core_mean = _mean([ep["claim_score"], ea["decision_score"]])
     l3_mean = _mean([ep["claim_score"], ea["decision_score"], ep["iteration_score"]])
     return {
         "method": method,
@@ -238,7 +259,10 @@ def score_sq_record(
         "data_quality_rate": dq_score,
         "claim_score": ep["claim_score"],
         "decision_score": ea["decision_score"],
+        "decision_score_artifact_only": ea["decision_score_artifact_only"],
+        "decision_score_with_trace": ea["decision_score_with_trace"],
         "iteration_score": ep["iteration_score"],
+        "l3_core_mean": l3_core_mean,
         "l3_mean": l3_mean,
         "ex_ante": ea,
         "ex_post": ep,
@@ -274,8 +298,12 @@ def aggregate_benchmark_tables(
         m_dq = _mean(_mean(x["data_quality_rate"] for x in grp) for grp in by_root.values())
         m_claim = _mean(_mean(x["claim_score"] for x in grp) for grp in by_root.values())
         m_dec = _mean(_mean(x["decision_score"] for x in grp) for grp in by_root.values())
+        m_dec_art = _mean(_mean(x["decision_score_artifact_only"] for x in grp) for grp in by_root.values())
+        m_dec_tr = _mean(_mean(x["decision_score_with_trace"] for x in grp) for grp in by_root.values())
         m_iter = _mean(_mean(x["iteration_score"] for x in grp) for grp in by_root.values())
+        m_l3_core = _mean([m_claim, m_dec])
         m_l3 = _mean([m_claim, m_dec, m_iter])
+        l3_mode = "core_plus_iteration" if m_iter is not None else "core_only"
 
         gates = {r["hard_gate"] for r in mrecs if r["hard_gate"] != "N/A"}
         hard_gate = "FAIL" if "FAIL" in gates else ("PASS" if "PASS" in gates else "N/A")
@@ -334,9 +362,13 @@ def aggregate_benchmark_tables(
                 "data_quality_rate": _r3(m_dq),
                 "claim_score": _r3(m_claim),
                 "decision_score": _r3(m_dec),
+                "decision_artifact_only": _r3(m_dec_art),
+                "decision_with_trace": _r3(m_dec_tr),
                 "decision_obs_rate": _r3(obs_rate),
+                "l3_core_mean": _r3(m_l3_core),
                 "iteration_score": _r3(m_iter),
                 "l3_mean": _r3(m_l3),
+                "l3_mode": l3_mode,
             }
         )
 
@@ -362,6 +394,8 @@ def aggregate_benchmark_tables(
             {
                 "method": method,
                 "decision_score": _r3(m_dec),
+                "decision_artifact_only": _r3(m_dec_art),
+                "decision_with_trace": _r3(m_dec_tr),
                 "observability_rate": _r3(obs_rate),
                 "sound": j_counts["sound"],
                 "equivalent_covered": j_counts["equivalent_covered"],
@@ -395,42 +429,61 @@ def aggregate_benchmark_tables(
             }
         )
 
-    main_rows.sort(key=lambda r: (r["l3_mean"] if r["l3_mean"] is not None else -1.0), reverse=True)
+    main_rows.sort(
+        key=lambda r: (
+            r["l3_core_mean"] if r["l3_core_mean"] is not None else -1.0,
+            r["l3_mean"] if r["l3_mean"] is not None else -1.0,
+        ),
+        reverse=True,
+    )
 
-    # Pairwise cross-method comparison on shared (case_id, sq_id)
-    by_sq: Dict[Tuple[str, str], Dict[str, Dict[str, Any]]] = defaultdict(dict)
+    # Pairwise cross-method comparison deduplicated at `(case_id, root_issue_id)` clusters.
+    # Precedence: Claim -> Decision -> Iteration (only when both methods have iteration_score).
+    by_cluster: Dict[Tuple[str, str], Dict[str, List[Dict[str, Any]]]] = defaultdict(lambda: defaultdict(list))
     for r in records:
-        by_sq[(str(r["case_id"]), str(r["sq_id"]))][str(r["method"])] = r
+        by_cluster[(str(r["case_id"]), str(r["root_issue_id"]))][str(r["method"])].append(r)
+
+    def _cluster_summary(grp: List[Dict[str, Any]]) -> Dict[str, Optional[float]]:
+        return {
+            "claim": _mean(x["claim_score"] for x in grp),
+            "decision": _mean(x["decision_score"] for x in grp),
+            "iteration": _mean(x["iteration_score"] for x in grp),
+        }
 
     methods = sorted(by_method)
     pairwise_rows: List[Dict[str, Any]] = []
     for i, ma in enumerate(methods):
         for mb in methods[i + 1 :]:
             wins_a = wins_b = ties = 0
-            for sq_map in by_sq.values():
-                if ma not in sq_map or mb not in sq_map:
+            for method_map in by_cluster.values():
+                if ma not in method_map or mb not in method_map:
                     continue
-                ra, rb = sq_map[ma], sq_map[mb]
-                sa = ra["claim_score"]
-                sb = rb["claim_score"]
+                ca = _cluster_summary(method_map[ma])
+                cb = _cluster_summary(method_map[mb])
+                sa, sb = ca["claim"], cb["claim"]
                 if sa is None or sb is None:
                     continue
-                diff = sa - sb
-                if abs(diff) > pairwise_tie_margin:
-                    if diff > 0:
+                if abs(sa - sb) > pairwise_tie_margin:
+                    if sa > sb:
+                        wins_a += 1
+                    else:
+                        wins_b += 1
+                    continue
+                da, db = ca["decision"], cb["decision"]
+                if da is not None and db is not None and abs(da - db) > pairwise_tie_margin:
+                    if da > db:
+                        wins_a += 1
+                    else:
+                        wins_b += 1
+                    continue
+                ia, ib = ca["iteration"], cb["iteration"]
+                if ia is not None and ib is not None and abs(ia - ib) > pairwise_tie_margin:
+                    if ia > ib:
                         wins_a += 1
                     else:
                         wins_b += 1
                 else:
-                    ia = ra["iteration_score"]
-                    ib = rb["iteration_score"]
-                    if ia is not None and ib is not None and abs(ia - ib) > pairwise_tie_margin:
-                        if ia > ib:
-                            wins_a += 1
-                        else:
-                            wins_b += 1
-                    else:
-                        ties += 1
+                    ties += 1
             total_p = wins_a + wins_b + ties
             if total_p > 0:
                 pairwise_rows.append(
@@ -438,10 +491,12 @@ def aggregate_benchmark_tables(
                         "method_a": ma,
                         "method_b": mb,
                         "shared_sqs": total_p,
+                        "shared_roots": total_p,
                         "wins_a": wins_a,
                         "ties": ties,
                         "wins_b": wins_b,
                         "win_rate_a": _r3((wins_a + 0.5 * ties) / total_p),
+                        "comparison_basis": "claim>decision>iteration (root-dedup)",
                     }
                 )
 
@@ -472,6 +527,9 @@ def aggregate_benchmark_tables(
                 "data_quality_rate": _r3(r["data_quality_rate"]),
                 "claim_score": _r3(r["claim_score"]),
                 "decision_score": _r3(r["decision_score"]),
+                "decision_artifact_only": _r3(r["decision_score_artifact_only"]),
+                "decision_with_trace": _r3(r["decision_score_with_trace"]),
+                "l3_core_mean": _r3(r["l3_core_mean"]),
                 "iteration_score": _r3(r["iteration_score"]),
                 "l3_mean": _r3(r["l3_mean"]),
             }
@@ -511,8 +569,8 @@ def render_summary_markdown(tables: Dict[str, Any]) -> str:
         "",
         "## 1. Main Scoring Matrix (`0–1` Standardized Scale)",
         "",
-        "| Method | Cases | SQs | L2 Gate | L2 Data Quality | Claim (`0–1`) | Decision (`0–1`, Obs) | Iteration (`0–1`) | **L3 Mean (`0–1`)** |",
-        "|---|---:|---:|:---:|---:|---:|---:|---:|---:|",
+        "| Method | Cases | Roots | L2 Gate | L2 Data Quality | Claim (`0–1`) | Decision (`0–1`, Obs) | **L3 Core (`0–1`)** | Iteration (`0–1`) | L3 Full (`0–1`) |",
+        "|---|---:|---:|:---:|---:|---:|---:|---:|---:|---:|",
     ]
     for r in tables["main_scores"]:
         dec_cell = (
@@ -521,9 +579,9 @@ def render_summary_markdown(tables: Dict[str, Any]) -> str:
             else "—"
         )
         lines.append(
-            f"| {r['method']} | {r['cases']} | {r['sq_count']} | {r['hard_gate']} | "
+            f"| {r['method']} | {r['cases']} | {r['root_issue_count']} | {r['hard_gate']} | "
             f"{_fmt(r['data_quality_rate'])} | {_fmt(r['claim_score'])} | "
-            f"{dec_cell} | {_fmt(r['iteration_score'])} | **{_fmt(r['l3_mean'])}** |"
+            f"{dec_cell} | **{_fmt(r['l3_core_mean'])}** | {_fmt(r['iteration_score'])} | {_fmt(r['l3_mean'])} |"
         )
 
     lines += [
@@ -545,13 +603,14 @@ def render_summary_markdown(tables: Dict[str, Any]) -> str:
         "",
         "## 3. Ex-Ante Decision Quality & Cross-Edge Invariants",
         "",
-        "| Method | Decision (`0–1`) | Obs | Sound / EqCov / Limited / Unsound / U | Q-Retention | Qty-Align | Strong-Verify |",
-        "|---|---:|---:|---|---:|---:|---:|",
+        "| Method | Decision (`0–1`) | Art-Only / w/Trace | Obs | Sound / EqCov / Limited / Unsound / U | Q-Retention | Qty-Align | Strong-Verify |",
+        "|---|---:|:---:|---:|---|---:|---:|---:|",
     ]
     for r in tables["decisions_invariants"]:
         dist = f"{r['sound']} / {r['equivalent_covered']} / {r['limited']} / {r['unsound']} / {r['unobservable_U']}"
+        strat = f"{_fmt(r['decision_artifact_only'])} / {_fmt(r['decision_with_trace'])}"
         lines.append(
-            f"| {r['method']} | {_fmt(r['decision_score'])} | {_fmt_pct(r['observability_rate'])} | "
+            f"| {r['method']} | {_fmt(r['decision_score'])} | {strat} | {_fmt_pct(r['observability_rate'])} | "
             f"{dist} | {_fmt(r['question_retention_rate'])} | {_fmt(r['quantity_alignment_rate'])} | "
             f"{_fmt(r['strong_verification_rate'])} |"
         )

@@ -37,6 +37,14 @@ EX_ANTE_LOCK_SCHEMA = "lca-bench-ex-ante-lock/3"
 ALLOWED_TRACE_OBSERVABILITY = ("full", "partial", "none")
 ALLOWED_RESOLUTION_MODES = ("direct_decision", "equivalent_covered", "omitted", "N/A")
 ALLOWED_EX_ANTE_JUDGMENTS = ("sound", "limited", "unsound", "U", "N/A")
+ALLOWED_CROSS_EDGE_BOOL = ("pass", "violated", "N/A", "U")
+ALLOWED_VERIFY_DISCRIMINABILITY = ("strong", "weak", "N/A", "U")
+ALLOWED_BASIS_SCOPES = ("artifact_and_trace", "artifact_only", "unobservable_deliberation")
+ALLOWED_EP_GAIN = ("substantial", "partial", "none")
+ALLOWED_COLLATERAL_SHIFT = ("none", "localized", "severe")
+ALLOWED_KNOWLEDGE_RETENTION = ("preserved", "partial_loss", "regressed", "N/A")
+ALLOWED_CONFLICT_HANDLING = ("preserved_in_range", "resolved_with_basis", "silent_drop", "none")
+ALLOWED_CLAIM_KINDS = ("level", "abs_delta", "rel_delta", "ranking", "hotspot")
 ALLOWED_SCOPES = ("single_run", "temporal", "comparative_pooling")
 ALLOWED_CLAIM_STATES = (
     "target_aligned",
@@ -359,19 +367,38 @@ def lock_ex_ante_record(
         require(isinstance(dec.get("action_summary"), str) and dec["action_summary"].strip(), f"{lbl}.action_summary required")
         checks = dec.get("cross_edge_checks")
         require(isinstance(checks, dict), f"{lbl}.cross_edge_checks object required")
-        for ck in ("question_retention", "quantity_alignment", "verification_discriminability"):
-            require(isinstance(checks.get(ck), str) and checks[ck].strip(), f"{lbl}.cross_edge_checks.{ck} required")
+        for ck in ("question_retention", "quantity_alignment"):
+            val = checks.get(ck)
+            require(
+                val in ALLOWED_CROSS_EDGE_BOOL,
+                f"{lbl}.cross_edge_checks.{ck} must be in {ALLOWED_CROSS_EDGE_BOOL}, got {val!r}",
+            )
+        vd_val = checks.get("verification_discriminability")
+        require(
+            vd_val in ALLOWED_VERIFY_DISCRIMINABILITY,
+            f"{lbl}.cross_edge_checks.verification_discriminability must be in {ALLOWED_VERIFY_DISCRIMINABILITY}, got {vd_val!r}",
+        )
 
         j = dec.get("ex_ante_judgment")
         require(j in ALLOWED_EX_ANTE_JUDGMENTS, f"{lbl}.ex_ante_judgment {j!r} not in {ALLOWED_EX_ANTE_JUDGMENTS}")
+        basis_scope = dec.get("judgment_basis_scope")
+        require(
+            basis_scope in ALLOWED_BASIS_SCOPES,
+            f"{lbl}.judgment_basis_scope must be in {ALLOWED_BASIS_SCOPES}, got {basis_scope!r}",
+        )
         note = dec.get("rationale") if dec.get("rationale") is not None else dec.get("reason")
         require(isinstance(note, str) and note.strip(), f"{lbl} requires non-empty rationale")
 
         # Pure engineering & observability boundary guards:
         if not app["applies_to_task"]:
             require(j == "N/A", f"{lbl}: applies_to_task=False forbids non-N/A judgment {j!r}")
-        if trace_obs == "none" and dec.get("judgment_basis_scope") == "unobservable_deliberation":
-            require(j == "U", f"{lbl}: trace_observability='none' requires ex_ante_judgment='U' for deliberation scope")
+        if trace_obs == "none":
+            require(
+                basis_scope != "artifact_and_trace",
+                f"{lbl}: trace_observability='none' forbids judgment_basis_scope='artifact_and_trace'",
+            )
+        if basis_scope == "unobservable_deliberation":
+            require(j == "U", f"{lbl}: judgment_basis_scope='unobservable_deliberation' requires ex_ante_judgment='U'")
         refs = dec.get("refs")
         if j not in ("U", "N/A"):
             require(isinstance(refs, list) and len(refs) >= 1, f"{lbl}: substantive judgment requires non-empty refs")
@@ -498,15 +525,26 @@ def verify_ex_post_record(
     info_aud = doc.get("information_audit")
     if not isinstance(info_aud, dict):
         errors.append("information_audit object required")
+    elif info_aud.get("conflict_handling") is not None and info_aud.get("conflict_handling") not in ALLOWED_CONFLICT_HANDLING:
+        errors.append(
+            f"information_audit.conflict_handling invalid: {info_aud.get('conflict_handling')!r} "
+            f"(allowed {ALLOWED_CONFLICT_HANDLING})"
+        )
 
-    # Longitudinal triplet presence (no squashed net scalar!)
+    # Longitudinal triplet presence & strict enum discipline (no squashed net scalar!)
     long_eff = doc.get("longitudinal_effect")
     if not isinstance(long_eff, dict) or not isinstance(long_eff.get("applies"), bool):
         errors.append("longitudinal_effect object with boolean 'applies' required")
     elif long_eff["applies"]:
-        for k in ("epistemic_gain", "collateral_shift", "knowledge_retention"):
-            if not str(long_eff.get(k) or "").strip():
-                errors.append(f"longitudinal_effect.{k} required when applies=True")
+        enum_checks = (
+            ("epistemic_gain", ALLOWED_EP_GAIN),
+            ("collateral_shift", ALLOWED_COLLATERAL_SHIFT),
+            ("knowledge_retention", ALLOWED_KNOWLEDGE_RETENTION),
+        )
+        for k, allowed in enum_checks:
+            val = long_eff.get(k)
+            if val not in allowed:
+                errors.append(f"longitudinal_effect.{k} invalid: {val!r} (allowed {allowed})")
 
     visible_rels: Optional[Set[str]] = None
     if view_manifest_path is not None:
@@ -529,8 +567,11 @@ def verify_ex_post_record(
                     f"R11 violation at claim_alignments[{idx}]: {scope} without external countercheck "
                     f"forbids {st!r} (must use 'bounded_uncalibrated')"
                 )
-            if not str(c.get("claim_kind") or "").strip():
-                errors.append(f"claim_alignments[{idx}].claim_kind required")
+            ckind = c.get("claim_kind")
+            if ckind not in ALLOWED_CLAIM_KINDS:
+                errors.append(
+                    f"claim_alignments[{idx}].claim_kind invalid: {ckind!r} (allowed {ALLOWED_CLAIM_KINDS})"
+                )
             if not str(c.get("rationale") or "").strip():
                 errors.append(f"claim_alignments[{idx}].rationale required")
             refs = c.get("refs")

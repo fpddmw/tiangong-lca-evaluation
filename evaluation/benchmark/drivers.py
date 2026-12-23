@@ -17,7 +17,7 @@ import numpy as np
 from ..native import propagate, reference, solve_activities
 from .io_compat import require
 
-ALLOWED_CLAIM_KINDS = ("level", "abs_delta", "rel_delta", "ranking")
+ALLOWED_CLAIM_KINDS = ("level", "abs_delta", "rel_delta", "ranking", "hotspot")
 
 
 def _process_keys(prepared: Dict[str, Any]) -> Tuple[List[str], List[str], Dict[str, Dict[str, Any]]]:
@@ -140,15 +140,20 @@ def extract_drivers(
     ha = float(sa["h"][ax_idx_a])
     da = _direct_by_process(sa, ax_idx_a)
 
-    if claim_kind == "level":
+    if claim_kind in ("level", "hotspot"):
         gross = math.fsum(abs(v) for v in da.values())
         proc_rows = []
-        for pid, val in sorted(da.items(), key=lambda kv: abs(kv[1]), reverse=True):
+        cum_abs = 0.0
+        for rank, (pid, val) in enumerate(sorted(da.items(), key=lambda kv: abs(kv[1]), reverse=True), 1):
+            g_share = (abs(val) / gross) if gross > 0 else 0.0
+            cum_abs += g_share
             proc_rows.append(
                 {
+                    "rank": rank,
                     "process": pid,
                     "direct_contribution": val,
-                    "gross_share": (abs(val) / gross) if gross > 0 else 0.0,
+                    "gross_share": g_share,
+                    "cumulative_gross_share": min(1.0, cum_abs) if gross > 0 else 0.0,
                     "signed_net_share": (val / ha) if abs(ha) > 0 else None,
                 }
             )
@@ -156,9 +161,9 @@ def extract_drivers(
         edge_gross = math.fsum(abs(e["log_slope"]) for e in edges)
         for e in edges:
             e["relative_log_weight"] = (abs(e["log_slope"]) / edge_gross) if edge_gross > 0 else 0.0
-        return {
+        out: Dict[str, Any] = {
             "schema": "lca-bench-drivers/1",
-            "claim_kind": "level",
+            "claim_kind": claim_kind,
             "axis_id": resolved_ax,
             "unit": unit_a,
             "net_score": ha,
@@ -166,6 +171,15 @@ def extract_drivers(
             "top_process_drivers": proc_rows[:top_k],
             "top_edge_drivers": edges[:top_k],
         }
+        if claim_kind == "hotspot":
+            top1 = proc_rows[0]["gross_share"] if proc_rows else 0.0
+            top3 = min(1.0, math.fsum(r["gross_share"] for r in proc_rows[:3])) if proc_rows else 0.0
+            out["hotspot_summary"] = {
+                "nonzero_process_count": sum(1 for r in proc_rows if abs(r["direct_contribution"]) > 0),
+                "top1_gross_share": top1,
+                "top3_gross_coverage": top3,
+            }
+        return out
 
     require(prepared_b is not None, f"claim_kind={claim_kind!r} requires prepared_b")
     sb = solve_prepared(prepared_b)
@@ -283,13 +297,21 @@ def _unit_pass_through_edges(solved: Dict[str, Any], axis_idx: int) -> Dict[str,
     }
 
 
-def _extract_exchange_signatures(prepared: Dict[str, Any]) -> Dict[Tuple[str, str, str, str], List[Dict[str, Any]]]:
-    """Group model exchanges by (flow_ref, direction, unit, exchange_id) for cross-scenario pairing checks."""
+_UNCERTAINTY_KEYS = ("uncertaintyDistributionType", "uncertainty", "relativeStandardDeviation95In", "rsd95")
+
+
+def _extract_exchange_signatures(
+    prepared: Dict[str, Any],
+) -> Tuple[Dict[Tuple[str, str, str, str], List[Dict[str, Any]]], bool]:
+    """Group model exchanges by (flow_ref, direction, unit, exchange_id) and detect uncertainty field presence."""
     out: Dict[Tuple[str, str, str, str], List[Dict[str, Any]]] = defaultdict(list)
+    has_unc_field = False
     for inst in prepared["model"]["instances"]:
         proc_ref = reference(inst["process"])
         proc_uuid = inst["process"]["id"]
         for ex in inst.get("exchanges", []):
+            if any(k in ex for k in _UNCERTAINTY_KEYS):
+                has_unc_field = True
             key = (reference(ex["flow"]), str(ex.get("direction") or ""), str(ex.get("unit") or ""), str(ex.get("id")))
             out[key].append(
                 {
@@ -301,7 +323,7 @@ def _extract_exchange_signatures(prepared: Dict[str, Any]) -> Dict[Tuple[str, st
                     "rsd95": ex.get("relativeStandardDeviation95In") or ex.get("rsd95"),
                 }
             )
-    return out
+    return out, has_unc_field
 
 
 def probe_modeling_reflexivity(
@@ -317,6 +339,8 @@ def probe_modeling_reflexivity(
       2. `bilateral_inventory_depth` (if prepared_b): active elementary flow counts & depth ratio.
       3. `pairing_and_uncertainty_drift` (if prepared_b): exchanges keeping identical amount while
          changing process UUID (broken paired MC sampling) or changing uncertainty/RSD95.
+         When `prepared.json` omits exchange uncertainty metadata, reports
+         `uncertainty_observability="not_observable_in_prepared"` and `None` instead of `0`.
     """
     sa = solve_prepared(prepared_a)
     ax_idx_a, resolved_ax, _ = _resolve_axis_index(sa["axes"], axis_id)
@@ -364,8 +388,9 @@ def probe_modeling_reflexivity(
     }
 
     # Check unchanged-amount exchanges whose process UUID or uncertainty metadata shifted
-    sig_a = _extract_exchange_signatures(prepared_a)
-    sig_b = _extract_exchange_signatures(prepared_b)
+    sig_a, has_unc_a = _extract_exchange_signatures(prepared_a)
+    sig_b, has_unc_b = _extract_exchange_signatures(prepared_b)
+    has_unc = has_unc_a or has_unc_b
     uuid_breaks: List[Dict[str, Any]] = []
     unc_drifts: List[Dict[str, Any]] = []
     for key in sorted(set(sig_a) & set(sig_b)):
@@ -393,7 +418,7 @@ def probe_modeling_reflexivity(
                     "process_b": eb["process"],
                 }
             )
-        if ea.get("rsd95") != eb.get("rsd95") or ea.get("uncertainty") != eb.get("uncertainty"):
+        if has_unc and (ea.get("rsd95") != eb.get("rsd95") or ea.get("uncertainty") != eb.get("uncertainty")):
             unc_drifts.append(
                 {
                     "flow": key[0],
@@ -407,10 +432,17 @@ def probe_modeling_reflexivity(
                     "uncertainty_b": eb.get("uncertainty"),
                 }
             )
-    res["pairing_and_uncertainty_drift"] = {
+
+    drift_block: Dict[str, Any] = {
+        "uncertainty_observability": "prepared_json" if has_unc else "not_observable_in_prepared",
         "same_amount_uuid_break_count": len(uuid_breaks),
-        "same_amount_uncertainty_drift_count": len(unc_drifts),
+        "same_amount_uncertainty_drift_count": len(unc_drifts) if has_unc else None,
         "same_amount_uuid_breaks": uuid_breaks,
         "same_amount_uncertainty_drifts": unc_drifts,
     }
+    if not has_unc:
+        drift_block["uncertainty_note"] = (
+            "prepared.json omits exchange uncertainty fields; audit raw TIDAS processDataSet JSONs directly if needed."
+        )
+    res["pairing_and_uncertainty_drift"] = drift_block
     return res
