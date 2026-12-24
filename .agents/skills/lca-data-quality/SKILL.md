@@ -22,7 +22,7 @@ description: 方面 Ⅲ（III_data_quality · 数据质量、代表性与可辨�
 4. **JRC ILCD DQR（附录 A 式 3）**：
    - 核查六维（`TeR`、`GR`、`TiR`、`C`、`P`、`M`）及最弱项 `4·Xw` 加权公式；严禁用 `0`（不适用）掩盖已知缺失或代理事实（程序自动拦冲突并重算）。
 5. **生态环境部 2025 指引附件 8 与数据格式规范（GB/T 43620-2023 / ISO/TS 14048:2002）**：
-   - 在 `standards.normative` 中登记 `CN`（`public_guide`）与 `FORMAT`（缺授权正文锁定 `scope_only`），核验定量代表性、科学性、可追溯性、数据记录元数据及评审记录完整性。
+   - 在 `standards.normative` 中登记 `CN`（`public_guide`）与 `FORMAT`（缺授权正文锁定 `scope_only`），核验定量代表性、科学性、可追溯性、数据记录元数据及评审记录完整性。核查 TIDAS/ILCD JSON 时，交换单位定义在流属性/单位组链及 `prepared.json` 中，不得以原始交换节点缺少行内 `unit` 字段误判为缺单位；`dataQualityIndicators` 须按 ILCD 结构在 `dataSourcesTreatmentAndRepresentativeness` 或 `validation.review` 下核查，并区分前景过程与桥接/缓存过程。
 6. **事实—标准前提自动对账（硬不变量 1）与可辨识性**：
    - 依赖共表分摊或多个不相交凭证时，使用 `evidence` 与 `bounds` 检验同源证据冲突与参数可辨识区间；`standards_eval.py` 自动输出原卡与条件重算双结果及三态前提状态（`conflict` / `no_conflict_found` / `unverified`）。
 

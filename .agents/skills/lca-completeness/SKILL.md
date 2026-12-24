@@ -12,7 +12,7 @@ description: 方面 Ⅱ（II_completeness · 系统边界、完整性与物理�
    - 在声明的 `boundary` 范围内，逐项核查原料获取（`raw_materials`）、上游与厂际运输（`transport`）、生产制造与公用工程（`manufacturing`）、包装与分销（`packaging_distribution`）、使用与维护（`use_maintenance`）、生命末期（`end_of_life`）的工序、辅料、三废处置与能源流完整性；若声明为 `cradle-to-gate`，须核查是否如实披露排除下游阶段的适用限制（ISO 14067 / GB/T 24067-2024 部分碳足迹要求）。
    - 发现缺工序、缺关键基本流/中间流、缺件排除模型或未交付产品时，写入 `aspects.II_completeness.findings`，标明 `stage`、`status`（`omitted`/`missing`/`incomplete`/`conflict`）、`severity`（核心工序缺失为 `S3`）、`impact_share_est`、`root_cause`（`background_db_gap` 不得豁免完整性缺陷）与 `remediation_action`。
 2. **物理守恒硬检（质量 / 元素 / 能量 / 水量）**：
-   - 对核心单元与全厂分别核查质量平衡、碳/关键元素守恒、能量平衡、水量与废料/良率收率；使用 `balance` 算子计算残差区间，当 `zero_possible: false`（区间不含零）时，如实记录物理不闭合冲突。
+   - 对核心单元与全厂分别核查质量平衡、碳/关键元素守恒、能量平衡、水量与废料/良率收率；使用 `balance` 算子计算残差区间，当 `zero_possible: false`（区间不含零）时，如实记录物理不闭合冲突。自写脚本核查质量或水量平衡时，须先按 `prepared.json` 或流属性链核清每条交换的参考单位（如 EF 3.1 液态水常以 `m³` 计量、燃气以 `m³`/`MJ` 计量），严禁仅按 `unit == "kg"` 过滤求和而漏算 `m³` 液态水，或未换算直接将体积流当 `kg` 相加。
 3. **技术系统图连接、截断端口与声明对账**：
    - 核对 `baseline.json` 中的截断端口（`cutoffs`）、根截断、不可达过程、连接冲突、循环回路及声明调整项；原生矩阵未闭环或求解失败差额不得伪装为合法 3% 截断。
 4. **EU PEF §4.6.3–4.6.4 双分母 3% 截断与 US EPA 表 12 过程完整性**：
