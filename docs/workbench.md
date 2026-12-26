@@ -1,6 +1,8 @@
-# LCA 数据质量评测与 B³AE 科学基准工作台指南（v7.1 / v8）
+# LCA 数据质量评测与方法科学基准工作台指南（Layer 2 v7.1 / Layer 3 v9）
 
-本工作台整合三层能力：Layer 1 确定性矩阵/算子与防穿越隔离底座、Layer 2 主体中立数据质量盲评（`EVALUATOR_VERSION = 7.1.0`）以及 Layer 3 B³AE 跨方法科学基准（`BENCHMARK_VERSION = 8.0.0`，已承接原归档研究仓 `tiangong-lca-research`）。无论待评数据集由人类咨询团队、企业 ESG 团队还是 AI 代理产出，Layer 2 均执行一致的**六大评价方面（Ⅰ–Ⅵ）× 国际/国家权威标准**、原生技术矩阵复算、三项科学硬不变量与反向回读核验；Layer 3 则在物理隔离三视图上独立评估方法本身的认识论决策质量、纵向迭代效应与跨方法主张对齐度。
+**接手必读**　先读[方法学总纲与设计决策记录](methodology.md)，再按本手册操作。涉及开放委托、必答主张和对照范围时，先核对[要求的来源](methodology.md#boundary)与[现有协议的限制](methodology.md#gaps)。盲评者仅接收角色获准材料。
+
+本工作台整合三层能力：Layer 1 确定性矩阵/算子与防穿越隔离底座、Layer 2 主体中立数据质量盲评（`EVALUATOR_VERSION = 7.1.0`）以及 Layer 3 LLM 主导的自主方法评价科学基准（`BENCHMARK_VERSION = 9.0.0`，现支持协议 `lca-bench-method/2` · 量表 `lca-method-rubric/2.0` · 核验策略 `lca-bench-check/3`，同时完整保留旧版 `lca-bench-method/1` / `lca-method-rubric/1.0` / `lca-bench-check/2` 与 `legacy_v8` `8.0.0` 分域只读兼容）。无论待评数据集由人类咨询团队、企业 ESG 团队还是 AI 代理产出，Layer 2 均执行一致的**六大评价方面（Ⅰ–Ⅵ）× 国际/国家权威标准**、原生技术矩阵复算、三项科学硬不变量与反向回读核验；Layer 3 则在核验后的匿名 L2 产物与受控原件上，由 LLM 自主调查、固化无分数评分依据并在干净上下文中独立评议与报告（`/2` 输出单 Run 唯一 13 档 `overall` + 5 项非数值 `capability_diagnostics` + 根因正交 `observations[]` + 底线 `execution_hygiene`；旧版 `/1` 按原版 `MⅠ–MⅥ` + `overall` 只读保留，严禁跨协议混表或换算）。当前仅完成工程协议与合成演示闭环，真实多产品企业独立盲评与量表校准仍待实证完成。
 
 > **v7 架构演进说明**：v7 已彻底废除旧版自创 `L1–L4` / `V1–V4` 分级与 `verdicts` / `lifecycle_audit` 结构，改以**六大评价方面（Ⅰ–Ⅵ）直接映射国际/国家权威标准**、客观核验生产自声明主张（`declared_claims`），并导出可直接驱动下一版本迭代的 `remediation_backlog.json` 与 6 张标准化分析 CSV。历史 v6 / v5 研究保持只读归档，可通过 `archive` 无损查阅。
 
@@ -116,14 +118,63 @@
 
 ---
 
-## 七、Layer 3 B³AE 跨方法科学基准薄工具组（`bin/lca-eval bench` · v8）
+## 七、Layer 3 方法评价工作台（`lca-bench-method/2` · v9，保留 `/1` 与 `legacy_v8` 分域只读兼容）
 
-Layer 3 位于 `evaluation/benchmark/`，坚持极薄确定性定位：Python 只负责矩阵反算、物理隔离锁与无畸变汇总，科学裁决与个案深挖由独立自主 Judge（遵循 `.agents/skills/lca-benchmark-judge/SKILL.md`）配合一次性复算脚本完成。三视图构建函数（`build_discovery_view` / `build_ex_ante_view` / `build_ex_post_view`）与换引检测（`detect_ref_swaps_without_value_change`）通过 Python API 调用，`bin/lca-eval bench` 保持 5 条薄子命令：
+Layer 3 位于 `evaluation/benchmark/`，配合三份角色分明的研究 Skill（[lca-benchmark](../.agents/skills/lca-benchmark/SKILL.md)、[lca-benchmark-judge](../.agents/skills/lca-benchmark-judge/SKILL.md)、[lca-benchmark-comparison](../.agents/skills/lca-benchmark-comparison/SKILL.md) 与单一权威量表 [rubric.md](../.agents/skills/lca-benchmark/references/rubric.md)）。核心权责边界：
+- **LLM 负责**：按真实开放委托（`scope_status`）与全量无损 L2 导航自主科学调查（无固定 SQ 题数配额）、在 `assessment_basis.md` 中固化 `#overall` 四小节防过度压缩无分数评分依据与单源 `#coverage` 清点、在干净上下文中签发单 Run 唯一 13 档细分小数 **`overall`**（`0, 0.3, 0.7, ..., 4.0` + 精确紧邻档排除 + `U`/`N/A`，彻底取消孤立 `M1–M6` 数字分）、5 项非数值 **`capability_diagnostics`**（`information_discovery_use`、`physical_modeling_linking`、`enterprise_multi_product`、`verification_feedback`、`epistemic_boundaries_claims` ∈ `solid | bounded_gap | decisive_flaw | U | N/A`）、根因正交 **`observations[]`** 与纯底线 **`execution_hygiene`**、撰写权威正式报告 `method_review.md`，以及开展开放比较（`comparison.md` + `compared_questions`）、R11 校准、无企业均分的跨案例综合（`synthesis.md`）与动态 BAE 候选提炼。
+- **Python 负责**（CLI `bin/lca-eval bench` 与同源 SDK 共用同一实现）：受信 L2 原版核验只读接入、全量无损 L2 导航生成、已知标识与主机路径确定性脱敏防漏检与外部私有映射、受控补查增补、时间边界隔离、按协议分派的无分数依据锁（`/2` 绑定 `rubric_sha256` 与 `lca-bench-check/3`）与交接包完整性核验、精确紧邻档与非数值字段防呆校验、草稿/正式检查、原子封存、独立反向回读核验、强制核验后无畸变出表，以及 Layer 1 确定性计算。Python **绝不从标签推分、绝不向能力诊断/观察/底线赋分或求均值、绝不在单 Run 上计算 κ、绝不按分差自动判胜、绝不将 `U`/`N/A`/`unreviewed` 折算为 `0` 或 `2`**。
 
 | 子命令 | 用途与关键护栏 |
 |---|---|
-| `bench drivers` | 反算 5 类主张形式（`level` / `hotspot` / `abs_delta` / `rel_delta` / `ranking`）的精确驱动权重与翻转临界值；加 `--reflexivity` 输出 1:1 传递边方差、双侧流深度与配对漂移（真实 `prepared.json` 缺少不确定度字段时诚实标注 `not_observable_in_prepared` 与 `None`）。 |
-| `bench collateral-diff` | 全模型 × 全轴跨版本伴随偏移求差，区分声明修改范围与未说明伴随偏移，并统计位一致保留模型数（`prepared_sha256`）。 |
-| `bench lock-ex-ante` | 强校验 `ex_ante.json` 结构、3 条跨边不变量枚举、必填 `judgment_basis_scope`、可观测边界（`U`/`N/A`）与 `view_manifest.json` 引用存在性，随后写入只读 SHA-256 锁（`ex_ante.lock.json`）。 |
-| `bench verify-ex-post` | 核验 Ex-Ante 未被篡改、纵向三联量与信息冲突处理合法枚举、主张形式合法性、规则 `R11`（`single_run`/`temporal` 无外部反查禁止自签 `appropriately_bounded`/`missed_available_evidence`）、引用存在性与复算脚本 SHA-256。 |
-| `bench tabulate` | 由已核验 SQ 清单生成透明 0–1 论文主表与诊断表（将无畸变的单轮核心 `L3 Core (Claim+Decision)` 与 `Iteration` / `L3 Full` 分列；按 `artifact_only` vs `artifact_and_trace` 分层报告 `Decision`；在 `(case_id, root_issue_id)` 根因聚类上执行 `Claim > Decision > Iteration` 成对比较）。 |
+| `bench assemble-view` | 先在指定 L2 报告原版调用 `verify_report`（失败即拒绝），支持 `--protocol lca-bench-method/2`（校验开放委托 `scope_status` 并输出全量无损来源前缀 `l2_navigation`），只读接入三册、六表、`remediation_backlog.json`、`evidence/record.json` 与核准原件，按显式/自动标识词表完成脱敏（支持 `M1`/`RP02` 等短代号与复合标识符并保护物理单位）及科学值保真校验，默认拒绝覆盖已有非空目录与映射文件；未知别名或文风指纹仍须材料准备者复核。 |
+| `bench supplement-view` | 受控处理研究者对未引用原件/完整矩阵/历史的补查申请，沿用显式/自动标识词表完成脱敏后生成新视图版次（保留已锁父视图）；未授权或不可获得时记录缺失范围与 R11 提示，不阻断其余可完成判断。 |
+| `bench lock-basis` | 锁定前逐项重验视图磁盘文件哈希、按协议校验必需锚点（`/2` 要求 `#overall` 非空且无预打分泄漏；`/1` 要求 `M1–M6` + `overall`），绑定 `view_manifest.json`、`research.md`、`scripts_manifest.json`、`/2` 量表摘要 `rubric_sha256` 与可选父版修订链，写入只读 `evidence/basis.lock.json`；传 `--judge-package-out` 时原子导出干净评分交接包及可核验 `judge_handoff.json`。 |
+| `bench check` | 对工作目录执行草稿或 `--formal` 严格分域检查（`/2` 执行 `lca-bench-check/3`：单条 `overall` 13 档及 `adjacent_lower`/`adjacent_higher` 精确紧邻档防呆校验、5 项非数值 `capability_diagnostics`、根因正交 `observations[]`、纯底线 `execution_hygiene`、单源 `#coverage` 与 `coverage_index.json` 零冲突、依据锁与视图防篡改、单调时序 `locked_at ≤ handed_off_at ≤ scored_at`、独立性诚实披露及正文与索引对账；`/1` 按 `lca-bench-check/2` 原口径检查），不回写文件、不代判分数。 |
+| `bench seal` | 强制要求附带已验证匿名 L2 视图并通过 `--formal` 检查，对齐 `edition_id` 与协议三元组，原子写入不可变新封存版次（绝不覆盖已有目录），生成全量 SHA-256 `manifest.json` 并自动执行独立回读。 |
+| `bench verify` | 独立从磁盘回读核验封存方法包（`--kind method`，含全量视图文件与清单身份交叉对账）、比较包（`comparison`，`/2` 按 `scope_status` 校验开放比较非空 `compared_questions` 防空壳与 `specified` 冻结责任保底，禁自比较、禁跨协议混比、禁越界 R11 证人）、跨案例综合包（`synthesis`，须逐案例绑定同协议已核验版次）或动态 BAE 候选（`bae`），绝不信任缓存标志。 |
+| `bench tabulate` | 接收显式同协议封存清单，先保护已有非空输出目录，再逐版独立运行 `verify` 并按依据内容摘要防同 Judge 重复计数后原子导出无畸变表与 `benchmark_summary.md`（`/2` 可追溯到每个 Judge 的诊断、观察及原文，跨案配对口径见下文）；拒绝空壳、篡改、未审或任何跨协议（`/2` 与 `/1` 或旧版 `records`）混表，失败不留伪正式表。 |
+| `bench drivers` / `collateral-diff` | 保留为自选 Layer 1 确定性计算算子（主张驱动反算、建模/抽样自反探针与跨版伴随偏移）。 |
+| `bench legacy-tabulate` / `lock-ex-ante` / `verify-ex-post` | **显式旧版 v8 只读兼容入口**（`--inspect` 可只读检视旧 `lca-bench-tables/2`），绝不由 `/2` 或 `/1` 自动回退调用，亦不将旧版 0–1 分数跨口径换算为 13 档。 |
+
+### 主持一次方法评审
+
+冻结委托时仅照录真实发生过的委托条款，记录 `protocol: "lca-bench-method/2"`、`rubric_version: "lca-method-rubric/2.0"`、`scope_status`（`products`、`claims`、`indicators` 各自标注 `specified | open | unknown`；`specified` 维必须非空并保留原 ID，`open`/`unknown` 维如实留空、严禁评测方事后补造产品或主张清单）、用途、功能单位、边界、资源和 `info_cutoff`。真实名称和映射只由准备者掌握。核对可见文件全集、单位和数值，人工再查未知别名及文风线索。附件默认 `source_document`，文件获准查阅不代表其中每句都已核实。
+
+1. 研究者从匿名委托、三册、表、底稿与获准原件出发，合并回溯 L2 成果审计与独立决策记录。先提炼值得核实的判断，再按模板查漏。`l2_overview.json` 的 `refs_by_chain` 可定位已解析引用，不保证本视图附有历史事件或模型端口。说明亲见材料、记录者陈述及自己的新推断，有辨别力的缺件可按需补查。新视图清点沿用本版带来源的 ID，同一整改事项看 `coverage_id`，旧版锁不重写。按科学问题三线查证（L2 事实 / 限制与贡献来源 / 方法应对与后果），尝试反驳首选解释。交付 `research.md`，再按[模板](../.agents/skills/lca-benchmark/references/templates.md)写无分数 `assessment_basis.md`（在 `{#overall}` 内按四小节防过度压缩结构组织，并在 `{#coverage}` 或单源 `evidence/coverage_index.json` 完成 L2 事项清点且二者零冲突）。正文允许定性发现、相互冲突的证词和无法辨别的机制。复算是可选的，需留存时登记脚本、输入、输出及发现引用。
+2. 主持者锁定依据，把交接包和同版匿名视图只读交给新会话。Judge 先直读 L2 与原件再复核已锁依据，经反事实撤除明确保留与撤回，写出 `method_review.md` 及 `scores.json`（单条 13 档 `overall` + 精确紧邻档论证与改判条件 + 5 项非数值 `capability_diagnostics` + 根因正交 `observations[]` + 纯底线 `execution_hygiene`）。多位 Judge 分别写 `judges/<id>/`，互不见稿。`U`、`N/A` 与草稿 `unreviewed` 分开保存、零折算。发现足以改变事实前提的新证据时退回研究者修订重锁。
+3. 时间顺序和摘要仅验证制品。当前最高披露为 `declared_independent`。同会话探索标 `same_context`，工程模拟另标 `simulation: true`，两者都不参加独立双评统计。单 Run 双评仅记档差与诊断一致数（绝不算 κ），跨案 13 档线性加权 κ 仅在独立案例数 ≥ 2 时按每案至多一组独立配对计算。历史盲评走 SDK `build_blind_decision_view` → `lock_blind_decision_record` → `verify_blind_decision_lock`，先封存当时预测，再打开后见材料。
+
+### 补查和追溯
+
+`requests.json` 为请求数组，列出准备者核准的 `src`、`authorized` 与 `label`，私有文件不得交给评审。保留旧版视图与封存目录，使用新视图与新工作目录编写修订研究。以下目录都是示意，`b1`、`b2` 为同级封存目录（`/2` 修订在 `--affected-aspect` 中填 `overall`，并在 `diff-summary` 与 `rationale` 中区隔具体能力诊断与发现）。
+
+```sh
+bin/lca-eval bench supplement-view view1 --mapping priv/v1.json --requests requests.json \
+  --request-id recheck --out view2 --mapping-out priv/v2.json
+# 完成新的无分数依据后，按实际发生的变化填写说明和受影响方面（/2 为 overall）
+bin/lca-eval bench lock-basis work2 --view-manifest view2/view_manifest.json --basis-version b2 \
+  --parent-lock b1/evidence/basis.lock.json --revision-reason "$REASON" --diff-summary "$DIFF" \
+  --affected-aspect overall --judge-package-out judge2
+# 新 Judge 写出评分与报告，索引中填写 parent_edition_id 和 record_kind
+bin/lca-eval bench seal work2 --view-dir view2 --edition-id "$EDITION" --parent-edition b1 --out b2
+bin/lca-eval bench verify b2
+```
+
+一般证据修订记 `evidence_revised`。R11 信息池化修订记 `r11_calibrated`，锁前写 `evidence/calibration.json`。记录 `original_edition_id`、`original_info_cutoff`、`witness_source`（相对新视图的 `evidence/` 下原证）、`witness_published_at`、`available_in_original_boundary` 与 `availability_verification_basis`。以父版委托的截止时间为准，研究者论证当时权限、适用性和可获得性，并在分析中区隔 `information_discovery_use` 与 `epistemic_boundaries_claims`。迟到材料只更新事后认识（BAE），严禁挂接修订版次。
+
+比较研究者写 `comparison.md` 和 `comparison.json`：`/2` 按 `common_commission.scope_status` 逐维保底（`specified` 维完整保留原冻结要求与显式别名映射，`open`/`unknown` 维强制提供非空 `compared_questions` 防空壳比较），建议先比底账与 R11 同期证人再对照原分。用 SDK `seal_comparison_bundle(Path("comparison"), base_dir=Path("."))` 绑定比较正文与版次摘要，执行 `bench verify comparison --kind comparison --base-dir .` 回读。跨案例综合（`synthesis.md` + `synthesis.json`）须覆盖 ≥ 2 个同协议已核验独立案例，按复杂度分层 × 13 档分布、5 项能力诊断矩阵、带严格分母的观察统计与反例呈现，**严禁计算企业均分**。`bench tabulate` 的 JSON 清单示例为 `{"protocol":"lca-bench-method/2","editions":["b1","b2"]}`，附比较时另列 `comparisons`。BAE 原证路径相对于候选文件目录或显式 `--base-dir`，程序验证可达性，科学适用性和确认由人负责。
+
+**如何读出表与研究分母**
+
+- `original_method_scores.csv` 和 `calibrated_revisions.csv` 分列原评与修订。用版次、Judge、`manifest_sha256` 及 `basis_ref`、`report_ref`、决定证据和反证回查同版正文。数值档位附两侧邻档，缺测时见 `overall_status_basis`。综合稿宜只引版次和正文段落，多评中若重复某一分数须明确 Judge。比较时不得把分析所得问题加入原冻结必答分母。
+- `capability_diagnostics.csv` 和 `observation_evidence.csv` 保留各版原始条目，两表的 `in_original_summary` 标明是否进入原评统计，观察明细的 `report_ref`、`research_refs` 分别指向评审、发现。`observations_summary.csv` 和诊断计数仅统计未标为模拟或同上下文的原评。原始、纳入的观察行数分别见 `all_observation_rows`、`total_observations`。根因标识在案例与 Run 内去重，仅作导航。双评不等于两次独立事件，摘要没有总体发生率含义。
+- `inter_rater_summary.csv` 有配对时出表。同一案例、Run、材料、记录类型和量表分组配对。跨案再按相同 Judge 对和主持人声明的同方法配置分层，例如清单条目 `{"path":"b1","cross_case_method_key":"group_x"}`。缺键、同案重复、单案和非原评保留配对及 `pooling` 原因，不自动选代表。单 Run 行写布尔列 `exact_match` / `adjacent_match` / `missing_disagreement` 与 `diagnostic_exact_count`，跨案行分列数值汇总 `exact_match_rate` / `adjacent_match_rate` / `missing_disagreement_count` / `mean_diagnostic_exact`（分母为 `n_rated_pairs`，`adjacent_match*` 含同档，U、N/A 分歧单列），避免单列混装布尔与比率。单 Run 不算 κ，样本不足或不可估计时留空。身份键、实际独立性及相关性由主持人核实。
+- `make demo-l3` 运行当前 `/2` 工程闭环，`make demo-l3-v1` 复现旧 `/1`。两者均为 `same_context` 与 `simulation: true`。准备未给分的材料请用[科学试评手册](layer3-scientific-pilot.md)中的 `--panel`，仅分发指定匿名视图。手册、演示、条件分组均不得送入盲评会话。
+
+### 三域协议隔离与当前实证状态
+
+- **新版 `/2`（当前协议）**：`lca-bench-method/2` · `lca-method-rubric/2.0` · `lca-bench-check/3`；
+- **旧版 `/1`（只读兼容）**：`lca-bench-method/1` · `lca-method-rubric/1.0` · `lca-bench-check/2`；
+- **旧版 `legacy_v8`（显式只读）**：`8.0.0`，仅经 `bench legacy-tabulate` / `lock-ex-ante` / `verify-ex-post` 访问。
+
+三域严格分域校验，**严禁跨协议混表、混比、混综合或跨口径换算分数**；没有策略标记的早期 v9 快照仅供原样查阅，当前核验和出表会拒绝，不得补填标志冒充新评。**诚实边界**：当前已完成 `/2` 工程协议与合成演示闭环，真实多产品企业的独立盲评试评与量表校准仍待实证完成，不得将工程验收通过宣称为量表已校准。

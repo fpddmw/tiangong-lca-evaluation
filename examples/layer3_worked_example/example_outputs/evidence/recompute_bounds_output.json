@@ -1,0 +1,22 @@
+{
+  "conclusion_status": "full_line_ceiling_established",
+  "ceiling_valid": true,
+  "unmet_premises": [],
+  "missing_facts": [],
+  "total_meter_mwh": 100.0,
+  "shared_aux_or_other_mwh": 0.0,
+  "line_a_scope_verified": "full_line_all_loads_verified",
+  "line_a_period_verified": "2025-Q1_verified",
+  "line_a_rated_power_kw": 80.0,
+  "line_a_max_hours": 500.0,
+  "listed_subset_arithmetic_mwh": 40.0,
+  "line_a_hard_upper_mwh": 40.0,
+  "line_b_hard_lower_mwh": 60.0,
+  "producer_allocated_a_mwh": 50.0,
+  "producer_allocated_b_mwh": 50.0,
+  "line_a_violation_mwh": 10.0,
+  "line_a_elec_gwp_upper_kg_per_unit": 20.0,
+  "line_b_elec_gwp_lower_kg_per_unit": 30.0,
+  "producer_elec_gwp_each_kg_per_unit": 25.0,
+  "strict_caution": "A 线 40 MWh 仅为全线设备覆盖前提成立时的硬上限（真实用电 <= 40 MWh），不可写成实测值 40 MWh；若设备覆盖仅局部或期间失配，则全线硬上限与违约断言自动撤销；且在非电上游过程未核实前，不能仅凭电耗方向推断两产线完整 GWP100 排序。"
+}

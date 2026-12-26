@@ -5,15 +5,18 @@ Supports seamless resolution of historical `workspace://tiangong-lca-research/..
 research assets into `.local/benchmarks/` (or `TIANGONG_LCA_BENCHMARKS_DIR`).
 """
 
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import shutil
+import stat
 import subprocess
 import sys
 import time
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _VERSION_TOKEN_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
@@ -144,6 +147,123 @@ def write_json(path: Path, data: Any) -> None:
     tmp = p.with_name(f".{p.name}.tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     os.replace(tmp, p)
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse_iso_utc(ts: str) -> datetime:
+    """Parse an ISO-8601 timestamp with explicit timezone into UTC datetime."""
+    require(isinstance(ts, str) and bool(ts.strip()), f"invalid empty timestamp: {ts!r}")
+    s = ts.strip()
+    if s.endswith("Z"):
+        s = s[:-1] + "+00:00"
+    dt = datetime.fromisoformat(s)
+    require(dt.tzinfo is not None, f"timestamp must include timezone (UTC/offset): {ts!r}")
+    return dt.astimezone(timezone.utc)
+
+
+def _check_no_path_overlap(target: Path, protected: Sequence[Path]) -> None:
+    t_res = target.resolve()
+    for raw in protected:
+        if raw is None:
+            continue
+        p_res = Path(raw).resolve()
+        require(
+            t_res != p_res and not t_res.is_relative_to(p_res) and not p_res.is_relative_to(t_res),
+            f"output path overlaps protected path: {target} <-> {raw}",
+        )
+
+
+def guard_output_dir(
+    out_dir: Path,
+    *,
+    marker_file: str,
+    force: bool = False,
+    protected_paths: Sequence[Path] = (),
+) -> Path:
+    """Protect existing non-empty directories and input trees from accidental deletion.
+
+    - Refuses symlinked targets and targets overlapping any protected input/parent/child path.
+    - Refuses non-empty existing directories that do NOT contain `marker_file`, even with `force=True`.
+    - Refuses existing marker-owned directories unless `force=True` is explicitly passed.
+    """
+    target = Path(out_dir)
+    check_no_symlink_target(target)
+    _check_no_path_overlap(target, protected_paths)
+    if target.exists():
+        require(target.is_dir(), f"output path exists and is not a directory: {target}")
+        if any(target.iterdir()):
+            marker = target / marker_file
+            require(
+                marker.is_file() and not marker.is_symlink(),
+                f"refusing to overwrite existing non-empty directory without {marker_file!r}: {target}",
+            )
+            require(force, f"refusing to overwrite existing output directory {target} without force=True")
+    return target
+
+
+def guard_output_file(
+    path: Path,
+    *,
+    force: bool = False,
+    forbidden_parents: Sequence[Path] = (),
+) -> Path:
+    """Protect existing files and forbidden parent directories from silent overwrite."""
+    target = Path(path)
+    check_no_symlink_target(target)
+    _check_no_path_overlap(target, forbidden_parents)
+    if target.exists():
+        require(target.is_file(), f"output file path exists and is not a regular file: {target}")
+        require(force, f"refusing to overwrite existing file {target} without force=True")
+    return target
+
+
+def _make_tree_writable(root: Path) -> None:
+    for cur, dirs, files in os.walk(root):
+        cp = Path(cur)
+        try:
+            os.chmod(cp, stat.S_IRWXU)
+        except OSError:
+            pass
+        for name in files:
+            fp = cp / name
+            if not fp.is_symlink():
+                try:
+                    os.chmod(fp, stat.S_IRUSR | stat.S_IWUSR)
+                except OSError:
+                    pass
+
+
+def atomic_replace_dir(
+    stage_dir: Path,
+    target_dir: Path,
+    *,
+    marker_file: str,
+    force: bool = False,
+    protected_paths: Sequence[Path] = (),
+) -> None:
+    """Atomically publish a validated staging directory to `target_dir` without risking existing assets."""
+    target = guard_output_dir(target_dir, marker_file=marker_file, force=force, protected_paths=protected_paths)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    backup: Optional[Path] = None
+    if target.exists():
+        _make_tree_writable(target)
+        backup = stage_dir.parent / ".replaced_old"
+        os.rename(target, backup)
+    try:
+        try:
+            os.chmod(stage_dir, 0o755)
+        except OSError:
+            pass
+        os.rename(stage_dir, target)
+    except Exception:
+        if backup is not None and backup.exists() and not target.exists():
+            os.rename(backup, target)
+        raise
+    if backup is not None and backup.exists():
+        shutil.rmtree(backup, ignore_errors=True)
 
 
 def eval_repo_root() -> Path:

@@ -185,8 +185,21 @@ class BenchmarkTablesAndCLITest(unittest.TestCase):
                 },
             )
             out_dir = root / "tables_out"
+            # New default `bench tabulate` MUST reject legacy v8 manifests with a migration hint (C5)
+            proc_reject = subprocess.run(
+                [sys.executable, "-m", "evaluation", "bench", "tabulate", str(man_p), "--out", str(root / "rejected_out")],
+                cwd=str(repo_root),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(proc_reject.returncode, 0)
+            self.assertIn("legacy-tabulate", proc_reject.stderr)
+            self.assertFalse((root / "rejected_out").exists())
+
+            # Explicit `bench legacy-tabulate` reproduces legacy v8 0-1 tables cleanly
             proc = subprocess.run(
-                [sys.executable, "-m", "evaluation", "bench", "tabulate", str(man_p), "--out", str(out_dir)],
+                [sys.executable, "-m", "evaluation", "bench", "legacy-tabulate", str(man_p), "--out", str(out_dir)],
                 cwd=str(repo_root),
                 capture_output=True,
                 text=True,
@@ -199,6 +212,26 @@ class BenchmarkTablesAndCLITest(unittest.TestCase):
             self.assertAlmostEqual(res["main_scores"][0]["iteration_score"], 1.0, places=6)
             self.assertTrue((out_dir / "table_main_scores.csv").is_file())
             self.assertTrue((out_dir / "benchmark_summary.md").is_file())
+
+            # Read-only inspection of v8 table via `bench legacy-tabulate --inspect`
+            proc_insp = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "evaluation",
+                    "bench",
+                    "legacy-tabulate",
+                    str(out_dir / "benchmark_tables.json"),
+                    "--inspect",
+                ],
+                cwd=str(repo_root),
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            insp = json.loads(proc_insp.stdout)
+            self.assertTrue(insp["legacy_v8"])
+            self.assertFalse(insp["convertible_to_13pt"])
 
     def test_single_run_core_fairness_basis_scope_stratification_root_dedup_and_claim_compat(self) -> None:
         # One-shot method (claim=0.875, dec=1.0, iter=None) must rank ABOVE a weaker method

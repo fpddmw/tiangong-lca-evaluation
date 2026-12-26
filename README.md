@@ -1,10 +1,14 @@
-# 天工 LCA 数据质量评测与 B³AE 科学基准工作台（Layer 2 v7.1 + Layer 3 v8）
+# 天工 LCA 数据质量评测与方法科学基准工作台（Layer 2 v7.1 + Layer 3 v9）
 
-一个**精简、主体中立、高置信度**的三层生命周期（LCA）评测与跨方法科学基准工作台（Layer 2 数据质量评测器 `EVALUATOR_VERSION = 7.1.0`；Layer 3 B³AE 跨方法基准 `BENCHMARK_VERSION = 8.0.0`，已承接原归档研究仓 `tiangong-lca-research` 的跨企业基准与动态 BAE 能力）。
+**接手必读**　请先通读[方法学总纲与设计决策记录](docs/methodology.md)。其中记录了开放研究的目标、L2 如何进入 L3、老师的 Eval-DSL 与历版方案、[现状偏差](docs/methodology.md#gaps)和[已经否定的做法](docs/methodology.md#adr)。本页介绍当前实现。盲评材料按角色隔离。
 
-- **Layer 1（确定性数学与物理隔离底座）**：原生技术矩阵独立重解（$Mx=f,\; g=Bx,\; h=Cg$）、39 个纯 LCA 算子、主张条件驱动反算（`extract_drivers`）、建模/抽样自反探针、全模型跨版伴随偏移（`collateral_diff`）与三视图防穿越 SHA-256 锁。
+一个**精简、主体中立、高置信度**的三层生命周期（LCA）评测与方法科学基准工作台（Layer 2 数据质量评测器 `EVALUATOR_VERSION = 7.1.0`；Layer 3 方法评价基准 `BENCHMARK_VERSION = 9.0.0`，现支持新协议 `lca-bench-method/2` / 量表 `lca-method-rubric/2.0` / 核验策略 `lca-bench-check/3`，同时完整保留旧版 `lca-bench-method/1` 与 `legacy_v8` `8.0.0` 分域只读兼容及动态 BAE 能力）。
+
+- **Layer 1（确定性数学与物理隔离底座）**：原生技术矩阵独立重解（$Mx=f,\; g=Bx,\; h=Cg$）、39 个纯 LCA 算子、主张条件驱动反算（`extract_drivers`）、建模/抽样自反探针与全模型跨版伴随偏移（`collateral_diff`）。
 - **Layer 2（单交付主体中立数据质量盲评 · v7.1）**：无论待评数据集由人类 LCA 顾问、企业碳管理团队还是 AI 工具构建，一律执行**六大评价方面（Ⅰ–Ⅵ）× 五类国际与国家权威标准**、事实前提自动对账（`background_db_gap` 零豁免）与报告反向回读核验，产出 **3 册统一离线报告、`remediation_backlog.json` 与 6 张标准化分析 CSV**。
-- **Layer 3（B³AE 跨方法自主科学基准 · v8）**：在物理隔离三视图（`01_discovery_view` → `02_ex_ante_view` + SHA-256 锁 → `03_ex_post_view`）上评价方法本身的认识论决策能力（3 条跨边不变量、按 `artifact_only` / `artifact_and_trace` 分层）、纵向迭代三联量与主张五态对位（含防自签规则 `R11` 与反身修正 `eval_challenges`），并生成透明 0–1 论文主表与诊断表。
+- **Layer 3（LLM 主导的自主方法评价基准 · v9 / `lca-bench-method/2`）**：由 LLM 掌握科学调查权、裁决权、评分权与报告撰写权。当前协议 **`lca-bench-method/2`**（量表 `lca-method-rubric/2.0` · 核验策略 `lca-bench-check/3`）支持开放委托 `scope_status`（`products`/`claims`/`indicators` 分标 `specified | open | unknown`）、全量无损 L2 导航、`assessment_basis.md` 内 `#overall` 四小节防过度压缩无分依据与单源 `#coverage`、单 Run 唯一 **`overall`** 13 档细分小数评分（含精确紧邻档 `adjacent_lower`/`adjacent_higher` 防呆核对与 `U`/`N/A` 零折算，取消孤立 `M1–M6` 数字分）、5 项非数值 `capability_diagnostics`、根因正交 `observations[]`、纯底线 `execution_hygiene` 剥离、开放比较强制非空 `compared_questions` 防空壳与跨案例无均值分布汇总。Python 严格退回至 L2 原版核验只读接入、已知标识与主机路径确定性脱敏防漏检、时间边界隔离、依据锁（含 `rubric_sha256`）与交接包完整性核验（`lock-basis`/`check`/`seal`/`verify`）及强制核验后无畸变出表（`tabulate`，单 Run 绝不算 κ），同会话记 `same_context`，交接包和时间记录最高支持 `declared_independent`，严禁程序推分、均值代评或按分差自动判胜。旧版 **`lca-bench-method/1`**（`lca-method-rubric/1.0` · `lca-bench-check/2`）与 **`legacy_v8`**（显式 `bench legacy-tabulate`）均完整保留只读兼容与分域校验，严禁跨协议混表或跨口径换算。**当前仅完成工程协议与合成演示闭环，真实多产品企业独立盲评与量表校准仍待实证完成。**
+
+**开展 L3 试评**　主持人按[科学试评手册](docs/layer3-scientific-pilot.md)分发匿名材料。先验证研究者能自行连接 L2 事实与决策，再分别检查无分依据保真和同锁独立判分。[论文取材示例](docs/layer3-scientific-pilot.md#paper)展示如何从评审记录回到原件、反例与可声明的范围。手册含对照条件，禁止发给盲评者。
 
 ## 核心能力
 
@@ -46,12 +50,19 @@ bin/lca-eval verify .local/studies/demo-v1/report/<edition>
 bin/lca-eval diff demo-v1 demo-v2
 bin/lca-eval archive <v7-or-legacy-v6-v5-study>
 
-# 6. Layer-3 B³AE 跨方法科学基准薄 CLI (`bin/lca-eval bench`)
+# 6. Layer-3 方法评价工程底座 (`bin/lca-eval bench` · 现支持 lca-bench-method/2，保留 /1 与 legacy_v8 分域兼容)
+bin/lca-eval bench assemble-view <l2_report_dir> --protocol lca-bench-method/2 --commission commission.json --out anon_view/ --mapping-out priv/mapping.json --redact <method_id>
+# 研究者先通读匿名委托与无损 L2 导航，交付 work_dir/research.md 与无分数的 assessment_basis.md（#overall 四小节 + 单源 #coverage）
+bin/lca-eval bench lock-basis work_dir/ --view-manifest anon_view/view_manifest.json --mode clean_context --judge-package-out judge_pkg/
+# 新会话的 Judge 只读交接包、量表（2.0）和匿名视图，写 method_review.md 与 scores.json（单条 overall 13 档 + 5 项非数值诊断 + observations + execution_hygiene）
+bin/lca-eval bench check work_dir/ --view-dir anon_view/ --formal
+bin/lca-eval bench seal work_dir/ --view-dir anon_view/ --out sealed_edition/
+bin/lca-eval bench verify sealed_edition/
+bin/lca-eval bench tabulate editions_manifest.json --out bench_tables/
+# 自选 Layer 1 独立复算工具 & 显式旧版 v8 只读复现（严禁与 /2 或 /1 混表）
 bin/lca-eval bench drivers model_a/prepared.json --prepared-b model_b/prepared.json --claim-kind abs_delta --reflexivity
 bin/lca-eval bench collateral-diff before_scores.json after_scores.json --claimed-model M1 --claimed-axis <uuid>
-bin/lca-eval bench lock-ex-ante out/SQ-1/ex_ante.json --view-manifest views/02_ex_ante_view/SQ-1/view_manifest.json
-bin/lca-eval bench verify-ex-post out/SQ-1/ex_post.json --ex-ante out/SQ-1/ex_ante.json --lock out/SQ-1/ex_ante.lock.json --view-manifest views/03_ex_post_view/SQ-1/view_manifest.json
-bin/lca-eval bench tabulate records_manifest.json --out bench_tables/
+bin/lca-eval bench legacy-tabulate v8_records.json --out legacy_v8_tables/
 ```
 
 ## 离线交付物速览
@@ -63,9 +74,11 @@ bin/lca-eval bench tabulate records_manifest.json --out bench_tables/
 ## 常用开发与验证命令
 
 ```bash
-make check   # 编译检查 + 标准注册表与纯算子自检
-make test    # 运行完整自动化测试套件（含权威数值对标与三项硬不变量反例测试）
-make demo    # 运行合成多产品端到端演示（覆盖目录模式与发布模式）
+make check    # 编译检查 + 标准注册表与纯算子自检
+make test     # 运行完整自动化测试套件（含 L1/L2 硬不变量与 L3 A1–C6 工程验收测试）
+make demo     # 运行 Layer 2 合成多产品端到端演示（覆盖目录模式与发布模式）
+make demo-l3     # 当前 /2 合成工程演示，固定模拟分只测读写
+make demo-l3-v1  # 旧 /1 合成复现。两种演示均排除在独立双评之外
 ```
 
 ## 已公开独立核验评测报告（历史归档集）
@@ -78,6 +91,7 @@ make demo    # 运行合成多产品端到端演示（覆盖目录模式与发�
 
 ## 文档导航
 
+- [Layer 3 研究与交接](docs/workbench.md) · [开发者验收记录](docs/layer3-v9-acceptance.md)（评审完成后再读）
 - [docs/workbench.md](docs/workbench.md) — v7 工作台使用手册、`lca-eval/7` 轻契约、CLI 命令、3 册报告、`remediation_backlog.json` 与 6 张分析 CSV
 - [docs/standards-guide.md](docs/standards-guide.md) — 六大评价方面 × 五类权威标准独立口径、事实前提对账法则与 `declared_claims` 客观状态定义
 - [docs/standards-verification.md](docs/standards-verification.md) — 五类权威标准一手原文与公开算例独立核验记录（v7 对齐）

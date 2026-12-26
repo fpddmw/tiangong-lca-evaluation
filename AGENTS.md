@@ -1,6 +1,12 @@
-# LCA 数据质量评测与 B³AE 科学基准工作台（评测与研究侧 · Layer 2 v7.1 + Layer 3 v8）
+# LCA 数据质量评测与方法科学基准工作台（评测与研究侧 · Layer 2 v7.1 + Layer 3 v9）
 
-本仓提供**主体中立**的生命周期（LCA）三层评测与基准工作台：Layer 1 为确定性矩阵/算子与防穿越隔离底座，Layer 2（`EVALUATOR_VERSION = 7.1.0`）对任意单交付数据集执行**六大评价方面（Ⅰ–Ⅵ）× 国际/国家权威标准**客观盲评，Layer 3（`BENCHMARK_VERSION = 8.0.0`，已承接原归档研究仓 `tiangong-lca-research`）在物理隔离三视图上开展 B³AE 跨方法自主科学基准评测与动态 BAE 沉淀。详细指南见 [README.md](README.md)、[docs/workbench.md](docs/workbench.md) 与 [docs/standards-guide.md](docs/standards-guide.md)。
+## 接手先读
+
+所有接手本项目的人员与代理，在设计、开发、主持、审阅或交接前，先通读[方法学总纲与设计决策记录](docs/methodology.md)，再读当版工作流和对应 Skill。常规 L3 从 L2 的成果审计和独立决策记录合并回溯。只冻结真实委托，保留研究者自主选择，不得由评测方事后补造试题。改动研究口径时同步维护[决策记录](docs/methodology.md#adr)和[实现对照](docs/methodology.md#gaps)，注明继承、取代和待验证内容。
+
+独立盲评仍按角色隔离。主持者负责先读全文，只向盲评者提供获准的通用原则及本角色材料，不把历史复盘、第二编、旧分或验收答案带入盲评上下文。[科学试评手册](docs/layer3-scientific-pilot.md)含对照条件与复算答案，仅供主持与事后复核。检验自主发现时先保留未见量表或模板的初稿，另记提示、补件与评审新增。
+
+本仓提供**主体中立**的生命周期（LCA）三层评测与基准工作台：Layer 1 为确定性矩阵/算子与防穿越隔离底座，Layer 2（`EVALUATOR_VERSION = 7.1.0`）对任意单交付数据集执行**六大评价方面（Ⅰ–Ⅵ）× 国际/国家权威标准**客观盲评，Layer 3（`BENCHMARK_VERSION = 9.0.0`，现支持协议 `lca-bench-method/2` · 量表 `lca-method-rubric/2.0` · 核验策略 `lca-bench-check/3`，同时完整保留旧版 `lca-bench-method/1` / `lca-method-rubric/1.0` / `lca-bench-check/2` 与 `legacy_v8` `8.0.0` 分域只读兼容）在匿名核验视图上开展 LLM 主导的方法自主科学评价、干净上下文单一 13 档 `overall` 独立评分与 5 项非数值能力诊断、开放比较与动态 BAE 候选沉淀。当前仅完成工程协议与合成演示闭环，真实多产品企业独立盲评与量表校准仍待实证完成。详细指南见 [README.md](README.md)、[docs/workbench.md](docs/workbench.md) 与 [docs/standards-guide.md](docs/standards-guide.md)。
 
 ## 严格边界与安全红线
 
@@ -25,8 +31,10 @@
    - `bin/lca-eval check <study> --eval <path> [--decisions <path>] --save`
    - `bin/lca-eval report <study>`（输出 3 册统一报告 `index.html`/`report.md`、`aspects.html`/`aspects.md`、`decisions.html`/`decisions.md` + `remediation_backlog.json` + 6 张标准化分析 CSV `tables/*.csv` + 双向证据定位，并自动通过 `verify` 独立反向回读核验）
    - 版本对照：`bin/lca-eval diff <before> <after>`（清晰区分 `production_version` 与 `evaluator_version` 变化）；只读查看历史归档：`bin/lca-eval archive <study>`。
-5. **Layer 3 跨方法 B³AE 自主基准评测（`lca-benchmark-judge` + `bin/lca-eval bench`）**：
-   - 开展跨 Method 对照、事前/事后决策归因或动态 BAE 复盘时，读取 [.agents/skills/lca-benchmark-judge/SKILL.md](.agents/skills/lca-benchmark-judge/SKILL.md)，基于物理隔离三视图（`evaluation.benchmark.views`）与 5 个薄 CLI 命令（`drivers` / `collateral-diff` / `lock-ex-ante` / `verify-ex-post` / `tabulate`）开展自主复算与 0–1 透明出表（区分 `L3 Core` 与 `Iteration`，按 `artifact_only` / `artifact_and_trace` 分层）。
+5. **Layer 3 LLM 主导方法科学评价基准（`lca-benchmark` / `lca-benchmark-judge` / `lca-benchmark-comparison` + `bin/lca-eval bench`）**：
+   - 单方法研究与封存读取 [.agents/skills/lca-benchmark/SKILL.md](.agents/skills/lca-benchmark/SKILL.md)（单一权威量表 `lca-method-rubric/2.0` 见 [.agents/skills/lca-benchmark/references/rubric.md](.agents/skills/lca-benchmark/references/rubric.md)），现行协议为 **`lca-bench-method/2`**（核验策略 `lca-bench-check/3`）：依次经 `bench assemble-view --protocol lca-bench-method/2`（核验 L2 原版、照录开放委托 `scope_status`、生成全量无损 L2 导航并按已知标识/主机路径确定性脱敏）→ 合并 L2 成果审计与独立决策记录双向追查、区分被评者/外生/人工及评审贡献、按需独立复算 → 无分数依据固化 `bench lock-basis --judge-package-out`（`#overall` 四小节防过度压缩 + 单源 `#coverage` 无冲突，绑定 `rubric_sha256`）→ 干净上下文调用 [.agents/skills/lca-benchmark-judge/SKILL.md](.agents/skills/lca-benchmark-judge/SKILL.md) 签发单 Run 唯一 13 档细分小数 `overall`（含精确紧邻档防呆核对与 `U`/`N/A` 零折算）、5 项非数值 `capability_diagnostics`、根因正交 `observations[]`、纯底线 `execution_hygiene` 与 `method_review.md` → `bench check --view-dir --formal` / `bench seal --view-dir` / `bench verify`。
+   - 研究者与 Judge 只看各自授权的材料。评审前不打开开发者交接稿、验收记录、演示及旧分。交接摘要可证明材料一致，不能证明实际隔离。当前独立性最高记 `declared_independent`，工程模拟必须标记 `same_context` 和 `simulation: true`。补查请另存视图及私有映射，锁后修改依据必须保留父版并独立重评（`/2` 修订 `--affected-aspect overall`）。
+   - 单方法原评封存后，如需开放匿名横向比较（`compared_questions` 防空壳与 `specified` 保底）、R11 信息池化校准、无企业均分的跨案例分布综合或动态 BAE 候选提炼，读取 [.agents/skills/lca-benchmark-comparison/SKILL.md](.agents/skills/lca-benchmark-comparison/SKILL.md)，并通过强制核验的 `bench tabulate` 出表（单 Run 绝不算 κ）。旧版 **`lca-bench-method/1`**（`lca-method-rubric/1.0` · `lca-bench-check/2`）与 **`legacy_v8`**（显式 `bench legacy-tabulate`）均完整保留分域只读兼容，严禁跨协议混表、跨口径换算或程序自动判胜；当前仅完成工程协议与合成演示闭环，真实多产品企业独立盲评与量表校准仍待实证完成。
 
 ## 必须守住的三项科学硬不变量
 

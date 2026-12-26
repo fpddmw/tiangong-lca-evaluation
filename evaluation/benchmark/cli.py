@@ -1,4 +1,4 @@
-"""Thin `lca-eval bench` CLI dispatcher for Layer-1 hooks, view locks, and 0-100 paper tables."""
+"""Thin `lca-eval bench` CLI dispatcher sharing the exact same Python SDK backend."""
 
 import argparse
 from pathlib import Path
@@ -7,42 +7,103 @@ from typing import Any, Dict, Tuple
 from .collateral import collateral_diff
 from .drivers import ALLOWED_CLAIM_KINDS, extract_drivers, probe_modeling_reflexivity
 from .io_compat import read_json
-from .tables import export_benchmark_tables
-from .views import lock_ex_ante_record, verify_ex_post_record
+from .review import (
+    ALLOWED_INDEPENDENCE_MODES,
+    check_method_evaluation,
+    lock_assessment_basis,
+    seal_method_evaluation,
+    verify_bae_candidate,
+    verify_comparison_bundle,
+    verify_method_bundle,
+    verify_synthesis_bundle,
+)
+from .tables import export_benchmark_tables, inspect_legacy_v8_table, tabulate_method_evaluations
+from .views import ALLOWED_PROTOCOLS, assemble_method_view, lock_ex_ante_record, supplement_method_view, verify_ex_post_record
 
 
 def add_bench_subparser(subparsers: argparse._SubParsersAction) -> None:
-    p_bench = subparsers.add_parser(
-        "bench",
-        help="第三层 Benchmark 工具组（主张驱动反算、跨版伴随偏移、事前锁定、事后核验与 0-1 论文出表）",
-    )
+    p_bench = subparsers.add_parser("bench", help="第三层（Layer 3）方法评价工程底座（匿名接入、依据锁、核验封存、统计出表与 Layer 1 复算）")
     bsub = p_bench.add_subparsers(dest="bench_cmd", required=True)
 
-    # 1. drivers
-    p_dr = bsub.add_parser("drivers", help="确定性反算主张驱动权重 w_j(c) 与建模/抽样自反探针")
-    p_dr.add_argument("prepared_a", type=Path, help="主模型 prepared.json")
-    p_dr.add_argument("--prepared-b", type=Path, help="对照模型 prepared.json（用于 abs_delta / rel_delta / ranking）")
+    p_av = bsub.add_parser("assemble-view", help="核验 L2 原版报告并组装只读匿名视图（映射存于视图外部）")
+    p_av.add_argument("l2_report_dir", type=Path)
+    p_av.add_argument("--commission", type=Path, required=True)
+    p_av.add_argument("--out", type=Path, required=True)
+    p_av.add_argument("--mapping-out", type=Path, required=True)
+    p_av.add_argument("--case-id")
+    p_av.add_argument("--run-id")
+    p_av.add_argument("--method-alias")
+    p_av.add_argument("--cross-case-key")
+    p_av.add_argument("--protocol", choices=ALLOWED_PROTOCOLS, default=None)
+    p_av.add_argument("--redact", action="append", default=[])
+    p_av.add_argument("--force", action="store_true")
+
+    p_sv = bsub.add_parser("supplement-view", help="受控处理研究者补查请求并更新视图版次")
+    p_sv.add_argument("view_dir", type=Path)
+    p_sv.add_argument("--mapping", type=Path, required=True)
+    p_sv.add_argument("--out", type=Path, help="新视图目录，保留已锁定的原版")
+    p_sv.add_argument("--mapping-out", type=Path)
+    p_sv.add_argument("--request-id", required=True)
+    p_sv.add_argument("--requests", type=Path, required=True)
+
+    p_lb = bsub.add_parser("lock-basis", help="固化无分数评分依据并生成只读依据锁")
+    p_lb.add_argument("work_dir", type=Path)
+    p_lb.add_argument("--view-manifest", type=Path, required=True)
+    p_lb.add_argument("--basis-version", default="b1")
+    p_lb.add_argument("--mode", choices=ALLOWED_INDEPENDENCE_MODES, default="clean_context")
+    p_lb.add_argument("--rubric-version", default=None)
+    p_lb.add_argument("--rubric-file", type=Path, default=None)
+    p_lb.add_argument("--parent-lock", type=Path)
+    p_lb.add_argument("--revision-reason")
+    p_lb.add_argument("--diff-summary")
+    p_lb.add_argument("--affected-aspect", action="append", default=[])
+    p_lb.add_argument("--handoff-record", type=Path)
+    p_lb.add_argument("--judge-package-out", type=Path)
+    p_lb.add_argument("--force", action="store_true")
+
+    p_ck = bsub.add_parser("check", help="检查工作目录（草稿/正式），不回写文件、不代判分数")
+    p_ck.add_argument("work_dir", type=Path)
+    p_ck.add_argument("--view-dir", type=Path)
+    p_ck.add_argument("--formal", action="store_true")
+
+    p_sl = bsub.add_parser("seal", help="按正式标准验证并原子封存不可变版次")
+    p_sl.add_argument("work_dir", type=Path)
+    p_sl.add_argument("--out", type=Path, required=True)
+    p_sl.add_argument("--view-dir", type=Path)
+    p_sl.add_argument("--edition-id")
+    p_sl.add_argument("--parent-edition", type=Path, help="已封存的同级父版目录")
+
+    p_vf = bsub.add_parser("verify", help="独立回读核验已封存的方法包、比较包、综合包或 BAE 候选")
+    p_vf.add_argument("target", type=Path)
+    p_vf.add_argument("--kind", choices=("method", "comparison", "synthesis", "bae"), default="method")
+    p_vf.add_argument("--base-dir", type=Path)
+
+    p_tb = bsub.add_parser("tabulate", help="逐版独立核验后输出无畸变统计表（拒绝旧版混表）")
+    p_tb.add_argument("manifest", type=Path)
+    p_tb.add_argument("--out", type=Path, required=True)
+    p_tb.add_argument("--force", action="store_true")
+
+    p_dr = bsub.add_parser("drivers", help="确定性反算主张驱动权重 w_j(c) 与自反探针")
+    p_dr.add_argument("prepared_a", type=Path)
+    p_dr.add_argument("--prepared-b", type=Path)
     p_dr.add_argument("--claim-kind", choices=ALLOWED_CLAIM_KINDS, default="level")
-    p_dr.add_argument("--axis", help="指定 LCIA 指标 UUID（默认取首个指标）")
+    p_dr.add_argument("--axis")
     p_dr.add_argument("--top-k", type=int, default=10)
-    p_dr.add_argument("--reflexivity", action="store_true", help="同时输出传递边方差、双侧流深度与配对漂移探针")
+    p_dr.add_argument("--reflexivity", action="store_true")
 
-    # 2. collateral-diff
     p_cd = bsub.add_parser("collateral-diff", help="全模型 × 全指标跨版本伴随偏移求差")
-    p_cd.add_argument("before_json", type=Path, help="前版本模型指标字典 JSON")
-    p_cd.add_argument("after_json", type=Path, help="后版本模型指标字典 JSON")
-    p_cd.add_argument("--claimed-model", action="append", help="声明变更的模型 ID（可多次传入）")
-    p_cd.add_argument("--claimed-axis", action="append", help="声明变更的指标 UUID（可多次传入）")
-    p_cd.add_argument("--threshold", type=float, default=0.05, help="相对偏移阈值（默认 0.05）")
+    p_cd.add_argument("before_json", type=Path)
+    p_cd.add_argument("after_json", type=Path)
+    p_cd.add_argument("--claimed-model", action="append")
+    p_cd.add_argument("--claimed-axis", action="append")
+    p_cd.add_argument("--threshold", type=float, default=0.05)
 
-    # 3. lock-ex-ante
-    p_lk = bsub.add_parser("lock-ex-ante", help="校验事前裁决与引用存在性，并生成只读 SHA-256 锁")
+    p_lk = bsub.add_parser("lock-ex-ante", help="【旧版 v8 / 兼容】事前裁决 SHA-256 锁")
     p_lk.add_argument("ex_ante", type=Path)
     p_lk.add_argument("--view-manifest", type=Path, required=True)
     p_lk.add_argument("--lock-out", type=Path)
 
-    # 4. verify-ex-post
-    p_vp = bsub.add_parser("verify-ex-post", help="核验事后裁决、事前不可变锁、R11 纪律与复算脚本哈希")
+    p_vp = bsub.add_parser("verify-ex-post", help="【旧版 v8 / 兼容】事后裁决核验")
     p_vp.add_argument("ex_post", type=Path)
     p_vp.add_argument("--ex-ante", type=Path, required=True)
     p_vp.add_argument("--lock", type=Path, required=True)
@@ -50,69 +111,51 @@ def add_bench_subparser(subparsers: argparse._SubParsersAction) -> None:
     p_vp.add_argument("--scripts-dir", type=Path)
     p_vp.add_argument("--allow-external-countercheck", action="store_true")
 
-    # 5. tabulate
-    p_tb = bsub.add_parser("tabulate", help="由已核验的 SQ 裁决清单生成 0-1 论文主表 CSV 与 Markdown")
-    p_tb.add_argument("records_manifest", type=Path, help="含 [{method, case_id, sq_id, ex_ante_path, ex_post_path, ...}] 的 JSON")
-    p_tb.add_argument("--out", type=Path, required=True, help="表格与摘要输出目录")
+    p_lt = bsub.add_parser("legacy-tabulate", help="【显式旧版 v8 只读复现】生成或只读检视旧版 0-1 表")
+    p_lt.add_argument("input_json", type=Path)
+    p_lt.add_argument("--out", type=Path)
+    p_lt.add_argument("--inspect", action="store_true")
+    p_lt.add_argument("--force", action="store_true")
 
 
 def run_bench_command(args: argparse.Namespace) -> Tuple[Dict[str, Any], int]:
     bcmd = args.bench_cmd
+    if bcmd == "assemble-view":
+        return assemble_method_view(args.l2_report_dir, commission=read_json(args.commission), out_dir=args.out, mapping_out_path=args.mapping_out, case_id=args.case_id, run_id=args.run_id, method_alias=args.method_alias, cross_case_method_key=args.cross_case_key, protocol=args.protocol, identity_tokens=args.redact, force=args.force), 0
+    if bcmd == "supplement-view":
+        raw = read_json(args.requests)
+        return supplement_method_view(args.view_dir, mapping_path=args.mapping, out_dir=args.out, mapping_out_path=args.mapping_out, request_id=args.request_id, requests=raw.get("requests", raw) if isinstance(raw, dict) else raw), 0
+    if bcmd == "lock-basis":
+        return lock_assessment_basis(args.work_dir, view_manifest_path=args.view_manifest, basis_version=args.basis_version, mode=args.mode, rubric_version=args.rubric_version, rubric_path=args.rubric_file, parent_lock_path=args.parent_lock, revision_reason=args.revision_reason, diff_summary=args.diff_summary, affected_aspects=args.affected_aspect, handoff_record=read_json(args.handoff_record) if args.handoff_record else None, judge_package_out=args.judge_package_out, force=args.force), 0
+    if bcmd == "check":
+        res = check_method_evaluation(args.work_dir, view_dir=args.view_dir, formal=args.formal)
+        return res, (0 if res["ok"] else 1)
+    if bcmd == "seal":
+        return seal_method_evaluation(args.work_dir, out_dir=args.out, view_dir=args.view_dir, edition_id=args.edition_id, parent_edition=args.parent_edition), 0
+    if bcmd == "verify":
+        fn = {"method": lambda: verify_method_bundle(args.target), "comparison": lambda: verify_comparison_bundle(args.target, base_dir=args.base_dir), "synthesis": lambda: verify_synthesis_bundle(args.target, base_dir=args.base_dir), "bae": lambda: verify_bae_candidate(args.target, base_dir=args.base_dir)}[args.kind]
+        res = fn()
+        return res, (0 if res["ok"] else 1)
+    if bcmd == "tabulate":
+        return tabulate_method_evaluations(read_json(args.manifest), out_dir=args.out, base_dir=args.manifest.resolve().parent, force=args.force), 0
     if bcmd == "drivers":
-        pa = read_json(args.prepared_a)
-        pb = read_json(args.prepared_b) if args.prepared_b else None
-        out: Dict[str, Any] = {
-            "drivers": extract_drivers(
-                pa,
-                claim_kind=args.claim_kind,
-                axis_id=args.axis,
-                prepared_b=pb,
-                top_k=args.top_k,
-            )
-        }
+        pa, pb = read_json(args.prepared_a), read_json(args.prepared_b) if args.prepared_b else None
+        out: Dict[str, Any] = {"drivers": extract_drivers(pa, claim_kind=args.claim_kind, axis_id=args.axis, prepared_b=pb, top_k=args.top_k)}
         if args.reflexivity:
             out["reflexivity"] = probe_modeling_reflexivity(pa, prepared_b=pb, axis_id=args.axis)
         return out, 0
-
     if bcmd == "collateral-diff":
-        bef = read_json(args.before_json)
-        aft = read_json(args.after_json)
-        res = collateral_diff(
-            bef,
-            aft,
-            claimed_models=args.claimed_model,
-            claimed_axes=args.claimed_axis,
-            rel_threshold=args.threshold,
-        )
-        return res, 0
-
+        return collateral_diff(read_json(args.before_json), read_json(args.after_json), claimed_models=args.claimed_model, claimed_axes=args.claimed_axis, rel_threshold=args.threshold), 0
     if bcmd == "lock-ex-ante":
-        lock = lock_ex_ante_record(
-            args.ex_ante,
-            view_manifest_path=args.view_manifest,
-            lock_path=args.lock_out,
-        )
-        return lock, 0
-
+        return lock_ex_ante_record(args.ex_ante, view_manifest_path=args.view_manifest, lock_path=args.lock_out), 0
     if bcmd == "verify-ex-post":
-        res = verify_ex_post_record(
-            args.ex_post,
-            ex_ante_path=args.ex_ante,
-            ex_ante_lock_path=args.lock,
-            view_manifest_path=args.view_manifest,
-            scripts_dir=args.scripts_dir,
-            allow_external_countercheck=args.allow_external_countercheck,
-        )
+        res = verify_ex_post_record(args.ex_post, ex_ante_path=args.ex_ante, ex_ante_lock_path=args.lock, view_manifest_path=args.view_manifest, scripts_dir=args.scripts_dir, allow_external_countercheck=args.allow_external_countercheck)
         return res, (0 if res["ok"] else 1)
-
-    if bcmd == "tabulate":
-        raw = read_json(args.records_manifest)
-        items = raw.get("records", raw) if isinstance(raw, dict) else raw
-        tables = export_benchmark_tables(
-            items,
-            out_dir=args.out,
-            base_dir=args.records_manifest.resolve().parent,
-        )
-        return tables, 0
-
+    if bcmd == "legacy-tabulate":
+        if args.inspect:
+            return inspect_legacy_v8_table(args.input_json), 0
+        if args.out is None:
+            raise ValueError("legacy-tabulate requires --out unless --inspect is set")
+        raw = read_json(args.input_json)
+        return export_benchmark_tables(raw.get("records", raw) if isinstance(raw, dict) else raw, out_dir=args.out, base_dir=args.input_json.resolve().parent, force=args.force), 0
     raise ValueError(f"unknown bench command: {bcmd}")
