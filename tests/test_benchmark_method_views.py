@@ -6,11 +6,12 @@ import re
 import tempfile
 import unittest
 
-from evaluation.benchmark.io_compat import read_json, write_json
+from evaluation.benchmark.io_compat import read_json, sha256_file, write_json
 from evaluation.benchmark.views import (
     BLIND_DECISION_LOCK_SCHEMA, BLIND_DECISION_VIEW_SCHEMA, METHOD_VIEW_SCHEMA, PRIVILEGED_MAPPING_SCHEMA,
-    assemble_method_view, build_blind_decision_view, lock_blind_decision_record,
-    revoke_anonymized_view, supplement_method_view, verify_blind_decision_lock,
+    assemble_method_view, audit_directory_for_identity_leaks, build_blind_decision_view,
+    derive_redacted_view, lock_blind_decision_record, revoke_anonymized_view,
+    supplement_method_view, verify_blind_decision_lock, verify_view_files_on_disk,
 )
 from examples.layer3_synthetic_inputs import COMMISSION, SYNTH_ALIASES, _build_synthetic_l2_report
 
@@ -273,6 +274,117 @@ class Layer3MethodViewsAcceptanceTest(unittest.TestCase):
             lock_blind_decision_record(good_rec, view_manifest_path=v_ok / "view_manifest.json")
             (v_ok / "ev/log.json").write_text('{"tampered": true}\n', encoding="utf-8")
             self.assertFalse(verify_blind_decision_lock(good_rec, lock_path=good_rec.with_name("blind_decision.lock.json"), expected_case_id="case", expected_run_id="run", expected_decision_id="dec", expected_cutoff=cutoff, view_manifest_path=v_ok / "view_manifest.json")["ok"])
+
+    def test_derive_redacted_view_recomputes_digests_preserves_science_and_cli(self) -> None:
+        import subprocess
+        with tempfile.TemporaryDirectory(prefix="l3-redact-") as td:
+            root = Path(td)
+            rep_dir, _ = _build_synthetic_l2_report(root, study_id="s-red")
+            note = root / "extra_note.txt"
+            note.write_text("Produced by RP-v0.2 ticker 300274.SZ SubBrandAlpha, mass 10 kg.\n", encoding="utf-8")
+            comm = {
+                "protocol": "lca-bench-method/2",
+                "rubric_version": "lca-method-rubric/2.0",
+                "task_version": "t-red",
+                "task_text": "Open task for SubBrandAlpha (300274.SZ) using RP-v0.2",
+                "scope_status": {"products": "open", "claims": "open", "indicators": "specified"},
+                "required_indicators": ["GWP100"],
+            }
+            v1, m1 = root / "view_v1", root / "priv/map_v1.json"
+            man1 = assemble_method_view(
+                rep_dir, commission=comm, out_dir=v1, mapping_out_path=m1,
+                case_id="case_orig", run_id="run_orig", method_alias="method_orig",
+                identity_tokens=SYNTH_ALIASES, extra_attachments=[{"src": note, "label": "note.txt"}],
+            )
+            self.assertTrue(man1.get("residual_anonymity_risk"))
+            orig_vman_bytes = (v1 / "view_manifest.json").read_bytes()
+            orig_map_bytes = m1.read_bytes()
+            orig_recomp = (v1 / "l2/tables/recomputation.csv").read_text(encoding="utf-8")
+
+            # Overwriting source mapping or redacting protected unit / bare number must fail
+            with self.assertRaises(ValueError):
+                derive_redacted_view(v1, mapping_path=m1, out_dir=root / "v_bad", mapping_out_path=m1, extra_identity_tokens=["RP-v0.2"])
+            for protected_tok in ("kg", "300274"):
+                with self.assertRaises(ValueError):
+                    derive_redacted_view(v1, mapping_path=m1, out_dir=root / f"v_bad_{protected_tok}", mapping_out_path=root / f"priv/m_bad_{protected_tok}.json", extra_identity_tokens=[protected_tok])
+
+            v2, m2 = root / "view_v2", root / "priv/map_v2.json"
+            man2 = derive_redacted_view(
+                v1, mapping_path=m1, out_dir=v2, mapping_out_path=m2,
+                extra_identity_tokens=["RP-v0.2", "300274.SZ", "SubBrandAlpha"],
+                case_id="case_k1", run_id="run_k1", method_alias="method_k1",
+            )
+            self.assertEqual(man2["view_revision"], 2)
+            self.assertEqual(man2["parent_view_manifest_sha256"], sha256_file(v1 / "view_manifest.json"))
+            self.assertEqual(man2["case_id"], "case_k1")
+            self.assertEqual(man2["run_id"], "run_k1")
+            self.assertEqual(man2["method_alias"], "method_k1")
+            self.assertTrue(man2["preservation_check"]["ok"])
+            self.assertEqual(verify_view_files_on_disk(v2, man2), [])
+            self.assertTrue(audit_directory_for_identity_leaks(v2, mapping_path=m2)["ok"])
+            new_recomp = (v2 / "l2/tables/recomputation.csv").read_text(encoding="utf-8")
+            self.assertEqual(new_recomp, orig_recomp.replace("run_orig", "run_k1").replace("[case_orig]", "[case_k1]"))
+            self.assertEqual((v1 / "view_manifest.json").read_bytes(), orig_vman_bytes)
+            self.assertEqual(m1.read_bytes(), orig_map_bytes)
+
+            c2 = read_json(v2 / "commission.json")
+            self.assertEqual((c2["case_id"], c2["run_id"], c2["method_alias"]), ("case_k1", "run_k1", "method_k1"))
+            for tok in ("RP-v0.2", "300274.SZ", "SubBrandAlpha", "run_orig"):
+                self.assertNotIn(tok, c2["task_text"])
+            ev_items = read_json(v2 / "evidence/evidence_index.json")["items"]
+            for it in ev_items:
+                self.assertEqual(it["sha256"], sha256_file(v2 / it["rel"]))
+
+            # CLI `bench redact-view` end-to-end check
+            v3, m3 = root / "view_v3", root / "priv/map_v3.json"
+            cli_path = Path(__file__).resolve().parents[1] / "bin/lca-eval"
+            proc = subprocess.run(
+                [str(cli_path), "bench", "redact-view", str(v2),
+                 "--mapping", str(m2), "--out", str(v3), "--mapping-out", str(m3),
+                 "--redact", "ExtraTokenZ", "--run-id", "run_k2"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            man3 = read_json(v3 / "view_manifest.json")
+            self.assertEqual(man3["view_revision"], 3)
+            self.assertEqual(man3["run_id"], "run_k2")
+            self.assertEqual(verify_view_files_on_disk(v3, man3), [])
+
+    def test_leak_audit_exempts_scores_judge_model_only(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="l3-jm-leak-") as td:
+            root = Path(td)
+            rep_dir, _ = _build_synthetic_l2_report(root, study_id="s-jm")
+            vdir, mp = root / "view_jm", root / "priv/map_jm.json"
+            assemble_method_view(
+                rep_dir, commission={"task_version": "t-jm"}, out_dir=vdir, mapping_out_path=mp,
+                identity_tokens=[*SYNTH_ALIASES, "deepseek"],
+            )
+            work = root / "work_jm"
+            work.mkdir()
+            (work / "method_review.md").write_text("# 评审报告\n无真实身份泄漏。\n", encoding="utf-8")
+            base_score = {
+                "schema": "lca-bench-scores/1",
+                "protocol": "lca-bench-method/2",
+                "judge_id": "judge_a",
+                "judge_model": "deepseek-reasoner",
+                "autonomy_and_efficiency": {"human_involvement": "未知"},
+            }
+            write_json(work / "scores.json", base_score)
+            res_ok = audit_directory_for_identity_leaks(work, mapping_path=mp)
+            self.assertTrue(res_ok["ok"], res_ok["leaks"])
+
+            # Host path inside judge_model must STILL be caught
+            write_json(work / "scores.json", {**base_score, "judge_model": "/Users/alice/deepseek-reasoner"})
+            self.assertFalse(audit_directory_for_identity_leaks(work, mapping_path=mp)["ok"])
+
+            # Redacted token in any non-judge_model field of scores.json must STILL be caught
+            write_json(work / "scores.json", {**base_score, "autonomy_and_efficiency": {"human_involvement": "deepseek agent"}})
+            self.assertFalse(audit_directory_for_identity_leaks(work, mapping_path=mp)["ok"])
+
+            # Redacted token in method_review.md must STILL be caught
+            write_json(work / "scores.json", base_score)
+            (work / "method_review.md").write_text("# 评审报告\n疑似 deepseek 生成。\n", encoding="utf-8")
+            self.assertFalse(audit_directory_for_identity_leaks(work, mapping_path=mp)["ok"])
 
 
 if __name__ == "__main__":

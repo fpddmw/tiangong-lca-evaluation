@@ -5,7 +5,7 @@ description: 方面 Ⅱ（II_completeness · 系统边界、完整性与物理�
 
 # 方面 Ⅱ：系统边界、完整性与物理守恒核查清单 (`aspects.II_completeness`)
 
-本清单直接对应 `evaluation.json`（`lca-eval/7`）中的 `aspects.II_completeness`、标准组 `PEF`（§4.6.3–4.6.4）/ `EPA`（表 12）/ `ISO` / `CFP` / `GB` / `GBCFP` / `ILCD` / `GHG` / `CN`。核查须严格尊重 `intake.json` 中声明的 `boundary`（如 `cradle-to-gate` 与 `cradle-to-grave`）和 `indicators`（如单碳足迹 `GWP100` 与多指标 `EF3.1-25`），既不越界苛求边界外阶段，也绝不放过边界内缺项。
+本清单直接对应 `evaluation.json`（`lca-eval/7`）中的 `aspects.II_completeness`、标准组 `PEF`（§4.6.3–4.6.4）/ `EPA`（表 12）/ `ISO` / `CFP` / `GB` / `GBCFP` / `ILCD` / `GHG` / `CN`。核查须严格尊重 `intake.json` 中声明的 `boundary`（如 `cradle-to-gate` 与 `cradle-to-grave`）和 `indicators`（如单碳足迹 `GWP100` 与多指标 `EF3.1-25`），既不越界苛求边界外阶段，也绝不放过边界内缺项。在单碳足迹（如 `["GWP100"]`）范围下，若底层引擎随盘联算输出了 EF 3.1 其余 24 项非气候轴，**非气候轴与非气候专属背景流/表征因子不属于完整性要求，绝不以非气候 `no_factor` 零轴、水稀缺/毒性缺流或非气候背景缺口判作完整性缺陷或扣分**；物理守恒核查聚焦与碳排放、主物料、能耗及核心工序直接相关的质量/能量/关键元素平衡。
 
 ## 核查重点
 1. **声明边界内的阶段与工序覆盖**：

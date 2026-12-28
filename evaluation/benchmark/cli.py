@@ -18,7 +18,7 @@ from .review import (
     verify_synthesis_bundle,
 )
 from .tables import export_benchmark_tables, inspect_legacy_v8_table, tabulate_method_evaluations
-from .views import ALLOWED_PROTOCOLS, assemble_method_view, lock_ex_ante_record, supplement_method_view, verify_ex_post_record
+from .views import ALLOWED_PROTOCOLS, assemble_method_view, derive_redacted_view, lock_ex_ante_record, supplement_method_view, verify_ex_post_record
 
 
 def add_bench_subparser(subparsers: argparse._SubParsersAction) -> None:
@@ -45,6 +45,17 @@ def add_bench_subparser(subparsers: argparse._SubParsersAction) -> None:
     p_sv.add_argument("--mapping-out", type=Path)
     p_sv.add_argument("--request-id", required=True)
     p_sv.add_argument("--requests", type=Path, required=True)
+
+    p_rv = bsub.add_parser("redact-view", help="对已有匿名视图执行二次脱敏或重编代号并同步重算全量摘要")
+    p_rv.add_argument("view_dir", type=Path)
+    p_rv.add_argument("--mapping", type=Path, required=True)
+    p_rv.add_argument("--out", type=Path, required=True)
+    p_rv.add_argument("--mapping-out", type=Path, required=True)
+    p_rv.add_argument("--redact", action="append", default=[])
+    p_rv.add_argument("--case-id")
+    p_rv.add_argument("--run-id")
+    p_rv.add_argument("--method-alias")
+    p_rv.add_argument("--force", action="store_true")
 
     p_lb = bsub.add_parser("lock-basis", help="固化无分数评分依据并生成只读依据锁")
     p_lb.add_argument("work_dir", type=Path)
@@ -125,6 +136,8 @@ def run_bench_command(args: argparse.Namespace) -> Tuple[Dict[str, Any], int]:
     if bcmd == "supplement-view":
         raw = read_json(args.requests)
         return supplement_method_view(args.view_dir, mapping_path=args.mapping, out_dir=args.out, mapping_out_path=args.mapping_out, request_id=args.request_id, requests=raw.get("requests", raw) if isinstance(raw, dict) else raw), 0
+    if bcmd == "redact-view":
+        return derive_redacted_view(args.view_dir, mapping_path=args.mapping, out_dir=args.out, mapping_out_path=args.mapping_out, extra_identity_tokens=args.redact, case_id=args.case_id, run_id=args.run_id, method_alias=args.method_alias, force=args.force), 0
     if bcmd == "lock-basis":
         return lock_assessment_basis(args.work_dir, view_manifest_path=args.view_manifest, basis_version=args.basis_version, mode=args.mode, rubric_version=args.rubric_version, rubric_path=args.rubric_file, parent_lock_path=args.parent_lock, revision_reason=args.revision_reason, diff_summary=args.diff_summary, affected_aspects=args.affected_aspect, handoff_record=read_json(args.handoff_record) if args.handoff_record else None, judge_package_out=args.judge_package_out, force=args.force), 0
     if bcmd == "check":

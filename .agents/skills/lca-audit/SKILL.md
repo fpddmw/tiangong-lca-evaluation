@@ -11,6 +11,7 @@ description: 在干净独立上下文中开展 v7 LCA 数据质量客观审计�
 
 1. **自主调查，按需写脚本**：
    - 先核实 `intake.json` 中声明的 `boundary`（系统边界，如 `cradle-to-grave` / `cradle-to-gate`）、`indicators`（如单碳足迹 `GWP100` 或多指标 `EF3.1-25`）、`background_db`、`products` 与冻结 `declared_claims`。
+   - **单碳主指标与引擎附带多轴边界**：当 `intake.indicators` 仅声明单碳足迹（如 `["GWP100"]`），而底层求解引擎顺带联算并随盘留存了其余非气候指标轴（如 EF 3.1 其余 24 轴）时，**非气候轴仅作引擎附带留盘/筛查观测，绝不强求补齐非气候背景流、表征因子或非气候完整度，亦绝不因非气候轴的 `no_factor` 零轴、单位口径或非气候背景缺口计入实质缺陷、扣分或阻断主声明**（仅当被评交付自身越界对非气候指标作出正式定量声明时，才核查其越界主张）。
    - 使用 `bin/lca-eval read <study> <alias>#<locator>` 或 Python SDK（`from evaluation.sdk import open_study`）精确定位原件。
    - 使用 `bin/lca-eval calc <tool> <input.json>` 调用全部 39 个纯 LCA 算子（清单见 `bin/lca-eval standards`）。
    - 需要复杂交叉核验时，自主编写独立 Python 验证脚本，并通过 `study.register_script(...)` 登记脚本 SHA-256、复现命令、依据与原件定位。

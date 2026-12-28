@@ -1831,6 +1831,47 @@ class Layer3ProtocolV2Test(unittest.TestCase):
             self.assertTrue(ver_sealed["ok"], ver_sealed["errors"])
             self.assertEqual(ver_sealed["protocol"], BENCHMARK_PROTOCOL_V2)
 
+            # 2a) Comparison-relative edition_path (../../ed_*) verifies both standalone and via dict-manifest tabulate
+            c_rel = root / "comparisons" / "cmp_rel"
+            c_rel.mkdir(parents=True)
+            (c_rel / "comparison.md").write_text(comp_md, encoding="utf-8")
+            doc_rel = copy.deepcopy(base_cmp)
+            doc_rel["compared_editions"][0]["edition_path"] = f"../../{sa.name}"
+            doc_rel["compared_editions"][1]["edition_path"] = f"../../{sb.name}"
+            write_json(c_rel / "comparison.json", doc_rel)
+            seal_comparison_bundle(c_rel)
+            self.assertTrue(verify_comparison_bundle(c_rel, require_seal=True)["ok"])
+            tab_rel = tabulate_method_evaluations(
+                {
+                    "protocol": BENCHMARK_PROTOCOL_V2,
+                    "editions": [{"path": str(sa)}, {"path": str(sb)}],
+                    "comparisons": [{"path": str(c_rel)}],
+                },
+                out_dir=root / "tab_rel_cmp",
+            )
+            self.assertEqual(tab_rel["counts"]["comparisons"], 1)
+
+            # 2a) Post-seal timestamp enforcement on comparison.json#/compared_at & comparison.manifest.json#/sealed_at
+            c_ts = root / "cmp_ts"
+            c_ts.mkdir()
+            (c_ts / "comparison.md").write_text(comp_md, encoding="utf-8")
+            doc_ts = copy.deepcopy(base_cmp)
+            doc_ts["compared_at"] = "2020-01-01T00:00:00Z"
+            write_json(c_ts / "comparison.json", doc_ts)
+            ver_pre = verify_comparison_bundle(c_ts)
+            self.assertFalse(ver_pre["ok"])
+            self.assertTrue(any("precedes compared edition seal" in e for e in ver_pre["errors"]), ver_pre["errors"])
+            doc_ts["compared_at"] = "2099-01-01T00:00:00Z"
+            write_json(c_ts / "comparison.json", doc_ts)
+            seal_comparison_bundle(c_ts)
+            self.assertTrue(verify_comparison_bundle(c_ts, require_seal=True)["ok"])
+            cman_ts = read_json(c_ts / "comparison.manifest.json")
+            cman_ts["sealed_at"] = "2020-01-01T00:00:00Z"
+            write_json(c_ts / "comparison.manifest.json", cman_ts)
+            ver_pre_seal = verify_comparison_bundle(c_ts, require_seal=True)
+            self.assertFalse(ver_pre_seal["ok"])
+            self.assertTrue(any("precedes compared edition seal" in e for e in ver_pre_seal["errors"]), ver_pre_seal["errors"])
+
             # 2b) Invalid compared_questions provenance or broken report_ref rejected
             for bad_q_tag, q_patch in (
                 ("bad_prov", {"provenance": "invented_provenance"}),

@@ -38,7 +38,8 @@ from .views import (
     BLIND_DECISION_LOCK_SCHEMA, BLIND_DECISION_VIEW_SCHEMA, EX_ANTE_LOCK_SCHEMA, METHOD_VIEW_SCHEMA,
     PRIVILEGED_MAPPING_SCHEMA, R11_POOLING_ONLY_STATES, VIEW_MANIFEST_SCHEMA,
     assemble_method_view, audit_directory_for_identity_leaks, build_blind_decision_view,
-    build_discovery_view, build_ex_ante_view, build_ex_post_view, lock_blind_decision_record,
+    build_discovery_view, build_ex_ante_view, build_ex_post_view, derive_redacted_view,
+    lock_blind_decision_record,
     lock_ex_ante_record, revoke_anonymized_view, supplement_method_view,
     verify_blind_decision_lock, verify_ex_post_record, verify_view_files_on_disk,
 )

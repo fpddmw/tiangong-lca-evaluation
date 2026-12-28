@@ -98,6 +98,11 @@ _UNSAFE_TIME_RE = re.compile(r"\b(mtime|st_mtime|file[_\s-]?mtime|latest)\b", re
 _FORBIDDEN_SRC_RE = re.compile(r"(^|/)(self[_-]eval|self[_-]assessment|bae-v\d+|eval_challenges|retrospective|privileged_mapping|identity_map)", re.I)
 _HOST_PATH_RE = re.compile(r"(/(?:Users|home|private/var|var/folders)/[^\s\"'<>|)\]]+|[A-Za-z]:\\[^\s\"'<>|)\]]+)")
 _SEVERITY_RANK = {"S3": 5, "SU": 4, "S2": 3, "S1": 2, "S0": 1, "": 0}
+_DEFAULT_RESIDUAL_ANONYMITY_RISK = (
+    "Deterministic redaction removes known identity tokens and host paths while preserving "
+    "product codes, capacities, and physical parameters required for auditability; "
+    "product-line nomenclature or domain-specific registries may still carry residual identifiability."
+)
 
 
 def _file_entry(path: Path, rel: str, **extra: Any) -> Dict[str, Any]:
@@ -232,7 +237,9 @@ class _Anonymizer:
             hits.append(-1)
         return sorted(set(hits))
 
-    def scan_dir(self, root: Path, extra_frags: Sequence[str] = ()) -> List[Dict[str, Any]]:
+    def scan_dir(
+        self, root: Path, extra_frags: Sequence[str] = (), *, exempt_score_judge_model: bool = False
+    ) -> List[Dict[str, Any]]:
         extra = [(10000 + i, _token_pat(str(f).strip(), explicit=False)) for i, f in enumerate(extra_frags) if str(f or "").strip() and not _is_protected_token(str(f).strip(), explicit=False)]
         leaks: List[Dict[str, Any]] = []
         for cur, dirs, files in os.walk(root):
@@ -246,7 +253,24 @@ class _Anonymizer:
                 rel = fp.relative_to(root).as_posix()
                 if fp.is_symlink():
                     leaks.append({"rel": rel, "loc": "symlink", "tokens": []})
-                elif hits := self.find_leaks(fp.read_bytes().decode("utf-8", errors="ignore"), extra):
+                    continue
+                raw_text = fp.read_bytes().decode("utf-8", errors="ignore")
+                hits: List[int] = []
+                if exempt_score_judge_model and fn == "scores.json":
+                    try:
+                        sdoc = json.loads(raw_text)
+                    except ValueError:
+                        sdoc = None
+                    if isinstance(sdoc, dict) and sdoc.get("schema") == "lca-bench-scores/1" and isinstance(sdoc.get("judge_model"), str):
+                        if _HOST_PATH_RE.search(sdoc["judge_model"]):
+                            hits.append(-1)
+                        without_jm = {k: v for k, v in sdoc.items() if k != "judge_model"}
+                        hits = sorted(set(hits + self.find_leaks(json.dumps(without_jm, ensure_ascii=False), extra)))
+                    else:
+                        hits = self.find_leaks(raw_text, extra)
+                else:
+                    hits = self.find_leaks(raw_text, extra)
+                if hits:
                     leaks.append({"rel": rel, "loc": "content", "tokens": hits})
         return leaks
 
@@ -665,7 +689,8 @@ def assemble_method_view(
         manifest = {
             "schema": METHOD_VIEW_SCHEMA, "protocol": resolved_protocol, "stage": "method_research_view", "view_revision": 1,
             "case_id": anon_case, "run_id": anon_run, "method_alias": anon_method, "created_at": utc_now(), "anonymized": True,
-            "redaction_scope": "known_identity_tokens_and_host_paths", "revoked": False, "original_l2_verified": True,
+            "redaction_scope": "known_identity_tokens_and_host_paths", "residual_anonymity_risk": _DEFAULT_RESIDUAL_ANONYMITY_RISK,
+            "revoked": False, "original_l2_verified": True,
             "original_l2_manifest_sha256": orig_man_sha, "original_l2_record_sha256": orig_rec_sha,
             "l2_audit_status": audit.get("status"), "has_decisions": decisions is not None, "preservation_check": pres,
             "visible_files_count": len(staged), "visible_files": sorted(staged, key=lambda x: x["rel"]), "unavailable_evidence_requests": [],
@@ -706,8 +731,189 @@ def audit_directory_for_identity_leaks(
             cap_warnings.append(str(t).strip())
         else:
             forb.append((t, True))
-    leaks = _Anonymizer([], forb).scan_dir(tdir, [mp.name, str(mp.resolve())])
+    leaks = _Anonymizer([], forb).scan_dir(tdir, [mp.name, str(mp.resolve())], exempt_score_judge_model=True)
     return {"ok": not leaks, "leaks": leaks, "capability_namespace_warnings": sorted(set(cap_warnings))}
+
+
+def _scrub_json_strings(obj: Any, scrub_fn: Any) -> Any:
+    if isinstance(obj, str):
+        return scrub_fn(obj)
+    if isinstance(obj, list):
+        return [_scrub_json_strings(x, scrub_fn) for x in obj]
+    if isinstance(obj, dict):
+        return {(scrub_fn(k) if isinstance(k, str) else k): _scrub_json_strings(v, scrub_fn) for k, v in obj.items()}
+    return obj
+
+
+def derive_redacted_view(
+    view_dir: Path,
+    *,
+    mapping_path: Path,
+    out_dir: Path,
+    mapping_out_path: Path,
+    extra_identity_tokens: Sequence[str] = (),
+    case_id: Optional[str] = None,
+    run_id: Optional[str] = None,
+    method_alias: Optional[str] = None,
+    force: bool = False,
+) -> Dict[str, Any]:
+    """Derive a secondary redacted view with updated manifest/evidence SHA-256 digests and preserved scientific values."""
+    vdir, mp, out_root, map_out = Path(view_dir), Path(mapping_path), Path(out_dir), Path(mapping_out_path)
+    check_no_symlink_target(vdir)
+    check_no_symlink_target(mp)
+    vman_p = safe_subpath(vdir, "view_manifest.json")
+    vman, mdoc = read_json(vman_p), read_json(mp)
+    require(vman.get("schema") == METHOD_VIEW_SCHEMA and not vman.get("revoked"), "invalid or revoked method view")
+    require(not mp.resolve().is_relative_to(vdir.resolve()) and mdoc.get("run_id") == vman.get("run_id"), "invalid privileged mapping")
+    parent_vman_sha = sha256_file(vman_p)
+    require(mdoc.get("derived_view_manifest_sha256") == parent_vman_sha, "mapping/view revision mismatch")
+    require(not verify_view_files_on_disk(vdir, vman), "cannot derive from a contaminated view")
+    require(map_out.resolve() != mp.resolve(), "mapping_out_path cannot overwrite source mapping")
+
+    guard_output_dir(out_root, marker_file="view_manifest.json", force=force, protected_paths=[vdir, mp, map_out])
+    guard_output_file(map_out, force=force, forbidden_parents=[vdir, out_root])
+
+    old_case = str(vman["case_id"])
+    old_run = str(vman["run_id"])
+    old_method = str(vman.get("method_alias") or "")
+    new_case = str(case_id).strip() if case_id is not None else old_case
+    new_run = str(run_id).strip() if run_id is not None else old_run
+    new_method = str(method_alias).strip() if method_alias is not None else old_method
+    require(bool(new_case) and bool(new_run) and bool(new_method), "derived case_id, run_id, and method_alias must be non-empty")
+
+    orig_auto, orig_exp = _tokens_from_mapping(mdoc)
+    ib_toks = list((mdoc.get("real_identity") or {}).get("ident_bound_identity_tokens") or [])
+    ib_set = set(ib_toks)
+    clean_extra: List[str] = []
+    for raw in extra_identity_tokens:
+        tok = str(raw or "").strip()
+        if not tok:
+            continue
+        if _is_protected_token(tok, explicit=True):
+            raise ValueError(f"cannot use protected physical unit/standard/number as identity token: {tok!r}")
+        if tok not in clean_extra:
+            clean_extra.append(tok)
+
+    new_ids = {new_case, new_run, new_method}
+    repls: List[Tuple[Any, ...]] = []
+    forb: List[Tuple[Any, ...]] = [(t, False, t in ib_set) for t in orig_auto] + [(t, True, False) for t in orig_exp]
+    changed_old_ids: List[str] = []
+    for old_val, new_val in ((old_case, new_case), (old_run, new_run), (old_method, new_method)):
+        if old_val and old_val != new_val:
+            repls.append((old_val, new_val, True, True))
+            if old_val not in new_ids:
+                forb.append((old_val, True, True))
+                changed_old_ids.append(old_val)
+    base_idx = len(orig_exp)
+    for i, tok in enumerate(clean_extra, 1):
+        repls.append((tok, f"[ANON_ID_{base_idx + i:02d}]", True, False))
+        forb.append((tok, True, False))
+    anon = _Anonymizer(repls, forb)
+
+    orig_rec = read_json(safe_subpath(vdir, "l2/evidence/record.json"))
+    orig_recomp = safe_subpath(vdir, "l2/tables/recomputation.csv").read_text(encoding="utf-8-sig")
+
+    out_root.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".l3-redact-", dir=str(out_root.parent)) as tmp:
+        stage = shutil.copytree(vdir, Path(tmp) / "view", symlinks=False)
+        vis_entries = [dict(e) for e in (vman.get("visible_files") or []) if isinstance(e, dict) and e.get("rel")]
+        for entry in vis_entries:
+            rel = str(entry["rel"])
+            if rel == "evidence/evidence_index.json":
+                continue
+            fp = safe_subpath(stage, rel)
+            if fp.suffix.lower() not in _TEXT_EXTS:
+                continue
+            if not os.access(fp, os.W_OK):
+                os.chmod(fp, stat.S_IRUSR | stat.S_IWUSR)
+            if fp.suffix.lower() == ".json":
+                scrubbed = _scrub_json_strings(read_json(fp), anon.scrub_text)
+                if rel in ("commission.json", "l2_overview.json") and isinstance(scrubbed, dict):
+                    scrubbed.update({"case_id": new_case, "run_id": new_run, "method_alias": new_method})
+                elif rel == "l2/remediation_backlog.json" and isinstance(scrubbed, dict):
+                    scrubbed.update({"study_id": new_run, "company": f"[{new_case}]"})
+                elif rel == "l2/evidence/record.json" and isinstance(scrubbed, dict):
+                    if isinstance(scrubbed.get("intake"), dict):
+                        scrubbed["intake"].update({"id": new_run, "company": f"[{new_case}]"})
+                    if isinstance(scrubbed.get("baseline"), dict):
+                        scrubbed["baseline"]["study_id"] = new_run
+                write_json(fp, scrubbed)
+            else:
+                txt = fp.read_text(encoding="utf-8", errors="replace")
+                fp.write_text(anon.scrub_text(txt), encoding="utf-8")
+
+        ev_idx_p = safe_subpath(stage, "evidence/evidence_index.json")
+        if ev_idx_p.is_file():
+            ev_idx = _scrub_json_strings(read_json(ev_idx_p), anon.scrub_text)
+            for item in ev_idx.get("items") or []:
+                if isinstance(item, dict) and item.get("rel"):
+                    efp = safe_subpath(stage, str(item["rel"]))
+                    if efp.is_file():
+                        item["sha256"] = sha256_file(efp)
+            write_json(ev_idx_p, ev_idx)
+
+        new_rec = read_json(safe_subpath(stage, "l2/evidence/record.json"))
+        new_recomp = safe_subpath(stage, "l2/tables/recomputation.csv").read_text(encoding="utf-8-sig")
+        pres = _check_preservation(orig_rec, new_rec, orig_recomp, new_recomp)
+        require(pres["ok"], "secondary redaction damaged scientific integrity: " + "; ".join(pres["errors"]))
+
+        new_vis: List[Dict[str, Any]] = []
+        for entry in vis_entries:
+            rel = str(entry["rel"])
+            fp = safe_subpath(stage, rel)
+            updated = dict(entry)
+            updated["sha256"] = sha256_file(fp)
+            updated["bytes"] = fp.stat().st_size
+            new_vis.append(updated)
+
+        now = utc_now()
+        new_vman = dict(vman)
+        new_vman.update({
+            "view_revision": int(vman.get("view_revision", 1)) + 1,
+            "case_id": new_case,
+            "run_id": new_run,
+            "method_alias": new_method,
+            "updated_at": now,
+            "parent_view_manifest_sha256": parent_vman_sha,
+            "redaction_scope": "known_identity_tokens_and_host_paths_derived",
+            "residual_anonymity_risk": str(vman.get("residual_anonymity_risk") or _DEFAULT_RESIDUAL_ANONYMITY_RISK),
+            "preservation_check": pres,
+            "visible_files_count": len(new_vis),
+            "visible_files": sorted(new_vis, key=lambda x: x["rel"]),
+        })
+        new_vman_p = stage / "view_manifest.json"
+        write_json(new_vman_p, new_vman)
+        if leaks := anon.scan_dir(stage, [mp.name, str(mp.resolve()), map_out.name, str(map_out.resolve())]):
+            raise ValueError("anonymization_leak_detected: " + ", ".join(f"{h['rel']}({h['loc']}:{h['tokens']})" for h in leaks[:5]))
+        ferrs = verify_view_files_on_disk(stage, new_vman)
+        require(not ferrs, "derived view integrity check failed: " + "; ".join(ferrs[:4]))
+        new_vman_sha = sha256_file(new_vman_p)
+        atomic_replace_dir(stage, out_root, marker_file="view_manifest.json", force=force, protected_paths=[vdir, mp, map_out])
+
+    merged_auto = list(dict.fromkeys(orig_auto + changed_old_ids))
+    merged_exp = list(dict.fromkeys(orig_exp + clean_extra))
+    merged_ib = list(dict.fromkeys(ib_toks + changed_old_ids))
+    new_mdoc = dict(mdoc)
+    new_rid = dict(mdoc.get("real_identity") or {})
+    new_rid.update({
+        "auto_identity_tokens": merged_auto,
+        "explicit_identity_tokens": merged_exp,
+        "ident_bound_identity_tokens": merged_ib,
+        "redacted_identity_tokens": list(dict.fromkeys(merged_auto + merged_exp)),
+    })
+    new_mdoc.update({
+        "case_id": new_case,
+        "run_id": new_run,
+        "method_alias": new_method,
+        "updated_at": now,
+        "parent_view_manifest_sha256": parent_vman_sha,
+        "real_identity": new_rid,
+        "derived_view_dir": str(out_root.resolve()),
+        "derived_view_manifest_sha256": new_vman_sha,
+    })
+    write_json(map_out, new_mdoc)
+    os.chmod(map_out, stat.S_IRUSR | stat.S_IWUSR)
+    return new_vman
 
 
 def revoke_anonymized_view(view_dir: Path, *, mapping_path: Path, reason: str, exposed_sessions: Sequence[str] = ()) -> Dict[str, Any]:
@@ -758,7 +964,12 @@ def _supplement_stage(vdir, mdoc, request_id, requests, extra_identity_tokens):
     vman_p = vdir / "view_manifest.json"
     vman = read_json(vman_p)
     auto_toks, exp_toks = _tokens_from_mapping(mdoc, extra_identity_tokens)
-    anon = _Anonymizer([(t, f"[ANON_SUP_A{i:02d}]", False) for i, t in enumerate(auto_toks, 1)] + [(t, f"[ANON_SUP_E{i:02d}]", True) for i, t in enumerate(exp_toks, 1)], [(t, False) for t in auto_toks] + [(t, True) for t in exp_toks])
+    ib_toks = set((mdoc.get("real_identity") or {}).get("ident_bound_identity_tokens") or [])
+    anon = _Anonymizer(
+        [(t, f"[ANON_SUP_A{i:02d}]", False, t in ib_toks) for i, t in enumerate(auto_toks, 1)]
+        + [(t, f"[ANON_SUP_E{i:02d}]", True, False) for i, t in enumerate(exp_toks, 1)],
+        [(t, False, t in ib_toks) for t in auto_toks] + [(t, True, False) for t in exp_toks],
+    )
     ev_idx_p = safe_subpath(vdir, "evidence/evidence_index.json")
     ev_idx = read_json(ev_idx_p) if ev_idx_p.is_file() else {"schema": "lca-bench-evidence-index/1", "items": []}
     ev_map = dict(mdoc.get("evidence_id_map") or {})

@@ -1414,15 +1414,23 @@ def verify_comparison_bundle(comp_dir: Path, *, base_dir: Optional[Path] = None,
         errors.append("compared_editions requires at least 2 sealed editions")
 
     root = Path(base_dir) if base_dir is not None else cdir
+    def _resolve_comp_ref(raw: str) -> Path:
+        cand = _resolve(root, raw)
+        if not cand.exists() and root != cdir:
+            alt = _resolve(cdir, raw)
+            if alt.exists():
+                return alt
+        return cand
     verified, by_ed_id, edition_digests = [], {}, {}
     seen_runs, seen_ed_ids, seen_paths, seen_shas, case_ids = set(), set(), set(), set(), set()
     v2_ed_commissions: List[Tuple[int, Dict[str, Any], Dict[str, str]]] = []
+    ed_sealed_dts: List[Tuple[str, datetime]] = []
     for idx, ed in enumerate(editions if isinstance(editions, list) else []):
         ep_raw = ed.get("edition_path") if isinstance(ed, dict) else None
         if not ep_raw:
             errors.append(f"compared_editions[{idx}] missing edition_path")
             continue
-        ep = _resolve(root, ep_raw)
+        ep = _resolve_comp_ref(ep_raw)
         ver = verify_method_bundle(ep)
         if not ver["ok"]:
             errors.append(f"compared_editions[{idx}] failed verify: {'; '.join(ver['errors'][:3])}")
@@ -1472,6 +1480,11 @@ def verify_comparison_bundle(comp_dir: Path, *, base_dir: Optional[Path] = None,
         verified.append({"case_id": man["case_id"], "run_id": man["run_id"], "edition_id": eid, "path": str(ep)})
         by_ed_id[eid] = (ep, man)
         edition_digests[eid] = man_sha
+        if man.get("sealed_at"):
+            try:
+                ed_sealed_dts.append((eid, parse_iso_utc(str(man["sealed_at"]))))
+            except ValueError:
+                errors.append(f"compared_editions[{idx}] invalid sealed_at in edition manifest")
 
     if is_v2 and isinstance(comm, dict):
         # The frozen commissions determine the denominator. An author cannot turn a
@@ -1597,7 +1610,7 @@ def verify_comparison_bundle(comp_dir: Path, *, base_dir: Optional[Path] = None,
             if not rev_id or not rev_path:
                 errors.append(f"calibrations[{idx}]: revised_edition_id and revised_edition_path must both be provided")
             else:
-                rp = _resolve(root, rev_path)
+                rp = _resolve_comp_ref(rev_path)
                 if not verify_method_bundle(rp)["ok"]:
                     errors.append(f"calibrations[{idx}] revised edition failed verify")
                 elif orig_entry is not None:
@@ -1624,6 +1637,21 @@ def verify_comparison_bundle(comp_dir: Path, *, base_dir: Optional[Path] = None,
                         errors.append(f"calibrations[{idx}] revised edition must have record_kind='r11_calibrated'")
                     if not any(s.get("parent_edition_id") == orig_man.get("edition_id") for s in rscores):
                         errors.append(f"calibrations[{idx}] revised edition parent_edition_id must match original_edition_id")
+
+    if ed_sealed_dts:
+        latest_ed_id, latest_ed_dt = max(ed_sealed_dts, key=lambda x: x[1])
+        if doc.get("compared_at") is not None:
+            try:
+                if parse_iso_utc(str(doc["compared_at"])) < latest_ed_dt:
+                    errors.append(f"comparison compared_at ({doc['compared_at']}) precedes compared edition seal ({latest_ed_id})")
+            except ValueError as exc:
+                errors.append(f"invalid comparison compared_at: {exc}")
+        if cman is not None and cman.get("sealed_at") is not None:
+            try:
+                if parse_iso_utc(str(cman["sealed_at"])) < latest_ed_dt:
+                    errors.append(f"comparison.manifest.json sealed_at ({cman['sealed_at']}) precedes compared edition seal ({latest_ed_id})")
+            except ValueError as exc:
+                errors.append(f"invalid comparison.manifest.json sealed_at: {exc}")
 
     if cman is not None:
         if cman.get("case_id") != doc.get("case_id") or cman.get("edition_digests") != edition_digests:

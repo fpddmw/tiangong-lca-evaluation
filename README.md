@@ -6,7 +6,7 @@
 
 - **Layer 1（确定性数学与物理隔离底座）**：原生技术矩阵独立重解（$Mx=f,\; g=Bx,\; h=Cg$）、39 个纯 LCA 算子、主张条件驱动反算（`extract_drivers`）、建模/抽样自反探针与全模型跨版伴随偏移（`collateral_diff`）。
 - **Layer 2（单交付主体中立数据质量盲评 · v7.1）**：无论待评数据集由人类 LCA 顾问、企业碳管理团队还是 AI 工具构建，一律执行**六大评价方面（Ⅰ–Ⅵ）× 五类国际与国家权威标准**、事实前提自动对账（`background_db_gap` 零豁免）与报告反向回读核验，产出 **3 册统一离线报告、`remediation_backlog.json` 与 6 张标准化分析 CSV**。
-- **Layer 3（LLM 主导的自主方法评价基准 · v9 / `lca-bench-method/2`）**：由 LLM 掌握科学调查权、裁决权、评分权与报告撰写权。当前协议 **`lca-bench-method/2`**（量表 `lca-method-rubric/2.0` · 核验策略 `lca-bench-check/3`）支持开放委托 `scope_status`（`products`/`claims`/`indicators` 分标 `specified | open | unknown`）、全量无损 L2 导航、`assessment_basis.md` 内 `#overall` 四小节防过度压缩无分依据与单源 `#coverage`、单 Run 唯一 **`overall`** 13 档细分小数评分（含精确紧邻档 `adjacent_lower`/`adjacent_higher` 防呆核对与 `U`/`N/A` 零折算，取消孤立 `M1–M6` 数字分）、5 项非数值 `capability_diagnostics`、根因正交 `observations[]`、纯底线 `execution_hygiene` 剥离、开放比较强制非空 `compared_questions` 防空壳与跨案例无均值分布汇总。Python 严格退回至 L2 原版核验只读接入、已知标识与主机路径确定性脱敏防漏检、时间边界隔离、依据锁（含 `rubric_sha256`）与交接包完整性核验（`lock-basis`/`check`/`seal`/`verify`）及强制核验后无畸变出表（`tabulate`，单 Run 绝不算 κ），同会话记 `same_context`，交接包和时间记录最高支持 `declared_independent`，严禁程序推分、均值代评或按分差自动判胜。旧版 **`lca-bench-method/1`**（`lca-method-rubric/1.0` · `lca-bench-check/2`）与 **`legacy_v8`**（显式 `bench legacy-tabulate`）均完整保留只读兼容与分域校验，严禁跨协议混表或跨口径换算。**当前仅完成工程协议与合成演示闭环，真实多产品企业独立盲评与量表校准仍待实证完成。**
+- **Layer 3（LLM 主导的自主方法评价基准 · v9 / `lca-bench-method/2`）**：由 LLM 掌握科学调查权、裁决权、评分权与报告撰写权。当前协议 **`lca-bench-method/2`**（量表 `lca-method-rubric/2.0` · 核验策略 `lca-bench-check/3`）支持开放委托 `scope_status`（`products`/`claims`/`indicators` 分标 `specified | open | unknown`）、全量无损 L2 导航、`assessment_basis.md` 内 `#overall` 四小节防过度压缩无分依据与单源 `#coverage`、单 Run 唯一 **`overall`** 13 档细分小数评分（含精确紧邻档 `adjacent_lower`/`adjacent_higher` 防呆核对与 `U`/`N/A` 零折算，取消孤立 `M1–M6` 数字分）、5 项非数值 `capability_diagnostics`、根因正交 `observations[]`、纯底线 `execution_hygiene` 剥离、开放比较强制非空 `compared_questions` 防空壳与跨案例无均值分布汇总。Python 严格退回至 L2 原版核验只读接入、已知标识与主机路径确定性脱敏防漏检、时间边界隔离、依据锁（含 `rubric_sha256`）与交接包完整性核验（`lock-basis`/`check`/`seal`/`verify`）及强制核验后无畸变出表（`tabulate`，单 Run 绝不算 κ），同会话记 `same_context`，交接包和时间记录最高支持 `declared_independent`，严禁程序推分、均值代评或按分差自动判胜。旧版 **`lca-bench-method/1`**（`lca-method-rubric/1.0` · `lca-bench-check/2`）与 **`legacy_v8`**（显式 `bench legacy-tabulate`）均完整保留只读兼容与分域校验，严禁跨协议混表或跨口径换算。**按 D33 评测口径、工作流与冻结 `2.0` 量表已正式定版可投入规模化运行，不同评委家族间的评分分歧仍作为客观研究局限如实披露。**
 
 **开展 L3 试评**　主持人按[科学试评手册](docs/layer3-scientific-pilot.md)分发匿名材料。先验证研究者能自行连接 L2 事实与决策，再分别检查无分依据保真和同锁独立判分。[论文取材示例](docs/layer3-scientific-pilot.md#paper)展示如何从评审记录回到原件、反例与可声明的范围。手册含对照条件，禁止发给盲评者。
 
@@ -52,6 +52,8 @@ bin/lca-eval archive <v7-or-legacy-v6-v5-study>
 
 # 6. Layer-3 方法评价工程底座 (`bin/lca-eval bench` · 现支持 lca-bench-method/2，保留 /1 与 legacy_v8 分域兼容)
 bin/lca-eval bench assemble-view <l2_report_dir> --protocol lca-bench-method/2 --commission commission.json --out anon_view/ --mapping-out priv/mapping.json --redact <method_id>
+# 如需二次脱敏或重编代号（自动重算全量摘要并校验科学保真）：
+bin/lca-eval bench redact-view anon_view/ --mapping priv/mapping.json --out anon_view_v2/ --mapping-out priv/mapping_v2.json --redact <extra_token>
 # 研究者先通读匿名委托与无损 L2 导航，交付 work_dir/research.md 与无分数的 assessment_basis.md（#overall 四小节 + 单源 #coverage）
 bin/lca-eval bench lock-basis work_dir/ --view-manifest anon_view/view_manifest.json --mode clean_context --judge-package-out judge_pkg/
 # 新会话的 Judge 只读交接包、量表（2.0）和匿名视图，写 method_review.md 与 scores.json（单条 overall 13 档 + 5 项非数值诊断 + observations + execution_hygiene）
