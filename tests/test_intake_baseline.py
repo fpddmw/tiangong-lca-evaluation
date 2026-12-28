@@ -1256,6 +1256,105 @@ class Stage2DualIntakeTest(unittest.TestCase):
             }
             self.assertEqual(deferred_unassigned, set(extra_blobs))
 
+    def test_yaml_inputs_admitted_and_redacted_in_anonymous_view(self):
+        """YAML evidence files in lca-delivery-pkg/1 flow through intake -> L2 report -> anonymized L3 view."""
+        from evaluation.benchmark.views import assemble_method_view
+        from evaluation.reporting.build import render_report
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            company = "星辰材料股份有限公司"
+            pkg = root / "yaml-pkg"
+            (pkg / "models" / "A" / "output").mkdir(parents=True)
+            inputs_dir = pkg / "evidence" / "runs" / "main" / "work" / "inputs"
+            (inputs_dir / "evidence").mkdir(parents=True)
+
+            prep_b, res_obj, lcia_obj = _minimal_matrix_triplet(12.5)
+            (pkg / "models" / "A" / "output" / "prepared.json").write_bytes(prep_b)
+            write_json(pkg / "models" / "A" / "output" / "result.json", res_obj)
+            write_json(pkg / "models" / "A" / "calc_lcia.json", lcia_obj)
+
+            ctx_yaml = f"enterprise: {company}\nboundary: cradle-to-gate\nunit: item\n"
+            idx_yaml = f"sources:\n  - id: ev-1\n    owner: {company}\n    file: catalog.csv\n"
+            (inputs_dir / "enterprise-context.yaml").write_text(ctx_yaml, encoding="utf-8")
+            (inputs_dir / "evidence" / "shared-evidence-index.yaml").write_text(idx_yaml, encoding="utf-8")
+            (inputs_dir / "catalog.csv").write_text("product,unit\nA,item\n", encoding="utf-8")
+
+            write_json(
+                pkg / "manifest.json",
+                {
+                    "schema": "lca-delivery-pkg/1",
+                    "company": company,
+                    "version": "v1",
+                    "boundary": "cradle-to-gate",
+                    "products": [{"id": "A", "name": "产品 A"}],
+                    "models": [{"case": "mA", "product": "A", "directory": "models/A"}],
+                },
+            )
+
+            base = root / "studies"
+            intake = intake_directory(pkg, study="yaml-study-v1", base=base)
+            by_src = {doc["source_path"]: doc for doc in intake["documents"].values()}
+            ctx_rel = "evidence/runs/main/work/inputs/enterprise-context.yaml"
+            idx_rel = "evidence/runs/main/work/inputs/evidence/shared-evidence-index.yaml"
+            cat_rel = "evidence/runs/main/work/inputs/catalog.csv"
+            for rel in (ctx_rel, idx_rel, cat_rel):
+                self.assertIn(rel, by_src, f"missing admitted doc: {rel}")
+            self.assertEqual(intake["deferred"], [])
+
+            store = StudyStore("yaml-study-v1", base=base)
+            run_baseline(store)
+            rep_dir = root / "report_yaml_study_v1"
+            render_report(
+                store,
+                evaluation={
+                    "schema": "lca-eval/7",
+                    "facts": [
+                        {
+                            "id": "f-yaml-context",
+                            "object": "enterprise",
+                            "products": ["A"],
+                            "fact_type": "metered",
+                            "evidence_level_claimed": "E1",
+                            "root_cause": "unspecified",
+                            "summary": "Enterprise context and shared evidence index in YAML format",
+                            "refs": [
+                                f"{by_src[ctx_rel]['alias']}#L1",
+                                f"{by_src[idx_rel]['alias']}#L1",
+                            ],
+                        }
+                    ],
+                },
+                out_dir=rep_dir,
+            )
+
+            view_dir = root / "l3_view"
+            map_path = root / "priv" / "mapping.json"
+            assemble_method_view(
+                rep_dir,
+                commission={
+                    "task_version": "yaml-e2e-v1",
+                    "commission_objective": "核算产品 A 碳足迹",
+                    "required_indicators": ["GWP100"],
+                    "required_products": ["A"],
+                },
+                out_dir=view_dir,
+                mapping_out_path=map_path,
+            )
+
+            ev_index = json.loads((view_dir / "evidence" / "evidence_index.json").read_text(encoding="utf-8"))
+            yaml_items = [item for item in ev_index["items"] if item["rel"].endswith(".yaml")]
+            self.assertEqual(len(yaml_items), 2)
+            combined_yaml = ""
+            for item in yaml_items:
+                self.assertTrue(item["rel"].startswith("evidence/sources/"))
+                self.assertEqual(item["clean_mode"], "text_anonymized")
+                text = (view_dir / item["rel"]).read_text(encoding="utf-8")
+                self.assertNotIn(company, text)
+                combined_yaml += "\n" + text
+            self.assertIn("boundary: cradle-to-gate", combined_yaml)
+            self.assertIn("file: catalog.csv", combined_yaml)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -158,7 +158,7 @@ def bind_values(snap, delivered, path, alias, axes):
     declarations = _parse_values_declarations(raw, path, alias, axes)
     return doc, declarations
 
-ALLOWED_EVIDENCE_EXTS = {".json", ".csv", ".xlsx", ".pdf", ".md", ".txt", ".png", ".jpg", ".jpeg", ".webp"}
+ALLOWED_EVIDENCE_EXTS = {".json", ".csv", ".xlsx", ".pdf", ".md", ".txt", ".yaml", ".yml", ".png", ".jpg", ".jpeg", ".webp"}
 SCRIPT_EXTS = {".py", ".sh", ".js", ".mjs", ".ts", ".bat", ".ps1"}
 RESERVED_ALIASES = frozenset(
     {"native", "baseline", "standards", "decisions", "evaluation", "commission", "survey", "science", "calc", "script", "history"}
@@ -486,7 +486,7 @@ def _is_eligible_release_evidence_path(path):
             parts[:2] == ("enterprise", "sources")
             or (parts[0] == "runs" and parts[2] in ("work", "sources", "refs"))
         )
-        and p.suffix.lower() in {".md", ".json", ".txt", ".csv", ".pdf", ".png", ".jpg", ".xlsx"}
+        and p.suffix.lower() in {".md", ".json", ".txt", ".csv", ".yaml", ".yml", ".pdf", ".png", ".jpg", ".xlsx"}
     )
 
 
@@ -1384,7 +1384,7 @@ def intake_directory(
                 admit_one(f)
 
         # Admit non-events text/JSON files inside history/ as SHA-pinned local history handles (for human meeting notes/logs)
-        local_hist_exts = {".txt", ".md", ".csv", ".json", ".yaml", ".toml"}
+        local_hist_exts = {".txt", ".md", ".csv", ".json", ".yaml", ".yml", ".toml"}
         history_handles = {}
         used_hist_aliases = set(used_aliases)
         for f in (all_files if include_history else []):
