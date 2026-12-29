@@ -8,6 +8,7 @@ from .tables import (
     _aspect_short,
     _prod_label,
     normative_entries,
+    report_draft_reasons,
     COVERAGE_LABELS,
     STAGE_LABELS,
     build_aspects_standards_rows,
@@ -110,13 +111,7 @@ def render_report_md(bundle, *, table_names=()):
         "",
     ]
 
-    draft_reasons = []
-    if cdenom.get("unanswered"):
-        draft_reasons.append(f"尚有 {len(cdenom['unanswered'])} 项冻结自声明主张待核验（{', '.join(cdenom['unanswered'])}）")
-    if st_sum.get("missing_families"):
-        draft_reasons.append(f"尚有权威标准体系未提交评价或适用性说明（{', '.join(st_sum['missing_families'])}）")
-    if all(p["status"] in ("not_evaluated", "not_applicable") for p in profiles.values()):
-        draft_reasons.append("六大评价方面尚无实质审计发现、标准评价或复算记录")
+    draft_reasons = report_draft_reasons(cdenom, st_sum, n_eval_aspects)
     if draft_reasons:
         lines.append(f"> **进展稿提示（{meta['status']}）**：{'；'.join(draft_reasons)}。\n")
 

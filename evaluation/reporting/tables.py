@@ -142,6 +142,17 @@ def _aspect_short(aid):
     return f"{m['code']}. {m['title']}" if m else str(aid)
 
 
+def report_draft_reasons(cdenom, st_sum, n_eval_aspects):
+    draft_reasons = []
+    if cdenom.get("unanswered"):
+        draft_reasons.append(f"尚有 {len(cdenom['unanswered'])} 项冻结自声明主张待核验（{', '.join(cdenom['unanswered'])}）")
+    if st_sum.get("missing_families"):
+        draft_reasons.append(f"尚有权威标准体系未提交评价或适用性说明（{', '.join(st_sum['missing_families'])}）")
+    if not n_eval_aspects:
+        draft_reasons.append("六大评价方面尚无实质审计发现、标准评价或复算记录")
+    return draft_reasons
+
+
 def normative_entries(standards, aid):
     """Keep applicability-only standards visible even if there is no clause text to evaluate."""
     for standard in standards.get("normative", []):
@@ -466,6 +477,29 @@ def _ordered_group_keys(groups, expected_products):
     return ordered
 
 
+def _by_product(records):
+    groups = defaultdict(list)
+    for rec in records:
+        groups[rec.get("product") or "__study__"].append(rec)
+    return groups
+
+
+def _metric(values, digits, *, interval=False):
+    """Omit missing values, keeping zeros. Some multi-record tables require both endpoints."""
+    present = [v for v in values if v is not None]
+    if not present:
+        return ""
+    if len(present) == 1 and not interval:
+        return fmt_num(present[0], digits)
+    return f"{fmt_num(min(present), digits)}–{fmt_num(max(present), digits)}"
+
+
+def _dqrs(records, digits, *, interval=False):
+    native = [r["result"].get("dqr") for r in records]
+    conditional = [(r.get("conditional_result") or {}).get("result", {}).get("dqr") for r in records]
+    return _metric(native, digits, interval=interval), _metric(conditional, digits, interval=interval)
+
+
 def build_aspects_standards_rows(bundle):
     """Build canonical flat rows for tables/aspects-standards.csv and Book 1 Core Table 1."""
     intake = bundle["intake"]
@@ -484,6 +518,11 @@ def build_aspects_standards_rows(bundle):
     undelivered_set = set(base.get("products", {}).get("undelivered", []))
 
     rows = []
+
+    def product_groups(records):
+        groups = _by_product(records)
+        for pid in _ordered_group_keys(groups, expected_products):
+            yield pid, groups[pid]
 
     def add_row(product_id, aspect_id, standard_code, coverage_status, native_metric, native_band_or_state, conditional_metric="", premise_conflicts=0, normative_conflicts=0, scope_caveats=0):
         rows.append(
@@ -522,7 +561,6 @@ def build_aspects_standards_rows(bundle):
                 norm_groups[(c_aid, p, ns["code"])].append((ns, cl))
 
     def emit_normative_for_aspect(aid):
-        emitted = 0
         # Collect distinct (pid, code) for this aspect in deterministic order
         pids_present = {p for (a, p, _) in norm_groups if a == aid}
         ordered_pids = _ordered_group_keys(pids_present, expected_products)
@@ -535,41 +573,24 @@ def build_aspects_standards_rows(bundle):
                 cov_st = "not_applicable" if not ns.get("applicable", True) else ns.get("depth", "scope_only")
                 worst_state = min((cl["state"] for cl in cls), key=lambda x: _CLAUSE_STATE_RANK.get(x, 99))
                 n_conf = sum(1 for cl in cls if cl["state"] == "conflict") if ns.get("applicable", True) else 0
-                s_cav = sum(1 for _ in cls if ns.get("depth") == "scope_only")
                 add_row(
-                    pid,
-                    aid,
-                    code,
-                    cov_st,
-                    f"clauses={len(cls)}",
-                    worst_state,
-                    "",
-                    0,
-                    n_conf,
-                    s_cav,
+                    pid, aid, code, cov_st, f"clauses={len(cls)}", worst_state,
+                    normative_conflicts=n_conf, scope_caveats=len(cls) if ns.get("depth") == "scope_only" else 0,
                 )
-                emitted += 1
         for ns in norm_no_clause.get(aid, []):
             cov_st = "not_applicable" if not ns.get("applicable", True) else ns.get("depth", "scope_only")
             state = "inapplicable" if not ns.get("applicable", True) else "unknown"
-            add_row("__study__", aid, ns["code"], cov_st, "clauses=0", state, "", 0, 0, 1 if ns.get("depth") == "scope_only" else 0)
-            emitted += 1
+            add_row("__study__", aid, ns["code"], cov_st, "clauses=0", state, scope_caveats=ns.get("depth") == "scope_only")
         if aid == "II_completeness":
             norm_cov = cov.get("normative", {}).get("status", "missing")
             if norm_cov != "evaluated":
-                add_row("__study__", aid, "NORMATIVE", norm_cov, "", norm_cov, "", 0, 0, 0)
-                emitted += 1
-        return emitted
+                add_row("__study__", aid, "NORMATIVE", norm_cov, "", norm_cov)
 
     for aid in ASPECTS_ORDER:
         start_len = len(rows)
 
         if aid == "I_significance":
-            hs_groups = defaultdict(list)
-            for rec in st["pef"].get("hotspots", []):
-                hs_groups[rec.get("product") or "__study__"].append(rec)
-            for pid in _ordered_group_keys(hs_groups, expected_products):
-                recs = hs_groups[pid]
+            for pid, recs in product_groups(st["pef"].get("hotspots", [])):
                 sel_counts = [len(r["result"].get("categories", {}).get("selected", [])) for r in recs]
                 states = list(dict.fromkeys(str(r["result"].get("state", "unknown")) for r in recs))
                 add_row(
@@ -580,14 +601,9 @@ def build_aspects_standards_rows(bundle):
                     f"hotspots={len(recs)};selected={','.join(str(x) for x in sel_counts)}",
                     ";".join(states),
                 )
-            emit_normative_for_aspect(aid)
 
         elif aid == "II_completeness":
-            co_groups = defaultdict(list)
-            for rec in st["pef"].get("cutoffs", []):
-                co_groups[rec.get("product") or "__study__"].append(rec)
-            for pid in _ordered_group_keys(co_groups, expected_products):
-                recs = co_groups[pid]
+            for pid, recs in product_groups(st["pef"].get("cutoffs", [])):
                 states = []
                 for r in recs:
                     for dom in ("process_and_flows", "process"):
@@ -597,17 +613,9 @@ def build_aspects_standards_rows(bundle):
                                 states.append(st_v)
                 add_row(pid, aid, "PEF", "evaluated", f"cutoffs={len(recs)}", ";".join(states) or "unknown")
 
-            ep_groups = defaultdict(list)
-            for rec in st["epa"].get("processes", []):
-                ep_groups[rec.get("product") or "__study__"].append(rec)
-            for pid in _ordered_group_keys(ep_groups, expected_products):
-                recs = ep_groups[pid]
-                scores = [r["result"].get("score") for r in recs if r["result"].get("score") is not None]
-                metric = (
-                    f"{fmt_num(scores[0], 4)}%"
-                    if len(scores) == 1
-                    else (f"{fmt_num(min(scores), 4)}–{fmt_num(max(scores), 4)}%" if scores else "")
-                )
+            for pid, recs in product_groups(st["epa"].get("processes", [])):
+                score = _metric((r["result"].get("score") for r in recs), 4)
+                metric = f"{score}%" if score else ""
                 if len(recs) == 1:
                     dqi_v = recs[0]["result"].get("dqi")
                     st_v = recs[0]["result"].get("state", "unknown")
@@ -615,9 +623,7 @@ def build_aspects_standards_rows(bundle):
                 else:
                     band_s = ";".join(dict.fromkeys(str(r["result"].get("state", "unknown")) for r in recs))
                 p_conf = sum(len(r["premise_conflicts"]) for r in recs)
-                add_row(pid, aid, "EPA", "evaluated", metric, band_s, "", p_conf, 0, 0)
-
-            emit_normative_for_aspect(aid)
+                add_row(pid, aid, "EPA", "evaluated", metric, band_s, premise_conflicts=p_conf)
 
         elif aid == "III_data_quality":
             # PEF (Study + Datasets + DNM)
@@ -625,12 +631,8 @@ def build_aspects_standards_rows(bundle):
             if pef_cov != "evaluated":
                 add_row("__study__", aid, "PEF", pef_cov, "", pef_cov)
             else:
-                study_by_p = defaultdict(list)
-                for rec in st["pef"].get("study", []):
-                    study_by_p[rec.get("product") or "__study__"].append(rec)
-                ds_by_p = defaultdict(list)
-                for rec in st["pef"].get("datasets", []):
-                    ds_by_p[rec.get("product") or "__study__"].append(rec)
+                study_by_p = _by_product(st["pef"].get("study", []))
+                ds_by_p = _by_product(st["pef"].get("datasets", []))
                 pef_pids = list(expected_products)
                 if "__study__" in study_by_p or "__study__" in ds_by_p:
                     pef_pids.append("__study__")
@@ -638,48 +640,29 @@ def build_aspects_standards_rows(bundle):
                     st_recs = study_by_p.get(pid, [])
                     ds_recs = ds_by_p.get(pid, [])
                     if st_recs:
+                        metric, cond_s = _dqrs(st_recs, 5, interval=len(st_recs) > 1)
                         if len(st_recs) == 1:
                             r = st_recs[0]
                             dqr = r["result"].get("dqr")
-                            metric = fmt_num(dqr, 5) if dqr is not None else ""
                             band_s = (
                                 f"{r['result'].get('band')} ({r['result'].get('band_label', '')})"
                                 if dqr is not None
                                 else str(r["result"].get("state", "unresolved"))
                             )
-                            cdqr = (r.get("conditional_result") or {}).get("result", {}).get("dqr")
-                            cond_s = fmt_num(cdqr, 5) if cdqr is not None else ""
                         else:
-                            dqrs = [r["result"]["dqr"] for r in st_recs if r["result"].get("dqr") is not None]
-                            metric = f"{fmt_num(min(dqrs), 5)}–{fmt_num(max(dqrs), 5)}" if dqrs else ""
                             band_s = ";".join(dict.fromkeys(str(r["result"].get("band_label") or r["result"].get("state", "")) for r in st_recs))
-                            cdqrs = [(r.get("conditional_result") or {}).get("result", {}).get("dqr") for r in st_recs]
-                            cdqrs = [x for x in cdqrs if x is not None]
-                            cond_s = f"{fmt_num(min(cdqrs), 5)}–{fmt_num(max(cdqrs), 5)}" if cdqrs else ""
                         p_conf = sum(len(r["premise_conflicts"]) for r in st_recs)
                         s_cav = sum(len(r["scope_caveats"]) for r in st_recs)
                         add_row(pid, aid, "PEF", "evaluated", metric, band_s, cond_s, p_conf, 0, s_cav)
                     elif ds_recs:
-                        dqrs = [r["result"]["dqr"] for r in ds_recs if r["result"].get("dqr") is not None]
-                        metric = (
-                            fmt_num(dqrs[0], 5)
-                            if len(dqrs) == 1
-                            else (f"{fmt_num(min(dqrs), 5)}–{fmt_num(max(dqrs), 5)}" if dqrs else "")
-                        )
+                        metric, cond_s = _dqrs(ds_recs, 5)
                         band_s = (
                             f"dataset:{ds_recs[0]['result'].get('band_label') or ds_recs[0]['result'].get('state', '')}"
                             if len(ds_recs) == 1
                             else f"datasets={len(ds_recs)}"
                         )
-                        cdqrs = [(r.get("conditional_result") or {}).get("result", {}).get("dqr") for r in ds_recs]
-                        cdqrs = [x for x in cdqrs if x is not None]
-                        cond_s = (
-                            fmt_num(cdqrs[0], 5)
-                            if len(cdqrs) == 1
-                            else (f"{fmt_num(min(cdqrs), 5)}–{fmt_num(max(cdqrs), 5)}" if cdqrs else "")
-                        )
                         p_conf = sum(len(r["premise_conflicts"]) for r in ds_recs)
-                        add_row(pid, aid, "PEF", "evaluated", metric, band_s, cond_s, p_conf, 0, 0)
+                        add_row(pid, aid, "PEF", "evaluated", metric, band_s, cond_s, p_conf)
                     elif pid != "__study__":
                         cov_st = "undelivered" if pid in undelivered_set else "missing"
                         add_row(pid, aid, "PEF", cov_st, "", cov_st)
@@ -692,12 +675,8 @@ def build_aspects_standards_rows(bundle):
             if epa_cov != "evaluated":
                 add_row("__study__", aid, "EPA", epa_cov, "", epa_cov)
             else:
-                ef_groups = defaultdict(list)
-                er_groups = defaultdict(list)
-                for rec in st["epa"].get("flows", []):
-                    ef_groups[rec.get("product") or "__study__"].append(rec)
-                for rec in st["epa"].get("reviews", []):
-                    er_groups[rec.get("product") or "__study__"].append(rec)
+                ef_groups = _by_product(st["epa"].get("flows", []))
+                er_groups = _by_product(st["epa"].get("reviews", []))
                 epa_pids = _ordered_group_keys(set(ef_groups) | set(er_groups), expected_products)
                 for pid in epa_pids:
                     fls = ef_groups.get(pid, [])
@@ -719,18 +698,14 @@ def build_aspects_standards_rows(bundle):
                     worst_ps = min((r["premise_status"] for r in all_recs), key=lambda x: _PREMISE_STATE_RANK.get(x, 99))
                     cond_parts = [f"{r['id']}:{format_epa_conditional(r)}" for r in fls if r.get("conditional_result")]
                     p_conf = sum(len(r["premise_conflicts"]) for r in all_recs)
-                    add_row(pid, aid, "EPA", "evaluated", ";".join(parts_m), worst_ps, "; ".join(cond_parts), p_conf, 0, 0)
+                    add_row(pid, aid, "EPA", "evaluated", ";".join(parts_m), worst_ps, "; ".join(cond_parts), p_conf)
 
             # ILCD
             ilcd_cov = cov.get("ilcd", {}).get("status", "missing")
             if ilcd_cov != "evaluated":
                 add_row("__study__", aid, "ILCD", ilcd_cov, "", ilcd_cov)
             else:
-                il_groups = defaultdict(list)
-                for rec in st["ilcd"].get("datasets", []):
-                    il_groups[rec.get("product") or "__study__"].append(rec)
-                for pid in _ordered_group_keys(il_groups, expected_products):
-                    recs = il_groups[pid]
+                for pid, recs in product_groups(st["ilcd"].get("datasets", [])):
                     if len(recs) == 1:
                         r = recs[0]
                         metric = fmt_num(r["result"].get("dqr"), 4)
@@ -738,64 +713,39 @@ def build_aspects_standards_rows(bundle):
                         cdqr = (r.get("conditional_result") or {}).get("result", {}).get("dqr")
                         cond_s = fmt_num(cdqr, 4) if cdqr is not None else ""
                     else:
-                        dqrs = [r["result"]["dqr"] for r in recs if r["result"].get("dqr") is not None]
-                        metric = f"{fmt_num(min(dqrs), 4)}–{fmt_num(max(dqrs), 4)}" if dqrs else ""
+                        metric, cond_s = _dqrs(recs, 4, interval=True)
                         band_s = ";".join(dict.fromkeys(str(r["result"].get("band", "")) for r in recs))
-                        cdqrs = [(r.get("conditional_result") or {}).get("result", {}).get("dqr") for r in recs]
-                        cdqrs = [x for x in cdqrs if x is not None]
-                        cond_s = f"{fmt_num(min(cdqrs), 4)}–{fmt_num(max(cdqrs), 4)}" if cdqrs else ""
                     p_conf = sum(len(r["premise_conflicts"]) for r in recs)
-                    add_row(pid, aid, "ILCD", "evaluated", metric, band_s, cond_s, p_conf, 0, 0)
-
-            emit_normative_for_aspect(aid)
+                    add_row(pid, aid, "ILCD", "evaluated", metric, band_s, cond_s, p_conf)
 
         elif aid == "IV_modelling":
-            cff_groups = defaultdict(list)
-            for rec in st["pef"].get("cff", []):
-                cff_groups[rec.get("product") or "__study__"].append(rec)
-            for pid in _ordered_group_keys(cff_groups, expected_products):
-                recs = cff_groups[pid]
+            for pid, recs in product_groups(st["pef"].get("cff", [])):
                 if len(recs) == 1:
                     r0 = recs[0]["result"]
                     metric = f"{fmt_num(r0.get('total'), 4)} {r0.get('unit', '')}".strip()
                 else:
                     metric = f"cff={len(recs)}"
                 add_row(pid, aid, "PEF", "evaluated", metric, "computed")
-            emit_normative_for_aspect(aid)
 
         elif aid == "V_uncertainty":
             eco_cov = cov.get("ecoinvent", {}).get("status", "missing")
             if eco_cov != "evaluated":
                 add_row("__study__", aid, "ECO", eco_cov, "", eco_cov)
             else:
-                eco_groups = defaultdict(list)
-                for rec in st["ecoinvent"].get("exchanges", []):
-                    eco_groups[rec.get("product") or "__study__"].append(rec)
-                for pid in _ordered_group_keys(eco_groups, expected_products):
-                    recs = eco_groups[pid]
-                    avs = [r["result"]["pedigree"].get("additional_variance") for r in recs if r["result"]["pedigree"].get("additional_variance") is not None]
-                    metric = (
-                        f"add_var={fmt_num(avs[0], 6)}"
-                        if len(avs) == 1
-                        else (f"add_var={fmt_num(min(avs), 6)}–{fmt_num(max(avs), 6)}" if avs else "")
-                    )
+                for pid, recs in product_groups(st["ecoinvent"].get("exchanges", [])):
+                    native = _metric((r["result"]["pedigree"].get("additional_variance") for r in recs), 6)
+                    metric = f"add_var={native}" if native else ""
                     prop_n = sum(1 for r in recs if r.get("propagated"))
                     cavs = [
                         ((r.get("conditional_result") or {}).get("result") or {}).get("pedigree", {}).get("additional_variance")
                         for r in recs
                     ]
-                    cavs = [x for x in cavs if x is not None]
-                    cond_s = (
-                        f"add_var={fmt_num(cavs[0], 6)}"
-                        if len(cavs) == 1
-                        else (f"add_var={fmt_num(min(cavs), 6)}–{fmt_num(max(cavs), 6)}" if cavs else "")
-                    )
+                    conditional = _metric(cavs, 6)
+                    cond_s = f"add_var={conditional}" if conditional else ""
                     p_conf = sum(len(r["premise_conflicts"]) for r in recs)
-                    add_row(pid, aid, "ECO", "evaluated", metric, f"propagated={prop_n}/{len(recs)}", cond_s, p_conf, 0, 0)
-            emit_normative_for_aspect(aid)
+                    add_row(pid, aid, "ECO", "evaluated", metric, f"propagated={prop_n}/{len(recs)}", cond_s, p_conf)
 
-        elif aid == "VI_enterprise_consistency":
-            emit_normative_for_aspect(aid)
+        emit_normative_for_aspect(aid)
 
         # Ensure every aspect (I-VI) has at least 1 row in aspects-standards.csv
         if len(rows) == start_len:
@@ -883,9 +833,7 @@ def build_all_csv_tables(bundle):
     st = audit["standards"]
     dec = bundle.get("decisions")
 
-    study_id = intake["id"]
-    company = intake.get("company", "")
-    prod_ver = intake.get("version", "")
+    study_columns = (intake["id"], intake.get("company", ""), intake.get("version", ""))
     eval_ver = audit.get("evaluator_version") or intake.get("evaluator_version") or EVALUATOR_VERSION
 
     tables = {}
@@ -905,9 +853,7 @@ def build_all_csv_tables(bundle):
             ax_name = resolve_axis_name(ax, p.get("name"))
             recomp_rows.append(
                 [
-                    study_id,
-                    company,
-                    prod_ver,
+                    *study_columns,
                     case,
                     m["product"],
                     m["stage"],
@@ -929,9 +875,7 @@ def build_all_csv_tables(bundle):
         GAPS_BACKLOG_HEADERS,
         [
             [
-                study_id,
-                company,
-                prod_ver,
+                *study_columns,
                 eval_ver,
                 item["id"],
                 item["aspect_id"],
@@ -957,9 +901,7 @@ def build_all_csv_tables(bundle):
         DECLARED_CLAIMS_HEADERS,
         [
             [
-                study_id,
-                company,
-                prod_ver,
+                *study_columns,
                 eval_ver,
                 cl["id"],
                 cl["claim_text"],
@@ -981,9 +923,7 @@ def build_all_csv_tables(bundle):
         DECISIONS_EFFORT_HEADERS,
         [
             [
-                study_id,
-                company,
-                prod_ver,
+                *study_columns,
                 ch["id"],
                 ch["topic"],
                 infer_decision_aspect(ch),
@@ -998,166 +938,129 @@ def build_all_csv_tables(bundle):
         ],
     )
 
-    # Optional authoritative detail CSVs (when populated)
-    if st["pef"]["study"]:
-        tables["pef-study.csv"] = (
-            ["id", "product", "dqr", "band", "band_label", "unconditional_eligible", "scope_caveats", "premise_conflicts", "conditional_dqr"],
+    def add_detail(filename, headers, rows):
+        if rows:
+            tables[filename] = (headers, rows)
+
+    add_detail(
+        "pef-study.csv",
+        ["id", "product", "dqr", "band", "band_label", "unconditional_eligible",
+         "scope_caveats", "premise_conflicts", "conditional_dqr"],
+        [
             [
-                [
-                    r["id"],
-                    r.get("product") or "",
-                    r["result"].get("dqr"),
-                    r["result"].get("band"),
-                    r["result"].get("band_label", ""),
-                    str(r["unconditional_eligible"]).lower(),
-                    len(r["scope_caveats"]),
-                    len(r["premise_conflicts"]),
-                    (r.get("conditional_result") or {}).get("result", {}).get("dqr"),
-                ]
-                for r in st["pef"]["study"]
-            ],
-        )
-    if st["pef"]["datasets"]:
-        tables["pef-datasets.csv"] = (
-            ["id", "product", "path", "route", "dqr", "band", "band_label", "premise_status", "premise_conflicts", "conditional_dqr"],
+                r["id"], r.get("product") or "", r["result"].get("dqr"), r["result"].get("band"),
+                r["result"].get("band_label", ""), str(r["unconditional_eligible"]).lower(),
+                len(r["scope_caveats"]), len(r["premise_conflicts"]),
+                (r.get("conditional_result") or {}).get("result", {}).get("dqr"),
+            ]
+            for r in st["pef"]["study"]
+        ],
+    )
+    add_detail(
+        "pef-datasets.csv",
+        ["id", "product", "path", "route", "dqr", "band", "band_label", "premise_status",
+         "premise_conflicts", "conditional_dqr"],
+        [
             [
-                [
-                    r["id"],
-                    r.get("product") or "",
-                    r.get("path", ""),
-                    r["result"].get("route", ""),
-                    r["result"].get("dqr"),
-                    r["result"].get("band"),
-                    r["result"].get("band_label", ""),
-                    r["premise_status"],
-                    len(r["premise_conflicts"]),
-                    (r.get("conditional_result") or {}).get("result", {}).get("dqr"),
-                ]
-                for r in st["pef"]["datasets"]
-            ],
-        )
-    if st["epa"]["flows"]:
-        tables["epa-flows.csv"] = (
-            ["id", "product", "target", "card_source", "reliability", "temporal", "geographic", "technological", "collection", "premise_status", "premise_conflicts", "conditional_reliability", "conditional_changes"],
+                r["id"], r.get("product") or "", r.get("path", ""), r["result"].get("route", ""),
+                r["result"].get("dqr"), r["result"].get("band"), r["result"].get("band_label", ""),
+                r["premise_status"], len(r["premise_conflicts"]),
+                (r.get("conditional_result") or {}).get("result", {}).get("dqr"),
+            ]
+            for r in st["pef"]["datasets"]
+        ],
+    )
+    flow_indicators = ["reliability", "temporal", "geographic", "technological", "collection"]
+    add_detail(
+        "epa-flows.csv",
+        ["id", "product", "target", "card_source", *flow_indicators, "premise_status",
+         "premise_conflicts", "conditional_reliability", "conditional_changes"],
+        [
             [
-                [
-                    r["id"],
-                    r.get("product") or "",
-                    r.get("target") or "",
-                    r["card_input"].get("source", ""),
-                    r["result"].get("reliability"),
-                    r["result"].get("temporal"),
-                    r["result"].get("geographic"),
-                    r["result"].get("technological"),
-                    r["result"].get("collection"),
-                    r["premise_status"],
-                    len(r["premise_conflicts"]),
-                    (r.get("conditional_result") or {}).get("result", {}).get("reliability"),
-                    format_epa_conditional(r) if r.get("conditional_result") else "",
-                ]
-                for r in st["epa"]["flows"]
-            ],
-        )
-    if st["epa"]["processes"]:
-        tables["epa-processes.csv"] = (
-            ["id", "product", "target", "score", "dqi", "state", "premise_status", "premise_conflicts"],
+                r["id"], r.get("product") or "", r.get("target") or "", r["card_input"].get("source", ""),
+                *(r["result"].get(field) for field in flow_indicators),
+                r["premise_status"], len(r["premise_conflicts"]),
+                (r.get("conditional_result") or {}).get("result", {}).get("reliability"),
+                format_epa_conditional(r) if r.get("conditional_result") else "",
+            ]
+            for r in st["epa"]["flows"]
+        ],
+    )
+    add_detail(
+        "epa-processes.csv",
+        ["id", "product", "target", "score", "dqi", "state", "premise_status", "premise_conflicts"],
+        [
             [
-                [
-                    r["id"],
-                    r.get("product") or "",
-                    r.get("target") or "",
-                    r["result"].get("score"),
-                    r["result"].get("dqi"),
-                    r["result"].get("state"),
-                    r["premise_status"],
-                    len(r["premise_conflicts"]),
-                ]
-                for r in st["epa"]["processes"]
-            ],
-        )
-    if st["epa"]["reviews"]:
-        tables["epa-reviews.csv"] = (
-            ["id", "product", "target", "dqi", "types", "independent_types", "premise_status", "premise_conflicts"],
+                r["id"], r.get("product") or "", r.get("target") or "",
+                r["result"].get("score"), r["result"].get("dqi"), r["result"].get("state"),
+                r["premise_status"], len(r["premise_conflicts"]),
+            ]
+            for r in st["epa"]["processes"]
+        ],
+    )
+    add_detail(
+        "epa-reviews.csv",
+        ["id", "product", "target", "dqi", "types", "independent_types", "premise_status", "premise_conflicts"],
+        [
             [
-                [
-                    r["id"],
-                    r.get("product") or "",
-                    r.get("target") or "",
-                    r["result"].get("dqi"),
-                    ";".join(r["result"].get("types", [])),
-                    ";".join(r["result"].get("independent", [])),
-                    r["premise_status"],
-                    len(r["premise_conflicts"]),
-                ]
-                for r in st["epa"]["reviews"]
-            ],
-        )
-    if st["ilcd"]["datasets"]:
-        tables["ilcd-datasets.csv"] = (
-            ["id", "product", "dqr", "weakest", "applicable", "band", "premise_status", "premise_conflicts", "conditional_dqr"],
+                r["id"], r.get("product") or "", r.get("target") or "", r["result"].get("dqi"),
+                ";".join(r["result"].get("types", [])), ";".join(r["result"].get("independent", [])),
+                r["premise_status"], len(r["premise_conflicts"]),
+            ]
+            for r in st["epa"]["reviews"]
+        ],
+    )
+    add_detail(
+        "ilcd-datasets.csv",
+        ["id", "product", "dqr", "weakest", "applicable", "band", "premise_status",
+         "premise_conflicts", "conditional_dqr"],
+        [
             [
-                [
-                    r["id"],
-                    r.get("product") or "",
-                    r["result"].get("dqr"),
-                    r["result"].get("weakest"),
-                    r["result"].get("applicable"),
-                    r["result"].get("band"),
-                    r["premise_status"],
-                    len(r["premise_conflicts"]),
-                    (r.get("conditional_result") or {}).get("result", {}).get("dqr"),
-                ]
-                for r in st["ilcd"]["datasets"]
-            ],
-        )
-    if st["ecoinvent"]["exchanges"]:
-        tables["ecoinvent-exchanges.csv"] = (
-            ["id", "product", "database_version", "additional_variance", "log_variance", "propagated", "premise_status", "premise_conflicts", "conditional_additional_variance"],
+                r["id"], r.get("product") or "", r["result"].get("dqr"),
+                r["result"].get("weakest"), r["result"].get("applicable"), r["result"].get("band"),
+                r["premise_status"], len(r["premise_conflicts"]),
+                (r.get("conditional_result") or {}).get("result", {}).get("dqr"),
+            ]
+            for r in st["ilcd"]["datasets"]
+        ],
+    )
+    add_detail(
+        "ecoinvent-exchanges.csv",
+        ["id", "product", "database_version", "additional_variance", "log_variance", "propagated",
+         "premise_status", "premise_conflicts", "conditional_additional_variance"],
+        [
             [
-                [
-                    r["id"],
-                    r.get("product") or "",
-                    r.get("database_version", ""),
-                    r["result"]["pedigree"].get("additional_variance"),
-                    (r["result"].get("lognormal") or {}).get("log_variance"),
-                    str(r["propagated"]).lower(),
-                    r["premise_status"],
-                    len(r["premise_conflicts"]),
-                    ((r.get("conditional_result") or {}).get("result") or {}).get("pedigree", {}).get("additional_variance"),
-                ]
-                for r in st["ecoinvent"]["exchanges"]
-            ],
-        )
-    if st["normative"]:
-        norm_rows = [
-            [s["code"], s["edition"], s["depth"], str(s["applicable"]).lower(), cl["aspect_id"], cl["clause"], cl["state"], cl["basis"]]
+                r["id"], r.get("product") or "", r.get("database_version", ""),
+                r["result"]["pedigree"].get("additional_variance"),
+                (r["result"].get("lognormal") or {}).get("log_variance"), str(r["propagated"]).lower(),
+                r["premise_status"], len(r["premise_conflicts"]),
+                ((r.get("conditional_result") or {}).get("result") or {}).get("pedigree", {}).get("additional_variance"),
+            ]
+            for r in st["ecoinvent"]["exchanges"]
+        ],
+    )
+    add_detail(
+        "normative-clauses.csv",
+        ["code", "edition", "depth", "applicable", "aspect_id", "clause", "state", "basis"],
+        [
+            [s["code"], s["edition"], s["depth"], str(s["applicable"]).lower(),
+             cl["aspect_id"], cl["clause"], cl["state"], cl["basis"]]
             for s in st["normative"]
             for cl in s["clauses"]
-        ]
-        if norm_rows:
-            tables["normative-clauses.csv"] = (
-                ["code", "edition", "depth", "applicable", "aspect_id", "clause", "state", "basis"],
-                norm_rows,
-            )
-    if dec and dec.get("chains"):
-        hi_csv_rows = [
+        ],
+    )
+    add_detail(
+        "human-interventions.csv",
+        ["chain_id", "version", "at", "actor", "intervention", "response", "landed", "execution_verified", "refs"],
+        [
             [
-                c["id"],
-                hi.get("version", ""),
-                hi.get("at", ""),
-                hi.get("actor", ""),
-                hi.get("intervention", ""),
-                hi.get("response", ""),
-                hi.get("landed", ""),
+                c["id"], hi.get("version", ""), hi.get("at", ""), hi.get("actor", ""),
+                hi.get("intervention", ""), hi.get("response", ""), hi.get("landed", ""),
                 "" if hi.get("execution_verified") is None else str(hi["execution_verified"]).lower(),
                 ";".join(hi.get("refs", [])),
             ]
-            for c in dec["chains"]
+            for c in (dec or {}).get("chains", [])
             for hi in c.get("human_interventions", [])
-        ]
-        if hi_csv_rows:
-            tables["human-interventions.csv"] = (
-                ["chain_id", "version", "at", "actor", "intervention", "response", "landed", "execution_verified", "refs"],
-                hi_csv_rows,
-            )
+        ],
+    )
     return tables

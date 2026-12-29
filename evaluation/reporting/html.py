@@ -19,6 +19,7 @@ from .tables import (
     _aspect_short,
     _prod_label,
     normative_entries,
+    report_draft_reasons,
     COVERAGE_LABELS,
     STAGE_LABELS,
     build_aspect_gaps_breakdown,
@@ -151,20 +152,14 @@ def render_index_html(bundle, *, table_names=()):
     </div>"""
 
     banner_cls = "warn" if meta["status"] != "ready" else ""
-    draft_reasons = []
-    if cdenom.get("unanswered"):
-        draft_reasons.append(f"尚有 {len(cdenom['unanswered'])} 项冻结自声明主张待核验（{', '.join(cdenom['unanswered'])}）")
-    if st_sum.get("missing_families"):
-        draft_reasons.append(f"尚有权威标准体系未提交评价或适用性说明（{', '.join(st_sum['missing_families'])}）")
-    if all(p["status"] in ("not_evaluated", "not_applicable") for p in profiles.values()):
-        draft_reasons.append("六大评价方面尚无实质审计发现、标准评价或复算记录")
+    n_eval_aspects = sum(1 for p in profiles.values() if p["status"] not in ("not_evaluated", "not_applicable"))
+    draft_reasons = report_draft_reasons(cdenom, st_sum, n_eval_aspects)
     banner_txt = (
         "进展稿：" + "；".join(draft_reasons) + "。"
         if draft_reasons
         else "本报告是技术评测。各标准保留原有尺度，报告不构成第三方认证。"
     )
 
-    n_eval_aspects = sum(1 for p in profiles.values() if p["status"] not in ("not_evaluated", "not_applicable"))
     abs_cnt = audit["summary"].get("aspects_by_status", {})
     dec_sum = (dec or {}).get("summary", {})
     dec_ver = dec_sum.get("verified_model_updates", 0)
