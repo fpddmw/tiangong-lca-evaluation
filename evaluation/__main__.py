@@ -20,7 +20,7 @@ import sys
 from difflib import unified_diff
 from pathlib import Path
 
-from .analysis import CALCULATORS, COMPAT_CALCULATORS, calculator
+from .analysis import CALCULATORS, calculator
 from .audit_check import check_evaluation
 from .baseline import run_baseline
 from .decisions import check_decisions, open_history
@@ -143,16 +143,6 @@ def main(argv=None):
                 aspects=ASPECTS_META,
                 root_causes=sorted(ROOT_CAUSES),
                 standards=load_standards_registry(),
-                primary_calculators={
-                    k: dict(title=t, group=g)
-                    for k, (_, t, g) in sorted(CALCULATORS.items())
-                    if k not in COMPAT_CALCULATORS
-                },
-                compat_calculators={
-                    k: dict(title=t, group=g, prefer=COMPAT_CALCULATORS[k])
-                    for k, (_, t, g) in sorted(CALCULATORS.items())
-                    if k in COMPAT_CALCULATORS
-                },
                 calculators={k: dict(title=t, group=g) for k, (_, t, g) in sorted(CALCULATORS.items())},
             )
         )

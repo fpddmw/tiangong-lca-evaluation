@@ -214,35 +214,6 @@ def quality(s):
     return dict(basis=s["basis"], dimensions=dimensions)
 
 
-def dqr(s):
-    # Preselected relevant items only. Table interpretation stays with the reviewer.
-    rows = unique(s["rows"])
-    keys = ["TeR", "GeR", "TiR", "P"]
-    require(s["basis"] and s["path"] in ("company", "secondary", "study"), "DQR scope")
-    total = sum(Fraction(str(nonnegative(r["weight"]))) for r in rows)
-    require(total > 0, "empty weights")
-    for row in rows:
-        require(
-            row["basis"]
-            and all(
-                1 <= number(row[k]) <= 5 and (s["path"] != "company" or type(row[k]) is int) for k in keys
-            ),
-            "invalid DQR",
-        )
-    dims = {k: sum(Fraction(str(r["weight"])) * Fraction(str(r[k])) for r in rows) / total for k in keys}
-    score = sum(dims.values()) / 4
-    return dict(
-        dimensions={k: float(v) for k, v in dims.items()},
-        dqr=float(score),
-        scope="aggregation_only",
-        dataset_limit_met=score <= Fraction("1.5") if s["path"] == "company" else None,
-        band=1 + sum(score > Fraction(str(t)) for t in (1.5, 2, 3, 4)),
-        item_limits_exceeded=[r["id"] for r in rows if r["P"] > 3 or max(r[k] for k in keys[:3]) > 2]
-        if s["path"] == "company"
-        else None,
-    )
-
-
 def allocation(s):
     total = nonnegative(s["total"])
     direct = nonnegative(s.get("direct", 0))

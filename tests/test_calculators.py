@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 from evaluation import native
-from evaluation.analysis import CALCULATORS, COMPAT_CALCULATORS, calculator, list_calculators
+from evaluation.analysis import CALCULATORS, calculator, list_calculators
 from evaluation.analysis.diagnostic import (
     aggregation,
     categories,
@@ -38,14 +38,11 @@ def calc(name, payload=None):
 
 class AuthoritativeCalculatorOraclesTest(unittest.TestCase):
     def test_calculator_registry_and_examples(self):
-        self.assertGreaterEqual(len(CALCULATORS), 35)
-        self.assertEqual(len(list_calculators()), len(CALCULATORS))
-        primary_rows = list_calculators(primary_only=True)
-        self.assertEqual(len(primary_rows), len(CALCULATORS) - len(COMPAT_CALCULATORS))
-        self.assertTrue(all(r["primary"] and "prefer" not in r for r in primary_rows))
-        for compat_name, preferred in COMPAT_CALCULATORS.items():
-            self.assertIn(compat_name, CALCULATORS)
-            self.assertIn(preferred, CALCULATORS)
+        self.assertEqual(len(CALCULATORS), 35)
+        self.assertEqual([item["name"] for item in list_calculators()], sorted(CALCULATORS))
+        for name in ("compare", "dqr", "pedigree", "cutoff"):
+            with self.assertRaises(KeyError):
+                calculator(name)
         for p in sorted(METHODS_DIR.glob("*.json")):
             if p.stem in CALCULATORS:
                 with self.subTest(calculator=p.stem):
@@ -114,6 +111,7 @@ class AuthoritativeCalculatorOraclesTest(unittest.TestCase):
         x["rows"][0]["impact"] = 40
         x["rows"][1]["impact"] = 40
         self.assertEqual(calc("pef-dqr", x)["state"], "limits_met")
+        self.assertEqual(calc("pef-dqr", x)["dqr"], 1.5)
         x["rows"][0]["period"] = 3
         self.assertEqual(calc("pef-dqr", x)["item_limits_exceeded"], ["A"])
 
@@ -392,14 +390,13 @@ class AuthoritativeCalculatorOraclesTest(unittest.TestCase):
             )
 
         # 2. PEF §4.6.4 exact 3.0% boundary: process_and_flows (<=3% within) vs process (<3% exceeds)
-        co = calc(
-            "cutoff",
-            dict(
-                categories=["climate"],
-                process_and_flows=dict(mass=dict(total=100, excluded=[3, 3], basis="exact 3%")),
-                process=dict(mass=dict(total=100, excluded=[3, 3], basis="exact 3%")),
-            ),
-        )
+        exact = dict(total=100, excluded=[3, 3], basis="exact 3%",
+                     numerator_unit="kg", denominator_unit="kg", resolved=True)
+        co = calc("cutoff-details", dict(
+            scope="final_exclusions", denominator_basis="full", exclusion_basis="verified",
+            closure_basis="closed", categories=["climate"],
+            process_and_flows=dict(mass=exact), process=dict(mass=exact),
+        ))
         self.assertEqual(co["process_and_flows"]["mass"]["state"], "within")
         self.assertEqual(co["process"]["mass"]["state"], "exceeds")
 
@@ -483,8 +480,6 @@ class AuthoritativeCalculatorOraclesTest(unittest.TestCase):
         self.assertAlmostEqual(ev["groups"][0]["gap"], 15.0)
         ql = calc("quality", dict(basis="b", rows=[dict(id="p1", weight=10, R=1, T=2, G=2, Y=1, P=2, basis="b")]))
         self.assertAlmostEqual(ql["dimensions"]["R"]["mean"], 1.0)
-        dq_res = calc("dqr", dict(path="company", basis="b", rows=[dict(id="p1", weight=10, TeR=1, TiR=2, GeR=2, P=1, basis="b")]))
-        self.assertAlmostEqual(dq_res["dqr"], 1.5)
 
     def test_primary_standard_published_worked_examples(self):
         """Independent primary-spec oracle verification against published worked examples:
@@ -540,7 +535,8 @@ class AuthoritativeCalculatorOraclesTest(unittest.TestCase):
         }
         basis_all = {k: "Table 10.5 check" for k in expected_t105}
         for score in range(1, 6):
-            ped = calc("pedigree", dict(ratings={k: score for k in expected_t105}, basis=basis_all))
+            ped = calc("pedigree-uncertainty", dict(method("pedigree-uncertainty"),
+                       ratings={k: score for k in expected_t105}, basis=basis_all))
             for dim, vals in expected_t105.items():
                 self.assertAlmostEqual(ped["additional"][dim], vals[score - 1], places=12)
         ln = calc(

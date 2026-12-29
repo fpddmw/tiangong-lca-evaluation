@@ -21,10 +21,10 @@ from collections import defaultdict
 from copy import deepcopy
 from pathlib import Path
 
-from .analysis import COMPAT_CALCULATORS, measure
 from .analysis import completeness_methods as cm
 from .analysis import data_quality as dq
 from .analysis import exchange_quality as eq
+from .analysis import measure
 from .analysis import modelling as md
 from .analysis import significance as sg
 from .frozen import require
@@ -116,9 +116,6 @@ _TOOL_DEFAULT_ASPECT = {}
 for _aid in ASPECTS_ORDER:
     for _tool in ASPECTS_META[_aid]["tools"]:
         _TOOL_DEFAULT_ASPECT.setdefault(_tool, _aid)
-for _compat_tool, _primary_tool in COMPAT_CALCULATORS.items():
-    if _primary_tool in _TOOL_DEFAULT_ASPECT:
-        _TOOL_DEFAULT_ASPECT.setdefault(_compat_tool, _TOOL_DEFAULT_ASPECT[_primary_tool])
 
 _MULTI_IMPACT_RE = re.compile(
     r"(?i)\b(?:ef\s*3|ef\s*2|ef\s*16|ef3\.1|recipe|traci|cml|impact\s*world|multi[-_ ]?impact|"
