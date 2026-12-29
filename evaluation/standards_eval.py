@@ -52,6 +52,7 @@ from .premises import (  # noqa: F401 -- retain the published fact types and map
     _strict_int,
     _strict_nonneg_number,
     _validate_root_cause,
+    reconcile_fact_evidence_friction,
     reconcile_fact_evidence_levels,
 )
 
@@ -758,6 +759,7 @@ def evaluate_standards(
     reg = load_standards_registry() if registry is None else registry
     by_id, by_object = _index_facts(facts)
     fact_provenance_conflicts = reconcile_fact_evidence_levels(facts)
+    fact_provenance_notes = reconcile_fact_evidence_friction(facts)
     product_caveats = _missing_lifecycle_by_product(lifecycle_findings)
     src = standards_input or {}
     require(isinstance(src, dict), "evaluation.standards must be a JSON object")
@@ -869,6 +871,7 @@ def evaluate_standards(
         total_premise_conflicts=len(all_conflicts),
         total_normative_conflicts=len(normative_conflicts),
         fact_provenance_conflicts=len(fact_provenance_conflicts),
+        fact_provenance_notes=len(fact_provenance_notes),
     )
     return dict(
         registry={k: dict(edition=v["edition"], url=v.get("url", ""), depth_note=v.get("depth", "")) for k, v in reg.items()},
@@ -884,5 +887,6 @@ def evaluate_standards(
         premise_conflicts=all_conflicts,
         normative_conflicts=normative_conflicts,
         fact_provenance_conflicts=fact_provenance_conflicts,
+        fact_provenance_notes=fact_provenance_notes,
         summary=summary,
     )

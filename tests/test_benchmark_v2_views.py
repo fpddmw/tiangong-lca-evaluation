@@ -98,7 +98,7 @@ class ProtocolV2ViewsTest(ProtocolV2Case):
                                          out_dir=root / "bad", mapping_out_path=root / "bad.json")
                 self.assertFalse((root / "bad").exists() or (root / "bad.json").exists())
 
-    def test_method_view_requires_current_l2_even_if_protocol_is_current(self):
+    def test_method_view_strict_current_for_new_work_and_readonly_compat_for_sealed_71_72(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             view = root / "view"
@@ -108,10 +108,19 @@ class ProtocolV2ViewsTest(ProtocolV2Case):
                 item = next(i for i in manifest["visible_files"] if i["rel"] == rel)
                 doc = read_json(view / rel)
                 original = (view / rel).read_bytes()
-                doc.get("l2_report_integrity", doc)["evaluator_version"] = "7.1.0"
+                for compat_ver in ("7.1.0", "7.2.0"):
+                    doc.get("l2_report_integrity", doc)["evaluator_version"] = compat_ver
+                    write_json(view / rel, doc)
+                    item["sha256"] = sha256_file(view / rel)
+                    # New research / lock-basis / seal strictly reject non-current L2 views
+                    self.assertIn("evaluator_version", " ".join(verify_view_files_on_disk(view, manifest)))
+                    # Read-only verification/tabulation of sealed method/2 editions accepts compatible 7.1/7.2
+                    self.assertEqual(verify_view_files_on_disk(view, manifest, allow_compatible_l2=True), [])
+                # Incompatible pre-7.1 versions are rejected even in read-only compat mode
+                doc.get("l2_report_integrity", doc)["evaluator_version"] = "7.0.0"
                 write_json(view / rel, doc)
                 item["sha256"] = sha256_file(view / rel)
-                self.assertIn("evaluator_version", " ".join(verify_view_files_on_disk(view, manifest)))
+                self.assertIn("evaluator_version", " ".join(verify_view_files_on_disk(view, manifest, allow_compatible_l2=True)))
                 (view / rel).write_bytes(original)
                 item["sha256"] = sha256_file(view / rel)
             self.assertEqual(verify_view_files_on_disk(view, manifest), [])

@@ -384,7 +384,7 @@ def _write_tables(stage, summary, all_rows):
         "review_batch", "simulation", "handoff_integrity_verified",
         "rubric_version", "rubric_sha256", "judge_id", "record_kind",
         "parent_edition_id", "independence_mode", "independence_status",
-        "order_independently_verified", "trace_observability", "l2_audit_status",
+        "order_independently_verified", "trace_observability", "l2_evaluator_version", "l2_audit_status",
         "human_involvement", "iteration_testable", "resource_visibility",
         "overall_status", "overall_status_basis", "overall_score", "overall_anchor", "overall_confidence",
         "adjacent_lower", "adjacent_higher",
@@ -533,11 +533,9 @@ def tabulate_method_evaluations(
     for idx, it, ep, ver, man, manifest_sha in verified_editions:
         lock = read_json(ep / "evidence" / "basis.lock.json")
         basis_sha = str(lock["basis_sha256"])
-        l2_st = (
-            (read_json(ep / "view/l2_overview.json").get("l2_audit_status") or {}).get("status")
-            if (ep / "view/l2_overview.json").is_file()
-            else ""
-        )
+        l2_ov = read_json(ep / "view/l2_overview.json") if (ep / "view/l2_overview.json").is_file() else {}
+        l2_st = (l2_ov.get("l2_audit_status") or {}).get("status") or ""
+        l2_ver = (l2_ov.get("l2_report_integrity") or {}).get("evaluator_version") or ""
         judge_meta_by_id = {j["judge_id"]: j for j in ver["judges"]}
         for sp in _discover_scores_files(ep):
             sdoc = read_json(sp)
@@ -578,6 +576,7 @@ def tabulate_method_evaluations(
                 "independence_status": str(jmeta.get("independence_status") or ver.get("independence_status") or "same_context"),
                 "order_independently_verified": bool(jmeta.get("order_independently_verified", ver.get("order_independently_verified"))),
                 "trace_observability": str(sdoc.get("trace_observability") or ""),
+                "l2_evaluator_version": str(l2_ver or ""),
                 "l2_audit_status": str(l2_st or ""),
                 "l2_use_limitations": list(sdoc.get("l2_use_limitations") or []),
                 "human_involvement": str(autonomy.get("human_involvement") or "not_reported"),

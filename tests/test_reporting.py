@@ -893,8 +893,21 @@ class V7ReportingAndVerifyTest(unittest.TestCase):
             root = Path(tmp)
             store = _make_two_product_study(root, study_id="m5-rep-v1", indicators=["EF3.1-25"])
             ev, dec = _full_v7_evaluation_and_decisions()
-            # Escalate f-meter (allocated_by_runtime) to E1 -> triggers fact_provenance_conflict!
+            # allocated_by_runtime -> E1 records cross-definition friction note (not hard conflict),
+            # while industry_proxy -> E1 triggers genuine hard fact_provenance_conflict!
             ev["facts"][0]["evidence_level_claimed"] = "E1"
+            ev["facts"].append(
+                dict(
+                    id="f-proxy-e1",
+                    object="grid-proxy",
+                    products=["A"],
+                    fact_type="industry_proxy",
+                    evidence_level_claimed="E1",
+                    root_cause="background_db_gap",
+                    summary="行业代理却宣称 E1",
+                    refs=["spec#L1"],
+                )
+            )
             # Set explicit aspect_id on decision chain (H1)
             dec["chains"][0]["aspect_id"] = "VI_enterprise_consistency"
 
@@ -904,16 +917,18 @@ class V7ReportingAndVerifyTest(unittest.TestCase):
             ver = verify_report(out_dir)
             self.assertTrue(ver["ok"], ver["errors"])
 
-            # Verify facts-premises.csv premise_conflicts_count includes the E1 provenance conflict (+1 over PEF+EPA)
+            # Verify facts-premises.csv surfaces the genuine E1 overclaim conflict on f-proxy-e1
             _, fp_rows = _read_csv_headers_rows(out_dir / "tables" / "facts-premises.csv")
-            self.assertEqual(len(fp_rows), 1)
-            self.assertEqual(fp_rows[0]["fact_id"], "f-meter")
-            self.assertEqual(fp_rows[0]["evidence_level_claimed"], "E1")
-            self.assertGreaterEqual(int(fp_rows[0]["premise_conflicts_count"]), 3)
+            fp_by_id = {r["fact_id"]: r for r in fp_rows}
+            self.assertEqual(set(fp_by_id), {"f-meter", "f-proxy-e1"})
+            self.assertEqual(fp_by_id["f-meter"]["evidence_level_claimed"], "E1")
+            self.assertEqual(fp_by_id["f-proxy-e1"]["evidence_level_claimed"], "E1")
+            self.assertGreaterEqual(int(fp_by_id["f-proxy-e1"]["premise_conflicts_count"]), 1)
 
-            # Verify remediation_backlog.json includes fact_provenance:f-meter under III_data_quality
+            # Verify remediation_backlog.json includes fact_provenance:f-proxy-e1 (and NOT friction-only f-meter)
             bl_doc = read_json(out_dir / "remediation_backlog.json")
-            fp_bl = [x for x in bl_doc["items"] if x["id"] == "fact_provenance:f-meter"]
+            self.assertEqual([x for x in bl_doc["items"] if x["id"] == "fact_provenance:f-meter"], [])
+            fp_bl = [x for x in bl_doc["items"] if x["id"] == "fact_provenance:f-proxy-e1"]
             self.assertEqual(len(fp_bl), 1)
             self.assertEqual(fp_bl[0]["aspect_id"], "III_data_quality")
             self.assertEqual(fp_bl[0]["issue_type"], "fact_provenance_conflict")

@@ -149,8 +149,6 @@ def report_draft_reasons(cdenom, st_sum, n_eval_aspects):
     draft_reasons = []
     if cdenom.get("unanswered"):
         draft_reasons.append(f"尚有 {len(cdenom['unanswered'])} 项冻结自声明主张待核验（{', '.join(cdenom['unanswered'])}）")
-    if st_sum.get("missing_families"):
-        draft_reasons.append(f"尚有权威标准体系未提交评价或适用性说明（{', '.join(st_sum['missing_families'])}）")
     if not n_eval_aspects:
         draft_reasons.append("六大评价方面尚无实质审计发现、标准评价或复算记录")
     return draft_reasons

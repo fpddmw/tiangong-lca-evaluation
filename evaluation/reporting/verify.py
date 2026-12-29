@@ -393,10 +393,10 @@ def _verify_record_invariants(manifest, record, backlog_doc, errors):
                 errors.append(f"record.json 方面 {aid} findings_count 与明细不符")
         all_uneval = all(profiles[aid].get("status") in ("not_evaluated", "not_applicable") for aid in ASPECTS_ORDER)
         unanswered = (audit.get("claims_denominator") or {}).get("unanswered") or []
-        if audit.get("status") == "ready" and (unanswered or recomp_missing or all_uneval):
+        if audit.get("status") == "ready" and (unanswered or all_uneval):
             errors.append(
-                f"audit.status 宣称 ready 但仍有未答声明、缺失标准体系或六方面全未评 "
-                f"(unanswered={unanswered}, missing_families={recomp_missing}, all_unevaluated={all_uneval})"
+                f"audit.status 宣称 ready 但仍有未答声明或六方面全未评 "
+                f"(unanswered={unanswered}, all_unevaluated={all_uneval})"
             )
 
     # Re-verify standards summary counts

@@ -238,6 +238,15 @@ def _check_facts(ev, check_ref, source_number, errors, warnings):
                     message=f"未知证据层级 evidence_level_claimed={ev_lvl!r}（限 E1–E5）",
                 )
             )
+        cdm = f.get("claims_direct_metering")
+        if cdm is not None and not isinstance(cdm, bool):
+            errors.append(
+                dict(
+                    code="invalid_claims_direct_metering",
+                    target=f"fact:{f['id']}",
+                    message=f"fact {f['id']} 的 claims_direct_metering 必须为布尔值，实际为 {cdm!r}",
+                )
+            )
         rc = f.get("root_cause")
         if rc is None:
             f["root_cause"] = "unspecified"
@@ -455,6 +464,21 @@ def _check_findings(ev, valid_products, check_ref, errors):
             if recomp:
                 check_ref(recomp, f"finding:{fid}")
 
+            contra_claims = raw_item.get("contradicts_claims")
+            if contra_claims is None:
+                norm_contra = []
+            elif isinstance(contra_claims, list) and all(isinstance(c, str) and c.strip() for c in contra_claims):
+                norm_contra = [c.strip() for c in contra_claims]
+            else:
+                errors.append(
+                    dict(
+                        code="invalid_contradicts_claims",
+                        target=fid,
+                        message=f"审计发现 {fid} contradicts_claims 必须为非空字符串数组",
+                    )
+                )
+                norm_contra = []
+
             norm_f = dict(
                 id=fid,
                 aspect=aid,
@@ -470,6 +494,7 @@ def _check_findings(ev, valid_products, check_ref, errors):
                 limitation=_clean_str(raw_item.get("limitation")),
                 refs=list(f_refs),
                 recompute_ref=recomp,
+                contradicts_claims=norm_contra,
             )
             findings_by_aspect[aid].append(norm_f)
             all_findings.append(norm_f)
@@ -496,8 +521,18 @@ def _check_standards(ev, inv, base, norm_facts, all_findings, valid_products, ch
             dict(
                 code="missing_standard_family",
                 message=(
-                    "以下权威标准体系尚未提交评价记录或适用性/缺证说明（报告状态将保持 draft）："
+                    "以下权威标准体系未提交评价记录或适用性说明（按需查漏，不阻断 ready）："
                     + ", ".join(standards_res["summary"]["missing_families"])
+                ),
+            )
+        )
+    if standards_res.get("fact_provenance_notes"):
+        warnings.append(
+            dict(
+                code="evidence_level_definition_friction",
+                message=(
+                    f"检出 {len(standards_res['fact_provenance_notes'])} 项 E1 跨口径词义差异"
+                    "（原件已披露分摊/推算且未宣称独立直测，单列提示，不按虚标硬冲突阻断）"
                 ),
             )
         )
@@ -635,7 +670,6 @@ def check_evaluation(store, evaluation, *, baseline=None, intake=None, scripts=N
     )
     remediation_backlog = _build_remediation_backlog(all_findings, standards_res, base, enriched_claims)
 
-    missing_families = standards_res["summary"]["missing_families"]
     all_unevaluated = all(p["status"] in ("not_evaluated", "not_applicable") for p in aspect_profiles.values())
     if all_unevaluated:
         warnings.append(
@@ -645,7 +679,7 @@ def check_evaluation(store, evaluation, *, baseline=None, intake=None, scripts=N
             )
         )
 
-    status = "blocked" if errors else ("draft" if (denominator["unanswered"] or missing_families or all_unevaluated) else "ready")
+    status = "blocked" if errors else ("draft" if (denominator["unanswered"] or all_unevaluated) else "ready")
 
     return dict(
         schema="lca-check/7",
@@ -666,6 +700,7 @@ def check_evaluation(store, evaluation, *, baseline=None, intake=None, scripts=N
         ),
         facts=norm_facts,
         fact_provenance_conflicts=standards_res.get("fact_provenance_conflicts", []),
+        fact_provenance_notes=standards_res.get("fact_provenance_notes", []),
         aspects=aspects_out,
         aspect_profiles=aspect_profiles,
         findings=all_findings,
@@ -689,6 +724,7 @@ def check_evaluation(store, evaluation, *, baseline=None, intake=None, scripts=N
             premise_conflicts=standards_res["summary"]["total_premise_conflicts"],
             normative_conflicts=standards_res["summary"]["total_normative_conflicts"],
             fact_provenance_conflicts=len(standards_res.get("fact_provenance_conflicts", [])),
+            fact_provenance_notes=len(standards_res.get("fact_provenance_notes", [])),
             claims_expected=denominator["expected"],
             claims_answered=denominator["answered"],
             claims_total=denominator["total_claims"],

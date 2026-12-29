@@ -9,11 +9,13 @@ description: 方面 Ⅲ（III_data_quality · 数据质量、代表性与可辨�
 
 ## 核查原则与硬不变量 1
 
-原件能支持多细的判断？看几份资料能否合起来约束一个未知量，区分测量和推导。
+> 本清单仅作查漏参考，先回答下方核心科学问题，不要求逐条打勾；缺一手实测不等于研究失败，重点核实证据层级有无虚标及间接资料能约束到哪一步。
+
+原件能支持多细的判断？看几份资料能否合起来约束一个未知量，区分实测、有据推导、公开代理与无据虚标。
 
 1. **先建原件核实事实台账 (`facts`) 并核验 `evidence_level_claimed`（`E1`–`E5`）**：
    - 先核查关键参数的真实来源性质 `fact_type`：独立分表实测（`metered`）、共表机时/产量/质量/经济分摊（`allocated_by_runtime` / `allocated_by_output` / `allocated_by_mass` / `allocated_by_economic` / `unmetered_shared`）、已核实推算（`verified_calculation`）、未验证实测或推算（`unverified_measure` / `unverified_calculation`）、工程估算或行业/文献/二手库代理（`engineering_estimate` / `industry_proxy` / `literature_default` / `secondary_database`）或缺失/未知（`missing` / `unknown`）。
-   - 若生产侧对参数宣称了证据等级（`E1`–`E5`），在 `facts` 中记录 `evidence_level_claimed`（`E1`–`E5`），与核实后的 `fact_type`、`independent_verified`、`years`、`geography_match` 逐项比对；宣称实测（如 `E1`）而原件实为共表分摊、代理或缺失时，必须写入 `aspects.III_data_quality.findings` 并标记 `conflict`。
+   - 若生产侧对参数宣称了证据等级（`E1`–`E5`），在 `facts` 中记录 `evidence_level_claimed`（`E1`–`E5`），并核对生产方法自身对该等级的定义与原件声明：当宣称高证据等级（`E1`/`E2`）而原件实为工程估算、行业/文献/二手库代理，或对缺失/未知（`missing`/`unknown`）宣称 `E1`–`E4`，或对未核实数据（`unverified_measure`/`unverified_calculation`）宣称 `E1`，或原件明确宣称独立直接计量实测（记录 `claims_direct_metering: true`）却实为共表分摊/推算时，程序记为硬性 `fact_provenance_conflicts` 并须写入 `aspects.III_data_quality.findings`（`conflict`）；仅当生产侧原件已如实说明共表分摊或算式推算且未宣称独立直测、只是方法自定 `E1` 定义与国际直测口径不同时，程序单列非阻断 `fact_provenance_notes`（附 warning），不与虚标混为一谈。
    - **结构化配置分节统计纪律**：统计生产侧 YAML/JSON 配置文件中的证据等级或参数占比时，必须按完整结构分节解析（明确区分数值参数条目、过程图节点与代理绑定等不同段落并单独披露分母），严禁用扁平文本正则跨节混数。
    - **`background_db_gap` 零豁免铁律**：因背景数据库缺失导致的低代表性、代理替换或时空失配，在 `facts` / `findings` / `standards` 中标注 `root_cause: "background_db_gap"` 以便路由整改，但**绝不豁免、屏蔽或上调任何客观标准评分与前提冲突判定**。
 2. **EU PEF / PEFCR / EF（表 20–25，尊重单碳范围自动豁免）**：

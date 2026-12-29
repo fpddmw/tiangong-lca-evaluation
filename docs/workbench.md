@@ -1,17 +1,17 @@
 # LCA 数据质量评测与方法科学基准工作台指南（Layer 2 v7.2 / Layer 3 v9）
 
-**接手必读**　先读[方法学总纲与设计决策记录](methodology.md)，再按本手册操作。涉及开放委托、必答主张和对照范围时，先核对[要求的来源](methodology.md#boundary)与[现有协议的限制](methodology.md#gaps)。盲评者仅接收角色获准材料。
+**接手必读**　日常执行先读[第一性原理](../AGENTS.md#principles)、[项目用语](../GLOSSARY.md)与对应角色的 Skill，再按本手册操作；仅在修改研究口径或追溯历史决策时按需查阅[方法学总纲与设计决策记录](methodology.md)（涉及开放委托、必答主张和对照范围时核对[要求的来源](methodology.md#boundary)与[现有协议的限制](methodology.md#gaps)）。盲评者仅接收角色获准材料。
 
-[第一性原理](../AGENTS.md#principles)与[用语](../GLOSSARY.md)说明研究目的。先自主读原件和模型，按问题选工具。下表是 L1 入口，六方面和标准在整理结果时用来查漏。无需运行全部工具。
+L1 是**科学计算与验证工具库**（不是评分表），分为**基础核对**与**科学推理**两类；先自主读原件和模型，按科学问题选用，六方面和五类标准在整理底账时用来查漏，无须运行全部工具。
 
-| 想弄清什么 | 可选方法 |
-|---|---|
-| 原模型能否复算 | `baseline` 独立重解，并核对原声明 |
-| 物料、能耗和企业总量能否对上 | `balance`、`power`、`reconcile` |
-| 未知量能被约束到什么范围 | `bounds`、独立推导 |
-| 主要负荷和产品差额分别由什么决定 | `contribution`、`difference` |
-| 改变假设后结论还成立吗 | `scenarios`、`flip`、配对模拟 |
-| 共用工艺和修订影响哪些产品 | `shared-process`、`bench collateral-diff` |
+| 想弄清什么 | 工具类别 | 可选方法 |
+|---|---|---|
+| 原模型能否复算、拓扑与引用是否一致 | 基础核对 | `baseline` 独立重解、`solve`、`graph-check` |
+| 物料、能耗和企业总量能否对上 | 科学推理 | `balance`、`power`、`reconcile` |
+| 未知量能被间接证据约束到什么范围 | 科学推理 | `bounds`、独立物理推导 |
+| 主要负荷和两产品差额分别由什么决定 | 科学推理 | `contribution`、`difference` |
+| 改变假设后主结论还成立吗 | 科学推理 | `scenarios`、`flip`、配对模拟 |
+| 共用工艺和修订影响哪些产品 | 科学推理 | `shared-process`、`bench collateral-diff` |
 
 ## 一、六大评价方面（Ⅰ–Ⅵ）× 权威标准架构与两文件轻契约
 
@@ -100,11 +100,11 @@
 
 ### 2. 硬不变量 2：[审计核查](../evaluation/audit_check.py)与[交付主张](../evaluation/claims.py)的完整性
 - 硬性拒绝旧版 `verdicts`（`L1–L4`）与 `lifecycle_audit` 字段。
-- 冻结的 `intake.declared_claims` 原文一字不得篡改、产品范围不得删减、比较方向不得反转；存在未作答冻结主张或缺失标准家族说明时，检查状态自动锁定为 `draft`。
+- 冻结的 `intake.declared_claims` 原文一字不得篡改、产品范围不得删减、比较方向不得反转；存在未作答冻结主张或六方面全未实质评估时，检查状态自动锁定为 `draft`（未选用的标准体系记入提示，不再强锁 `draft`）。
 - 存在以下任一情形时（对 `background_db_gap` **零豁免**），程序硬性阻断 `status: "met"`（触发 `illegal_claim_met`）：
   - 覆盖产品未交付、原生矩阵复算失败、存在缺件排除模型、或存在声明/TIDAS 引用与解析冲突；
-  - 存在企业级 `S3` 缺陷，或关联方面存在 `S3` 缺陷或未解决缺口/冲突（`omitted`/`missing`/`incomplete`/`conflict`）；
-  - 关联标准/方面存在前提冲突、规范冲突或 PEF 研究级范围限制；
+  - 存在企业级 `S3`/`SU` 缺陷，或关联方面存在 `S3`/`SU` 缺陷或直接冲突（`conflict`）（次要 `S0–S2` 非冲突缺口不连坐阻断）；
+  - 关联标准存在前提冲突、规范冲突或 PEF 研究级范围限制（`E1` 分摊/推算跨口径词义差异单列提示，不按虚标硬冲突阻断）；
   - 关联嵌入计算失败或存在物理/对账冲突；
   - 比较型主张缺少同范围、同单位、方向支持原话的复算，或同范围区间跨零/不可行/情景未定/翻转点可达/配对存在翻转或平局；
   - 缺少正向已核实证据（`facts` 为空或关联方面缺少针对覆盖产品的 `verified` 发现）；
@@ -115,12 +115,14 @@
 
 ---
 
-## 五、三册统一离线报告、`remediation_backlog.json` 与 6 张标准化分析 CSV
+## 五、两套产出定位：面向人类阅读的报告/看板 + 面向机器审计的证据底账
 
-每次 `bin/lca-eval report <study>` 在独立版次目录生成一套可直接离线阅读、归档与机器消费的评测套装：
+每次 `bin/lca-eval report <study>` 在独立版次目录生成一套离线可复核的评测套装，严格服务两类不同读者：
+- **给人看的科学结论视图**：先交代企业生产特征、学到了什么物理认识、哪些结论稳健可用、哪些地方算歪了（现行 3 册 HTML/Markdown 报告，后续可按人类报告模板接入专门的科学看板视图，共用同一份已核验底账）；
+- **给机器审计的证据底账**：`evidence/record.json`、`remediation_backlog.json`、6 张标准化 CSV、`locations.html`/`replay.html` 与 `manifest.json`（全量 SHA-256 封存与双向回链，保证零失真可复核）。
 
 1. **三册统一报告（HTML + SVG + Markdown）**
-   - **第 1 册 · 执行摘要与总览**：`index.html` / `report.md`（研究范围与元数据、六大评价方面 Ⅰ–Ⅵ 画像总览、五类标准对标汇总、自声明主张核验与高优先级整改摘要）
+   - **第 1 册 · 研究结论与适用范围**：`index.html` / `report.md`（首页先呈现“这份研究能说明什么”核心认识综述，再展示交付与审计态势、六大评价方面 Ⅰ–Ⅵ 画像、五类标准对标汇总、自声明主张核验与下一版补强清单）
    - **第 2 册 · 六大方面 × 国际/国家标准与技术复算全量专章**：`aspects.html` / `aspects.md`（按方面 Ⅰ–Ⅵ 统一展开原生矩阵复算、正负抵消、物理守恒、图拓扑、TIDAS 核验、PEF/EPA/ILCD/ecoinvent/规范标准明细、前提冲突与条件重算、联合约束区间与独立验证脚本）
    - **第 3 册 · 建模决策链、人工介入与投入追溯**：`decisions.html` / `decisions.md`（跨版本决策演进、HITL 介入明细、真实落地状态分布与 `aspect_id` 关联视图）
 2. **面向下一版本迭代的整改清单**
@@ -207,6 +209,6 @@ bin/lca-eval bench verify b2
 
 ### 识别现行结果
 
-[版本定义](../evaluation/versions.py)集中记录 L2 评测器 `7.2.0` 和 L3 程序 `9.0.0`。L3 清单的 `protocol` 必须是 `lca-bench-method/2`，量表为 `lca-method-rubric/2.0`，核验策略为 `lca-bench-check/3`。匿名视图中的 L2 概览和底稿也须来自当前评测器。`schema` 单独标记文件格式，例如现行封存清单仍写 `lca-bench-method/1`。不要手改这些字段。
+[版本定义](../evaluation/versions.py)集中记录 L2 评测器 `7.3.0` 和 L3 程序 `9.0.0`。L3 清单的 `protocol` 必须是 `lca-bench-method/2`，量表为 `lca-method-rubric/2.0`，核验策略为 `lca-bench-check/3`。新组装匿名视图、`bench redact-view`/`supplement-view`/`lock-basis`/`check`/`seal` 均严格要求当前 `7.3.0`；已封存的 `lca-bench-method/2` 版次在只读 `bench verify`、`bench compare`/`synthesize` 核验与 `bench tabulate` 合表时兼容 `7.1.0`、`7.2.0` 与 `7.3.0` 视图（并在出表 CSV 中显式记录 `l2_evaluator_version`）。`schema` 单独标记文件格式，例如现行封存清单仍写 `lca-bench-method/1`。不要手改这些字段。
 
 新委托可以省略 `--protocol`，也可以明确写 `--protocol lca-bench-method/2`。SDK 可读取 `CURRENT_PROTOCOL`。`--rubric-file` 只接受与冻结量表逐字节一致的副本。复核其他版本需取出[原 Git 提交](archive/README.md)。历史分数不得换算或混入当前统计。

@@ -5,7 +5,7 @@ description: 第三层（Layer 3）跨方法匿名比较、R11 信息池化校�
 
 # Layer 3 跨方法比较、校准与方法级综合指南（`lca-benchmark-comparison`）
 
-你负责在**各单方法独立评测核验封存之后**，开展同案例匿名横向比较、R11 信息池化校准、跨案例方法级综合分析与动态 BAE 知识候选沉淀（协议 `lca-bench-method/2` · 量表 `lca-method-rubric/2.0`）。
+遵循 [AGENTS.md 第一性原理](../../../AGENTS.md#principles) 与 [GLOSSARY.md](../../../GLOSSARY.md)。你负责在**各单方法独立评测核验封存之后**，开展同案例匿名横向比较、R11 信息池化校准、跨案例方法级综合分析与动态 BAE 知识候选沉淀（协议 `lca-bench-method/2` · 量表 `lca-method-rubric/2.0`）。比较时坚持按实际物理认识增量与证据边界判断，绝不让“零错误但几乎未推进认识的保守方法”仅凭少缺陷胜过有深度物理推进的方法。
 
 > **先读唯一规范来源**：
 > - 统一量表与科学纪律：[../lca-benchmark/references/rubric.md](../lca-benchmark/references/rubric.md)

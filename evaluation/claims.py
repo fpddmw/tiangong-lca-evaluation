@@ -1,4 +1,4 @@
-"""Verify declared claims, including comparison scope, eligible calculations and the original 7.0/7.1 rule."""
+"""Verify declared claims, including comparison scope and eligible calculations."""
 
 import re
 
@@ -266,24 +266,29 @@ def _claim_blockers(claim, baseline, all_findings, standards_res, calc_results, 
     if baseline.get("process_failures"):
         blockers.append(f"基线存在 {len(baseline['process_failures'])} 份 TIDAS 过程文件解析失败")
 
-    # 2. Findings in mapped aspects OR enterprise-wide S3/SU (zero background_db_gap exemption)
+    # 2. Findings directly contradicting this claim, in mapped aspects (S3/SU/conflict), or enterprise-wide S3/SU
+    claim_id = str(claim.get("id") or "")
     for f in all_findings:
         if f.get("status") == "inapplicable":
             continue
         f_prods = f.get("products") or []
+        f_sev = f.get("severity")
+        f_st = f.get("status")
+        explicit_contra = claim_id and claim_id in (f.get("contradicts_claims") or [])
+        if explicit_contra and f_st != "verified":
+            blockers.append(f"审计发现 [{f['id']}] ({f_st}/{f_sev}) 直接反驳主张 {claim_id}: {f['summary']}")
+            continue
         affects = (not f_prods) or bool(set(f_prods) & claim_prod_set)
         if not affects:
             continue
         in_mapped = f["aspect"] in mapped_aspect_set
-        f_sev = f.get("severity")
-        f_st = f.get("status")
         is_enterprise_severe = f_sev in ("S3", "SU") and (not f_prods or f.get("stage") == "enterprise_wide")
         if is_enterprise_severe:
             blockers.append(f"存在企业级 {f_sev} 严重/未知缺陷 [{f['id']}]: {f['summary']}")
         elif in_mapped and f_sev in ("S3", "SU"):
             blockers.append(f"关联方面 {f['aspect']} 存在 {f_sev} 严重/未知缺陷 [{f['id']}]: {f['summary']}")
-        elif in_mapped and f_st in ("omitted", "missing", "incomplete", "conflict", "unknown"):
-            blockers.append(f"关联方面 {f['aspect']} 存在未解决缺口/冲突/未知项 [{f['id']}] ({f_st}): {f['summary']}")
+        elif in_mapped and f_st == "conflict":
+            blockers.append(f"关联方面 {f['aspect']} 存在直接冲突 [{f['id']}] ({f_st}): {f['summary']}")
 
     # 3. Standards premise conflicts & normative conflicts (zero background_db_gap exemption)
     for family_key, std_code, list_key in (
@@ -298,7 +303,8 @@ def _claim_blockers(claim, baseline, all_findings, standards_res, calc_results, 
         for rec in standards_res.get(family_key, {}).get(list_key, []):
             rp = rec.get("product")
             matches_prod = (rp is None) or (rp in claim_prod_set)
-            if rec.get("premise_conflicts") and (matches_prod or (std_code in mapped_std_set and rp is None)):
+            matches_std = (not mapped_std_set) or (std_code in mapped_std_set)
+            if rec.get("premise_conflicts") and matches_prod and matches_std:
                 blockers.append(
                     f"在 {family_key.upper()} ({rec.get('id')}) 存在 {len(rec['premise_conflicts'])} 项事实前提冲突"
                 )

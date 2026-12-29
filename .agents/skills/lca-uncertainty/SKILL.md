@@ -9,7 +9,9 @@ description: 方面 Ⅴ（V_uncertainty · 不确定性、敏感性与结论稳�
 
 ## 核查重点
 
-哪些假设会改变判断，哪些认识仍然可靠？选择能区分这些情况的检验。
+> 本清单仅作查漏参考，先回答下方核心科学问题，不要求逐条打勾。
+
+哪些假设改变会翻转判断，哪些核心认识在宽幅不确定性下仍然稳健可靠？选择能区分这些情况的检验。
 
 1. **ecoinvent v3 谱系矩阵与方差传播状态（`standards.ecoinvent.exchanges`）**：
    - 按表 10.3–10.5 区分**基础方差**与**五维谱系附加方差**（可靠性、完整性、时间、地域、技术），拦截对 `reference_product` 叠加谱系及 `already_included` 重复双计；注意表 10.4 脚注 6（基于实测输入的外部核验计算 `verified_calculation + independent_verified: true` 可评可靠性 1 分，共表分摊/未核实计算不得评 1 分）。

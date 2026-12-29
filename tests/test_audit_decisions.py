@@ -1,5 +1,6 @@
 """Declared claims, evidence reconciliation and the L2 audit safeguards."""
 
+import copy
 import json
 import tempfile
 import unittest
@@ -860,10 +861,55 @@ class HardInvariant2AuditV7Test(unittest.TestCase):
             m4_errs = {e["target"]: e["message"] for e in res_m4["errors"] if e["code"] == "illegal_claim_met"}
             self.assertIn("cl-lr-cmp", m4_errs)
             self.assertIn("比较型主张缺少覆盖全部待比产品的定量稳健性", m4_errs["cl-lr-cmp"])
-            self.assertIn("cl-unk", m4_errs)
-            self.assertIn("unk-ii-a", m4_errs["cl-unk"])
+            # Minor S1 unknown finding no longer guilt-by-association blocks an otherwise verified claim
+            self.assertNotIn("cl-unk", m4_errs)
             self.assertIn("cl-su", m4_errs)
             self.assertIn("su-iii-b", m4_errs["cl-su"])
+
+            # Direct conflict finding (even S2) OR explicit contradicts_claims (even S2 omitted) MUST block met
+            ev_m4_ok = copy.deepcopy(ev_m4)
+            ev_m4_ok["aspects"]["II_completeness"]["findings"].append(
+                dict(id="conf-ii-a", stage="manufacturing", products=["A"], status="conflict", severity="S2", summary="直接矛盾", refs=["spec#L1"])
+            )
+            res_conf = check_evaluation(store_m4, ev_m4_ok)
+            conf_errs = {e["target"]: e["message"] for e in res_conf["errors"] if e["code"] == "illegal_claim_met"}
+            self.assertIn("cl-unk", conf_errs)
+            self.assertIn("conf-ii-a", conf_errs["cl-unk"])
+
+            ev_m4_contra = copy.deepcopy(ev_m4)
+            ev_m4_contra["aspects"]["II_completeness"]["findings"].append(
+                dict(
+                    id="omit-polish-a",
+                    stage="manufacturing",
+                    products=["A"],
+                    status="omitted",
+                    severity="S2",
+                    contradicts_claims=["cl-unk"],
+                    summary="缺失主张声称覆盖的抛光工序",
+                    refs=["spec#L1"],
+                )
+            )
+            res_contra = check_evaluation(store_m4, ev_m4_contra)
+            contra_errs = {e["target"]: e["message"] for e in res_contra["errors"] if e["code"] == "illegal_claim_met"}
+            self.assertIn("cl-unk", contra_errs)
+            self.assertIn("omit-polish-a", contra_errs["cl-unk"])
+
+            store_flex = _make_two_product_study(root / "flex", study_id="flex-ready", indicators=["GWP100"], declared_claims=[])
+            ev_flex = dict(
+                schema="lca-eval/7",
+                facts=[dict(id="f1", object="kiln-meter", products=["A"], fact_type="metered", summary="直测", refs=["meter#L2!kwh"])],
+                aspects=dict(
+                    I_significance=dict(
+                        summary="电窑主导排放，稳健成立",
+                        findings=[dict(id="ok-sig", stage="manufacturing", products=["A"], status="verified", severity="S0", summary="热点稳健", refs=["meter#L2!kwh"])],
+                    )
+                ),
+                standards=dict(epa=dict(flows=[_clean_epa_flow("kiln-meter", "A")])),  # ilcd/ecoinvent/normative omitted
+            )
+            res_flex = check_evaluation(store_flex, ev_flex)
+            self.assertEqual(res_flex["status"], "ready", res_flex["errors"])
+            self.assertEqual(sorted(res_flex["standards"]["summary"]["missing_families"]), ["ecoinvent", "ilcd", "normative"])
+            self.assertTrue(any(w["code"] == "missing_standard_family" for w in res_flex["warnings"]))
 
             # 3. M5: evidence_level_claimed (E1-E5) vs fact_type deterministic provenance conflicts
             store_m5 = _make_two_product_study(
@@ -885,7 +931,9 @@ class HardInvariant2AuditV7Test(unittest.TestCase):
                 schema="lca-eval/7",
                 facts=[
                     dict(id="f-ok-e1", object="kiln-meter", products=["A"], fact_type="metered", evidence_level_claimed="E1", summary="直测无冲突", refs=["meter#L2!kwh"]),
-                    dict(id="f-e1-alloc", object="kiln-split", products=["A"], fact_type="allocated_by_runtime", evidence_level_claimed="E1", root_cause="foreground_evidence_gap", summary="机时分摊却宣称 E1", refs=["spec#L1"]),
+                    dict(id="f-e1-alloc", object="kiln-split", products=["A"], fact_type="allocated_by_runtime", evidence_level_claimed="E1", root_cause="foreground_evidence_gap", summary="原件已披露机时分摊，未宣称独立直测", refs=["spec#L1"]),
+                    dict(id="f-e1-alloc-direct", object="kiln-direct-lie", products=["A"], fact_type="allocated_by_runtime", evidence_level_claimed="E1", claims_direct_metering=True, root_cause="foreground_evidence_gap", summary="机时分摊却宣称独立分表直测", refs=["spec#L1"]),
+                    dict(id="f-e1-unverified", object="kiln-unver", products=["A"], fact_type="unverified_measure", evidence_level_claimed="E1", root_cause="foreground_evidence_gap", summary="未核实实测却宣称 E1", refs=["spec#L1"]),
                     dict(id="f-e2-proxy", object="grid-bg", products=["A"], fact_type="industry_proxy", evidence_level_claimed="E2", root_cause="background_db_gap", summary="行业代理却宣称 E2", refs=["spec#L1"]),
                     dict(id="f-e3-miss", object="waste-flow", products=["B"], fact_type="missing", evidence_level_claimed="E3", root_cause="foreground_evidence_gap", summary="缺失事实却宣称 E3", refs=["spec#L2"]),
                     dict(id="f-e5-miss-ok", object="minor-aux", products=["B"], fact_type="missing", evidence_level_claimed="E5", summary="缺失且如实标 E5 无冲突", refs=["spec#L2"]),
@@ -918,17 +966,26 @@ class HardInvariant2AuditV7Test(unittest.TestCase):
             )
             res_m5 = check_evaluation(store_m5, ev_m5)
             self.assertEqual(res_m5["status"], "blocked")
+            # Genuine overclaims (proxy/missing/unverified/explicit-direct-metering-lie) remain hard conflicts;
+            # disclosed allocated->E1 without explicit direct-metering claim stays definition friction note
             fpc_ids = [c["fact_id"] for c in res_m5["fact_provenance_conflicts"]]
-            self.assertEqual(fpc_ids, ["f-e1-alloc", "f-e2-proxy", "f-e3-miss"])
+            self.assertEqual(fpc_ids, ["f-e1-alloc-direct", "f-e1-unverified", "f-e2-proxy", "f-e3-miss"])
+            self.assertEqual([n["fact_id"] for n in res_m5["fact_provenance_notes"]], ["f-e1-alloc"])
+            self.assertTrue(any(w["code"] == "evidence_level_definition_friction" for w in res_m5["warnings"]))
             self.assertEqual(res_m5["standards"]["fact_provenance_conflicts"], res_m5["fact_provenance_conflicts"])
             self.assertEqual(res_m5["aspect_profiles"]["III_data_quality"]["status"], "conflict")
             bl_by_id = {x["id"]: x for x in res_m5["remediation_backlog"]}
-            self.assertEqual(bl_by_id["fact_provenance:f-e1-alloc"]["aspect_id"], "III_data_quality")
-            self.assertEqual(bl_by_id["fact_provenance:f-e1-alloc"]["severity"], "S2")
+            self.assertNotIn("fact_provenance:f-e1-alloc", bl_by_id)
+            self.assertIn("fact_provenance:f-e1-alloc-direct", bl_by_id)
+            self.assertIn("fact_provenance:f-e1-unverified", bl_by_id)
+            self.assertEqual(bl_by_id["fact_provenance:f-e2-proxy"]["aspect_id"], "III_data_quality")
+            self.assertEqual(bl_by_id["fact_provenance:f-e2-proxy"]["severity"], "S2")
             self.assertEqual(bl_by_id["fact_provenance:f-e2-proxy"]["root_cause"], "background_db_gap")
             self.assertEqual(bl_by_id["fact_provenance:f-e3-miss"]["severity"], "S3")
             dq_err = next(e["message"] for e in res_m5["errors"] if e["code"] == "illegal_claim_met")
-            self.assertIn("f-e1-alloc", dq_err)
+            self.assertNotIn("f-e1-alloc]", dq_err)
+            self.assertIn("f-e1-alloc-direct", dq_err)
+            self.assertIn("f-e1-unverified", dq_err)
             self.assertIn("f-e2-proxy", dq_err)
             self.assertNotIn("f-e3-miss", dq_err)  # scoped to product B, not A!
 

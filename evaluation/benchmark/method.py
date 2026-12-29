@@ -351,7 +351,9 @@ def _discover_scores_files(wdir: Path) -> List[Path]:
     return found
 
 
-def check_method_evaluation(work_dir: Path, *, view_dir: Optional[Path] = None, formal: bool = False) -> Dict[str, Any]:
+def check_method_evaluation(
+    work_dir: Path, *, view_dir: Optional[Path] = None, formal: bool = False, allow_compatible_l2: bool = False
+) -> Dict[str, Any]:
     """Check single-method work_dir (draft or formal). Never mutates files or derives scores."""
     wdir = Path(work_dir)
     check_no_symlink_target(wdir)
@@ -416,7 +418,7 @@ def check_method_evaluation(work_dir: Path, *, view_dir: Optional[Path] = None, 
                 _err(errors, "revoked_view_used", "view/view_manifest.json", "revoked view rejected")
             if sha256_file(vman_p) != lock.get("view_manifest_sha256") or vman.get("run_id") != lock.get("run_id") or vman.get("case_id") != lock.get("case_id") or vman.get("protocol") != lock_proto:
                 _err(errors, "view_lock_mismatch", "view/view_manifest.json", "view manifest digest, protocol, or ID mismatch with basis lock")
-            for ferr in verify_view_files_on_disk(vdir, vman):
+            for ferr in verify_view_files_on_disk(vdir, vman, allow_compatible_l2=allow_compatible_l2):
                 code = "view_file_tampered" if ferr.startswith("view file tampered") else "invalid_view"
                 _err(errors, code, "view/view_manifest.json", ferr)
 
@@ -667,7 +669,7 @@ def verify_method_bundle(sealed_dir: Path, *, _parent_root=None, _seen=frozenset
         return {"ok": False, "schema": METHOD_MANIFEST_SCHEMA, "edition_id": man.get("edition_id"), "errors": errors}
 
     vdir = sdir / "view" if (sdir / "view" / "view_manifest.json").is_file() else None
-    chk = check_method_evaluation(sdir, view_dir=vdir, formal=True)
+    chk = check_method_evaluation(sdir, view_dir=vdir, formal=True, allow_compatible_l2=True)
     if not chk["ok"]:
         errors.extend(f"[{e['code']}] {e['location']}: {e['message']}" for e in chk["errors"])
 

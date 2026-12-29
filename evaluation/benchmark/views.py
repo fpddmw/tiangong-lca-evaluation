@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
-from ..versions import CURRENT_PROTOCOL, RUBRIC_VERSION_V2, require_current_evaluator
+from ..versions import CURRENT_PROTOCOL, RUBRIC_VERSION_V2, require_benchmark_compatible_l2, require_current_evaluator
 from .io import (
     _extract_ref_path,
     _validate_refs_in_manifest,
@@ -158,7 +158,7 @@ def _extract_l2_tracked_items(record: Dict[str, Any]) -> Dict[str, Any]:
                     "products": f_prods,
                     "summary": str(f.get("summary") or ""),
                 })
-            if sev in ("S3", "SU") or st in ("conflict", "omitted", "missing"):
+            if sev in ("S3", "SU") or st == "conflict":
                 _add_crit(_key("finding", fid), "l2_finding", sev, aid, f_prods, str(f.get("summary") or ""))
             elif st == "verified" and fid and (key := _key("finding", fid)) not in pos_by_id:
                 pos_by_id[key] = {"id": key, "category": "l2_verified_positive", "source_channels": ["l2_finding"], "aspect": aid, "products": f_prods, "summary": str(f.get("summary") or ""), "provenance": "l2_audit"}
@@ -182,9 +182,9 @@ def _extract_l2_tracked_items(record: Dict[str, Any]) -> Dict[str, Any]:
             })
         is_finding_mirror = src.startswith("finding:")
         if is_finding_mirror:
-            is_crit_backlog = sev in ("S3", "SU") or src in ("finding:conflict", "finding:omitted", "finding:missing") or _key("finding", bid) in crit_by_id
+            is_crit_backlog = sev in ("S3", "SU") or src == "finding:conflict" or _key("finding", bid) in crit_by_id
         else:
-            is_crit_backlog = sev in ("S3", "SU") or any(k in (src + bid).lower() for k in ("premise", "conflict", "evidence", "failure", "undelivered", "refuted", "not_met"))
+            is_crit_backlog = sev in ("S3", "SU") or src in ("claim_refuted", "claim_not_met", "product_undelivered", "model_failed")
         if is_crit_backlog:
             # Only aliases emitted by L2 itself share a coverage entry. Keep the original nav_id.
             key = _key("backlog", bid)
@@ -207,8 +207,7 @@ def _extract_l2_tracked_items(record: Dict[str, Any]) -> Dict[str, Any]:
         if not isinstance(fc, dict):
             continue
         fcid = str(fc.get("fact_id") or fc.get("id") or "fact-conflict").strip()
-        nav_fact_conflicts.append({"nav_id": f"fact_conflict:{fcid}", "raw_id": fcid, "message": str(fc.get("message") or "")})
-        _add_crit(_key("fact_conflict", fcid), "l2_evidence_level_conflict", "S2", "III_data_quality", summary=str(fc.get("message") or ""))
+        nav_fact_conflicts.append({"nav_id": f"fact_conflict:{fcid}", "raw_id": fcid, "message": str(fc.get("message") or fc.get("reason") or "")})
     for up in (baseline.get("products") or {}).get("undelivered") or [] if isinstance(baseline.get("products"), dict) else []:
         up_s = str(up).strip()
         if up_s:
@@ -237,7 +236,7 @@ def _extract_l2_tracked_items(record: Dict[str, Any]) -> Dict[str, Any]:
                 "unanswered_frozen": False,
                 "summary": str(cl.get("summary") or ""),
             })
-        if cst in ("refuted", "not_met", "undelivered", "unanswered", "unknown"):
+        if cst in ("refuted", "not_met", "undelivered", "unanswered"):
             _add_crit(_key("claim", cid), f"l2_claim:{cst}", "S3" if cst in ("refuted", "undelivered") else "S2", ",".join(c_asps), c_prods, str(cl.get("summary") or ""))
     for fcl in intake.get("declared_claims") or []:
         if not isinstance(fcl, dict):
@@ -802,7 +801,9 @@ def _scan_nested_ts(obj: Any, cutoff: datetime, label: str, path: str = "$") -> 
             _scan_nested_ts(item, cutoff, label, f"{path}[{i}]")
 
 
-def verify_view_files_on_disk(view_dir: Path, vman: Dict[str, Any]) -> List[str]:
+def verify_view_files_on_disk(
+    view_dir: Path, vman: Dict[str, Any], *, allow_compatible_l2: bool = False
+) -> List[str]:
     vdir, vis = Path(view_dir), vman.get("visible_files")
     if not isinstance(vis, list) or not vis:
         return ["view_manifest has empty or invalid visible_files"]
@@ -828,11 +829,12 @@ def verify_view_files_on_disk(view_dir: Path, vman: Dict[str, Any]) -> List[str]
         elif sha256_file(fp) != entry["sha256"]:
             errs.append(f"view file tampered after manifest generation: {rel}")
     if vman.get("schema") == METHOD_VIEW_SCHEMA and not errs:
+        l2_ver_check = require_benchmark_compatible_l2 if allow_compatible_l2 else require_current_evaluator
         try:
             require({"commission.json", "l2_overview.json", "l2/evidence/record.json"} <= seen, "incomplete method view")
             _validate_commission(read_json(vdir / "commission.json"))
-            require_current_evaluator(read_json(vdir / "l2_overview.json").get("l2_report_integrity") or {})
-            require_current_evaluator(read_json(vdir / "l2/evidence/record.json"))
+            l2_ver_check(read_json(vdir / "l2_overview.json").get("l2_report_integrity") or {})
+            l2_ver_check(read_json(vdir / "l2/evidence/record.json"))
         except (ValueError, OSError) as exc:
             errs.append(str(exc))
     if vman.get("visible_files_count") != len(vis):

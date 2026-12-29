@@ -48,16 +48,19 @@ class ProtocolV2RatingsTest(ProtocolV2Case):
         self.assertEqual([f["id"] for f in tracked["verified_positives"]], ["finding:G"])
         self.assertEqual([f["id"] for f in tracked["critical_items"]], ["claim:G"])
         self.assertEqual(tracked["navigation"]["all_backlog"][0]["coverage_id"], "claim:G")
-        facts["audit"]["fact_provenance_conflicts"] = [{"fact_id": "G"}]
+        facts["audit"]["fact_provenance_conflicts"] = [{"fact_id": "G"}, {"fact_id": "G_S2"}]
         facts["baseline"] = {"model_failures": {"G": "failure"}}
         facts["audit"]["remediation_backlog"] += [
-            {"id": "fact_provenance:G", "issue_type": "fact_provenance_conflict", "severity": "S2"},
+            {"id": "fact_provenance:G", "issue_type": "fact_provenance_conflict", "severity": "S3"},
+            {"id": "fact_provenance:G_S2", "issue_type": "fact_provenance_conflict", "severity": "S2"},
             {"id": "model_failed:G", "issue_type": "model_failed", "severity": "S3"},
         ]
         tracked = _extract_l2_tracked_items(facts)
+        # S3 fact_provenance_conflict enters mandatory critical_items; S2 stays in navigation without bloating coverage
         self.assertCountEqual([i["id"] for i in tracked["critical_items"]],
                               ["claim:G", "fact_conflict:G", "model_failure:G"])
-        self.assertEqual(len(tracked["navigation"]["all_backlog"]), 3)
+        self.assertEqual(len(tracked["navigation"]["all_backlog"]), 4)
+        self.assertEqual(len(tracked["navigation"]["fact_conflicts"]), 2)
         # Plain S2 conditional finding whose ID contains 'premise' must NOT spawn a spurious backlog:<id> critical item;
         # critical finding mirrored in backlog with issue_type='finding:*' or 'finding_gap' merges onto finding:<id>.
         s2_facts = {"audit": {

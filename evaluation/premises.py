@@ -646,11 +646,16 @@ def _reconcile_ecoinvent(entry, facts, overlap, add_anyway):
 def reconcile_fact_evidence_levels(facts):
     """Deterministically reconcile fact.evidence_level_claimed (E1-E5) against verified fact_type.
 
-    Rules aligned with docs/standards-guide.md:
-      - E1–E4 conflict with missing/unknown facts (no evidence cannot claim E1–E4).
-      - E1 (direct metered/verified primary) conflicts with allocated/calculated, unverified,
-        estimate/proxy, or missing/unknown facts.
-      - E2 (allocated/calculated from site data) conflicts with estimate/proxy or missing/unknown facts.
+    Hard provenance conflicts:
+      - E1–E4 claimed on missing/unknown facts (no evidence cannot claim E1–E4).
+      - E1 or E2 claimed on estimates, industry proxies, literature defaults, or secondary databases.
+      - E1 claimed on unverified measurements/calculations (`unverified_measure`, `unverified_calculation`).
+      - E1 claimed on allocated/calculated data when the delivery explicitly claims independent direct
+        metering (`claims_direct_metering=True`).
+
+    Note: E1 claimed on disclosed allocated/calculated primary records without an explicit direct-metering
+    claim is separated into `reconcile_fact_evidence_friction(facts)` so cross-definition wording
+    differences stay transparent without triggering hard conflicts.
     """
     conflicts = []
     for fact in facts or []:
@@ -681,15 +686,20 @@ def reconcile_fact_evidence_levels(facts):
                 f"原件核实事实 {fid} ({obj}) 来源性质为 {ftype}（{fact.get('summary', '')}），"
                 f"缺少实证依据，不得宣称证据层级 {ev_lvl}"
             )
-        elif ev_lvl == "E1" and ftype in (ALLOCATED_OR_CALC | ESTIMATE_OR_PROXY | UNVERIFIED_TYPES):
+        elif ev_lvl in ("E1", "E2") and ftype in ESTIMATE_OR_PROXY:
             reason = (
                 f"原件核实事实 {fid} ({obj}) 来源性质为 {ftype}（{fact.get('summary', '')}），"
-                "非直接计量实测数据，与声称证据层级 E1 冲突"
+                f"属估算/行业代理/二手库数据，与声称证据层级 {ev_lvl} 冲突"
             )
-        elif ev_lvl == "E2" and ftype in ESTIMATE_OR_PROXY:
+        elif ev_lvl == "E1" and ftype in UNVERIFIED_TYPES:
             reason = (
                 f"原件核实事实 {fid} ({obj}) 来源性质为 {ftype}（{fact.get('summary', '')}），"
-                "属估算/行业代理/二手库数据，与声称证据层级 E2 冲突"
+                f"属未经核实数据，与声称最高证据层级 {ev_lvl} 冲突"
+            )
+        elif ev_lvl == "E1" and ftype in ALLOCATED_OR_CALC and fact.get("claims_direct_metering") is True:
+            reason = (
+                f"原件核实事实 {fid} ({obj}) 来源性质为 {ftype}（{fact.get('summary', '')}），"
+                f"却明确宣称独立直接计量实测（{ev_lvl}），构成事实冲突"
             )
         if reason is not None:
             conflicts.append(
@@ -709,3 +719,55 @@ def reconcile_fact_evidence_levels(facts):
                 )
             )
     return conflicts
+
+
+def reconcile_fact_evidence_friction(facts):
+    """Record non-blocking cross-definition friction where E1 is claimed on disclosed allocated/calculated data
+    without an explicit direct-metering claim."""
+    notes = []
+    for fact in facts or []:
+        if not isinstance(fact, dict):
+            continue
+        fid = fact.get("id")
+        if fact.get("evidence_level_claimed") != "E1":
+            continue
+        if fact.get("claims_direct_metering") is True:
+            continue
+        ftype = fact.get("fact_type", "unknown")
+        if ftype not in ALLOCATED_OR_CALC:
+            continue
+        prods = (
+            list(fact["products"])
+            if isinstance(fact.get("products"), list)
+            else ([fact["product"]] if isinstance(fact.get("product"), str) and fact["product"] else [])
+        )
+        rc = fact.get("root_cause") or "unspecified"
+        obj = (
+            fact.get("object")
+            or fact.get("target")
+            or fact.get("exchange")
+            or fact.get("process")
+            or fact.get("dataset")
+            or fid
+        )
+        notes.append(
+            dict(
+                family="FACT",
+                aspect_id="III_data_quality",
+                kind="definition_friction",
+                fact_id=fid,
+                target=str(obj),
+                products=prods,
+                field="evidence_level_claimed",
+                fact_type=ftype,
+                claimed="E1",
+                verified=ftype,
+                root_cause=rc,
+                reason=(
+                    f"原件核实事实 {fid} ({obj}) 来源性质为 {ftype}（{fact.get('summary', '')}），"
+                    "与“直接计量实测”窄口径存在跨口径词义差异（单列提示，不按虚标硬冲突阻断）"
+                ),
+                refs=list(fact.get("refs") or []),
+            )
+        )
+    return notes
