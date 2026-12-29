@@ -151,7 +151,7 @@ class StudyStore:
     def save_history_packet(self, packet):
         require(not self.history_dir.is_symlink(), "symlinked history directory")
         self.history_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
-        return write_json(self.history_dir / "packet.json", packet)
+        return write_json(self.history_dir / "packet.json", packet, compact=True)
 
     def load_history_packet(self):
         p = self.history_dir / "packet.json"

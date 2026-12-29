@@ -30,7 +30,7 @@ from .inputs import (
     pinned,
 )
 from .intake_history import load_release_history, read_local_history, save_local_history
-from .locators import read_json, safe_resolve, safe_resolve_dir
+from .locators import clone_or_copy_file, read_json, safe_resolve, safe_resolve_dir, sha256_path
 from .materials import classify, is_self_eval_path, role, structured
 from .native import cutoffs, number
 from .standards_eval import ASPECTS_META, load_standards_registry
@@ -446,9 +446,14 @@ def _stage_study(final_store):
         os.rename(stage_store.path, final_store.path)
 
 
-def _archive_document(store, alias, ext, raw, role, source_path, *, label=None, values=False, checksum=None):
+def _archive_document(
+    store, alias, ext, raw, role, source_path, *, label=None, values=False, checksum=None, src_file=None
+):
     filename = alias + ext
-    write_immutable_bytes(raw, store.evidence_dir, filename)
+    if src_file is not None:
+        clone_or_copy_file(src_file, store.evidence_dir / filename, mode=0o600)
+    else:
+        write_immutable_bytes(raw, store.evidence_dir, filename)
     doc = dict(alias=alias, file=filename, role=role, sha256=checksum or sha(raw), bytes=len(raw))
     if label is not None:
         doc["label"] = label
@@ -752,9 +757,11 @@ def _walk_safe_files(root_dir):
     def visit(cur):
         for entry in sorted(cur.iterdir(), key=lambda p: p.name):
             require(not entry.is_symlink(), f"symlinked file or directory rejected: {entry}")
-            if entry.name.startswith(".") or entry.name in ("__pycache__", "node_modules"):
+            if entry.name.startswith(".") or entry.name in ("__pycache__", "node_modules", ".pytest_cache", ".ruff_cache"):
                 continue
             if entry.is_dir():
+                if (entry / "pyvenv.cfg").is_file() or entry.name in ("venv", ".venv"):
+                    continue
                 visit(entry)
             elif entry.is_file():
                 require(entry.resolve().is_relative_to(root_resolved), f"file escapes directory: {entry}")
@@ -815,7 +822,7 @@ def intake_directory(
     ver = manifest.get("version") or "v1"
     raw_digest = sha(
         json.dumps(
-            [(p.relative_to(src).as_posix(), sha(p.read_bytes())) for p in all_files],
+            [(p.relative_to(src).as_posix(), sha256_path(p)) for p in all_files],
             ensure_ascii=False,
         ).encode()
     )
@@ -889,9 +896,9 @@ def intake_directory(
             input_digests = {}
             for src_file, canon in zip(triplet, canonical_names):
                 claimed_model_files.add(src_file.resolve())
-                raw = src_file.read_bytes()
-                write_immutable_bytes(raw, dest_case, canon)
-                input_digests[canon] = sha(raw)
+                dst_model = dest_case / canon
+                clone_or_copy_file(src_file, dst_model, mode=0o600)
+                input_digests[canon] = sha256_path(dst_model)
             prepared = read_json(dest_case / "prepared.json")
             result = read_json(dest_case / "result.json")
             calc_raw = read_json(dest_case / "calc_lcia.json")
@@ -927,7 +934,7 @@ def intake_directory(
                 val_raw = values_path.read_bytes()
                 declarations = _parse_values_declarations(val_raw, val_rel, val_alias, prepared["numeric"]["methodAxes"])
                 documents[val_alias] = _archive_document(
-                    stage_store, val_alias, ".json", val_raw, "declaration", val_rel, values=True
+                    stage_store, val_alias, ".json", val_raw, "declaration", val_rel, values=True, src_file=values_path
                 )
 
             models.append(
@@ -952,6 +959,7 @@ def intake_directory(
         # Admit evidence documents
         explicit_docs = manifest.get("documents")
         require(explicit_docs is None or isinstance(explicit_docs, dict), "manifest.documents must be an object")
+        seen_dir_sha = {}
 
         def admit_one(file_path, forced_alias=None, rel_override=None):
             admitted_doc_files.add(file_path.resolve())
@@ -968,6 +976,10 @@ def intake_directory(
             if doc_role == "deferred":
                 deferred.append(dict(path=rel, reason="opinion_or_self_assessment_isolated"))
                 return
+            h = sha(raw)
+            if forced_alias is None and h in seen_dir_sha:
+                documents[seen_dir_sha[h]].setdefault("duplicate_paths", []).append(rel)
+                return
             if forced_alias is not None:
                 alias = ident(forced_alias)
                 require(alias.casefold() not in RESERVED_ALIASES, f"reserved document alias {alias}")
@@ -975,9 +987,13 @@ def intake_directory(
                 used_aliases.add(alias.casefold())
             else:
                 alias = _make_alias(rel, used_aliases)
-            documents[alias] = _archive_document(stage_store, alias, ext, raw, doc_role, rel)
+            documents[alias] = _archive_document(
+                stage_store, alias, ext, raw, doc_role, rel, checksum=h, src_file=file_path
+            )
             if documents[alias]["tidas_process"]:
                 tidas_processes.append(alias)
+            if forced_alias is None:
+                seen_dir_sha[h] = alias
 
         if explicit_docs is not None:
             for alias, rel in explicit_docs.items():
@@ -1026,7 +1042,7 @@ def intake_directory(
                 continue
             h_alias = _make_alias(rel, used_hist_aliases)
             local_fname = f"handle-{h_alias}{ext}"
-            write_immutable_bytes(raw, stage_store.history_dir, local_fname)
+            clone_or_copy_file(f, stage_store.history_dir / local_fname, mode=0o600)
             h_desc = dict(
                 path=rel,
                 local_file=local_fname,

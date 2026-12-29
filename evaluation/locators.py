@@ -1,18 +1,46 @@
 """Read-only JSON/CSV/XLSX/PDF/text locator validation and extraction."""
 
 import csv
+import ctypes
+import errno as _errno
+import hashlib
 import json
 import logging
 import os
 import re
+import sys
 import tempfile
 from pathlib import Path, PurePosixPath
 
 from .frozen import require
 from .native import number
 
+_CLONE_NOFOLLOW = 0x0001
+_CLONE_FALLBACK_ERRNOS = frozenset(
+    {
+        _errno.EXDEV,
+        _errno.ENOTSUP,
+        getattr(_errno, "EOPNOTSUPP", _errno.ENOTSUP),
+        _errno.ENOSYS,
+        _errno.EPERM,
+        _errno.EACCES,
+        _errno.EINVAL,
+    }
+)
+_DARWIN_CLONEFILE = None
+if sys.platform == "darwin":
+    try:
+        _libc = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
+        _libc.clonefile.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint32]
+        _libc.clonefile.restype = ctypes.c_int
+        _DARWIN_CLONEFILE = _libc.clonefile
+    except OSError:
+        _DARWIN_CLONEFILE = None
 
-def encode(data):
+
+def encode(data, *, compact=False):
+    if compact:
+        return (json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
     return (json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
 
 
@@ -20,7 +48,7 @@ def read_json(path):
     return json.loads(Path(path).read_bytes())
 
 
-def write_json(path, data):
+def write_json(path, data, *, compact=False):
     path = Path(path)
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
@@ -28,12 +56,110 @@ def write_json(path, data):
     try:
         os.chmod(tmp, 0o600)
         with os.fdopen(fd, "wb") as handle:
-            handle.write(encode(data))
+            handle.write(encode(data, compact=compact))
         tmp.replace(path)
     except Exception:
         tmp.unlink(missing_ok=True)
         raise
     return path
+
+
+def sha256_path(path):
+    """Stream SHA-256 hex digest of a regular non-symlink file without loading it all into RAM."""
+    p = Path(path)
+    require(not p.is_symlink() and p.is_file(), f"expected regular non-symlink file: {p}")
+    h = hashlib.sha256()
+    with p.open("rb") as handle:
+        while True:
+            chunk = handle.read(1024 * 1024)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def clone_or_copy_file(src, dst, *, mode=0o600):
+    """Create a new regular non-symlink file at `dst` with identical content to `src`.
+
+    On macOS APFS volumes, uses copy-on-write `clonefile(CLONE_NOFOLLOW)` for near-zero disk
+    overhead while preserving independent inodes, full non-symlink safety, and strict O_EXCL
+    semantics (refuses to overwrite existing `dst`). Falls back to chunked atomic byte copy
+    on other platforms or across volumes.
+    """
+    src_p, dst_p = Path(src), Path(dst)
+    require(not src_p.is_symlink() and src_p.is_file(), f"expected regular non-symlink source file: {src_p}")
+    require(not dst_p.exists() and not dst_p.is_symlink(), f"refusing to overwrite existing destination file: {dst_p}")
+    dst_p.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+    if _DARWIN_CLONEFILE is not None:
+        ctypes.set_errno(0)
+        rc = _DARWIN_CLONEFILE(os.fsencode(src_p), os.fsencode(dst_p), ctypes.c_uint32(_CLONE_NOFOLLOW))
+        if rc == 0:
+            if mode is not None:
+                os.chmod(dst_p, mode)
+            return dst_p
+        err = ctypes.get_errno()
+        if err == _errno.EEXIST:
+            raise ValueError(f"refusing to overwrite existing destination file: {dst_p}")
+        if err not in _CLONE_FALLBACK_ERRNOS:
+            raise OSError(err, os.strerror(err), str(src_p), None, str(dst_p))
+
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    file_mode = 0o600 if mode is None else mode
+    try:
+        fd = os.open(dst_p, flags, file_mode)
+    except FileExistsError as exc:
+        raise ValueError(f"refusing to overwrite existing destination file: {dst_p}") from exc
+    try:
+        with os.fdopen(fd, "wb") as out_h, src_p.open("rb") as in_h:
+            while True:
+                chunk = in_h.read(1024 * 1024)
+                if not chunk:
+                    break
+                out_h.write(chunk)
+        if mode is not None:
+            os.chmod(dst_p, mode)
+    except Exception:
+        dst_p.unlink(missing_ok=True)
+        raise
+    return dst_p
+
+
+def copy_tree_cloned(src_dir, dst_dir, *, preserve_symlinks=False):
+    """Clone a directory tree using APFS CoW `clone_or_copy_file` for regular files."""
+    src_root, dst_root = Path(src_dir), Path(dst_dir)
+    require(src_root.is_dir() and not src_root.is_symlink(), f"invalid source directory: {src_root}")
+    require(not dst_root.exists() and not dst_root.is_symlink(), f"destination already exists: {dst_root}")
+    dst_root.mkdir(mode=0o700, parents=True, exist_ok=False)
+    for cur, dirs, files in os.walk(src_root, followlinks=False):
+        cur_p = Path(cur)
+        rel_dir = cur_p.relative_to(src_root)
+        target_dir = dst_root / rel_dir
+        target_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+        for d in list(dirs):
+            dp = cur_p / d
+            if dp.is_symlink():
+                if preserve_symlinks:
+                    os.symlink(os.readlink(dp), target_dir / d)
+                    dirs.remove(d)
+                else:
+                    raise ValueError(f"symlink directory rejected: {dp}")
+            else:
+                (target_dir / d).mkdir(mode=0o700, parents=True, exist_ok=True)
+        for fn in files:
+            fp = cur_p / fn
+            dst_f = target_dir / fn
+            if fp.is_symlink():
+                if preserve_symlinks:
+                    os.symlink(os.readlink(fp), dst_f)
+                else:
+                    raise ValueError(f"symlink file rejected: {fp}")
+            else:
+                st_mode = fp.stat().st_mode & 0o777
+                clone_or_copy_file(fp, dst_f, mode=st_mode)
+    return dst_root
 
 
 def _valid_array_index(token):
@@ -196,11 +322,15 @@ def _extract(alias, pos, info, root, cache=None):
         require(match, "invalid PDF locator " + alias + "#" + pos)
         logging.getLogger("pypdf").setLevel(logging.ERROR)
         from pypdf import PdfReader
+        from pypdf.errors import PyPdfError
 
-        pages = PdfReader(source).pages
-        idx = int(match[1])
-        require(idx <= len(pages), f"page outside evidence {alias} (file has {len(pages)} pages)")
-        return pages[idx - 1].extract_text()
+        try:
+            pages = PdfReader(source).pages
+            idx = int(match[1])
+            require(idx <= len(pages), f"page outside evidence {alias} (file has {len(pages)} pages)")
+            return pages[idx - 1].extract_text()
+        except PyPdfError as exc:
+            raise ValueError(f"unreadable PDF evidence {alias}#{pos}: {exc}") from exc
     match = re.fullmatch(r"L?([1-9][0-9]*)(?:-L?([1-9][0-9]*))?", pos)
     require(match, "invalid source locator " + alias + "#" + pos)
     start = int(match[1])

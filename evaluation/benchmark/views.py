@@ -7,13 +7,13 @@ import json
 import os
 import re
 import secrets
-import shutil
 import stat
 import tempfile
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
+from ..locators import clone_or_copy_file, copy_tree_cloned
 from ..versions import CURRENT_PROTOCOL, RUBRIC_VERSION_V2, require_benchmark_compatible_l2, require_current_evaluator
 from .io import (
     _extract_ref_path,
@@ -565,7 +565,7 @@ def derive_redacted_view(
 
     out_root.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".l3-redact-", dir=str(out_root.parent)) as tmp:
-        stage = shutil.copytree(vdir, Path(tmp) / "view", symlinks=False)
+        stage = copy_tree_cloned(vdir, Path(tmp) / "view", preserve_symlinks=False)
         vis_entries = [dict(e) for e in (vman.get("visible_files") or []) if isinstance(e, dict) and e.get("rel")]
         for entry in vis_entries:
             rel = str(entry["rel"])
@@ -700,7 +700,7 @@ def supplement_method_view(
     guard_output_dir(target, marker_file=marker, force=out_dir is None, protected_paths=protected)
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
-        stage = shutil.copytree(vdir, Path(tmp) / "view", symlinks=True)
+        stage = copy_tree_cloned(vdir, Path(tmp) / "view", preserve_symlinks=True)
         result = _supplement_stage(stage, mdoc, request_id, requests, extra_identity_tokens)
         require(not verify_view_files_on_disk(stage, result["manifest"]), "invalid supplemented view")
         atomic_replace_dir(stage, target, marker_file=marker, force=out_dir is None, protected_paths=protected)
@@ -886,7 +886,7 @@ def build_blind_decision_view(
             dst = safe_subpath(stage, rel)
             if spec.get("src") is not None:
                 src_p = Path(spec["src"]); _check_safe_evidence_source(src_p, rel)
-                dst.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(src_p, dst)
+                dst.parent.mkdir(parents=True, exist_ok=True); clone_or_copy_file(src_p, dst, mode=src_p.stat().st_mode & 0o777)
                 if mode == "strict_ex_ante" and cutoff_dt is not None:
                     if dst.suffix.lower() == ".json":
                         _scan_nested_ts(read_json(dst), cutoff_dt, rel)

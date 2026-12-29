@@ -14,7 +14,7 @@ from ..audit_check import check_evaluation
 from ..decisions import check_decisions
 from ..frozen import require, sha
 from ..inputs import digest
-from ..locators import encode, safe_resolve
+from ..locators import clone_or_copy_file, encode, safe_resolve, sha256_path
 from ..versions import EVALUATOR_VERSION
 from .html import render_aspects_html, render_decisions_html, render_index_html
 from .locations import (
@@ -205,9 +205,8 @@ def render_report(store, *, evaluation=None, decisions=None, out_dir=None):
                 f"evidence filename must be flat for {alias}: {fname!r}",
             )
             src_path = safe_resolve(store.evidence_dir, fname)
-            raw = src_path.read_bytes()
-            require(sha(raw) == doc["sha256"], f"evidence digest mismatch for {alias}")
-            _write_file_strict(stage / "evidence" / f"source-{fname}", raw)
+            require(sha256_path(src_path) == doc["sha256"], f"evidence digest mismatch for {alias}")
+            clone_or_copy_file(src_path, stage / "evidence" / f"source-{fname}", mode=0o600)
 
         # 2. Style + 3 HTML books + evidence/replay pages
         _write_file_strict(stage / "style.css", STYLE_PATH.read_bytes())

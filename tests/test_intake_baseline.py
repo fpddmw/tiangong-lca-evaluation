@@ -836,6 +836,50 @@ class Stage2DualIntakeTest(unittest.TestCase):
             self.assertIn("boundary: cradle-to-gate", combined_yaml)
             self.assertIn("file: catalog.csv", combined_yaml)
 
+    def test_storage_cow_clone_venv_exclusion_dedup_and_compact_packet(self):
+        """Storage hardening: intake_directory skips Python venvs, deduplicates byte-identical evidence,
+        uses non-symlink CoW clone_or_copy_file with 0600 perms, and writes compact history/packet.json."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pkg = root / "pkg-storage"
+            (pkg / "docs").mkdir(parents=True)
+            (pkg / "subdocs").mkdir(parents=True)
+            (pkg / "venv" / "lib").mkdir(parents=True)
+            (pkg / "custom_env").mkdir(parents=True)
+            (pkg / "history").mkdir(parents=True)
+
+            # Virtualenv dirs (both named venv/ and custom dir with pyvenv.cfg) MUST be skipped completely
+            (pkg / "venv" / "lib" / "junk.json").write_text('{"junk": true}\n', encoding="utf-8")
+            (pkg / "custom_env" / "pyvenv.cfg").write_text("home = /usr/bin\n", encoding="utf-8")
+            (pkg / "custom_env" / "junk2.txt").write_text("ignore me\n", encoding="utf-8")
+
+            # Byte-identical evidence files under two paths deduplicate into 1 archived file with duplicate_paths
+            payload = "指标,数值\n电耗,123.45\n"
+            (pkg / "docs" / "shared.csv").write_text(payload, encoding="utf-8")
+            (pkg / "subdocs" / "shared_copy.csv").write_text(payload, encoding="utf-8")
+            (pkg / "history" / "events.jsonl").write_text(
+                json.dumps({"at": "2026-01-01T00:00:00Z", "kind": "note", "text": "check compact packet"}) + "\n",
+                encoding="utf-8",
+            )
+            write_json(pkg / "manifest.json", dict(company="存贮测试", version="v1", products=[dict(id="A", name="A")]))
+
+            intake = intake_directory(pkg, study="storage-v1", base=root / "studies")
+            docs = intake["documents"]
+            self.assertEqual(len(docs), 1)
+            only_doc = next(iter(docs.values()))
+            self.assertEqual(only_doc["duplicate_paths"], ["subdocs/shared_copy.csv"])
+            # Neither venv junk file enters documents or deferred
+            all_paths = [only_doc["source_path"], *only_doc["duplicate_paths"], *(d["path"] for d in intake["deferred"])]
+            self.assertFalse(any("venv" in p or "custom_env" in p for p in all_paths))
+
+            store = StudyStore("storage-v1", base=root / "studies")
+            ev_path = store.evidence_dir / only_doc["file"]
+            self.assertTrue(ev_path.is_file() and not ev_path.is_symlink())
+            self.assertEqual(stat.S_IMODE(ev_path.stat().st_mode), 0o600)
+            pkt_raw = (store.history_dir / "packet.json").read_text(encoding="utf-8")
+            self.assertEqual(len(pkt_raw.splitlines()), 1)  # compact single-line JSON
+            self.assertEqual(json.loads(pkt_raw)["schema"], "lca-visible/3")
+
 
 if __name__ == "__main__":
     unittest.main()

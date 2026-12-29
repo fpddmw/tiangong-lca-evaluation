@@ -2,12 +2,12 @@
 
 import os
 import re
-import shutil
 import stat
 import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
+from ..locators import clone_or_copy_file
 from ..versions import CURRENT_PROTOCOL, RUBRIC_VERSION_V2, VERIFICATION_POLICY_V2
 from .io import (
     atomic_replace_dir,
@@ -53,7 +53,7 @@ def _copy_files(root: Path, stage: Path, paths) -> None:
         src, dst = safe_subpath(root, rel), safe_subpath(stage, rel)
         require(src.is_file() and not dst.exists(), "missing or conflicting delivery file")
         dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src, dst)
+        clone_or_copy_file(src, dst, mode=src.stat().st_mode & 0o777)
 
 
 def _research_files(wdir, scripts):
@@ -258,9 +258,9 @@ def lock_assessment_basis(
             stage = Path(tmp) / "pkg"
             stage.mkdir(mode=0o700)
             for src, name in ((b_p, "assessment_basis.md"), (r_p, "research.md"), (lock_out, "basis.lock.json")):
-                shutil.copy2(src, stage / name)
+                clone_or_copy_file(src, stage / name, mode=src.stat().st_mode & 0o777)
             if comm_p.is_file():
-                shutil.copy2(comm_p, stage / "commission.json")
+                clone_or_copy_file(comm_p, stage / "commission.json", mode=comm_p.stat().st_mode & 0o777)
             _copy_files(wdir, stage, lock_doc["research_files"])
             handoff_doc["package_files"] = {
                 fp.relative_to(stage).as_posix(): sha256_file(fp) for fp in stage.rglob("*") if fp.is_file()
