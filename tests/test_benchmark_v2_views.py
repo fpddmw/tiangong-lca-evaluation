@@ -18,7 +18,7 @@ from evaluation.benchmark.views import (
     audit_directory_for_identity_leaks,
 )
 from examples.layer3_synthetic_inputs import COMMISSION, SYNTH_ALIASES
-from tests.benchmark_v2_fixtures import COMMISSION_V2_OPEN, REPO_ROOT, ProtocolV2Case
+from tests.benchmark_fixtures import COMMISSION_V2_OPEN, REPO_ROOT, ProtocolV2Case
 
 
 class ProtocolV2ViewsTest(ProtocolV2Case):

@@ -25,7 +25,7 @@ from evaluation.benchmark.review import (
 )
 from evaluation.benchmark.views import _extract_l2_tracked_items, assemble_method_view
 from examples.layer3_synthetic_inputs import COMMISSION, SYNTH_ALIASES
-from tests.benchmark_v2_fixtures import (
+from tests.benchmark_fixtures import (
     _UNSET,
     COMMISSION_V2_OPEN,
     COMMISSION_V2_SPECIFIED,

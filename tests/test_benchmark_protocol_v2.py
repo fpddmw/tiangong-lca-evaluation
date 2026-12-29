@@ -32,7 +32,7 @@ from evaluation.benchmark.tables import (
     tabulate_method_evaluations,
 )
 from examples.layer3_synthetic_inputs import SYNTH_ALIASES
-from tests.benchmark_v2_fixtures import (
+from tests.benchmark_fixtures import (
     COMMISSION_V2_OPEN,
     COMMISSION_V2_SPECIFIED,
     ProtocolV2Case,
