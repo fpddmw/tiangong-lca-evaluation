@@ -19,7 +19,7 @@ from .review import (
     verify_synthesis_bundle,
 )
 from .tables import tabulate_method_evaluations
-from .views import ALLOWED_PROTOCOLS, assemble_method_view, derive_redacted_view, supplement_method_view
+from .views import assemble_method_view, derive_redacted_view, supplement_method_view
 
 
 def add_bench_subparser(subparsers: argparse._SubParsersAction) -> None:
@@ -36,8 +36,8 @@ def add_bench_subparser(subparsers: argparse._SubParsersAction) -> None:
     p_av.add_argument("--method-alias")
     p_av.add_argument("--cross-case-key")
     p_av.add_argument(
-        "--protocol", choices=ALLOWED_PROTOCOLS,
-        help=f"新评测请指定 {CURRENT_PROTOCOL}。省略时沿用委托信息，无版本线索的旧委托按 /1 读取。",
+        "--protocol", choices=(CURRENT_PROTOCOL,),
+        help=f"本版使用 {CURRENT_PROTOCOL}，可省略。",
     )
     p_av.add_argument("--redact", action="append", default=[])
     p_av.add_argument("--force", action="store_true")

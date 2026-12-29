@@ -16,12 +16,11 @@ from .standards_eval import (
     load_standards_registry,
 )
 from .store import StudyStore, archive_view
-from .versions import BENCHMARK_PROTOCOL, BENCHMARK_VERSION, CURRENT_PROTOCOL, EVALUATOR_VERSION
+from .versions import BENCHMARK_VERSION, CURRENT_PROTOCOL, EVALUATOR_VERSION
 
 __all__ = [
     "ASPECTS_META",
     "ASPECTS_ORDER",
-    "BENCHMARK_PROTOCOL",
     "BENCHMARK_VERSION",
     "CALCULATORS",
     "CURRENT_PROTOCOL",

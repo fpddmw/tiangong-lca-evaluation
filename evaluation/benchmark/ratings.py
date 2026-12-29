@@ -6,7 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from ..versions import BENCHMARK_PROTOCOL_V1, BENCHMARK_PROTOCOL_V2, REQUIRED_ASPECTS, REQUIRED_ASPECTS_V2
+from ..versions import CURRENT_PROTOCOL
 from .io import (
     canonical_json_sha256,
     is_valid_sha256,
@@ -226,10 +226,8 @@ def _verify_handoff_artifact(
     fields = ("case_id", "run_id", "method_alias", "basis_version", "basis_sha256", "research_sha256",
               "view_manifest_sha256", "rubric_version", "mode", "locked_at")
     expected = {k: lock.get(k) for k in fields}
-    if lock.get("protocol") == BENCHMARK_PROTOCOL_V2:
-        expected["protocol"] = BENCHMARK_PROTOCOL_V2
-    if lock.get("rubric_sha256") is not None:
-        expected["rubric_sha256"] = lock["rubric_sha256"]
+    expected["protocol"] = CURRENT_PROTOCOL
+    expected["rubric_sha256"] = lock.get("rubric_sha256")
     expected["basis_lock_sha256"] = lock_sha
     files = dict(lock.get("research_files") or {})
     files.update({"assessment_basis.md": lock["basis_sha256"], "research.md": lock["research_sha256"],
@@ -253,12 +251,8 @@ def _validate_scores_doc(
     basis_secs: Dict[str, str], research_secs: Dict[str, str], formal: bool,
     errors: List[Dict[str, str]], warnings: List[Dict[str, str]], unreviewed: List[str],
 ) -> Dict[str, Any]:
-    lock_proto = str(lock.get("protocol") or BENCHMARK_PROTOCOL_V1)
-    is_v2 = lock_proto == BENCHMARK_PROTOCOL_V2
-    req_aspects = REQUIRED_ASPECTS_V2 if is_v2 else REQUIRED_ASPECTS
-
     for k, exp, code in (
-        ("schema", SCORES_SCHEMA, "invalid_scores_schema"), ("protocol", lock_proto, "invalid_protocol"),
+        ("schema", SCORES_SCHEMA, "invalid_scores_schema"), ("protocol", CURRENT_PROTOCOL, "invalid_protocol"),
         ("rubric_version", lock.get("rubric_version"), "rubric_version_mismatch"), ("case_id", lock.get("case_id"), "case_id_mismatch"),
         ("run_id", lock.get("run_id"), "run_id_mismatch"), ("basis_version", lock.get("basis_version"), "basis_version_mismatch"),
         ("basis_lock_sha256", lock_sha, "basis_lock_sha256_mismatch"), ("basis_file_sha256", lock.get("basis_sha256"), "basis_file_sha256_mismatch"),
@@ -341,7 +335,7 @@ def _validate_scores_doc(
             _err(errors, "invalid_rating_entry", rloc, "rating must be object")
             continue
         asp, st = r.get("aspect"), r.get("status")
-        if asp not in req_aspects:
+        if asp != "overall":
             _err(errors, "unknown_aspect", rloc, f"unknown aspect: {asp!r}")
             continue
         if asp in seen:
@@ -396,14 +390,13 @@ def _validate_scores_doc(
                 _err(errors, "invalid_confidence", rloc, f"{asp}: invalid confidence {conf!r}")
             if not dec_ev:
                 _err(errors, "missing_decisive_evidence", rloc, f"{asp}: rated score requires decisive_evidence")
-            if is_v2:
-                exp_low, exp_high = expected_adjacent_scores(sc_f)
-                for adj_k, exp_adj in (("adjacent_lower", exp_low), ("adjacent_higher", exp_high)):
-                    got_adj = r.get(adj_k)
-                    if adj_k not in r and not formal:
-                        continue
-                    if adj_k not in r or isinstance(got_adj, bool) or got_adj != exp_adj:
-                        _err(errors, "adjacent_tier_mismatch", rloc, f"{asp}: {adj_k} must be {exp_adj!r} for score={sc_f}")
+            exp_low, exp_high = expected_adjacent_scores(sc_f)
+            for adj_k, exp_adj in (("adjacent_lower", exp_low), ("adjacent_higher", exp_high)):
+                got_adj = r.get(adj_k)
+                if adj_k not in r and not formal:
+                    continue
+                if adj_k not in r or isinstance(got_adj, bool) or got_adj != exp_adj:
+                    _err(errors, "adjacent_tier_mismatch", rloc, f"{asp}: {adj_k} must be {exp_adj!r} for score={sc_f}")
             if sec_txt:
                 sm = _PROSE_SCORE_RE.search(sec_txt)
                 if not sm:
@@ -412,24 +405,23 @@ def _validate_scores_doc(
                     _err(errors, "prose_json_score_mismatch", f"{rep_rel}#{asp}", f"{asp}: prose={sm.group(1)} vs json={sc_f}")
                 if (stm := _PROSE_STATUS_RE.search(sec_txt)) and stm.group(1).lower() != "rated":
                     _err(errors, "prose_json_status_mismatch", f"{rep_rel}#{asp}", f"{asp}: prose status={stm.group(1)!r} vs json='rated'")
-                if is_v2:
-                    # Ignore discussion of confidence in individual sources or alternative explanations.
-                    score_lines = "\n".join(line for line in sec_txt.splitlines() if _PROSE_SCORE_RE.search(line))
-                    lead_confs = [m.group(1) for line in sec_txt.splitlines() if (m := _META_LEAD_CONF_RE.match(line))]
-                    lead_ancs = [m.group(1) for line in sec_txt.splitlines() if (m := _META_LEAD_ANCHOR_RE.match(line))]
-                    if any(v.lower() != conf for v in _PROSE_CONFIDENCE_RE.findall(score_lines) + lead_confs):
-                        _err(errors, "prose_json_confidence_mismatch", rref, f"expected confidence {conf!r}")
-                    if any(float(v) != anc for v in _PROSE_ANCHOR_RE.findall(score_lines) + lead_ancs):
-                        _err(errors, "prose_json_anchor_mismatch", rref, f"expected anchor {anc!r}")
-                    for pat, exp_adj, lbl in ((_PROSE_ADJ_LOWER_RE, exp_low, "adjacent_lower"), (_PROSE_ADJ_HIGHER_RE, exp_high, "adjacent_higher")):
-                        for am in pat.finditer(sec_txt):
-                            got_v = float(am.group(1))
-                            if exp_adj is None or not math.isclose(got_v, exp_adj, abs_tol=1e-9):
-                                _err(errors, "adjacent_tier_mismatch", f"{rep_rel}#{asp}", f"{asp}: prose {lbl}={am.group(1)} != expected {exp_adj} for score={sc_f}")
+                # Ignore discussion of confidence in individual sources or alternative explanations.
+                score_lines = "\n".join(line for line in sec_txt.splitlines() if _PROSE_SCORE_RE.search(line))
+                lead_confs = [m.group(1) for line in sec_txt.splitlines() if (m := _META_LEAD_CONF_RE.match(line))]
+                lead_ancs = [m.group(1) for line in sec_txt.splitlines() if (m := _META_LEAD_ANCHOR_RE.match(line))]
+                if any(v.lower() != conf for v in _PROSE_CONFIDENCE_RE.findall(score_lines) + lead_confs):
+                    _err(errors, "prose_json_confidence_mismatch", rref, f"expected confidence {conf!r}")
+                if any(float(v) != anc for v in _PROSE_ANCHOR_RE.findall(score_lines) + lead_ancs):
+                    _err(errors, "prose_json_anchor_mismatch", rref, f"expected anchor {anc!r}")
+                for pat, exp_adj, lbl in ((_PROSE_ADJ_LOWER_RE, exp_low, "adjacent_lower"), (_PROSE_ADJ_HIGHER_RE, exp_high, "adjacent_higher")):
+                    for am in pat.finditer(sec_txt):
+                        got_v = float(am.group(1))
+                        if exp_adj is None or not math.isclose(got_v, exp_adj, abs_tol=1e-9):
+                            _err(errors, "adjacent_tier_mismatch", f"{rep_rel}#{asp}", f"{asp}: prose {lbl}={am.group(1)} != expected {exp_adj} for score={sc_f}")
         else:
-            adj_set = is_v2 and (r.get("adjacent_lower") is not None or r.get("adjacent_higher") is not None)
+            adj_set = r.get("adjacent_lower") is not None or r.get("adjacent_higher") is not None
             if sc is not None or anc is not None or conf is not None or adj_set:
-                _err(errors, "values_forbidden_for_missing_status", rloc, f"{asp}: status={st!r} forbids score/anchor/confidence" + ("/adjacent_*" if is_v2 else ""))
+                _err(errors, "values_forbidden_for_missing_status", rloc, f"{asp}: status={st!r} forbids score/anchor/confidence/adjacent_*")
             if not str(r.get("status_basis") or "").strip():
                 _err(errors, "missing_status_basis", rloc, f"{asp}: status={st!r} requires status_basis")
             if st == "unreviewed":
@@ -444,19 +436,18 @@ def _validate_scores_doc(
                 elif (stm := _PROSE_STATUS_RE.search(sec_txt)) and stm.group(1).lower() != st.lower():
                     _err(errors, "prose_json_status_mismatch", f"{rep_rel}#{asp}", f"{asp}: prose status={stm.group(1)!r} vs json={st!r}")
 
-    if miss := [a for a in req_aspects if a not in seen]:
-        _err(errors, "missing_required_aspects", rel, f"missing aspects: {miss}")
+    if "overall" not in seen:
+        _err(errors, "missing_required_aspects", rel, "missing aspect: overall")
 
-    if is_v2:
-        _validate_v2_scores_extras(sdoc, rel=rel, rep_rel=rep_rel, rep_secs=rep_secs, research_secs=research_secs, lock=lock, errors=errors)
+    _validate_diagnostics_and_observations(sdoc, rel=rel, rep_rel=rep_rel, rep_secs=rep_secs, research_secs=research_secs, lock=lock, errors=errors)
     return meta
 
 
-def _validate_v2_scores_extras(
+def _validate_diagnostics_and_observations(
     sdoc: Dict[str, Any], *, rel: str, rep_rel: str, rep_secs: Dict[str, str],
     research_secs: Dict[str, str], lock: Dict[str, Any], errors: List[Dict[str, str]],
 ) -> None:
-    """Validate v2 qualitative capability_diagnostics, orthogonal observations, and optional execution_hygiene.
+    """Validate qualitative capability_diagnostics, orthogonal observations, and optional execution_hygiene.
     Never constrains or derives the `overall` numeric score from diagnostic or observation states.
     """
     diags = sdoc.get("capability_diagnostics")

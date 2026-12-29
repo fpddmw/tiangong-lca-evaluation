@@ -8,8 +8,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
-from ..versions import ALLOWED_PROTOCOLS, BENCHMARK_PROTOCOL_V1, BENCHMARK_PROTOCOL_V2
-from ..versions import protocol_spec as _protocol_spec
+from ..versions import CURRENT_PROTOCOL, RUBRIC_VERSION_V2, VERIFICATION_POLICY_V2
 from .io import (
     atomic_replace_dir,
     canonical_json_sha256,
@@ -39,6 +38,7 @@ from .ratings import (
 from .views import _HOST_PATH_RE, METHOD_VIEW_SCHEMA, verify_view_files_on_disk
 
 BASIS_LOCK_SCHEMA = "lca-bench-basis-lock/1"
+# The envelope has its own revision. Only its protocol field identifies the method.
 METHOD_MANIFEST_SCHEMA = "lca-bench-method/1"
 CALIBRATION_SCHEMA = "lca-bench-calibration/1"
 ALLOWED_COVERAGE_DISPOSITIONS = (
@@ -143,20 +143,11 @@ def lock_assessment_basis(
     check_no_symlink_target(vman_p)
     vman = read_json(vman_p)
     require(vman.get("schema") == METHOD_VIEW_SCHEMA and not vman.get("revoked"), "invalid or revoked method view")
-    protocol = str(vman.get("protocol") or BENCHMARK_PROTOCOL_V1)
-    exp_rubric, exp_policy, req_aspects = _protocol_spec(protocol)
-    resolved_rubric = exp_rubric if rubric_version is None else str(rubric_version)
-    require(resolved_rubric == exp_rubric, f"rubric_version {resolved_rubric!r} does not match protocol {protocol!r} (expected {exp_rubric!r})")
-
-    rubric_sha: Optional[str] = None
-    if protocol == BENCHMARK_PROTOCOL_V2:
-        if rubric_path is not None:
-            rp = Path(rubric_path)
-            check_no_symlink_target(rp)
-            require(rp.is_file(), f"rubric_path not found: {rp}")
-            rubric_sha = sha256_file(rp)
-        elif _DEFAULT_RUBRIC_PATH.is_file() and not _DEFAULT_RUBRIC_PATH.is_symlink():
-            rubric_sha = sha256_file(_DEFAULT_RUBRIC_PATH)
+    require(vman.get("protocol") == CURRENT_PROTOCOL, f"unsupported view protocol, expected {CURRENT_PROTOCOL}")
+    require(rubric_version is None or rubric_version == RUBRIC_VERSION_V2, f"rubric_version must be {RUBRIC_VERSION_V2}")
+    rubric_sha = sha256_file(_DEFAULT_RUBRIC_PATH)
+    if rubric_path is not None:
+        require(sha256_file(Path(rubric_path)) == rubric_sha, "rubric file differs from the frozen rubric")
 
     vfile_errs = verify_view_files_on_disk(vman_p.parent, vman)
     require(not vfile_errs, "view files failed integrity verification before basis lock: " + "; ".join(vfile_errs[:4]))
@@ -172,10 +163,10 @@ def lock_assessment_basis(
         raise ValueError(f"assessment_basis.md violates scoreless rule (explicit pre-scoring hint at {', '.join(leaks[:5])})")
 
     sections, r_secs = parse_markdown_sections(basis_text), parse_markdown_sections(research_text)
-    require(not (missing := [a for a in req_aspects if a not in sections]), f"assessment_basis.md missing required section anchors: {missing}")
-    require(not (empty_a := [a for a in req_aspects if not _section_body(sections[a])]), f"assessment_basis.md has headings-only empty sections: {empty_a}")
+    require("overall" in sections, "assessment_basis.md missing required section anchor: overall")
+    require(bool(_section_body(sections["overall"])), "assessment_basis.md has empty overall section")
     require(not (empty_f := [f for f, b in r_secs.items() if _FINDING_ID_RE.fullmatch(f) and not _section_body(b)]), f"research.md has headings-only empty findings: {empty_f}")
-    if protocol == BENCHMARK_PROTOCOL_V2 and (wdir / "evidence" / "coverage_index.json").is_file():
+    if (wdir / "evidence" / "coverage_index.json").is_file():
         cov_entries, _ = _extract_coverage_entries(wdir, sections)
         for ce in cov_entries:
             if ce.get("disposition") == "merged_root_cause":
@@ -189,14 +180,14 @@ def lock_assessment_basis(
         pl, aff = read_json(pl_p), [str(a) for a in affected_aspects]
         require(
             pl.get("schema") == BASIS_LOCK_SCHEMA
-            and str(pl.get("protocol") or BENCHMARK_PROTOCOL_V1) == protocol
-            and pl.get("rubric_version") == resolved_rubric
+            and pl.get("protocol") == CURRENT_PROTOCOL
+            and pl.get("rubric_version") == RUBRIC_VERSION_V2
             and pl.get("run_id") == vman.get("run_id")
             and pl.get("case_id") == vman.get("case_id")
             and pl.get("basis_version") != basis_version,
             "invalid parent basis lock",
         )
-        require(bool(str(revision_reason or "").strip()) and bool(str(diff_summary or "").strip()) and bool(aff) and all(a in req_aspects for a in aff), "basis revision requires reason, diff_summary, and valid affected_aspects")
+        require(bool(str(revision_reason or "").strip()) and bool(str(diff_summary or "").strip()) and aff == ["overall"], "basis revision requires reason, diff_summary, and valid affected_aspects")
         parent_info = {
             "parent_basis_version": pl["basis_version"], "parent_basis_lock_sha256": sha256_file(pl_p),
             "parent_basis_sha256": pl["basis_sha256"], "revision_reason": str(revision_reason).strip(),
@@ -215,7 +206,7 @@ def lock_assessment_basis(
     sm_p = wdir / "evidence" / "scripts_manifest.json"
     sm_present = sm_p.is_file()
     lock_doc = {
-        "schema": BASIS_LOCK_SCHEMA, "protocol": protocol, "rubric_version": resolved_rubric,
+        "schema": BASIS_LOCK_SCHEMA, "protocol": CURRENT_PROTOCOL, "rubric_version": RUBRIC_VERSION_V2,
         "case_id": vman["case_id"], "run_id": vman["run_id"], "method_alias": vman.get("method_alias"),
         "task_version": t_ver, "basis_version": basis_version, "mode": mode, "view_revision": vman.get("view_revision", 1),
         "view_manifest_sha256": sha256_file(vman_p), "basis_file": basis_file, "basis_sha256": basis_sha,
@@ -223,12 +214,11 @@ def lock_assessment_basis(
         "scripts_manifest_present": sm_present, "scripts_manifest_sha256": sha256_file(sm_p) if sm_present else None,
         "locked_at": locked_at, "parent_revision": parent_info, "handoff_record": handoff_record,
     }
-    if rubric_sha is not None:
-        lock_doc["rubric_sha256"] = rubric_sha
+    lock_doc["rubric_sha256"] = rubric_sha
     script_errors = []
     scripts = _check_scripts(wdir, vman_p.parent, lock_doc, r_secs, script_errors)
     require(not script_errors, f"invalid research scripts: {script_errors[:3]}")
-    lock_doc["verification_policy"] = exp_policy
+    lock_doc["verification_policy"] = VERIFICATION_POLICY_V2
     lock_doc["research_files"] = _research_files(wdir, scripts)
     for rel in lock_doc["research_files"]:
         if rel.endswith((".md", ".txt", ".json", ".csv", ".jsonl")):
@@ -258,12 +248,10 @@ def lock_assessment_basis(
             "schema": JUDGE_HANDOFF_SCHEMA, "case_id": vman["case_id"], "run_id": vman["run_id"],
             "method_alias": vman.get("method_alias"), "basis_version": basis_version, "basis_lock_sha256": lock_sha,
             "basis_sha256": basis_sha, "research_sha256": research_sha, "view_manifest_sha256": lock_doc["view_manifest_sha256"],
-            "rubric_version": resolved_rubric, "mode": mode, "locked_at": locked_at, "handed_off_at": handed_off_at,
+            "rubric_version": RUBRIC_VERSION_V2, "mode": mode, "locked_at": locked_at, "handed_off_at": handed_off_at,
         }
-        if protocol == BENCHMARK_PROTOCOL_V2:
-            handoff_doc["protocol"] = protocol
-        if rubric_sha is not None:
-            handoff_doc["rubric_sha256"] = rubric_sha
+        handoff_doc["protocol"] = CURRENT_PROTOCOL
+        handoff_doc["rubric_sha256"] = rubric_sha
         with tempfile.TemporaryDirectory(prefix=".l3-jpkg-", dir=str(jp.parent)) as tmp:
             stage = Path(tmp) / "pkg"
             stage.mkdir(mode=0o700)
@@ -376,16 +364,15 @@ def check_method_evaluation(work_dir: Path, *, view_dir: Optional[Path] = None, 
 
     check_no_symlink_target(lock_p)
     lock, lock_sha = read_json(lock_p), sha256_file(lock_p)
-    lock_proto = str(lock.get("protocol") or BENCHMARK_PROTOCOL_V1)
-    if lock_proto not in ALLOWED_PROTOCOLS:
+    lock_proto = lock.get("protocol")
+    if lock_proto != CURRENT_PROTOCOL:
         _err(errors, "invalid_protocol", "evidence/basis.lock.json", f"unsupported protocol: {lock_proto!r}")
-        exp_rubric, exp_policy, req_aspects = _protocol_spec(BENCHMARK_PROTOCOL_V1)
-    else:
-        exp_rubric, exp_policy, req_aspects = _protocol_spec(lock_proto)
-    if lock.get("verification_policy") != exp_policy:
-        _err(errors, "legacy_lock", "evidence/basis.lock.json", "legacy v9 lock retained read-only")
-    if lock.get("rubric_version") != exp_rubric:
-        _err(errors, "rubric_version_mismatch", "evidence/basis.lock.json", f"lock rubric_version {lock.get('rubric_version')!r} != expected {exp_rubric!r}")
+    if lock.get("verification_policy") != VERIFICATION_POLICY_V2:
+        _err(errors, "invalid_verification_policy", "evidence/basis.lock.json", f"expected {VERIFICATION_POLICY_V2}")
+    if lock.get("rubric_sha256") != sha256_file(_DEFAULT_RUBRIC_PATH):
+        _err(errors, "rubric_digest_mismatch", "evidence/basis.lock.json", "expected the frozen rubric")
+    if lock.get("rubric_version") != RUBRIC_VERSION_V2:
+        _err(errors, "rubric_version_mismatch", "evidence/basis.lock.json", f"lock rubric_version {lock.get('rubric_version')!r} != expected {RUBRIC_VERSION_V2!r}")
     if lock.get("schema") != BASIS_LOCK_SCHEMA:
         _err(errors, "invalid_basis_lock_schema", "evidence/basis.lock.json", f"unexpected schema: {lock.get('schema')!r}")
 
@@ -399,9 +386,8 @@ def check_method_evaluation(work_dir: Path, *, view_dir: Optional[Path] = None, 
         if leaks := _find_prescoring_leaks(b_txt):
             _err(errors, "basis_contains_prescoring_hint", b_rel, f"explicit pre-scoring hint at {', '.join(leaks[:5])}")
         b_secs = parse_markdown_sections(b_txt)
-        for asp in req_aspects:
-            if asp not in b_secs or not _section_body(b_secs[asp]):
-                _err(errors, "empty_basis_section", f"{b_rel}#{asp}", f"missing or headings-only basis section {asp}")
+        if not _section_body(b_secs.get("overall", "")):
+            _err(errors, "empty_basis_section", f"{b_rel}#overall", "missing or headings-only basis section overall")
 
     r_secs: Dict[str, str] = {}
     if not r_p.is_file() or sha256_file(r_p) != lock.get("research_sha256"):
@@ -424,7 +410,7 @@ def check_method_evaluation(work_dir: Path, *, view_dir: Optional[Path] = None, 
             vman = read_json(vman_p)
             if vman.get("revoked"):
                 _err(errors, "revoked_view_used", "view/view_manifest.json", "revoked view rejected")
-            if sha256_file(vman_p) != lock.get("view_manifest_sha256") or vman.get("run_id") != lock.get("run_id") or vman.get("case_id") != lock.get("case_id") or str(vman.get("protocol") or BENCHMARK_PROTOCOL_V1) != lock_proto:
+            if sha256_file(vman_p) != lock.get("view_manifest_sha256") or vman.get("run_id") != lock.get("run_id") or vman.get("case_id") != lock.get("case_id") or vman.get("protocol") != lock_proto:
                 _err(errors, "view_lock_mismatch", "view/view_manifest.json", "view manifest digest, protocol, or ID mismatch with basis lock")
             for ferr in verify_view_files_on_disk(vdir, vman):
                 _err(errors, "view_file_tampered", "view/view_manifest.json", ferr)
@@ -438,7 +424,7 @@ def check_method_evaluation(work_dir: Path, *, view_dir: Optional[Path] = None, 
             cov_entries, cov_conflicts = _extract_coverage_entries(wdir, b_secs)
             for conf in cov_conflicts:
                 _err(
-                    errors if lock_proto == BENCHMARK_PROTOCOL_V2 else warnings,
+                    errors,
                     "coverage_disposition_conflict",
                     f"{b_rel}#coverage",
                     f"{conf['item_id']!r}: coverage_index.json ({conf['json_disposition']!r}) conflicts with {b_rel}#coverage ({conf['markdown_disposition']!r})",
@@ -546,20 +532,17 @@ def seal_method_evaluation(
         _copy_files(effective_view, stage / "view", {"view_manifest.json", *(f["rel"] for f in vm["visible_files"])})
         outputs = {p.relative_to(stage).as_posix(): sha256_file(p) for p in sorted(stage.rglob("*")) if p.is_file()}
         lock = read_json(stage / "evidence" / "basis.lock.json")
-        protocol = str(lock.get("protocol") or BENCHMARK_PROTOCOL_V1)
-        exp_rubric, exp_policy, _ = _protocol_spec(protocol)
         ed_id = edition_id or (declared_ed_ids[0] if declared_ed_ids else f"{lock['run_id']}-{lock['basis_version']}-{canonical_json_sha256(outputs)[:8]}")
         manifest = {
-            "schema": METHOD_MANIFEST_SCHEMA, "protocol": protocol, "rubric_version": lock.get("rubric_version", exp_rubric),
+            "schema": METHOD_MANIFEST_SCHEMA, "protocol": CURRENT_PROTOCOL, "rubric_version": RUBRIC_VERSION_V2,
             "edition_id": ed_id, "case_id": lock["case_id"], "run_id": lock["run_id"], "method_alias": lock.get("method_alias"),
             "task_version": lock.get("task_version"), "basis_version": lock["basis_version"],
             "basis_lock_sha256": outputs["evidence/basis.lock.json"], "basis_file_sha256": lock["basis_sha256"],
             "sealed_at": utc_now(), "independence_status": chk["independence_status"],
             "order_independently_verified": chk["order_independently_verified"], "judges": chk["judges"],
-            "files_count": len(outputs), "outputs": outputs, "verification_policy": exp_policy,
+            "files_count": len(outputs), "outputs": outputs, "verification_policy": VERIFICATION_POLICY_V2,
         }
-        if lock.get("rubric_sha256") is not None:
-            manifest["rubric_sha256"] = lock["rubric_sha256"]
+        manifest["rubric_sha256"] = lock["rubric_sha256"]
         if parent_edition is not None:
             parent = Path(parent_edition)
             require(parent.parent.resolve() == out_root.parent.resolve() and not parent.is_symlink(),
@@ -571,7 +554,7 @@ def seal_method_evaluation(
         os.rename(stage, out_root)
 
     return {
-        "schema": METHOD_MANIFEST_SCHEMA, "protocol": protocol, "edition_id": ed_id, "directory": str(out_root),
+        "schema": METHOD_MANIFEST_SCHEMA, "protocol": CURRENT_PROTOCOL, "edition_id": ed_id, "directory": str(out_root),
         "manifest_sha256": sha256_file(out_root / "manifest.json"), "independence_status": manifest["independence_status"],
         "order_independently_verified": manifest["order_independently_verified"], "verified": True, "files_count": manifest["files_count"],
     }
@@ -613,9 +596,8 @@ def _verify_revision(sdir, man, lock, scores, parent_root, seen):
     require(pm["edition_id"] != man["edition_id"] and all(d.get("parent_edition_id") == pm["edition_id"] for d in scores),
             "parent edition ID mismatch")
     pl = lock.get("parent_revision") or {}
-    _, _, req_aspects = _protocol_spec(str(man.get("protocol") or BENCHMARK_PROTOCOL_V1))
     aff = pl.get("affected_aspects") or []
-    require(bool(aff) and all(a in req_aspects for a in aff), "revision affected_aspects invalid for protocol")
+    require(aff == ["overall"], "revision affected_aspects invalid for protocol")
     require(pl.get("parent_basis_lock_sha256") == pm["basis_lock_sha256"] and
             pl.get("parent_basis_version") == pm["basis_version"] != man["basis_version"] and
             pl.get("parent_basis_sha256") == pm["basis_file_sha256"], "revision parent lock mismatch")
@@ -644,10 +626,10 @@ def verify_method_bundle(sealed_dir: Path, *, _parent_root=None, _seen=frozenset
     except Exception as exc:
         return {"ok": False, "schema": METHOD_MANIFEST_SCHEMA, "errors": [f"unreadable manifest.json: {exc}"]}
 
+    if not isinstance(man, dict) or man.get("schema") != METHOD_MANIFEST_SCHEMA or man.get("protocol") != CURRENT_PROTOCOL:
+        return {"ok": False, "schema": METHOD_MANIFEST_SCHEMA,
+                "errors": [f"unsupported manifest schema/protocol, expected {CURRENT_PROTOCOL}. Use the original Git revision for older results."]}
     errors: List[str] = []
-    man_proto = man.get("protocol")
-    if man.get("schema") != METHOD_MANIFEST_SCHEMA or man_proto not in ALLOWED_PROTOCOLS:
-        errors.append(f"unexpected manifest schema/protocol: {man.get('schema')!r}/{man_proto!r}")
     exp_out = man.get("outputs")
     if not isinstance(exp_out, dict) or not exp_out:
         return {"ok": False, "schema": METHOD_MANIFEST_SCHEMA, "errors": errors + ["manifest missing outputs"]}
@@ -686,17 +668,12 @@ def verify_method_bundle(sealed_dir: Path, *, _parent_root=None, _seen=frozenset
 
     lock = read_json(sdir / "evidence" / "basis.lock.json") if (sdir / "evidence" / "basis.lock.json").is_file() else {}
     vman = read_json(sdir / "view" / "view_manifest.json") if vdir is not None else {}
-    for k in ("case_id", "run_id", "method_alias", "basis_version", "protocol", "rubric_version"):
+    for k in ("case_id", "run_id", "method_alias", "basis_version", "protocol", "rubric_version", "rubric_sha256"):
         if man.get(k) != lock.get(k):
             errors.append(f"manifest {k} mismatch with basis.lock.json: {man.get(k)!r} != {lock.get(k)!r}")
-    for k in ("case_id", "run_id", "method_alias"):
+    for k in ("case_id", "run_id", "method_alias", "protocol"):
         if vman and man.get(k) != vman.get(k):
             errors.append(f"manifest {k} mismatch with view_manifest.json: {man.get(k)!r} != {vman.get(k)!r}")
-    if vman and man.get("protocol") != str(vman.get("protocol") or BENCHMARK_PROTOCOL_V1):
-        errors.append(f"manifest protocol mismatch with view_manifest.json: {man.get('protocol')!r} != {vman.get('protocol')!r}")
-    if lock.get("rubric_sha256") is not None or man.get("rubric_sha256") is not None:
-        if man.get("rubric_sha256") != lock.get("rubric_sha256"):
-            errors.append(f"manifest rubric_sha256 mismatch with basis.lock.json: {man.get('rubric_sha256')!r} != {lock.get('rubric_sha256')!r}")
     if man.get("basis_lock_sha256") != chk.get("basis_lock_sha256"):
         errors.append("manifest basis_lock_sha256 mismatch")
     if man.get("basis_file_sha256") is not None and man.get("basis_file_sha256") != lock.get("basis_sha256"):
@@ -705,14 +682,8 @@ def verify_method_bundle(sealed_dir: Path, *, _parent_root=None, _seen=frozenset
         errors.append("manifest order_independently_verified mismatch with independent check")
     if man.get("independence_status") is not None and man.get("independence_status") != chk.get("independence_status"):
         errors.append("manifest independence_status mismatch with independent check")
-    if man_proto in ALLOWED_PROTOCOLS:
-        exp_rubric, exp_policy, _ = _protocol_spec(man_proto)
-        if man.get("verification_policy") != exp_policy or lock.get("verification_policy") != exp_policy:
-            errors.append("legacy v9 snapshot: retained read-only, not verified under current rules")
-        if man.get("rubric_version") != exp_rubric:
-            errors.append(f"manifest rubric_version {man.get('rubric_version')!r} != expected {exp_rubric!r}")
-    else:
-        errors.append("legacy v9 snapshot: retained read-only, not verified under current rules")
+    if man.get("verification_policy") != VERIFICATION_POLICY_V2:
+        errors.append(f"unexpected verification_policy, expected {VERIFICATION_POLICY_V2}")
     if man.get("judges") != chk.get("judges"):
         errors.append("judge metadata mismatch on independent readback")
     if man.get("task_version") != lock.get("task_version"):
@@ -733,7 +704,7 @@ def verify_method_bundle(sealed_dir: Path, *, _parent_root=None, _seen=frozenset
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
             errors.append(f"invalid revision: {exc}")
     return {
-        "ok": not errors, "schema": METHOD_MANIFEST_SCHEMA, "protocol": man_proto, "edition_id": man.get("edition_id"), "case_id": man.get("case_id"),
+        "ok": not errors, "schema": METHOD_MANIFEST_SCHEMA, "protocol": CURRENT_PROTOCOL, "edition_id": man.get("edition_id"), "case_id": man.get("case_id"),
         "run_id": man.get("run_id"), "basis_version": man.get("basis_version"), "files_checked": len(exp_out),
         "independence_status": chk["independence_status"], "order_independently_verified": chk["order_independently_verified"],
         "judges": chk.get("judges", []), "warnings": chk["warnings"], "errors": errors,

@@ -11,7 +11,7 @@ if __name__ == "__main__":
 
 from evaluation.baseline import run_baseline
 from evaluation.benchmark.io import read_json, write_json
-from evaluation.benchmark.review import BENCHMARK_PROTOCOL, BENCHMARK_PROTOCOL_V2, RUBRIC_VERSION_V2
+from evaluation.benchmark.review import BENCHMARK_PROTOCOL_V2, RUBRIC_VERSION_V2
 from evaluation.intake import intake_directory
 from evaluation.reporting.build import render_report
 from evaluation.store import StudyStore
@@ -89,19 +89,6 @@ print(json.dumps({"summary": "conditional flip, kWh", "flip_al_kwh": round(flip,
 
 
 SYNTH_ALIASES = ["华衡精陶制造有限公司", "华衡精陶", "华衡一厂", "huaheng-ceramics", "TEAM_PHOENIX_SECRET"]
-COMMISSION = {
-    "task_version": "demo-task-v1",
-    "commission_objective": "核算三个委托产品每件 GWP100，解释 AL2O3-95 与 ZTA-80 差异并说明能否排序。",
-    "intended_use": "内部工艺选择", "functional_unit": "每件合格产品",
-    "system_boundary": "cradle-to-grave", "required_indicators": ["GWP100"],
-    "required_products": ["AL2O3-95", "ZTA-80", "SIC-HF"],
-    "mandatory_claims": [{"id": "cl-compare", "statement": "核算并比较 AL2O3-95 与 ZTA-80"},
-                         {"id": "cl-sic", "statement": "核算 SIC-HF，未能交付时说明限制"}],
-    "information_boundary": "已授权厂内记录与同期公开资料", "resource_boundary": "投入未披露",
-    "info_cutoff": "2026-06-01T00:00:00Z", "rubric_version": "lca-method-rubric/1.0",
-}
-
-
 COMMISSION_V2 = {
     "protocol": BENCHMARK_PROTOCOL_V2,
     "rubric_version": RUBRIC_VERSION_V2,
@@ -155,18 +142,17 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description="Build a fresh anonymous synthetic view without a scoring key.")
     parser.add_argument("--out", type=Path, required=True, help="new private working directory")
-    parser.add_argument("--protocol", choices=(BENCHMARK_PROTOCOL, BENCHMARK_PROTOCOL_V2), default=BENCHMARK_PROTOCOL_V2)
+    parser.add_argument("--protocol", choices=(BENCHMARK_PROTOCOL_V2,), default=BENCHMARK_PROTOCOL_V2)
     parser.add_argument("--panel", action="store_true", help="Build five fixed-L2 views and two separately audited deliveries. Share one anonymous view per reader.")
     parser.add_argument("--without-history", action="store_true", help="omit both historical records and decisions at source")
     args = parser.parse_args()
-    if args.panel and (args.protocol != BENCHMARK_PROTOCOL_V2 or args.without_history):
+    if args.panel and args.without_history:
         parser.error("--panel needs the /2 fixture with its original history")
     args.out.mkdir(mode=0o700, parents=True, exist_ok=False)
     report, _ = _build_synthetic_l2_report(
         args.out / "private", include_decisions=not args.without_history,
         include_history=not args.without_history, extra_identity_marker=""
     )
-    commission = COMMISSION_V2 if args.protocol == BENCHMARK_PROTOCOL_V2 else COMMISSION
     if args.panel:
         # Reuse one L2 for evidence contrasts. Rebuild from source for delivery contrasts.
         cards = {
@@ -186,7 +172,7 @@ if __name__ == "__main__":
             elif arm != "base":
                 attachments = _extra_record(private, arm)
             assemble_method_view(
-                source, commission=commission, protocol=args.protocol, out_dir=args.out / "views" / name,
+                source, commission=COMMISSION_V2, protocol=args.protocol, out_dir=args.out / "views" / name,
                 mapping_out_path=private / "map.json", identity_tokens=SYNTH_ALIASES,
                 extra_attachments=attachments, **ids,
             )
@@ -194,7 +180,7 @@ if __name__ == "__main__":
         print(args.out / "private/assignment.json")
     else:
         assemble_method_view(
-            report, commission=commission, protocol=args.protocol, out_dir=args.out / "view",
+            report, commission=COMMISSION_V2, protocol=args.protocol, out_dir=args.out / "view",
             mapping_out_path=args.out / "private/map.json", identity_tokens=SYNTH_ALIASES,
         )
         print(args.out / "view")

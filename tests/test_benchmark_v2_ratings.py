@@ -11,11 +11,9 @@ from evaluation.benchmark.review import (
     ALLOWED_DIAGNOSTIC_STATES,
     ALLOWED_OBSERVATION_RELATIONS,
     BASIS_LOCK_SCHEMA,
-    BENCHMARK_PROTOCOL,
     BENCHMARK_PROTOCOL_V2,
     CAPABILITY_DIAGNOSTIC_KEYS,
     JUDGE_HANDOFF_SCHEMA,
-    RUBRIC_VERSION,
     RUBRIC_VERSION_V2,
     VALID_SCORES,
     VERIFICATION_POLICY_V2,
@@ -24,7 +22,7 @@ from evaluation.benchmark.review import (
     seal_method_evaluation,
 )
 from evaluation.benchmark.views import _extract_l2_tracked_items, assemble_method_view
-from examples.layer3_synthetic_inputs import COMMISSION, SYNTH_ALIASES
+from examples.layer3_synthetic_inputs import SYNTH_ALIASES
 from tests.benchmark_fixtures import (
     _UNSET,
     COMMISSION_V2_OPEN,
@@ -72,7 +70,7 @@ class ProtocolV2RatingsTest(ProtocolV2Case):
                 {"id": "shared-kiln-s3", "issue_type": "finding_gap", "severity": "S3"},
             ],
         }}
-        tr_s2 = _extract_l2_tracked_items(s2_facts, qualified=True)
+        tr_s2 = _extract_l2_tracked_items(s2_facts)
         self.assertEqual([i["id"] for i in tr_s2["critical_items"]], ["finding:shared-kiln-s3"])
         self.assertNotIn("coverage_id", tr_s2["navigation"]["all_backlog"][0])
         self.assertEqual(tr_s2["navigation"]["all_backlog"][1]["coverage_id"], "finding:shared-kiln-s3")
@@ -97,7 +95,7 @@ class ProtocolV2RatingsTest(ProtocolV2Case):
             )
             # Basis with ONLY #coverage and #overall (no M1-M6) succeeds under /2
             w2 = root / "work_v2"
-            _write_v2_research_and_basis(w2, v2_dir, run_id="run_lock", include_m1_m6=False)
+            _write_v2_research_and_basis(w2, v2_dir, run_id="run_lock")
             self.assertNotIn("{#M1}", (w2 / "assessment_basis.md").read_text(encoding="utf-8"))
             jpkg = root / "jpkg_v2"
             lk_res = lock_assessment_basis(
@@ -124,11 +122,15 @@ class ProtocolV2RatingsTest(ProtocolV2Case):
             self.assertEqual(pkg_handoff["rubric_sha256"], expected_rubric_sha)
             self.assertEqual(lk_res["lock"]["rubric_sha256"], expected_rubric_sha)
 
-            # Custom rubric_path binds its exact SHA-256
+            # An explicit path may point to a copy of the frozen rubric only.
             custom_rubric = root / "custom_rubric.md"
             custom_rubric.write_text("# Custom Rubric v2.0\n", encoding="utf-8")
             w2_cr = root / "work_v2_cr"
             _write_v2_research_and_basis(w2_cr, v2_dir, run_id="run_lock")
+            with self.assertRaisesRegex(ValueError, "frozen rubric"):
+                lock_assessment_basis(w2_cr, view_manifest_path=v2_dir / "view_manifest.json", rubric_path=custom_rubric)
+            self.assertFalse((w2_cr / "evidence/basis.lock.json").exists())
+            custom_rubric.write_bytes(DEFAULT_RUBRIC_PATH.read_bytes())
             lk_cr = lock_assessment_basis(
                 w2_cr,
                 view_manifest_path=v2_dir / "view_manifest.json",
@@ -149,35 +151,15 @@ class ProtocolV2RatingsTest(ProtocolV2Case):
                 with self.assertRaises(ValueError, msg=bad_tag):
                     lock_assessment_basis(wb, view_manifest_path=v2_dir / "view_manifest.json")
 
-            # Cross-protocol lock rejections:
-            # 1) /2 view with rubric_version="lca-method-rubric/1.0"
-            w_cross_21 = root / "work_cross_21"
-            _write_v2_research_and_basis(w_cross_21, v2_dir, run_id="run_lock", include_m1_m6=True)
+            another = root / "work_invalid"
+            _write_v2_research_and_basis(another, v2_dir, run_id="run_lock")
+            manifest = v2_dir / "view_manifest.json"
             with self.assertRaisesRegex(ValueError, "rubric_version"):
-                lock_assessment_basis(
-                    w_cross_21,
-                    view_manifest_path=v2_dir / "view_manifest.json",
-                    rubric_version=RUBRIC_VERSION,
-                )
-
-            # 2) /1 view with rubric_version="lca-method-rubric/2.0"
-            v1_dir = root / "view_v1"
-            assemble_method_view(
-                self._l2_report_dir,
-                commission=COMMISSION,
-                out_dir=v1_dir,
-                mapping_out_path=root / "priv/map_v1.json",
-                protocol=BENCHMARK_PROTOCOL,
-                identity_tokens=SYNTH_ALIASES,
-            )
-            w_cross_12 = root / "work_cross_12"
-            _write_v2_research_and_basis(w_cross_12, v1_dir, run_id="run_lock", include_m1_m6=True)
-            with self.assertRaisesRegex(ValueError, "rubric_version"):
-                lock_assessment_basis(
-                    w_cross_12,
-                    view_manifest_path=v1_dir / "view_manifest.json",
-                    rubric_version=RUBRIC_VERSION_V2,
-                )
+                lock_assessment_basis(another, view_manifest_path=manifest, rubric_version="lca-method-rubric/1.0")
+            write_json(manifest, {**read_json(manifest), "protocol": "lca-bench-method/1"})
+            with self.assertRaisesRegex(ValueError, "protocol"):
+                lock_assessment_basis(another, view_manifest_path=manifest)
+            self.assertFalse((another / "evidence/basis.lock.json").exists())
 
     def test_05_coverage_conflict_and_unobservable_attribution(self) -> None:
         with tempfile.TemporaryDirectory(prefix="l3-v2-cov-") as td:

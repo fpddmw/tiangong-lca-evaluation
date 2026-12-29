@@ -1,2 +1,0 @@
-period,meter_id,total_electricity_mwh,line_a_output_units,line_b_output_units,shared_auxiliary_load_mwh,other_destination_mwh,grid_ef_kgco2e_per_kwh
-2025-Q1,MAIN-METER-01,100.0,1000,1000,0.0,0.0,0.50

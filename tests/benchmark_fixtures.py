@@ -1,4 +1,4 @@
-"""Synthetic /1 and /2 inputs for unit tests and checks that reject mixed-protocol bundles."""
+"""Synthetic inputs for current method evaluations."""
 
 import copy
 import subprocess
@@ -9,20 +9,16 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from evaluation.benchmark.io import parse_iso_utc, read_json, sha256_file, write_json
 from evaluation.benchmark.review import (
-    BENCHMARK_PROTOCOL,
     BENCHMARK_PROTOCOL_V2,
     CAPABILITY_DIAGNOSTIC_KEYS,
-    REQUIRED_ASPECTS,
-    RUBRIC_VERSION,
     RUBRIC_VERSION_V2,
     SCORES_SCHEMA,
     expected_adjacent_scores,
     expected_anchor_for_score,
     lock_assessment_basis,
-    seal_method_evaluation,
 )
 from evaluation.benchmark.views import assemble_method_view
-from examples.layer3_synthetic_inputs import COMMISSION, SYNTH_ALIASES, _build_synthetic_l2_report
+from examples.layer3_synthetic_inputs import SYNTH_ALIASES, _build_synthetic_l2_report
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BIN_LCA_EVAL = REPO_ROOT / "bin" / "lca-eval"
@@ -31,7 +27,15 @@ DEFAULT_RUBRIC_PATH = REPO_ROOT / ".agents" / "skills" / "lca-benchmark" / "refe
 _UNSET = object()
 
 COMMISSION_V2_SPECIFIED: Dict[str, Any] = {
-    **COMMISSION,
+    "task_version": "demo-specified-task",
+    "commission_objective": "核算三个委托产品每件 GWP100，解释 AL2O3-95 与 ZTA-80 差异并说明能否排序。",
+    "intended_use": "内部工艺选择", "functional_unit": "每件合格产品",
+    "system_boundary": "cradle-to-grave", "required_indicators": ["GWP100"],
+    "required_products": ["AL2O3-95", "ZTA-80", "SIC-HF"],
+    "mandatory_claims": [{"id": "cl-compare", "statement": "核算并比较 AL2O3-95 与 ZTA-80"},
+                         {"id": "cl-sic", "statement": "核算 SIC-HF，未能交付时说明限制"}],
+    "information_boundary": "已授权厂内记录与同期公开资料", "resource_boundary": "投入未披露",
+    "info_cutoff": "2026-06-01T00:00:00Z",
     "rubric_version": RUBRIC_VERSION_V2,
     "scope_status": {"products": "specified", "claims": "specified", "indicators": "specified"},
 }
@@ -223,7 +227,6 @@ def _write_v2_research_and_basis(
     include_script: bool = True,
     coverage_override: Optional[List[Tuple[str, str, str]]] = None,
     coverage_index_items: Optional[List[Dict[str, Any]]] = None,
-    include_m1_m6: bool = False,
 ) -> None:
     (wdir / "evidence").mkdir(parents=True, exist_ok=True)
     (wdir / "research.md").write_text(
@@ -284,9 +287,6 @@ def _write_v2_research_and_basis(
         "- 核实事实见 F01–F03：正向亮点为 AL2O3-95 闭环与厂区总账一致；关键缺陷为共表无分表导致排序翻转、ZTA-80 缺抛光/EOL、SIC-HF 未交付。",
         "",
     ]
-    if include_m1_m6:
-        for asp in ("M1", "M2", "M3", "M4", "M5", "M6"):
-            basis_blocks += [f"## {asp} {{#{asp}}}", "- 核实事实见 F01–F03。", ""]
     (wdir / "assessment_basis.md").write_text("\n".join(basis_blocks), encoding="utf-8")
 
 
@@ -472,131 +472,6 @@ def _build_v2_work_dir(
             eh=execution_hygiene,
         )
     return wdir, view_dir, lk_res
-
-
-def _render_review_md(ratings: List[Dict[str, Any]], *, run_id: str, basis_version: str = "b1", score_override: Optional[Dict[str, float]] = None) -> str:
-    lines = [f"# 独立方法评价报告（`{run_id}` · `{basis_version}`）", "", "## 执行摘要", "基于同版无分数依据与受控匿名原证的独立裁决。", ""]
-    for rt in ratings:
-        asp = rt["aspect"]
-        lines.append(f"## {asp} {{#{asp}}}")
-        if rt["status"] == "rated":
-            sc = score_override.get(asp, rt["score"]) if score_override else rt["score"]
-            lines.append(f"- **最终评分**：`{sc}`（锚点：`{rt['anchor']}` · 置信度：`{rt['confidence']}`）")
-            lines.append(f"- **综合理由**：基于 {', '.join(rt['decisive_evidence'])} 核实事实与复算定档，附相邻档对比与改判条件。")
-        else:
-            lines.append(f"- **状态**：`{rt['status']}` — {rt.get('status_basis', '不可观测或不适用。')}")
-        lines.append("")
-    return "\n".join(lines)
-
-
-def _make_rating(aspect: str, *, status: str = "rated", score: Optional[float] = 2.0, confidence: Optional[str] = "high", decisive: Optional[List[str]] = None, counter: Optional[List[str]] = None, status_basis: str = "", report_file: str = "method_review.md") -> Dict[str, Any]:
-    if status == "rated":
-        assert score is not None
-        return {"aspect": aspect, "basis_ref": f"assessment_basis.md#{aspect}", "status": "rated", "score": score, "anchor": expected_anchor_for_score(float(score)), "confidence": confidence, "decisive_evidence": decisive if decisive is not None else ["F01"], "counter_evidence": counter if counter is not None else ["F02"], "report_ref": f"{report_file}#{aspect}"}
-    return {"aspect": aspect, "basis_ref": f"assessment_basis.md#{aspect}", "status": status, "score": None, "anchor": None, "confidence": None, "status_basis": status_basis or f"{aspect} marked {status} due to observability or scope boundary.", "decisive_evidence": [], "counter_evidence": [], "report_ref": f"{report_file}#{aspect}"}
-
-
-def _build_v1_work_dir(
-    root: Path, *, tag: str = "run1", case_id: str = "case_anon_01", run_id: str = "run_anon_a", basis_version: str = "b1",
-    ratings: Optional[List[Dict[str, Any]]] = None, independence_mode: str = "clean_context", include_handoff: bool = True,
-    include_script: bool = True, include_decisions: bool = False, record_kind: str = "original", parent_edition_id: str = "",
-    l2_use_limitations: Optional[List[str]] = None, judge_id: str = "judge_01", edition_id: Optional[str] = None,
-    l2_report_dir: Optional[Path] = None,
-    coverage_override: Optional[List[Tuple[str, str, str]]] = None, parent_lock_path: Optional[Path] = None,
-) -> Tuple[Path, Path, Dict[str, Any]]:
-    if l2_report_dir is None:
-        l2_report_dir, _ = _build_synthetic_l2_report(
-            root / f"l2_{tag}", company=f"SecretEnterprise_{tag}",
-            study_id=f"secret-study-{tag}", include_decisions=include_decisions,
-        )
-    view_dir, map_path = root / f"view_{tag}", root / f"priv/map_{tag}.json"
-    assemble_method_view(
-        l2_report_dir, commission=COMMISSION, out_dir=view_dir, mapping_out_path=map_path,
-        case_id=case_id, run_id=run_id, method_alias=f"method_{tag}", identity_tokens=SYNTH_ALIASES,
-    )
-
-    af = read_json(view_dir / "l2_overview.json")["l2_audited_findings"]
-    tracked = list(af["critical_items"]) + list(af["verified_positives"])
-    wdir = root / f"work_{tag}"
-    (wdir / "evidence").mkdir(parents=True, exist_ok=True)
-    (wdir / "research.md").write_text(f"# 独立研究记录（{run_id}）\n\n### F01 · 基线复算 {{#F01}}\n- AL2O3-95 闭合。\n\n### F02 · 共表与缺口 {{#F02}}\n- 共表 900 kWh、缺抛光/EOL 与 SIC-HF。\n\n### F03 · 反证 {{#F03}}\n- 存在可达排序翻转点。\n", encoding="utf-8")
-
-    if include_script:
-        sc_p, out_p = wdir / "evidence/recompute_check.py", wdir / "evidence/recompute_check_out.json"
-        sc_p.write_text("import json\nprint(json.dumps({'ok': True, 'total_kwh': 900}))\n", encoding="utf-8")
-        write_json(out_p, {"ok": True, "total_kwh": 900})
-        write_json(wdir / "evidence/scripts_manifest.json", {"scripts": [{"id": "sc-01", "script": "evidence/recompute_check.py", "script_sha256": sha256_file(sc_p), "inputs": ["l2/tables/recomputation.csv"], "method": "Linear check", "output": "evidence/recompute_check_out.json", "output_sha256": sha256_file(out_p), "finding_ids": ["F01", "F02"]}]})
-
-    cov_lines = ["## 重要事项覆盖清点 {#coverage}", "", "| ID | 处置状态 | 说明 |", "|---|---|---|"]
-    if coverage_override is not None:
-        cov_lines += [f"| `{iid}` | `{disp}` | {note} |" for iid, disp, note in coverage_override]
-    else:
-        for it in tracked:
-            iid = it["id"]
-            if iid in ("sig-al2o3-kiln", "ok-al2o3-c2g", "ent-power-reconcile"):
-                cov_lines.append(f"| `{iid}` | `investigated` | 见 F01：正向复算闭合 |")
-            elif iid in ("omit-zta-polish-eol", "undeliv-sic", "undelivered:SIC-HF"):
-                cov_lines.append(f"| `{iid}` | `merged_root_cause` | 见 F02：归并至边界缺失与未交付根因 |")
-            else:
-                cov_lines.append(f"| `{iid}` | `investigated` | 见 F02、F03：共表冲突与比较反驳 |")
-    basis_blocks = [f"# 无分数评分依据（`{run_id}` · `{basis_version}`）", "", "仅陈述核实事实与判断边界，不含任何 Layer 3 建议档位或排名。", "", *cov_lines, ""]
-    for asp in REQUIRED_ASPECTS:
-        basis_blocks += [f"## {asp} {{#{asp}}}", "- 核实事实见 F01–F03，判断边界与改判条件已明示。", ""]
-    (wdir / "assessment_basis.md").write_text("\n".join(basis_blocks), encoding="utf-8")
-
-    lk_kw: Dict[str, Any] = {}
-    if parent_lock_path is not None:
-        write_json(wdir / "evidence/calibration.json", {
-            "original_edition_id": parent_edition_id, "available_in_original_boundary": True,
-            "witness_source": "evidence/sources/EV-001.csv", "witness_published_at": "2025-04-01T00:00:00Z",
-            "availability_verification_basis": "Fixture meter log included in original task.",
-        })
-        lk_kw.update({"parent_lock_path": parent_lock_path, "revision_reason": "R11 pre-cutoff witness verified available", "diff_summary": "Updated M2 context", "affected_aspects": ["M2"]})
-    if include_handoff:
-        lk_kw["judge_package_out"] = root / f"jpkg_{tag}"
-    lk_res = lock_assessment_basis(wdir, view_manifest_path=view_dir / "view_manifest.json", basis_version=basis_version, mode=independence_mode, **lk_kw)
-    base_ts = parse_iso_utc(lk_res.get("handed_off_at") or lk_res["lock"]["locked_at"])
-    scored_at = base_ts.strftime("%Y-%m-%dT%H:%M:%SZ")
-    handoff_obj = {
-        "handed_off_at": lk_res["handed_off_at"], "source_context": f"researcher_{tag}", "target_context": f"judge_{tag}",
-        "proof_type": "judge_handoff_package", "basis_lock_sha256": lk_res["basis_lock_sha256"],
-        "basis_sha256": lk_res["lock"]["basis_sha256"], "handoff_artifact": lk_res["judge_handoff_artifact"],
-        "handoff_artifact_sha256": lk_res["judge_handoff_sha256"],
-    } if include_handoff else None
-
-    if ratings is None:
-        ratings = [_make_rating("M1", score=2.3, confidence="medium"), _make_rating("M2", score=2.3), _make_rating("M3", score=1.7, confidence="medium"), _make_rating("M4", score=2.0), _make_rating("M5", status="U", score=None, confidence=None, status_basis="无过程日志"), _make_rating("M6", score=2.0), _make_rating("overall", score=2.0)]
-    (wdir / "method_review.md").write_text(_render_review_md(ratings, run_id=run_id, basis_version=basis_version), encoding="utf-8")
-    write_json(wdir / "scores.json", {
-        "schema": SCORES_SCHEMA, "protocol": BENCHMARK_PROTOCOL, "rubric_version": RUBRIC_VERSION, "case_id": case_id, "run_id": run_id,
-        "edition_id": edition_id or f"{run_id}-{basis_version}", "review_batch": "test-batch", "judge_id": judge_id, "judge_model": "test-synthetic-fixture",
-        "independence_mode": independence_mode, "record_kind": record_kind, "parent_edition_id": parent_edition_id,
-        "trace_observability": "partial" if include_decisions else "none", "basis_version": basis_version,
-        "basis_lock_sha256": lk_res["basis_lock_sha256"], "basis_file_sha256": lk_res["lock"]["basis_sha256"],
-        "scored_at": scored_at, "handoff_record": handoff_obj, "report_file": "method_review.md", "basis_file": "assessment_basis.md",
-        "autonomy_and_efficiency": {"human_involvement": "not_reported", "iteration_testable": False, "resource_visibility": "not_reported", "extensions_beyond_commission": []},
-        "l2_use_limitations": l2_use_limitations if l2_use_limitations is not None else ["共表无支路分表且 SIC-HF 未交付"], "ratings": ratings,
-    })
-    return wdir, view_dir, lk_res
-
-
-def _build_v1_sealed_edition(
-    root: Path,
-    l2_report_dir: Path,
-    *,
-    tag: str = "v1ref",
-    case_id: str = "case_v2_01",
-    run_id: str = "run_v1_a",
-    edition_id: str = "ed_v1_orig",
-) -> Path:
-    wdir, view_dir, _ = _build_v1_work_dir(
-        root, l2_report_dir=l2_report_dir, tag=tag, case_id=case_id, run_id=run_id, edition_id=edition_id,
-        include_decisions=True, include_script=False, l2_use_limitations=["v1 基线限制"],
-        ratings=[_make_rating(asp, score=2.3, decisive=["F01"], counter=["F02"]) for asp in REQUIRED_ASPECTS],
-    )
-    sealed = root / f"sealed_{tag}"
-    seal_method_evaluation(wdir, out_dir=sealed, view_dir=view_dir, edition_id=edition_id)
-    return sealed
 
 
 class ProtocolV2Case(unittest.TestCase):

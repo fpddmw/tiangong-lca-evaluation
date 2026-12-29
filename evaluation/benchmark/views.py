@@ -1,4 +1,4 @@
-"""Layer 3 (`lca-bench-method/1` & `lca-bench-method/2`) verified L2 intake, deterministic identity redaction,
+"""Layer 3 verified L2 intake, deterministic identity redaction,
 controlled supplemental drill-down, and strict time-boundary blind-decision views.
 """
 
@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
-from ..versions import ALLOWED_PROTOCOLS, BENCHMARK_PROTOCOL_V1, BENCHMARK_PROTOCOL_V2, RUBRIC_VERSION_V2
+from ..versions import CURRENT_PROTOCOL, RUBRIC_VERSION_V2
 from .io import (
     _extract_ref_path,
     _validate_refs_in_manifest,
@@ -103,7 +103,7 @@ def _stage_evidence_artifact(
     return rel_dst, _file_entry(dst, rel_dst, provenance=provenance), mode
 
 
-def _extract_l2_tracked_items(record: Dict[str, Any], *, qualified: bool = True) -> Dict[str, Any]:
+def _extract_l2_tracked_items(record: Dict[str, Any]) -> Dict[str, Any]:
     """Extract canonically deduplicated L2 critical items, verified positives, and lossless source-prefixed navigation."""
     audit, intake, baseline = record.get("audit") or {}, record.get("intake") or {}, record.get("baseline") or {}
     crit_by_id: Dict[str, Dict[str, Any]] = {}
@@ -118,7 +118,7 @@ def _extract_l2_tracked_items(record: Dict[str, Any], *, qualified: bool = True)
     nav_model_failures: List[Dict[str, Any]] = []
 
     def _key(source: str, raw: str) -> str:
-        return f"{source}:{raw}" if qualified and raw else raw
+        return f"{source}:{raw}" if raw else raw
 
     def _add_crit(iid: str, cat: str, sev: str = "", asp: str = "", products: Sequence[str] = (), summary: str = "") -> None:
         key = str(iid or "").strip()
@@ -180,7 +180,7 @@ def _extract_l2_tracked_items(record: Dict[str, Any], *, qualified: bool = True)
                 "products": b_prods,
                 "summary": str(b.get("summary") or ""),
             })
-        is_finding_mirror = qualified and src.startswith("finding:")
+        is_finding_mirror = src.startswith("finding:")
         if is_finding_mirror:
             is_crit_backlog = sev in ("S3", "SU") or src in ("finding:conflict", "finding:omitted", "finding:missing") or _key("finding", bid) in crit_by_id
         else:
@@ -188,7 +188,7 @@ def _extract_l2_tracked_items(record: Dict[str, Any], *, qualified: bool = True)
         if is_crit_backlog:
             # Only aliases emitted by L2 itself share a coverage entry. Keep the original nav_id.
             key = _key("backlog", bid)
-            if qualified and bid:
+            if bid:
                 if (src.startswith("finding:") and (bid in finding_raw_ids or _key("finding", bid) in crit_by_id)) or (
                     src in ("finding", "finding_gap") and _key("finding", bid) in crit_by_id
                 ):
@@ -272,20 +272,10 @@ def _extract_l2_tracked_items(record: Dict[str, Any], *, qualified: bool = True)
     }
 
 
-def _resolve_view_protocol(commission: Dict[str, Any], protocol: Optional[str]) -> str:
-    if protocol is not None:
-        resolved = str(protocol)
-    elif commission.get("protocol") is not None:
-        resolved = str(commission["protocol"])
-    elif commission.get("rubric_version") == RUBRIC_VERSION_V2 or "scope_status" in commission:
-        resolved = BENCHMARK_PROTOCOL_V2
-    else:
-        resolved = BENCHMARK_PROTOCOL_V1
-    require(resolved in ALLOWED_PROTOCOLS, f"unsupported protocol: {resolved!r}")
-    return resolved
-
-
-def _validate_commission_scope_status(commission: Dict[str, Any]) -> None:
+def _validate_commission(commission: Dict[str, Any]) -> None:
+    require(isinstance(commission, dict), "commission must be a JSON object")
+    require(commission.get("protocol", CURRENT_PROTOCOL) == CURRENT_PROTOCOL, f"commission protocol must be {CURRENT_PROTOCOL}")
+    require(commission.get("rubric_version", RUBRIC_VERSION_V2) == RUBRIC_VERSION_V2, f"commission rubric_version must be {RUBRIC_VERSION_V2}")
     if "scope_status" not in commission:
         return
     scope_status = commission["scope_status"]
@@ -313,9 +303,8 @@ def assemble_method_view(
     """Verify original L2 report read-only, stage anonymized view safely, and isolate privileged mapping outside `out_dir`."""
     from ..reporting.verify import verify_report
 
-    require(isinstance(commission, dict), "commission must be a JSON object")
-    resolved_protocol = _resolve_view_protocol(commission, protocol)
-    _validate_commission_scope_status(commission)
+    require(protocol is None or protocol == CURRENT_PROTOCOL, f"unsupported protocol: {protocol!r}")
+    _validate_commission(commission)
 
     rep_dir, out_root, map_path = Path(l2_report_dir), Path(out_dir), Path(mapping_out_path)
     check_no_symlink_target(rep_dir)
@@ -415,7 +404,7 @@ def assemble_method_view(
                 doc_id = alias_to_ev.get(alias, f"UNPACKAGED_{i:03d}")
                 entry = dict(anon.scrub_obj(doc), file=doc_id, packaged_in_l2=alias in alias_to_ev)
                 docs[doc_id] = entry
-                if resolved_protocol == BENCHMARK_PROTOCOL_V2 and alias not in alias_to_ev:
+                if alias not in alias_to_ev:
                     # Surface only metadata already visible in the L2 record. No access to the study here.
                     requestable[doc_id] = {"label": entry.get("alias"), "role": entry.get("role")}
                     private_docs[doc_id] = {"alias": alias, "sha256": doc["sha256"]}
@@ -445,7 +434,7 @@ def assemble_method_view(
             require(prov != "verified_fact" and prov in ALLOWED_PROVENANCE_TAGS, f"invalid provenance: {prov!r}")
             _ingest_ev(f"EV-{len(ev_index) + 1:03d}", att_p, att_lbl, "evidence/attachments", prov, "extra_attachment", str(att.get("vetted_excerpt") or ""), str(att.get("masked_scope") or ""))
 
-        tracked = _extract_l2_tracked_items(anon_rec, qualified=resolved_protocol == BENCHMARK_PROTOCOL_V2)
+        tracked = _extract_l2_tracked_items(anon_rec)
         # Navigation only. These are L2 references, not verified implementations.
         decision_table = "l2/tables/decisions-effort.csv"
         with (stage / decision_table).open(encoding="utf-8-sig", newline="") as stream:
@@ -478,7 +467,7 @@ def assemble_method_view(
         pres = _check_preservation(orig_rec, anon_rec, orig_recomp, anon_recomp)
         require(pres["ok"], "anonymization damaged scientific integrity: " + "; ".join(pres["errors"]))
         manifest = {
-            "schema": METHOD_VIEW_SCHEMA, "protocol": resolved_protocol, "stage": "method_research_view", "view_revision": 1,
+            "schema": METHOD_VIEW_SCHEMA, "protocol": CURRENT_PROTOCOL, "stage": "method_research_view", "view_revision": 1,
             "case_id": anon_case, "run_id": anon_run, "method_alias": anon_method, "created_at": utc_now(), "anonymized": True,
             "redaction_scope": "known_identity_tokens_and_host_paths", "residual_anonymity_risk": _DEFAULT_RESIDUAL_ANONYMITY_RISK,
             "revoked": False, "original_l2_verified": True,
@@ -682,6 +671,7 @@ def derive_redacted_view(
 def revoke_anonymized_view(view_dir: Path, *, mapping_path: Path, reason: str, exposed_sessions: Sequence[str] = ()) -> Dict[str, Any]:
     vman_p = safe_subpath(Path(view_dir), "view_manifest.json")
     vman = read_json(vman_p)
+    require(vman.get("schema") == METHOD_VIEW_SCHEMA and vman.get("protocol") == CURRENT_PROTOCOL, "unsupported method view protocol")
     vman.update({"revoked": True, "revoked_at": utc_now(), "revocation_reason": str(reason or "identity_leak"), "exposed_sessions": sorted(set(list(vman.get("exposed_sessions") or []) + list(exposed_sessions)))})
     write_json(vman_p, vman)
     if (mp := Path(mapping_path)).is_file():
@@ -819,6 +809,8 @@ def verify_view_files_on_disk(view_dir: Path, vman: Dict[str, Any]) -> List[str]
     if not isinstance(vis, list) or not vis:
         return ["view_manifest has empty or invalid visible_files"]
     errs: List[str] = []
+    if vman.get("schema") == METHOD_VIEW_SCHEMA and vman.get("protocol") != CURRENT_PROTOCOL:
+        return [f"unsupported method view protocol, expected {CURRENT_PROTOCOL}"]
     seen = {"view_manifest.json"}
     for entry in vis:
         if not isinstance(entry, dict) or not entry.get("rel") or not entry.get("sha256"):
@@ -837,6 +829,12 @@ def verify_view_files_on_disk(view_dir: Path, vman: Dict[str, Any]) -> List[str]
             errs.append(f"missing view file on disk: {rel}")
         elif sha256_file(fp) != entry["sha256"]:
             errs.append(f"view file tampered after manifest generation: {rel}")
+    if vman.get("schema") == METHOD_VIEW_SCHEMA and not errs:
+        try:
+            require("commission.json" in seen, "missing frozen commission")
+            _validate_commission(read_json(vdir / "commission.json"))
+        except (ValueError, OSError) as exc:
+            errs.append(str(exc))
     if vman.get("visible_files_count") != len(vis):
         errs.append("view file count mismatch")
     for cur, dirs, files in os.walk(vdir, followlinks=False):

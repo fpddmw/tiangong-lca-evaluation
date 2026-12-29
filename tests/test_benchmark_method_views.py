@@ -24,7 +24,6 @@ from evaluation.benchmark.views import (
     verify_view_files_on_disk,
 )
 from examples.layer3_synthetic_inputs import (
-    COMMISSION,
     COMMISSION_V2,
     SYNTH_ALIASES,
     _build_synthetic_l2_report,
@@ -61,7 +60,7 @@ class Layer3MethodViewsAcceptanceTest(unittest.TestCase):
             root = Path(td)
             rep, _ = _build_synthetic_l2_report(root, include_decisions=False, include_history=False)
             v = root / "view"
-            man = assemble_method_view(rep, commission=COMMISSION, out_dir=v,
+            man = assemble_method_view(rep, commission=COMMISSION_V2, out_dir=v,
                                        mapping_out_path=root / "priv/map.json", identity_tokens=SYNTH_ALIASES)
             audit = read_json(v / "l2_overview.json")["l2_audit_status"]
             self.assertFalse(audit["has_decisions"] or audit["has_history"])
@@ -304,7 +303,7 @@ class Layer3MethodViewsAcceptanceTest(unittest.TestCase):
             af = read_json(vdir / "l2_overview.json")["l2_audited_findings"]
             ids = [it["id"] for it in af["critical_items"] + af["verified_positives"]]
             self.assertEqual(len(ids), len(set(ids)), f"duplicate tracked IDs found: {ids}")
-            self.assertGreaterEqual(len({it["id"]: it for it in af["critical_items"]}["omit-zta-polish-eol"]["source_channels"]), 2)
+            self.assertGreaterEqual(len({it["id"]: it for it in af["critical_items"]}["finding:omit-zta-polish-eol"]["source_channels"]), 2)
 
     def test_generic_doc_names_and_edition_dir_do_not_self_collide(self) -> None:
         from evaluation.benchmark.io import sha256_file

@@ -1,3 +1,0 @@
-line,equipment_scope_verified,period_verified,total_rated_power_kw,max_operating_hours_q1,power_bound_verified,notes
-LINE_A,full_line_all_loads_verified,2025-Q1_verified,80.0,500.0,true,"经设备部核准：已覆盖 A 线全部用电负荷，无共用辅助负荷，当期累计开机绝对上限 500 h"
-LINE_B,not_exhaustively_capped,2025-Q1_verified,220.0,600.0,false,"B 线含大功率热处理炉，单线容量充裕"

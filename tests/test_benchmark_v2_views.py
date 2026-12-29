@@ -11,13 +11,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 from evaluation.benchmark.io import read_json, sha256_file, write_json
-from evaluation.benchmark.review import BENCHMARK_PROTOCOL, BENCHMARK_PROTOCOL_V2, RUBRIC_VERSION_V2
+from evaluation.benchmark.review import BENCHMARK_PROTOCOL_V2, RUBRIC_VERSION_V2
 from evaluation.benchmark.views import (
     METHOD_VIEW_SCHEMA,
     assemble_method_view,
     audit_directory_for_identity_leaks,
 )
-from examples.layer3_synthetic_inputs import COMMISSION, SYNTH_ALIASES
+from examples.layer3_synthetic_inputs import SYNTH_ALIASES
 from tests.benchmark_fixtures import COMMISSION_V2_OPEN, REPO_ROOT, ProtocolV2Case
 
 
@@ -71,76 +71,31 @@ class ProtocolV2ViewsTest(ProtocolV2Case):
             self.assertEqual(len(changed), 1)
             self.assertIn("产品数据卡", changed[0].read_text(encoding="utf-8"))
 
-    def test_01_view_protocol_explicit_and_inferred(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="l3-v2-proto-") as td:
+    def test_current_protocol_default_and_no_silent_upgrade(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
             root = Path(td)
-            # Explicit protocol="lca-bench-method/2"
-            m_exp = assemble_method_view(
-                self._l2_report_dir,
-                commission={"task_version": "t-exp", "commission_objective": "test"},
-                out_dir=root / "v_exp",
-                mapping_out_path=root / "priv/m_exp.json",
-                protocol=BENCHMARK_PROTOCOL_V2,
-                identity_tokens=SYNTH_ALIASES,
-            )
-            self.assertEqual(m_exp["schema"], METHOD_VIEW_SCHEMA)
-            self.assertEqual(m_exp["protocol"], BENCHMARK_PROTOCOL_V2)
-            self.assertEqual(read_json(root / "v_exp/view_manifest.json")["protocol"], BENCHMARK_PROTOCOL_V2)
-
-            # Inferred from commission.scope_status
-            m_ss = assemble_method_view(
-                self._l2_report_dir,
-                commission={
-                    "task_version": "t-ss",
-                    "scope_status": {"products": "open", "claims": "unknown", "indicators": "specified"},
-                    "required_indicators": ["GWP100"],
-                },
-                out_dir=root / "v_ss",
-                mapping_out_path=root / "priv/m_ss.json",
-                identity_tokens=SYNTH_ALIASES,
-            )
-            self.assertEqual(m_ss["protocol"], BENCHMARK_PROTOCOL_V2)
-
-            # Inferred from commission.rubric_version == "lca-method-rubric/2.0"
-            m_rub = assemble_method_view(
-                self._l2_report_dir,
-                commission={"task_version": "t-rub", "rubric_version": RUBRIC_VERSION_V2},
-                out_dir=root / "v_rub",
-                mapping_out_path=root / "priv/m_rub.json",
-                identity_tokens=SYNTH_ALIASES,
-            )
-            self.assertEqual(m_rub["protocol"], BENCHMARK_PROTOCOL_V2)
-
-            # Inferred from commission.protocol == "lca-bench-method/2"
-            m_cp = assemble_method_view(
-                self._l2_report_dir,
-                commission={"task_version": "t-cp", "protocol": BENCHMARK_PROTOCOL_V2},
-                out_dir=root / "v_cp",
-                mapping_out_path=root / "priv/m_cp.json",
-                identity_tokens=SYNTH_ALIASES,
-            )
-            self.assertEqual(m_cp["protocol"], BENCHMARK_PROTOCOL_V2)
-
-            # Default without v2 hints remains v1
-            m_def = assemble_method_view(
-                self._l2_report_dir,
-                commission=COMMISSION,
-                out_dir=root / "v_def",
-                mapping_out_path=root / "priv/m_def.json",
-                identity_tokens=SYNTH_ALIASES,
-            )
-            self.assertEqual(m_def["protocol"], BENCHMARK_PROTOCOL)
-
-            # Unsupported protocol rejected
-            with self.assertRaises(ValueError):
-                assemble_method_view(
-                    self._l2_report_dir,
-                    commission={"task_version": "t-bad"},
-                    out_dir=root / "v_bad",
-                    mapping_out_path=root / "priv/m_bad.json",
-                    protocol="lca-bench-method/99",
-                    identity_tokens=SYNTH_ALIASES,
-                )
+            for i, (commission, explicit) in enumerate((
+                ({"task_version": "open"}, None),
+                ({"rubric_version": RUBRIC_VERSION_V2}, BENCHMARK_PROTOCOL_V2),
+                ({"protocol": BENCHMARK_PROTOCOL_V2}, None),
+            )):
+                view = root / f"view{i}"
+                man = assemble_method_view(self._l2_report_dir, commission=commission, protocol=explicit,
+                                           out_dir=view, mapping_out_path=root / f"private/{i}.json")
+                self.assertEqual(man["schema"], METHOD_VIEW_SCHEMA)
+                self.assertEqual(man["protocol"], BENCHMARK_PROTOCOL_V2)
+                self.assertNotIn("scope_status", read_json(view / "commission.json"))
+            for commission, explicit in (
+                ({}, "lca-bench-method/1"),
+                ({"protocol": "lca-bench-method/1"}, None),
+                ({"protocol": "lca-bench-method/1"}, BENCHMARK_PROTOCOL_V2),
+                ({"rubric_version": "lca-method-rubric/1.0"}, BENCHMARK_PROTOCOL_V2),
+                ({"protocol": "unknown"}, None),
+            ):
+                with self.subTest(commission=commission, explicit=explicit), self.assertRaisesRegex(ValueError, "protocol|rubric_version"):
+                    assemble_method_view(self._l2_report_dir, commission=commission, protocol=explicit,
+                                         out_dir=root / "bad", mapping_out_path=root / "bad.json")
+                self.assertFalse((root / "bad").exists() or (root / "bad.json").exists())
 
     def test_02_scope_status_validation_and_no_l2_backfill(self) -> None:
         with tempfile.TemporaryDirectory(prefix="l3-v2-scope-") as td:

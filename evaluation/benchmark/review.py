@@ -4,17 +4,10 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from ..versions import (  # noqa: F401 -- historical SDK names
-    ALLOWED_PROTOCOLS,
-    BENCHMARK_PROTOCOL,
-    BENCHMARK_PROTOCOL_V1,
+from ..versions import (  # noqa: F401 -- current protocol exports
     BENCHMARK_PROTOCOL_V2,
-    CAPABILITY_ASPECTS,
-    REQUIRED_ASPECTS,
     REQUIRED_ASPECTS_V2,
-    RUBRIC_VERSION,
     RUBRIC_VERSION_V2,
-    VERIFICATION_POLICY,
     VERIFICATION_POLICY_V2,
 )
 from .io import parse_iso_utc, read_json, require, safe_subpath, sha256_file, utc_now, write_json
@@ -104,7 +97,7 @@ def seal_comparison_bundle(comp_dir: Path, *, base_dir: Optional[Path] = None) -
     ver = verify_comparison_bundle(cdir, base_dir=base_dir)
     require(ver["ok"], "cannot seal comparison bundle: " + "; ".join(ver["errors"][:6]))
     manifest = {
-        "schema": COMPARISON_MANIFEST_SCHEMA, "protocol": ver.get("protocol", BENCHMARK_PROTOCOL_V1), "case_id": ver.get("case_id"), "sealed_at": utc_now(),
+        "schema": COMPARISON_MANIFEST_SCHEMA, "protocol": ver["protocol"], "case_id": ver.get("case_id"), "sealed_at": utc_now(),
         "edition_digests": ver["edition_digests"],
         "files": {"comparison.json": sha256_file(cdir / "comparison.json"), "comparison.md": sha256_file(cdir / "comparison.md")},
     }
@@ -139,12 +132,10 @@ def verify_comparison_bundle(comp_dir: Path, *, base_dir: Optional[Path] = None,
                     errors.append(f"comparison file tampered after seal: {fn}")
 
     comp_proto = doc.get("protocol")
-    if doc.get("schema") != COMPARISON_SCHEMA or comp_proto not in ALLOWED_PROTOCOLS:
+    if doc.get("schema") != COMPARISON_SCHEMA or comp_proto != BENCHMARK_PROTOCOL_V2:
         errors.append("invalid comparison schema/protocol")
-    if cman is not None and cman.get("protocol") is not None and cman.get("protocol") != comp_proto:
+    if cman is not None and cman.get("protocol") != comp_proto:
         errors.append(f"comparison.manifest.json protocol ({cman.get('protocol')!r}) mismatches comparison.json ({comp_proto!r})")
-    is_v2 = comp_proto == BENCHMARK_PROTOCOL_V2
-    req_aspects = REQUIRED_ASPECTS_V2 if is_v2 else REQUIRED_ASPECTS
 
     if doc.get("conclusion") not in ALLOWED_COMPARISON_CONCLUSIONS:
         errors.append(f"invalid conclusion: {doc.get('conclusion')!r}")
@@ -152,27 +143,8 @@ def verify_comparison_bundle(comp_dir: Path, *, base_dir: Optional[Path] = None,
         errors.append("missing conclusion_summary")
 
     comm = doc.get("common_commission")
-    mand_prods, ev_prods = [], []
     if not isinstance(comm, dict):
         errors.append("missing common_commission")
-    elif not is_v2:
-        for mk, ek in (("mandatory_products", "evaluated_denominator_products"), ("mandatory_claims", "evaluated_denominator_claims")):
-            mand = comm.get(mk)
-            if not isinstance(mand, list) or not mand:
-                errors.append(f"common_commission.{mk} must be a non-empty list")
-                continue
-            if ek in comm:
-                ev = comm.get(ek)
-                if not isinstance(ev, list) or not ev:
-                    errors.append(f"common_commission.{ek} cannot be empty")
-                elif dropped := [x for x in mand if x not in ev]:
-                    errors.append(f"mandatory original items dropped ({mk}): {dropped}")
-                if mk == "mandatory_products" and isinstance(ev, list):
-                    ev_prods = [str(x) for x in ev]
-            elif mk == "mandatory_products":
-                ev_prods = [str(x) for x in mand]
-            if mk == "mandatory_products":
-                mand_prods = [str(x) for x in mand]
 
     editions = doc.get("compared_editions") or []
     if not isinstance(editions, list) or len(editions) < 2:
@@ -188,7 +160,7 @@ def verify_comparison_bundle(comp_dir: Path, *, base_dir: Optional[Path] = None,
         return cand
     verified, by_ed_id, edition_digests = [], {}, {}
     seen_runs, seen_ed_ids, seen_paths, seen_shas, case_ids = set(), set(), set(), set(), set()
-    v2_ed_commissions: List[Tuple[int, Dict[str, Any], Dict[str, str]]] = []
+    frozen_commissions: List[Tuple[int, Dict[str, Any], Dict[str, str]]] = []
     ed_sealed_dts: List[Tuple[str, datetime]] = []
     for idx, ed in enumerate(editions if isinstance(editions, list) else []):
         ep_raw = ed.get("edition_path") if isinstance(ed, dict) else None
@@ -201,7 +173,7 @@ def verify_comparison_bundle(comp_dir: Path, *, base_dir: Optional[Path] = None,
             errors.append(f"compared_editions[{idx}] failed verify: {'; '.join(ver['errors'][:3])}")
             continue
         man, man_sha = read_json(ep / "manifest.json"), sha256_file(ep / "manifest.json")
-        if comp_proto in ALLOWED_PROTOCOLS and man.get("protocol") != comp_proto:
+        if man.get("protocol") != comp_proto:
             errors.append(f"compared_editions[{idx}] protocol {man.get('protocol')!r} mismatches comparison protocol {comp_proto!r}")
         for fld, got in (("manifest_sha256", man_sha), ("run_id", man.get("run_id")), ("edition_id", man.get("edition_id"))):
             if ed.get(fld) and got != ed[fld]:
@@ -211,37 +183,11 @@ def verify_comparison_bundle(comp_dir: Path, *, base_dir: Optional[Path] = None,
             errors.append(f"compared_editions[{idx}]: self-comparison or duplicate edition rejected ({man['run_id']}/{eid})")
             continue
         seen_runs.add(rkey); seen_ed_ids.add(eid); seen_paths.add(rpath); seen_shas.add(man_sha); case_ids.add(str(man["case_id"]))
-        if is_v2:
-            if (ep / "view" / "commission.json").is_file():
-                frozen = read_json(ep / "view/commission.json")
-                v2_ed_commissions.append((idx, frozen, _edition_scope_status(frozen)))
-            else:
-                errors.append(f"compared_editions[{idx}] missing frozen commission")
-        elif (ep / "view" / "commission.json").is_file() and mand_prods:
+        if (ep / "view" / "commission.json").is_file():
             frozen = read_json(ep / "view/commission.json")
-            ed_req, claim_ids, indicators = _responsibilities(frozen)
-            limited = doc.get("conclusion") in {"not_comparable", "insufficient_evidence"}
-            if not limited and not all((ed_req, claim_ids, indicators)):
-                errors.append(f"compared_editions[{idx}] missing frozen comparison responsibilities")
-            for items, key, actual, aliases in (
-                (claim_ids, "mandatory_claims", "evaluated_denominator_claims", "claim_mapping"),
-                (indicators, "required_indicators", "evaluated_denominator_indicators", "indicator_mapping"),
-            ):
-                declared = comm.get(key) or []
-                evaluated = comm.get(actual, declared)
-                mapping = comm.get(aliases, {})
-                if not isinstance(declared, list) or not isinstance(evaluated, list) or not isinstance(mapping, dict):
-                    errors.append(f"invalid comparison denominator: {key}")
-                    continue
-                for item in items:
-                    if mapping.get(item, item) not in declared or mapping.get(item, item) not in evaluated:
-                        errors.append(f"compared_editions[{idx}] frozen {key} dropped: {item}")
-            pmap = comm.get("product_mapping") if isinstance(comm, dict) and isinstance(comm.get("product_mapping"), dict) else {}
-            mapped = [str(pmap.get(p, p)) for p in ed_req]
-            if miss := [p for p in mapped if p not in mand_prods]:
-                errors.append(f"compared_editions[{idx}] frozen required_products missing from common_commission: {miss}")
-            if ev_prods and (miss_ev := [p for p in mapped if p not in ev_prods]):
-                errors.append(f"compared_editions[{idx}] frozen required_products missing from evaluated_denominator_products: {miss_ev}")
+            frozen_commissions.append((idx, frozen, _edition_scope_status(frozen)))
+        else:
+            errors.append(f"compared_editions[{idx}] missing frozen commission")
         verified.append({"case_id": man["case_id"], "run_id": man["run_id"], "edition_id": eid, "path": str(ep)})
         by_ed_id[eid] = (ep, man)
         edition_digests[eid] = man_sha
@@ -251,7 +197,7 @@ def verify_comparison_bundle(comp_dir: Path, *, base_dir: Optional[Path] = None,
             except ValueError:
                 errors.append(f"compared_editions[{idx}] invalid sealed_at in edition manifest")
 
-    if is_v2 and isinstance(comm, dict):
+    if isinstance(comm, dict):
         # The frozen commissions determine the denominator. An author cannot turn a
         # discovered question into a requirement by filling an otherwise open list.
         needs_compared_questions = False
@@ -273,12 +219,12 @@ def verify_comparison_bundle(comp_dir: Path, *, base_dir: Optional[Path] = None,
             ):
                 errors.append(f"invalid comparison denominator: {key}")
                 continue
-            scopes = {scope[dim] for _, _, scope in v2_ed_commissions}
+            scopes = {scope[dim] for _, _, scope in frozen_commissions}
             needs_compared_questions |= scopes != {"specified"}
             if dim in common_scope and (len(scopes) != 1 or common_scope[dim] != next(iter(scopes))):
                 errors.append(f"common_commission.scope_status.{dim} differs from frozen scopes")
             required = set()
-            for idx, frozen, scope in v2_ed_commissions:
+            for idx, frozen, scope in frozen_commissions:
                 items = _responsibilities(frozen)[pos]
                 if scope[dim] != "specified":
                     if items:
@@ -325,8 +271,6 @@ def verify_comparison_bundle(comp_dir: Path, *, base_dir: Optional[Path] = None,
         errors.append(f"comparison case_id ({doc.get('case_id')!r}) mismatches editions ({next(iter(case_ids))!r})")
 
     rref = str(doc.get("report_ref") or "").strip()
-    if not is_v2:  # /1 historically checked the anchor only, when present.
-        rref = "#" + rref.split("#", 1)[1] if "#" in rref else ""
     if rref and not _local_report_ref(rref, "comparison.md", csecs):
         errors.append(f"broken or empty comparison report_ref: {rref!r}")
 
@@ -338,7 +282,7 @@ def verify_comparison_bundle(comp_dir: Path, *, base_dir: Optional[Path] = None,
             if not str(cal.get(k) or "").strip():
                 errors.append(f"calibrations[{idx}] missing {k}")
         aff = cal.get("affected_aspects")
-        if not isinstance(aff, list) or not aff or not all(a in req_aspects for a in aff):
+        if aff != ["overall"]:
             errors.append(f"calibrations[{idx}] requires non-empty valid affected_aspects")
 
         orig_id = str(cal.get("original_edition_id") or "").strip()
@@ -384,7 +328,7 @@ def verify_comparison_bundle(comp_dir: Path, *, base_dir: Optional[Path] = None,
                     if edition_digests.setdefault(rev_id, revision_sha) != revision_sha:
                         errors.append(f"calibrations[{idx}] conflicting edition ID")
                     rman, rlock = read_json(rp / "manifest.json"), read_json(rp / "evidence" / "basis.lock.json")
-                    if comp_proto in ALLOWED_PROTOCOLS and rman.get("protocol") != comp_proto:
+                    if rman.get("protocol") != comp_proto:
                         errors.append(f"calibrations[{idx}] revised edition protocol {rman.get('protocol')!r} mismatches comparison protocol {comp_proto!r}")
                     if rman.get("edition_id") != rev_id:
                         errors.append(f"calibrations[{idx}] revised_edition_id mismatch")
@@ -435,8 +379,8 @@ def verify_synthesis_bundle(synth_dir: Path, *, base_dir: Optional[Path] = None)
         errors.append("missing or empty synthesis.md")
     if doc.get("schema") != SYNTHESIS_SCHEMA:
         errors.append("invalid synthesis schema")
-    doc_proto = doc.get("protocol")
-    if doc_proto is not None and doc_proto not in ALLOWED_PROTOCOLS:
+    doc_proto = doc.get("protocol", BENCHMARK_PROTOCOL_V2)
+    if doc_proto != BENCHMARK_PROTOCOL_V2:
         errors.append(f"invalid synthesis protocol: {doc_proto!r}")
     declared = {str(c.get("case_id") or "") for c in (doc.get("cases") or []) if isinstance(c, dict) and c.get("case_id")}
     if len(declared) < 2:
@@ -445,14 +389,14 @@ def verify_synthesis_bundle(synth_dir: Path, *, base_dir: Optional[Path] = None)
     if not isinstance(ed_refs, list) or len(ed_refs) < 2:
         errors.append("cross-case synthesis requires at least 2 verified edition_refs")
         ed_refs = []
-    root, verified_cases, seen_protocols = Path(base_dir) if base_dir is not None else sdir, set(), set()
+    root, verified_cases = Path(base_dir) if base_dir is not None else sdir, set()
     verified_by_eid: Dict[str, Dict[str, Any]] = {}
     verified_by_path: Dict[str, Dict[str, Any]] = {}
     ref_mkey_by_eid: Dict[str, str] = {}
     top_mkey = doc.get("cross_case_method_key")
-    if doc_proto == BENCHMARK_PROTOCOL_V2 and top_mkey is None:
+    if top_mkey is None:
         top_mkey = doc.get("method_group_key")
-    if doc_proto == BENCHMARK_PROTOCOL_V2 and doc.get("method_group_key", top_mkey) != top_mkey:
+    if doc.get("method_group_key", top_mkey) != top_mkey:
         errors.append("conflicting method_group_key and cross_case_method_key")
     if top_mkey is not None:
         if not isinstance(top_mkey, str) or not top_mkey.strip():
@@ -466,18 +410,14 @@ def verify_synthesis_bundle(synth_dir: Path, *, base_dir: Optional[Path] = None)
         edition = _resolve(root, ep_raw)
         ver = verify_method_bundle(edition)
         if not ver["ok"]:
-            errors.append(f"edition_refs[{idx}] failed verify")
+            errors.append(f"edition_refs[{idx}] failed verify: {'; '.join(ver['errors'][:3])}")
         elif ver.get("case_id"):
             verified_cases.add(str(ver["case_id"]))
             ed_man = read_json(edition / "manifest.json")
-            ed_proto = str(ed_man.get("protocol") or BENCHMARK_PROTOCOL_V1)
-            seen_protocols.add(ed_proto)
-            if doc_proto in ALLOWED_PROTOCOLS and ed_proto != doc_proto:
-                errors.append(f"edition_refs[{idx}] protocol {ed_proto!r} mismatches synthesis protocol {doc_proto!r}")
             eid = str(ver.get("edition_id") or "")
             entry = {"edition_id": eid, "ver": ver, "manifest": ed_man, "path": str(edition.resolve())}
             if eid:
-                if eid in verified_by_eid and ed_proto == BENCHMARK_PROTOCOL_V2:
+                if eid in verified_by_eid:
                     errors.append(f"edition_refs[{idx}] duplicate edition_id: {eid!r}")
                 verified_by_eid[eid] = entry
             verified_by_path[str(edition.resolve())] = entry
@@ -498,45 +438,42 @@ def verify_synthesis_bundle(synth_dir: Path, *, base_dir: Optional[Path] = None)
                             errors.append(f"edition_refs[{idx}] conflicting cross_case_method_key for edition {eid!r}")
                         elif eid:
                             ref_mkey_by_eid[eid] = rmk
-    if len(seen_protocols) > 1:
-        errors.append(f"cross-case synthesis mixes protocols: {sorted(seen_protocols)}")
 
-    if BENCHMARK_PROTOCOL_V2 in seen_protocols:
-        sections = parse_markdown_sections(sm_p.read_text(encoding="utf-8")) if sm_p.is_file() else {}
-        if "report_ref" in doc and not _local_report_ref(str(doc["report_ref"]), "synthesis.md", sections):
-            errors.append("broken synthesis report_ref")
-        for idx, item in enumerate(doc.get("cases") or []):
-            loc = f"cases[{idx}]"
-            if not isinstance(item, dict) or not item.get("case_id"):
-                errors.append(f"{loc} missing case_id")
-                continue
-            if "report_ref" in item and not _local_report_ref(str(item["report_ref"]), "synthesis.md", sections):
-                errors.append(f"{loc} broken synthesis report_ref")
-            # Edition-only references avoid hand-entered ratings. Resolve any copied
-            # status or score against its own judge, never the first judge in the file.
-            cited = {"judge_id", "overall_score", "overall_status"}.intersection(item)
-            if not cited and not {"edition_id", "run_id", "record_kind"}.intersection(item):
-                continue
-            ed = verified_by_eid.get(str(item.get("edition_id") or ""))
-            if not ed or any(item[k] != ed["ver"][k] for k in ("case_id", "run_id") if k in item):
-                errors.append(f"{loc} edition_id does not identify this case/run")
-                continue
-            if not cited and "record_kind" not in item:
-                continue
-            docs = [read_json(s) for s in _discover_scores_files(Path(ed["path"]))]
-            if "judge_id" in item:
-                docs = [d for d in docs if d.get("judge_id", "default") == item["judge_id"]]
-            if cited and len(docs) != 1:
-                errors.append(f"{loc} rating requires one identifiable judge_id")
-                continue
-            for rating_doc in docs:
-                if "record_kind" in item and rating_doc.get("record_kind", "original") != item["record_kind"]:
-                    errors.append(f"{loc} record_kind mismatch")
-                rating = rating_doc["ratings"][0]
-                for key in ("score", "status"):
-                    field = f"overall_{key}"
-                    if field in item and (isinstance(item[field], bool) or item[field] != rating.get(key)):
-                        errors.append(f"{loc} {field} mismatch with sealed judgment")
+    sections = parse_markdown_sections(sm_p.read_text(encoding="utf-8")) if sm_p.is_file() else {}
+    if "report_ref" in doc and not _local_report_ref(str(doc["report_ref"]), "synthesis.md", sections):
+        errors.append("broken synthesis report_ref")
+    for idx, item in enumerate(doc.get("cases") or []):
+        loc = f"cases[{idx}]"
+        if not isinstance(item, dict) or not item.get("case_id"):
+            errors.append(f"{loc} missing case_id")
+            continue
+        if "report_ref" in item and not _local_report_ref(str(item["report_ref"]), "synthesis.md", sections):
+            errors.append(f"{loc} broken synthesis report_ref")
+        # Edition-only references avoid hand-entered ratings. Resolve any copied
+        # status or score against its own judge, never the first judge in the file.
+        cited = {"judge_id", "overall_score", "overall_status"}.intersection(item)
+        if not cited and not {"edition_id", "run_id", "record_kind"}.intersection(item):
+            continue
+        ed = verified_by_eid.get(str(item.get("edition_id") or ""))
+        if not ed or any(item[k] != ed["ver"][k] for k in ("case_id", "run_id") if k in item):
+            errors.append(f"{loc} edition_id does not identify this case/run")
+            continue
+        if not cited and "record_kind" not in item:
+            continue
+        docs = [read_json(s) for s in _discover_scores_files(Path(ed["path"]))]
+        if "judge_id" in item:
+            docs = [d for d in docs if d.get("judge_id", "default") == item["judge_id"]]
+        if cited and len(docs) != 1:
+            errors.append(f"{loc} rating requires one identifiable judge_id")
+            continue
+        for rating_doc in docs:
+            if "record_kind" in item and rating_doc.get("record_kind", "original") != item["record_kind"]:
+                errors.append(f"{loc} record_kind mismatch")
+            rating = rating_doc["ratings"][0]
+            for key in ("score", "status"):
+                field = f"overall_{key}"
+                if field in item and (isinstance(item[field], bool) or item[field] != rating.get(key)):
+                    errors.append(f"{loc} {field} mismatch with sealed judgment")
 
     if "method_groups" in doc and doc["method_groups"] is not None:
         mg = doc["method_groups"]
@@ -564,7 +501,7 @@ def verify_synthesis_bundle(synth_dir: Path, *, base_dir: Optional[Path] = None)
                 if not eid_cand:
                     errors.append(f"{glabel} references unverified or unlisted edition: {item!r}")
                     continue
-                if BENCHMARK_PROTOCOL_V2 in seen_protocols and top_mkey and gkey != top_mkey:
+                if top_mkey and gkey != top_mkey:
                     errors.append(f"{glabel} method group differs from synthesis cross_case_method_key")
                 if eid_cand in ref_mkey_by_eid and ref_mkey_by_eid[eid_cand] != gkey:
                     errors.append(f"{glabel} edition {eid_cand!r} cross_case_method_key mismatch ({ref_mkey_by_eid[eid_cand]!r} != {gkey!r})")
@@ -600,8 +537,7 @@ def verify_synthesis_bundle(synth_dir: Path, *, base_dir: Optional[Path] = None)
         errors.append(f"declared cases lack verified sealed edition_refs: {missing_cases}")
     if len(verified_cases) < 2:
         errors.append("verified edition_refs must cover at least 2 distinct cases")
-    resolved_proto = next(iter(seen_protocols)) if len(seen_protocols) == 1 else doc_proto
-    return {"ok": not errors, "schema": SYNTHESIS_SCHEMA, "protocol": resolved_proto, "case_count": len(verified_cases), "errors": errors}
+    return {"ok": not errors, "schema": SYNTHESIS_SCHEMA, "protocol": doc_proto, "case_count": len(verified_cases), "errors": errors}
 
 
 def verify_bae_candidate(candidate_path: Path, *, base_dir: Optional[Path] = None) -> Dict[str, Any]:

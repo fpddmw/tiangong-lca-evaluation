@@ -1,22 +1,11 @@
-"""Layer 3 (`lca-bench-method/1` & `lca-bench-method/2`) verified-only distortion-free statistical tabulation.
-
-Python NEVER derives scores from state labels, NEVER averages M1..M6 to overwrite `overall`,
-NEVER coerces `U`/`N/A`/`unreviewed` to 0 or 2, NEVER invents denominators for observation counts,
-and NEVER decides cross-method winners by score diff.
-
-"""
+"""Tabulate verified editions without inferring scores or deciding winners."""
 
 import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from ..versions import (
-    ALLOWED_PROTOCOLS,
-    BENCHMARK_PROTOCOL_V1,
-    BENCHMARK_PROTOCOL_V2,
-    RUBRIC_VERSION_V2,
-)
+from ..versions import CURRENT_PROTOCOL, RUBRIC_VERSION_V2
 from .io import (
     atomic_replace_dir,
     canonical_json_sha256,
@@ -31,7 +20,7 @@ from .table_utils import _fmt_pct, _linear_weighted_kappa_13pt, _mean, _r3, _rat
 
 TABULATE_SCHEMA = "lca-bench-tabulate/1"
 
-_CAPABILITY_LABELS_V2: Dict[str, str] = {
+_CAPABILITY_LABELS: Dict[str, str] = {
     "information_discovery_use": "信息发现与利用",
     "physical_modeling_linking": "物理建模与链接",
     "enterprise_multi_product": "企业多产品与边界",
@@ -46,14 +35,17 @@ def _independent_original(row: Dict[str, Any]) -> bool:
             and row.get("independence_mode") != "same_context" and row.get("independence_status") != "same_context")
 
 
-def _compute_inter_rater_summary_v2(judge_rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def compute_inter_rater_summary(judge_rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Keep all pairs. Pool original pairs only within explicit method and rubric strata."""
 
     idx_of = {val: i for i, val in enumerate(VALID_SCORES)}
     groups = defaultdict(list)
     for row in judge_rows:
-        if row.get("independence_status") == "same_context":
+        if row.get("simulation") or "same_context" in (row.get("independence_mode"), row.get("independence_status")):
             continue
+        require("overall" in row and "aspects" not in row and row.get("protocol", CURRENT_PROTOCOL) == CURRENT_PROTOCOL
+                and row.get("rubric_version", RUBRIC_VERSION_V2) == RUBRIC_VERSION_V2,
+                f"expected an overall rating under {CURRENT_PROTOCOL} and {RUBRIC_VERSION_V2}")
         basis = str(row.get("materials_sha256") or row.get("basis_file_sha256") or "")
         if not basis:
             continue  # A matching version label alone does not identify the evidence.
@@ -206,29 +198,12 @@ def _compute_inter_rater_summary_v2(judge_rows: List[Dict[str, Any]]) -> List[Di
     return run_pairs + cross_case_rows
 
 
-def compute_inter_rater_summary(judge_rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Pairwise inter-rater stats for DISTINCT judges rating the SAME locked basis content & rubric version."""
-
-    active = [r for r in judge_rows if not (r.get("simulation") or r.get("independence_mode") == "same_context")]
-    if not active:
-        return []
-    is_v2_flags = {("overall" in r and "aspects" not in r) or r.get("rubric_version") == RUBRIC_VERSION_V2 for r in active}
-    if len(is_v2_flags) > 1:
-        raise ValueError("cannot mix lca-bench-method/1 and lca-bench-method/2 rows in inter-rater summary")
-    if next(iter(is_v2_flags)):
-        return _compute_inter_rater_summary_v2(active)
-
-    from .tables_v1 import inter_rater_summary
-
-    return inter_rater_summary(active)
-
-
-def _render_method_md_v2(summary: Dict[str, Any]) -> str:
+def _render_method_md(summary: Dict[str, Any]) -> str:
 
     def _ov_cell(ov: Dict[str, Any]) -> str:
         return f"{ov['score']:.1f}" if ov["status"] == "rated" else str(ov["status"])
 
-    cap_headers = " | ".join(_CAPABILITY_LABELS_V2[c] for c in CAPABILITY_DIAGNOSTIC_KEYS)
+    cap_headers = " | ".join(_CAPABILITY_LABELS[c] for c in CAPABILITY_DIAGNOSTIC_KEYS)
     cap_sep = "|".join([":---:"] * len(CAPABILITY_DIAGNOSTIC_KEYS))
     lines = [
         "# Layer 3 方法评价统计汇总（`lca-bench-method/2`）",
@@ -339,7 +314,7 @@ def _render_method_md_v2(summary: Dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _rating_fields_v2(sdoc, manifest_sha, lock):
+def _rating_fields(sdoc, manifest_sha, lock):
     ov_rt = next(rt for rt in (sdoc.get("ratings") or []) if rt["aspect"] == "overall")
     overall_obj = dict(ov_rt)
     diag_map: Dict[str, Dict[str, Any]] = {}
@@ -364,7 +339,7 @@ def _rating_fields_v2(sdoc, manifest_sha, lock):
     }
 
 
-def _summarize_v2(all_rows):
+def _summarize(all_rows):
     obs_src = [r for r in all_rows if _independent_original(r)]
     cap_diag_counts = {
         cap: {st: sum(1 for r in obs_src if r["capability_diagnostics"][cap]["state"] == st) for st in ALLOWED_DIAGNOSTIC_STATES}
@@ -400,10 +375,10 @@ def _summarize_v2(all_rows):
     }
 
 
-def _write_tables_v2(stage, summary, all_rows):
+def _write_tables(stage, summary, all_rows):
     orig_rows, cal_ed_rows = summary["original_rows"], summary["calibrated_rows"]
     observation_counts, inter_rater = summary["observation_counts"], summary["inter_rater_summary"]
-    v2_score_cols = [
+    score_cols = [
         "case_id", "run_id", "method_alias", "cross_case_method_key",
         "edition_id", "basis_version", "basis_file_sha256", "materials_sha256",
         "review_batch", "simulation", "handoff_integrity_verified",
@@ -418,9 +393,9 @@ def _write_tables_v2(stage, summary, all_rows):
         "observations_count", "extensions_beyond_commission", "l2_use_limitations",
     ]
 
-    def _flat_v2(r: Dict[str, Any]) -> Dict[str, Any]:
+    def _flat(r: Dict[str, Any]) -> Dict[str, Any]:
         ov = r["overall"]
-        row = {k: r[k] for k in v2_score_cols if k in r}
+        row = {k: r[k] for k in score_cols if k in r}
         row["overall_status"] = ov["status"]
         row["overall_status_basis"] = ov.get("status_basis", "")
         row["adjacent_lower"], row["adjacent_higher"] = ov.get("adjacent_lower"), ov.get("adjacent_higher")
@@ -481,14 +456,14 @@ def _write_tables_v2(stage, summary, all_rows):
     _run_only_ir = {"exact_match", "adjacent_match", "missing_disagreement", "diagnostic_exact_count", "diagnostic_exact_ratio"}
     _cross_only_ir = {"exact_match_rate", "adjacent_match_rate", "missing_disagreement_count", "mean_diagnostic_exact"}
 
-    def _flat_ir_v2(ir: Dict[str, Any]) -> Dict[str, Any]:
+    def _flat_ir(ir: Dict[str, Any]) -> Dict[str, Any]:
         is_cross = ir.get("level") == "cross_case"
         skip = _run_only_ir if is_cross else _cross_only_ir
         return {k: ir.get(k) for k in ir_csv_cols if k not in skip}
 
-    _write_csv(stage / "original_method_scores.csv", [_flat_v2(r) for r in orig_rows], v2_score_cols)
+    _write_csv(stage / "original_method_scores.csv", [_flat(r) for r in orig_rows], score_cols)
     if cal_ed_rows:
-        _write_csv(stage / "calibrated_revisions.csv", [_flat_v2(r) for r in cal_ed_rows], v2_score_cols)
+        _write_csv(stage / "calibrated_revisions.csv", [_flat(r) for r in cal_ed_rows], score_cols)
     _write_csv(stage / "capability_diagnostics.csv", diag_csv_rows, diag_csv_cols)
     _write_csv(stage / "observations_summary.csv", observation_counts, obs_csv_cols)
     _write_csv(stage / "observation_evidence.csv", observation_rows, [
@@ -497,10 +472,10 @@ def _write_tables_v2(stage, summary, all_rows):
     if inter_rater:
         _write_csv(
             stage / "inter_rater_summary.csv",
-            [_flat_ir_v2(ir) for ir in inter_rater],
+            [_flat_ir(ir) for ir in inter_rater],
             ir_csv_cols,
         )
-    return _render_method_md_v2(summary)
+    return _render_method_md(summary)
 
 
 def tabulate_method_evaluations(
@@ -511,9 +486,8 @@ def tabulate_method_evaluations(
 
     require(isinstance(manifest_doc, dict), "tabulate manifest must be a JSON object")
     require("records" not in manifest_doc, "tabulate accepts sealed editions only, not raw records")
-    declared_proto = manifest_doc.get("protocol")
-    if declared_proto is not None and declared_proto not in ALLOWED_PROTOCOLS:
-        raise ValueError(f"unsupported protocol: {declared_proto!r}")
+    require(manifest_doc.get("protocol", CURRENT_PROTOCOL) == CURRENT_PROTOCOL, f"unsupported protocol, expected {CURRENT_PROTOCOL}")
+    require(manifest_doc.get("rubric_version", RUBRIC_VERSION_V2) == RUBRIC_VERSION_V2, f"expected {RUBRIC_VERSION_V2}")
 
     editions = manifest_doc.get("editions")
     require(isinstance(editions, list) and len(editions) > 0, "tabulate requires non-empty 'editions' list")
@@ -543,7 +517,6 @@ def tabulate_method_evaluations(
     out = guard_output_dir(Path(out_dir), marker_file="tabulate_summary.json", force=force, protected_paths=protected)
 
     verified_editions: List[Tuple[int, Dict[str, Any], Path, Dict[str, Any], Dict[str, Any], str]] = []
-    seen_protocols = set()
     manifest_digests = set()
     for idx, (it, ep) in enumerate(edition_paths):
         ver = verify_method_bundle(ep)
@@ -552,26 +525,14 @@ def tabulate_method_evaluations(
         man = read_json(ep / "manifest.json")
         digest = sha256_file(ep / "manifest.json")
         require(not it.get("manifest_sha256") or it["manifest_sha256"] == digest, f"editions[{idx}] manifest mismatch")
-        ed_proto = str(man.get("protocol") or BENCHMARK_PROTOCOL_V1)
-        require(ed_proto in ALLOWED_PROTOCOLS, f"editions[{idx}] unsupported protocol: {ed_proto!r}")
-        if declared_proto is not None:
-            require(ed_proto == declared_proto, f"editions[{idx}] protocol {ed_proto!r} mismatches manifest protocol {declared_proto!r}")
-        seen_protocols.add(ed_proto)
-        require(len(seen_protocols) == 1, f"cannot mix protocols in tabulate manifest: {sorted(seen_protocols)}")
         manifest_digests.add(digest)
         verified_editions.append((idx, it, ep, ver, man, digest))
 
-    resolved_protocol = next(iter(seen_protocols))
-    is_v2 = resolved_protocol == BENCHMARK_PROTOCOL_V2
-
-    if not is_v2:
-        from . import tables_v1
     all_rows, seen_keys = [], set()
     standalone_calibrations = {}
     for idx, it, ep, ver, man, manifest_sha in verified_editions:
         lock = read_json(ep / "evidence" / "basis.lock.json")
         basis_sha = str(lock["basis_sha256"])
-        rubric_ver = str(man.get("rubric_version") or lock.get("rubric_version") or "")
         l2_st = (
             (read_json(ep / "view/l2_overview.json").get("l2_audit_status") or {}).get("status")
             if (ep / "view/l2_overview.json").is_file()
@@ -592,8 +553,7 @@ def tabulate_method_evaluations(
             dkey = (str(man["case_id"]), str(man["run_id"]), basis_sha, jid, rkind)
             require(dkey not in seen_keys, f"duplicate rating key (same run/basis/judge/kind): {dkey}")
             seen_keys.add(dkey)
-            ae = sdoc.get("autonomy_and_efficiency") or {}
-            eh = (sdoc.get("execution_hygiene") or {}) if is_v2 else {}
+            autonomy = sdoc.get("autonomy_and_efficiency") or {}
             jmeta = judge_meta_by_id[jid]
             materials = {k: lock[k] for k in ("basis_sha256", "research_sha256", "view_manifest_sha256", "research_files")}
             materials_sha = canonical_json_sha256(dict(materials, kind=rkind))
@@ -609,8 +569,8 @@ def tabulate_method_evaluations(
                 "review_batch": sdoc.get("review_batch", ""),
                 "simulation": jmeta["simulation"],
                 "handoff_integrity_verified": jmeta["handoff_integrity_verified"],
-                "rubric_version": rubric_ver,
-                **({"rubric_sha256": man.get("rubric_sha256")} if is_v2 else {}),
+                "rubric_version": man["rubric_version"],
+                "rubric_sha256": man["rubric_sha256"],
                 "judge_id": jid,
                 "record_kind": rkind,
                 "parent_edition_id": str(sdoc.get("parent_edition_id") or ""),
@@ -620,12 +580,12 @@ def tabulate_method_evaluations(
                 "trace_observability": str(sdoc.get("trace_observability") or ""),
                 "l2_audit_status": str(l2_st or ""),
                 "l2_use_limitations": list(sdoc.get("l2_use_limitations") or []),
-                "human_involvement": str(ae.get("human_involvement") or eh.get("human_involvement") or "not_reported"),
-                "iteration_testable": ae.get("iteration_testable", eh.get("iteration_testable")),
-                "resource_visibility": str(ae.get("resource_visibility") or eh.get("resource_visibility") or "not_reported"),
-                "extensions_beyond_commission": list(ae.get("extensions_beyond_commission") or eh.get("extensions_beyond_commission") or []),
+                "human_involvement": str(autonomy.get("human_involvement") or "not_reported"),
+                "iteration_testable": autonomy.get("iteration_testable"),
+                "resource_visibility": str(autonomy.get("resource_visibility") or "not_reported"),
+                "extensions_beyond_commission": list(autonomy.get("extensions_beyond_commission") or []),
             }
-            row.update(_rating_fields_v2(sdoc, manifest_sha, lock) if is_v2 else tables_v1.rating_fields(sdoc))
+            row.update(_rating_fields(sdoc, manifest_sha, lock))
             all_rows.append(row)
 
     comp_rows, cal_rows = [], []
@@ -636,8 +596,6 @@ def tabulate_method_evaluations(
         require(set(cver["edition_digests"].values()) <= manifest_digests,
                 f"comparisons[{idx}] references editions outside the tabulation manifest")
         cdoc = read_json(cp / "comparison.json")
-        c_proto = str(cdoc.get("protocol") or BENCHMARK_PROTOCOL_V1)
-        require(c_proto == resolved_protocol, f"comparisons[{idx}] protocol {c_proto!r} mismatches editions protocol {resolved_protocol!r}")
         comp_rows.append(
             {
                 "case_id": str(cdoc.get("case_id") or ""),
@@ -673,10 +631,10 @@ def tabulate_method_evaluations(
     cal_ed_rows = [r for r in all_rows if r["record_kind"] != "original"]
     inter_rater = compute_inter_rater_summary(all_rows)
 
-    extra_counts, details = _summarize_v2(all_rows) if is_v2 else ({}, {})
+    extra_counts, details = _summarize(all_rows)
     summary = {
         "schema": TABULATE_SCHEMA,
-        "protocol": resolved_protocol,
+        "protocol": CURRENT_PROTOCOL,
         "counts": {
             "simulated_records": sum(r["simulation"] for r in all_rows),
             "unique_cases": len({r["case_id"] for r in all_rows}),
@@ -694,20 +652,17 @@ def tabulate_method_evaluations(
         "calibrations": cal_rows,
         "inter_rater_summary": inter_rater,
     }
-    if is_v2:
-        summary["counts"].update({
-            "inter_rater_pairs": sum(1 for ir in inter_rater if ir.get("level") == "run_pair"),
-            "inter_rater_cross_case_groups": sum(1 for ir in inter_rater if ir.get("level") == "cross_case"),
-        })
-    else:
-        summary["counts"]["inter_rater_pairs"] = len(inter_rater)
+    summary["counts"].update({
+        "inter_rater_pairs": sum(1 for ir in inter_rater if ir.get("level") == "run_pair"),
+        "inter_rater_cross_case_groups": sum(1 for ir in inter_rater if ir.get("level") == "cross_case"),
+    })
 
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".tabulate-l3-", dir=str(out.parent)) as tmp:
         stage = Path(tmp) / "out"
         stage.mkdir(mode=0o700)
         write_json(stage / "tabulate_summary.json", summary)
-        markdown = _write_tables_v2(stage, summary, all_rows) if is_v2 else tables_v1.write_tables(stage, summary)
+        markdown = _write_tables(stage, summary, all_rows)
         if comp_rows:
             _write_csv(
                 stage / "comparisons.csv",

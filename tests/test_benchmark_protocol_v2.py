@@ -36,7 +36,6 @@ from tests.benchmark_fixtures import (
     COMMISSION_V2_OPEN,
     COMMISSION_V2_SPECIFIED,
     ProtocolV2Case,
-    _build_v1_sealed_edition,
     _build_v2_work_dir,
     _cli_bench,
     _make_v2_diagnostics,
@@ -45,6 +44,13 @@ from tests.benchmark_fixtures import (
     _render_v2_review_md,
     _write_v2_research_and_basis,
 )
+
+
+def _unsupported_copy(source, target):
+    shutil.copytree(source, target)
+    for rel in ("manifest.json", "evidence/basis.lock.json"):
+        write_json(target / rel, {**read_json(target / rel), "protocol": "lca-bench-method/1"})
+    return target
 
 
 class Layer3ProtocolV2Test(ProtocolV2Case):
@@ -260,14 +266,7 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
             self.assertEqual(ver_r11["protocol"], BENCHMARK_PROTOCOL_V2)
 
             # Cross-protocol parent revision (/1 parent with /2 child) rejected at lock time
-            ed_v1_parent = _build_v1_sealed_edition(
-                root,
-                self._l2_report_dir,
-                tag="v1_parent",
-                case_id="case_rev",
-                run_id="run_rev",
-                edition_id="ed_v1_parent",
-            )
+            ed_v1_parent = _unsupported_copy(ed_orig, root / "v1_parent")
             w_cross = root / "work_cross_parent"
             _write_v2_research_and_basis(w_cross, v_orig, run_id="run_rev", basis_version="b4")
             with self.assertRaises(ValueError):
@@ -459,21 +458,12 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
                 self.assertTrue(any("required_indicators dropped: GWP100" in e for e in ver_ind["errors"]), ver_ind["errors"])
 
             # 4) Mixing /1 and /2 editions in comparison is rejected
-            s_v1 = _build_v1_sealed_edition(
-                root,
-                self._l2_report_dir,
-                tag="cmp_v1",
-                case_id="case_open_cmp",
-                run_id="run_v1_mix",
-                edition_id="ed_v1_mix",
-            )
+            s_v1 = _unsupported_copy(sb, root / "cmp_v1")
             c_mix = root / "cmp_mix"
             c_mix.mkdir()
             (c_mix / "comparison.md").write_text(comp_md, encoding="utf-8")
             doc_mix = copy.deepcopy(base_cmp)
             doc_mix["compared_editions"][1] = {
-                "run_id": "run_v1_mix",
-                "edition_id": "ed_v1_mix",
                 "edition_path": str(s_v1),
                 "manifest_sha256": sha256_file(s_v1 / "manifest.json"),
             }
@@ -550,7 +540,7 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
             self.assertTrue(verify_synthesis_bundle(syn_list)["ok"])
 
             # Mixing /1 and /2 editions in synthesis must be rejected
-            s_v1 = _build_v1_sealed_edition(root, self._l2_report_dir, tag="syn_v1", case_id="case_s2", run_id="run_v1", edition_id="ed_v1_s2")
+            s_v1 = _unsupported_copy(s2, root / "syn_v1")
             for tag, proto_val in (("mix_declared_v2", BENCHMARK_PROTOCOL_V2), ("mix_omitted_proto", None)):
                 syn_mix = root / f"syn_{tag}"
                 syn_mix.mkdir()
@@ -680,7 +670,7 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
             seal_method_evaluation(w_c1, out_dir=ed_c1, view_dir=v_c1, edition_id="ed_ir_c1")
 
             # 1) Mixing /1 and /2 editions in tabulate raises ValueError and writes no output dir
-            ed_v1 = _build_v1_sealed_edition(root, self._l2_report_dir, tag="tab_v1", case_id="case_ir_01", run_id="run_v1", edition_id="ed_v1_mix")
+            ed_v1 = _unsupported_copy(ed_c1, root / "tab_v1")
             with self.assertRaisesRegex(ValueError, "protocol"):
                 tabulate_method_evaluations(
                     {"editions": [{"path": str(ed_c1)}, {"path": str(ed_v1)}]},

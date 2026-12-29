@@ -1,2 +1,0 @@
-case_id,run_id,basis_version,basis_file_sha256,rubric_version,judge_a,judge_b,paired_rated_aspects,exact_match_count,exact_match_rate,adjacent_tier_count,adjacent_tier_rate,missing_disagreements,weighted_kappa,kappa_weights,kappa_caveat
-case_p_05,run_t55,b1,792cb3f82d9ab018ef100f47ea801d37a443690c64df91f4b2ce8ce6fb866633,lca-method-rubric/1.0,pilot_judge_10a,pilot_judge_10b,6,3,0.5,6,1.0,0,0.4,linear_13pt_ordinal,small_sample_not_calibrated
