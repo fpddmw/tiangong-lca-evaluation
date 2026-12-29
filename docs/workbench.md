@@ -95,11 +95,11 @@
 
 ## 四、三项不可破坏的科学硬不变量与非豁免根因路由
 
-### 1. 硬不变量 1：事实—标准前提自动对账（`evaluation/standards_eval.py`）
+### 1. 硬不变量 1：事实与标准前提自动对账（[标准计算](../evaluation/standards_eval.py)与[事实核对](../evaluation/premises.py)）
 - `facts` 中核实的原件事实（如 `allocated_by_*`、`unmetered_shared`、`unverified_*`、`engineering_estimate`、`industry_proxy`、`missing`、`unknown`，以及与生产宣称证据层级 `evidence_level_claimed` `E1–E5` 的对照）由程序自动与 PEF/EPA/ILCD/ecoinvent 原卡前提对账，标记三态 `premise_status`（`conflict` / `no_conflict_found` / `unverified`）并保留原卡 + 条件重算双结果。
 - **非豁免根因路由（`root_cause`）**：所有事实、发现、标准条目与整改项均可标记根因分类——`foreground_evidence_gap`（前景一手凭证缺失）、`foreground_modeling_error`（前景建模/计算错误）、`background_db_gap`（背景数据库缺失/失配）或 `unspecified`。**硬铁律：`background_db_gap` 仅用于指引下一版整改归口，绝不豁免、削弱或屏蔽任何客观标准扣分、前提冲突、整改清单收录或主张阻断。**
 
-### 2. 硬不变量 2：标准与 `declared_claims` 完整性守门（`evaluation/audit_check.py`）
+### 2. 硬不变量 2：[审计核查](../evaluation/audit_check.py)与[交付主张](../evaluation/claims.py)的完整性
 - 硬性拒绝旧版 `verdicts`（`L1–L4`）与 `lifecycle_audit` 字段。
 - 冻结的 `intake.declared_claims` 原文一字不得篡改、产品范围不得删减、比较方向不得反转；存在未作答冻结主张或缺失标准家族说明时，检查状态自动锁定为 `draft`。
 - 存在以下任一情形时（对 `background_db_gap` **零豁免**），程序硬性阻断 `status: "met"`（触发 `illegal_claim_met`）：
@@ -207,10 +207,16 @@ bin/lca-eval bench verify b2
 - `inter_rater_summary.csv` 有配对时出表。同一案例、Run、材料、记录类型和量表分组配对。跨案再按相同 Judge 对和主持人声明的同方法配置分层，例如清单条目 `{"path":"b1","cross_case_method_key":"group_x"}`。缺键、同案重复、单案和非原评保留配对及 `pooling` 原因，不自动选代表。单 Run 行写布尔列 `exact_match` / `adjacent_match` / `missing_disagreement` 与 `diagnostic_exact_count`，跨案行分列数值汇总 `exact_match_rate` / `adjacent_match_rate` / `missing_disagreement_count` / `mean_diagnostic_exact`（分母为 `n_rated_pairs`，`adjacent_match*` 含同档，U、N/A 分歧单列），避免单列混装布尔与比率。单 Run 不算 κ，样本不足或不可估计时留空。身份键、实际独立性及相关性由主持人核实。
 - `make demo-l3` 运行当前 `/2` 工程闭环，`make demo-l3-v1` 复现旧 `/1`。两者均为 `same_context` 与 `simulation: true`。准备未给分的材料请用[科学试评手册](layer3-scientific-pilot.md)中的 `--panel`，仅分发指定匿名视图。手册、演示、条件分组均不得送入盲评会话。
 
-### 三域协议隔离与当前实证状态
+### 新评测与旧版复核
 
-- **新版 `/2`（当前协议）**：`lca-bench-method/2` · `lca-method-rubric/2.0` · `lca-bench-check/3`；
-- **旧版 `/1`（只读兼容）**：`lca-bench-method/1` · `lca-method-rubric/1.0` · `lca-bench-check/2`；
-- **旧版 `legacy_v8`（显式只读）**：`8.0.0`，仅经 `bench legacy-tabulate` / `lock-ex-ante` / `verify-ex-post` 访问。
+[版本定义](../evaluation/versions.py)集中记录评测器版本、协议和量表的对应关系。L2 现在使用 7.2.0。复核旧报告时按原版核验，不给旧交付追加 7.2 的比较要求。L3 的程序版本是 9.0.0，判断评分口径还要看封存清单的 `protocol`。例如 `schema` 为 `lca-bench-method/1` 的清单也可以记录 `/2` 的评审。
 
-三域严格分域校验，**严禁跨协议混表、混比、混综合或跨口径换算分数**；没有策略标记的早期 v9 快照仅供原样查阅，当前核验和出表会拒绝，不得补填标志冒充新评。**诚实边界**：按 D33 评测协议、工作流与确定性底座已定版并冻结 `lca-method-rubric/2.0`，可进入正式规模化运行；不同评委家族间的评分分歧与量表校准仍作为正式研究局限如实披露，先导试评案例须与正式批次分开统计。
+| 用途 | 协议 | 量表与核验策略 |
+|---|---|---|
+| 新研究 | `lca-bench-method/2` | [量表 2.0](../.agents/skills/lca-benchmark/references/rubric.md)，`lca-bench-check/3` |
+| 复核旧版 v9 | `lca-bench-method/1` | [量表 1.0](../.agents/skills/lca-benchmark/references/rubric-v1.0.md)，`lca-bench-check/2` |
+| 复核 v8 | `legacy_v8`（8.0.0） | 旧命令 `bench legacy-tabulate`、`lock-ex-ante`、`verify-ex-post` |
+
+新研究在 `bench assemble-view` 明写 `--protocol lca-bench-method/2`。SDK 使用 `CURRENT_PROTOCOL`。为兼容原调用，旧常量 `BENCHMARK_PROTOCOL` 仍指向 `/1`。省略参数时先看委托的协议，其次看量表 2.0 或 `scope_status`，没有版本线索的旧委托按 `/1` 读取。
+
+三种口径分别核验、比较、综合和出表，禁止跨版换算。缺核验策略的早期 v9 快照只能原样查阅，不能事后补填。按 D33 冻结量表 2.0，先导案例与正式批次分开统计。评委间分歧和量表校准仍需真实研究检验。

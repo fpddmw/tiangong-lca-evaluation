@@ -39,7 +39,7 @@
 
 | 规范表项 | 官方 PDF 原文口径 | 代码实现核查结果 | 独立算例 / 边界核验 |
 |---|---|---|---|
-| **表 5（Flow Reliability，p. 10）** | 1=已核实实测；2=已核实计算或未核实实测；3=未核实计算；4=有文档估算；5=无文档估算。原文明确规定：**计算与模型在任何情况下不得评 1 分** | **一致**（`data_quality.py:epa`, `standards_eval.py:_reconcile_epa_flow` 严禁任何计算/分摊数据评 1 分） | 已对照 p. 10 原文逐句确认 |
+| **表 5（Flow Reliability，p. 10）** | 1=已核实实测；2=已核实计算或未核实实测；3=未核实计算；4=有文档估算；5=无文档估算。原文明确规定：**计算与模型在任何情况下不得评 1 分** | **一致**（`data_quality.py:epa`, `premises.py:_reconcile_epa_flow` 严禁任何计算/分摊数据评 1 分） | 已对照 p. 10 原文逐句确认 |
 | **表 6（Temporal Correlation，p. 11）** | 1=`<3y`, 2=`<6y`, 3=`<10y`, 4=`<15y`, 5=未知或 `>15y`（原文存在恰好 `15y` 处的表面空隙） | **一致**（`years == 15` 显式返回 `None` 与 `state="boundary_review"`，不擅自替表填补） | `0, 2.9→1`, `3→2`, `6→3`, `10→4`, `15→boundary_review`, `15.1/None→5` |
 | **表 7（Geographical Correlation，p. 12）** | 1=同分辨率同区域，2=差1级相关，3=差2级相关，4=超2级相关，5=不同区域 | **一致** | — |
 | **表 8（Technological Correlation，p. 13）** | 按工艺设计、运行条件、物料质量、工艺规模四类匹配数判 1–5 分（全同=1，全异=5） | **一致**（`5 - sum(matched)`） | — |
@@ -58,7 +58,7 @@
 | 规范条款 | 官方 PDF 原文口径 | 代码实现核查结果 | 核验发现与修正 |
 |---|---|---|---|
 | **表 10.5（附加方差矩阵，p. 77）** | 5 维 × 5 档共 25 个基础正态分布方差 $\sigma_i^2$：Reliability `[0, 0.0006, 0.002, 0.008, 0.04]`；Completeness `[0, 0.0001, 0.0006, 0.002, 0.008]`；Temporal `[0, 0.0002, 0.002, 0.008, 0.04]`；Geographic `[0, 2.5e-5, 0.0001, 0.0006, 0.002]`；Technology `[0, 0.0006, 0.008, 0.04, 0.12]` | **25 项全部 100% 一致**（`data_quality.py:VARIANCE`） | — |
-| **§10.1–10.2（方差叠加与对数正态，p. 74–77）** | 独立分量假设下 $\sigma_{\text{total}}^2 = \sigma_b^2 + \sum \sigma_i^2$；$\mu=\ln(\text{median})$，$\sigma=\sqrt{\sigma_{\text{total}}^2}$，算术均值 $\text{median}\cdot e^{\sigma^2/2}$，95% 置信因子 $e^{2\sigma}$；**参考产品不叠加谱系方差**（p. 76） | **一致**（`propagation.py:lognormal`, `standards_eval.py:_reconcile_ecoinvent` 拦截 `reference_product` 与 `already_included` 双计） | **修正 1 项前提对账偏差**：依据 Weidema (2013) **表 10.4 脚注 6（p. 76）**，*基于实测输入的已核实计算可评 1 分，仅含假设的计算才降为 2 或 3 分*（区别于 US EPA 表 5 严禁计算评 1 分）。仅当 `verified_calculation + independent_verified=True` 时放行 ecoinvent `reliability=1`，而共表分摊/未核实计算仍严格拦截 |
+| **§10.1–10.2（方差叠加与对数正态，p. 74–77）** | 独立分量假设下 $\sigma_{\text{total}}^2 = \sigma_b^2 + \sum \sigma_i^2$；$\mu=\ln(\text{median})$，$\sigma=\sqrt{\sigma_{\text{total}}^2}$，算术均值 $\text{median}\cdot e^{\sigma^2/2}$，95% 置信因子 $e^{2\sigma}$；**参考产品不叠加谱系方差**（p. 76） | **一致**（`propagation.py:lognormal`, `premises.py:_reconcile_ecoinvent` 拦截 `reference_product` 与 `already_included` 双计） | **修正 1 项前提对账偏差**：依据 Weidema (2013) **表 10.4 脚注 6（p. 76）**，*基于实测输入的已核实计算可评 1 分，仅含假设的计算才降为 2 或 3 分*（区别于 US EPA 表 5 严禁计算评 1 分）。仅当 `verified_calculation + independent_verified=True` 时放行 ecoinvent `reliability=1`，而共表分摊/未核实计算仍严格拦截 |
 | **配对传播与全局敏感性** | 共享变量跨比较对象配对抽样（保留协方差）；Jansen (1999) / Saltelli (2010) 一阶 $S_i = 1 - \frac{\text{mean}((f_B - f_{AB}^{(i)})^2)}{2V}$ 与总效 $S_{Ti} = \frac{\text{mean}((f_A - f_{AB}^{(i)})^2)}{2V}$；Morris 网格步长 $\Delta = \frac{p/2}{p-1}$ | **一致**（`propagation.py:propagate`, `uncertainty.py:simulate/sensitivity/morris` 已通过线性解析基准 $y=2x_1+x_2$ 验算 $S_1\approx 0.8, S_2\approx 0.2$） | 响应面代理仅代表显式输入函数，不替代完整矩阵重解；模型结构误差与人工录入错误不在谱系方差覆盖范围内（§10.3）；未接入全模型传播的谱系方差须标 `propagated: false` 并纳入 `remediation_backlog.json` |
 
 ### 5. 基础标准、国标与碳足迹/声明规范（诚实深度护栏）
