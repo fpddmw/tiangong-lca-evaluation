@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from evaluation.benchmark.io_compat import read_json, sha256_file, write_json
+from evaluation.benchmark.io import read_json, sha256_file, write_json
 from evaluation.benchmark.review import (
     ALLOWED_DIAGNOSTIC_STATES,
     ALLOWED_OBSERVATION_RELATIONS,

@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from ..versions import ALLOWED_PROTOCOLS, BENCHMARK_PROTOCOL_V1, BENCHMARK_PROTOCOL_V2
 from ..versions import protocol_spec as _protocol_spec
-from .io_compat import (
+from .io import (
     atomic_replace_dir,
     canonical_json_sha256,
     check_no_symlink_target,

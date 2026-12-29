@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from ..versions import BENCHMARK_PROTOCOL_V1, BENCHMARK_PROTOCOL_V2, REQUIRED_ASPECTS, REQUIRED_ASPECTS_V2
-from .io_compat import (
+from .io import (
     canonical_json_sha256,
     is_valid_sha256,
     parse_iso_utc,

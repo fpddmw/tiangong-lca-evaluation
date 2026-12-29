@@ -4,7 +4,6 @@ Python NEVER derives scores from state labels, NEVER averages M1..M6 to overwrit
 NEVER coerces `U`/`N/A`/`unreviewed` to 0 or 2, NEVER invents denominators for observation counts,
 and NEVER decides cross-method winners by score diff.
 
-Legacy v8 0-1 table helpers are isolated in `.legacy_v8` and re-exported here for explicit backward compatibility.
 """
 
 import tempfile
@@ -16,10 +15,9 @@ from ..versions import (
     ALLOWED_PROTOCOLS,
     BENCHMARK_PROTOCOL_V1,
     BENCHMARK_PROTOCOL_V2,
-    LEGACY_V8_TABLE_SCHEMA,
     RUBRIC_VERSION_V2,
 )
-from .io_compat import (
+from .io import (
     atomic_replace_dir,
     canonical_json_sha256,
     guard_output_dir,
@@ -512,13 +510,7 @@ def tabulate_method_evaluations(
     from .review import _discover_scores_files, verify_comparison_bundle, verify_method_bundle
 
     require(isinstance(manifest_doc, dict), "tabulate manifest must be a JSON object")
-    if "records" in manifest_doc:
-        raise ValueError(
-            "legacy v8 'records' key is forbidden in lca-bench-method/1 tabulate "
-            "(no mixing of v8 and v9 manifests; use `bin/lca-eval bench legacy-tabulate` for v8)"
-        )
-    if manifest_doc.get("schema") == LEGACY_V8_TABLE_SCHEMA:
-        raise ValueError("cannot mix legacy v8 table into lca-bench-method/1 tabulate")
+    require("records" not in manifest_doc, "tabulate accepts sealed editions only, not raw records")
     declared_proto = manifest_doc.get("protocol")
     if declared_proto is not None and declared_proto not in ALLOWED_PROTOCOLS:
         raise ValueError(f"unsupported protocol: {declared_proto!r}")
@@ -533,7 +525,7 @@ def tabulate_method_evaluations(
     edition_paths: List[Tuple[Dict[str, Any], Path]] = []
     for idx, item in enumerate(editions):
         it = {"path": item} if isinstance(item, str) else item
-        require(isinstance(it, dict) and "ex_ante_path" not in it and "ex_post_path" not in it, f"invalid or legacy v8 entry at editions[{idx}]")
+        require(isinstance(it, dict) and "ex_ante_path" not in it and "ex_post_path" not in it, f"expected a sealed edition at editions[{idx}]")
         raw_p = it.get("path") or it.get("edition_path")
         require(isinstance(raw_p, str) and bool(raw_p.strip()), f"editions[{idx}] missing path")
         ep = Path(raw_p) if Path(raw_p).is_absolute() else (root / raw_p).resolve()
@@ -726,19 +718,3 @@ def tabulate_method_evaluations(
         (stage / "benchmark_summary.md").write_text(markdown, encoding="utf-8")
         atomic_replace_dir(stage, out, marker_file="tabulate_summary.json", force=force, protected_paths=protected)
     return summary
-
-
-# Resolve historical SDK imports only on explicit access.
-_V8_EXPORTS = (
-    "CLAIM_STATE_SCORE", "COLLATERAL_SAFETY_SCORE", "EX_ANTE_SCORE", "GAIN_SCORE", "RETENTION_SCORE",
-    "aggregate_benchmark_tables", "export_benchmark_tables", "inspect_legacy_v8_table",
-    "render_summary_markdown", "score_data_quality", "score_ex_ante", "score_ex_post", "score_sq_record",
-)
-__all__ = [k for k in globals() if not k.startswith("_")] + list(_V8_EXPORTS)
-
-
-def __getattr__(name):
-    if name in _V8_EXPORTS:
-        from . import legacy_v8
-        return getattr(legacy_v8, name)
-    raise AttributeError(name)

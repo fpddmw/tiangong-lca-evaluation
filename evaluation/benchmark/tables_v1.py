@@ -4,7 +4,7 @@ from collections import defaultdict
 from typing import Any, Dict, List, Tuple
 
 from ..versions import CAPABILITY_ASPECTS, REQUIRED_ASPECTS, RUBRIC_VERSION
-from .io_compat import require
+from .io import require
 from .review import VALID_SCORES
 from .table_utils import _fmt_pct, _linear_weighted_kappa_13pt, _mean, _r3, _ratio, _write_csv
 

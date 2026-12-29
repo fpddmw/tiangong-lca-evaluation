@@ -1,20 +1,17 @@
-"""Layer-3 Method Evaluation Workbench (`lca-bench-method/1` & `lca-bench-method/2`, v9.0.0) with isolated v8 read-only compat."""
+"""Layer 3 method evaluation and comparison."""
 
 from types import ModuleType as _ModuleType
 
-from ..versions import BENCHMARK_VERSION, CURRENT_PROTOCOL, LEGACY_BENCHMARK_VERSION  # noqa: F401
-from . import tables, views
+from ..versions import BENCHMARK_VERSION, CURRENT_PROTOCOL  # noqa: F401
 from .collateral import collateral_diff, detect_ref_swaps_without_value_change  # noqa: F401
 from .drivers import ALLOWED_CLAIM_KINDS, extract_drivers, probe_modeling_reflexivity, solve_prepared  # noqa: F401
-from .io_compat import (  # noqa: F401
+from .io import (  # noqa: F401
     canonical_json_sha256,
-    default_benchmarks_root,
     guard_output_dir,
     guard_output_file,
     is_valid_sha256,
     parse_iso_utc,
     read_json,
-    resolve_portable_path,
     sha256_file,
     write_json,
 )
@@ -67,7 +64,6 @@ from .review import (  # noqa: F401
     verify_synthesis_bundle,
 )
 from .tables import (  # noqa: F401
-    LEGACY_V8_TABLE_SCHEMA,
     TABULATE_SCHEMA,
     compute_inter_rater_summary,
     tabulate_method_evaluations,
@@ -91,15 +87,4 @@ from .views import (  # noqa: F401
     verify_view_files_on_disk,
 )
 
-_V8_EXPORTS = views._V8_PUBLIC + tables._V8_EXPORTS
-_public = [k for k, v in globals().items() if not k.startswith("_") and not isinstance(v, _ModuleType)]
-__all__ = sorted([*_public, *_V8_EXPORTS])
-
-
-def __getattr__(name):
-    if name == "legacy_v8" or name in _V8_EXPORTS:
-        from importlib import import_module
-
-        legacy = import_module(".legacy_v8", __name__)
-        return legacy if name == "legacy_v8" else getattr(legacy, name)
-    raise AttributeError(name)
+__all__ = sorted(k for k, v in globals().items() if not k.startswith("_") and not isinstance(v, _ModuleType))

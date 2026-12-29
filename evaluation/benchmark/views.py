@@ -1,7 +1,5 @@
 """Layer 3 (`lca-bench-method/1` & `lca-bench-method/2`) verified L2 intake, deterministic identity redaction,
 controlled supplemental drill-down, and strict time-boundary blind-decision views.
-
-Re-exports legacy v8 view helpers from `.legacy_v8` for backward compatibility.
 """
 
 import csv
@@ -17,7 +15,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from ..versions import ALLOWED_PROTOCOLS, BENCHMARK_PROTOCOL_V1, BENCHMARK_PROTOCOL_V2, RUBRIC_VERSION_V2
-from .io_compat import (
+from .io import (
     _extract_ref_path,
     _validate_refs_in_manifest,
     atomic_replace_dir,
@@ -982,24 +980,3 @@ def verify_blind_decision_lock(
         else:
             errs.extend(verify_view_files_on_disk(vp.parent, read_json(vp)))
     return {"ok": not errs, "errors": errs, "ex_ante_eligibility": lk.get("ex_ante_eligibility")}
-
-
-# Resolve historical SDK imports only on explicit access.
-_V8_PUBLIC = (
-    "ALLOWED_CLAIM_STATES", "ALLOWED_EX_ANTE_JUDGMENTS", "ALLOWED_RESOLUTION_MODES",
-    "ALLOWED_SCOPES", "ALLOWED_TRACE_OBSERVABILITY", "EX_ANTE_LOCK_SCHEMA", "R11_POOLING_ONLY_STATES",
-    "VIEW_MANIFEST_SCHEMA", "build_discovery_view", "build_ex_ante_view", "build_ex_post_view",
-    "lock_ex_ante_record", "verify_ex_post_record",
-)
-_V8_EXPORTS = _V8_PUBLIC + (
-    "ALLOWED_BASIS_SCOPES", "ALLOWED_CLAIM_KINDS", "ALLOWED_COLLATERAL_SHIFT", "ALLOWED_CONFLICT_HANDLING",
-    "ALLOWED_CROSS_EDGE_BOOL", "ALLOWED_EP_GAIN", "ALLOWED_KNOWLEDGE_RETENTION", "ALLOWED_VERIFY_DISCRIMINABILITY",
-)
-__all__ = [k for k in globals() if not k.startswith("_")] + list(_V8_EXPORTS)
-
-
-def __getattr__(name):
-    if name in _V8_EXPORTS:
-        from . import legacy_v8
-        return getattr(legacy_v8, name)
-    raise AttributeError(name)

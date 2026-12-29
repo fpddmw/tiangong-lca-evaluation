@@ -10,7 +10,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from evaluation.baseline import run_baseline
-from evaluation.benchmark.io_compat import read_json, write_json
+from evaluation.benchmark.io import read_json, write_json
 from evaluation.benchmark.review import BENCHMARK_PROTOCOL, BENCHMARK_PROTOCOL_V2, RUBRIC_VERSION_V2
 from evaluation.intake import intake_directory
 from evaluation.reporting.build import render_report

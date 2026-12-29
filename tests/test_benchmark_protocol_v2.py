@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from typing import Any, Dict
 
-from evaluation.benchmark.io_compat import parse_iso_utc, read_json, sha256_file, write_json
+from evaluation.benchmark.io import parse_iso_utc, read_json, sha256_file, write_json
 from evaluation.benchmark.review import (
     BENCHMARK_PROTOCOL_V2,
     CAPABILITY_DIAGNOSTIC_KEYS,

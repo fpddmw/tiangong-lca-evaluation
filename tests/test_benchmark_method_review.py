@@ -13,7 +13,7 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Any, Dict, List
 
-from evaluation.benchmark.io_compat import parse_iso_utc, read_json, sha256_file, write_json
+from evaluation.benchmark.io import parse_iso_utc, read_json, sha256_file, write_json
 from evaluation.benchmark.review import (
     BAE_CANDIDATE_SCHEMA,
     BENCHMARK_PROTOCOL,
@@ -35,7 +35,6 @@ from evaluation.benchmark.review import (
 from evaluation.benchmark.tables import (
     TABULATE_SCHEMA,
     compute_inter_rater_summary,
-    inspect_legacy_v8_table,
     tabulate_method_evaluations,
 )
 from examples.layer3_synthetic_inputs import _build_synthetic_l2_report
@@ -218,7 +217,7 @@ class Layer3MethodReviewAndTabulateAcceptanceTest(unittest.TestCase):
             self.assertFalse(verify_comparison_bundle(good_cmp)["ok"])
 
 
-    def test_c4_c5_original_calibrated_multi_judge_two_cases_and_v8_compat(self) -> None:
+    def test_c4_c5_original_calibrated_multi_judge_two_cases(self) -> None:
         with tempfile.TemporaryDirectory(prefix="l3-c45-") as td:
             root = Path(td)
             w1, v1, _ = _build_work_dir(root, tag="c4_1", case_id="case_01", run_id="run_m1", edition_id="ed_c1_orig")
@@ -262,10 +261,6 @@ class Layer3MethodReviewAndTabulateAcceptanceTest(unittest.TestCase):
             self.assertEqual((ir["paired_rated_aspects"], ir["exact_match_count"], ir["adjacent_tier_count"], ir["missing_disagreements"]), (6, 5, 6, 0))
             self.assertTrue((root / "tab_c4/calibrated_revisions.csv").is_file() and (root / "tab_c4/inter_rater_summary.csv").is_file())
 
-            v8_tab = root / "v8.json"; write_json(v8_tab, {"schema": "lca-bench-tables/2", "main_scores": [{"method": "OldM"}]})
-            self.assertTrue(inspect_legacy_v8_table(v8_tab)["legacy_v8"] and not inspect_legacy_v8_table(v8_tab)["convertible_to_13pt"])
-            with self.assertRaises(ValueError):
-                tabulate_method_evaluations(read_json(v8_tab), out_dir=root / "mix_fail")
 
     def test_p5_cross_case_synthesis_and_challengeable_bae_candidate(self) -> None:
         with tempfile.TemporaryDirectory(prefix="l3-p5-") as td:

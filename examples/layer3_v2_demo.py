@@ -22,7 +22,7 @@ BIN = ROOT / "bin" / "lca-eval"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from evaluation.benchmark.io_compat import read_json, sha256_file, utc_now, write_json  # noqa: E402
+from evaluation.benchmark.io import read_json, sha256_file, utc_now, write_json  # noqa: E402
 from evaluation.benchmark.review import (  # noqa: E402
     BENCHMARK_PROTOCOL_V2,
     CALIBRATION_SCHEMA,

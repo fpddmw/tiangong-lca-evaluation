@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from evaluation.benchmark.io_compat import read_json, sha256_file, write_json
+from evaluation.benchmark.io import read_json, sha256_file, write_json
 from evaluation.benchmark.views import (
     BLIND_DECISION_LOCK_SCHEMA,
     BLIND_DECISION_VIEW_SCHEMA,
@@ -307,7 +307,7 @@ class Layer3MethodViewsAcceptanceTest(unittest.TestCase):
             self.assertGreaterEqual(len({it["id"]: it for it in af["critical_items"]}["omit-zta-polish-eol"]["source_channels"]), 2)
 
     def test_generic_doc_names_and_edition_dir_do_not_self_collide(self) -> None:
-        from evaluation.benchmark.io_compat import sha256_file
+        from evaluation.benchmark.io import sha256_file
         from evaluation.benchmark.views import audit_directory_for_identity_leaks
         with tempfile.TemporaryDirectory(prefix="l3-generic-") as td:
             root = Path(td)

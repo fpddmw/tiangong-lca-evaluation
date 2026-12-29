@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Sequence, Set, Tuple
 
-from .io_compat import check_no_symlink_target, read_json
+from .io import check_no_symlink_target, read_json
 
 _ALWAYS_PROTECTED_UNITS = frozenset({"kg", "g", "t", "l", "h", "s", "co2", "co2e", "ch4", "n2o", "item", "unit", "pef", "epa", "ilcd", "iso", "gb", "gbcfp", "ghg", "epd", "cn", "tidas", "gwp", "gwp100", "ef3.1", "ef3.1-25"})
 _CASE_SENSITIVE_UNITS = frozenset({"m", "m2", "m3", "cm", "mm", "km", "mg", "ml", "tkm", "hr", "min", "kw", "mw", "kwh", "mwh", "mj", "gj", "kj", "j"})

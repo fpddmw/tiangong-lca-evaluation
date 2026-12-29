@@ -17,7 +17,7 @@ from ..versions import (  # noqa: F401 -- historical SDK names
     VERIFICATION_POLICY,
     VERIFICATION_POLICY_V2,
 )
-from .io_compat import parse_iso_utc, read_json, require, safe_subpath, sha256_file, utc_now, write_json
+from .io import parse_iso_utc, read_json, require, safe_subpath, sha256_file, utc_now, write_json
 from .method import (  # noqa: F401 -- existing public review API
     ALLOWED_COVERAGE_DISPOSITIONS,
     BASIS_LOCK_SCHEMA,

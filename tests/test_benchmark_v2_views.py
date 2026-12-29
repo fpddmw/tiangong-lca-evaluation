@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from evaluation.benchmark.io_compat import read_json, sha256_file, write_json
+from evaluation.benchmark.io import read_json, sha256_file, write_json
 from evaluation.benchmark.review import BENCHMARK_PROTOCOL, BENCHMARK_PROTOCOL_V2, RUBRIC_VERSION_V2
 from evaluation.benchmark.views import (
     METHOD_VIEW_SCHEMA,

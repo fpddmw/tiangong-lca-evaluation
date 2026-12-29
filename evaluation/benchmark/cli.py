@@ -7,7 +7,7 @@ from typing import Any, Dict, Tuple
 from ..versions import CURRENT_PROTOCOL
 from .collateral import collateral_diff
 from .drivers import ALLOWED_CLAIM_KINDS, extract_drivers, probe_modeling_reflexivity
-from .io_compat import read_json
+from .io import read_json
 from .review import (
     ALLOWED_INDEPENDENCE_MODES,
     check_method_evaluation,
@@ -113,25 +113,6 @@ def add_bench_subparser(subparsers: argparse._SubParsersAction) -> None:
     p_cd.add_argument("--claimed-axis", action="append")
     p_cd.add_argument("--threshold", type=float, default=0.05)
 
-    p_lk = bsub.add_parser("lock-ex-ante", help="【旧版 v8 / 兼容】事前裁决 SHA-256 锁")
-    p_lk.add_argument("ex_ante", type=Path)
-    p_lk.add_argument("--view-manifest", type=Path, required=True)
-    p_lk.add_argument("--lock-out", type=Path)
-
-    p_vp = bsub.add_parser("verify-ex-post", help="【旧版 v8 / 兼容】事后裁决核验")
-    p_vp.add_argument("ex_post", type=Path)
-    p_vp.add_argument("--ex-ante", type=Path, required=True)
-    p_vp.add_argument("--lock", type=Path, required=True)
-    p_vp.add_argument("--view-manifest", type=Path)
-    p_vp.add_argument("--scripts-dir", type=Path)
-    p_vp.add_argument("--allow-external-countercheck", action="store_true")
-
-    p_lt = bsub.add_parser("legacy-tabulate", help="【显式旧版 v8 只读复现】生成或只读检视旧版 0-1 表")
-    p_lt.add_argument("input_json", type=Path)
-    p_lt.add_argument("--out", type=Path)
-    p_lt.add_argument("--inspect", action="store_true")
-    p_lt.add_argument("--force", action="store_true")
-
 
 def run_bench_command(args: argparse.Namespace) -> Tuple[Dict[str, Any], int]:
     bcmd = args.bench_cmd
@@ -163,19 +144,4 @@ def run_bench_command(args: argparse.Namespace) -> Tuple[Dict[str, Any], int]:
         return out, 0
     if bcmd == "collateral-diff":
         return collateral_diff(read_json(args.before_json), read_json(args.after_json), claimed_models=args.claimed_model, claimed_axes=args.claimed_axis, rel_threshold=args.threshold), 0
-    if bcmd == "lock-ex-ante":
-        from .legacy_v8 import lock_ex_ante_record
-        return lock_ex_ante_record(args.ex_ante, view_manifest_path=args.view_manifest, lock_path=args.lock_out), 0
-    if bcmd == "verify-ex-post":
-        from .legacy_v8 import verify_ex_post_record
-        res = verify_ex_post_record(args.ex_post, ex_ante_path=args.ex_ante, ex_ante_lock_path=args.lock, view_manifest_path=args.view_manifest, scripts_dir=args.scripts_dir, allow_external_countercheck=args.allow_external_countercheck)
-        return res, (0 if res["ok"] else 1)
-    if bcmd == "legacy-tabulate":
-        from .legacy_v8 import export_benchmark_tables, inspect_legacy_v8_table
-        if args.inspect:
-            return inspect_legacy_v8_table(args.input_json), 0
-        if args.out is None:
-            raise ValueError("legacy-tabulate requires --out unless --inspect is set")
-        raw = read_json(args.input_json)
-        return export_benchmark_tables(raw.get("records", raw) if isinstance(raw, dict) else raw, out_dir=args.out, base_dir=args.input_json.resolve().parent, force=args.force), 0
     raise ValueError(f"unknown bench command: {bcmd}")
