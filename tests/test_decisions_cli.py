@@ -173,25 +173,20 @@ class DecisionChainDiffAndCLIV7Test(unittest.TestCase):
             self.assertEqual(diff["claim_changes"][0]["before_status"], "not_met")
             self.assertEqual(diff["claim_changes"][0]["after_status"], "conditional")
 
-            # Same production snapshot re-evaluated under a bumped evaluator_version -> evaluator_version_changed!
-            s3 = _make_two_product_study(root, "ceramics-v1-re", co2_a=12.5, co2_b=14.0, demand_a=1.0, indicators=["GWP100"])
-            # Copy identical files? Actually make a direct clone of s1 with evaluator_version='7.1.0'
-            import shutil
-
-            s1_clone_dir = root / "studies" / "ceramics-v1-eval-next"
-            shutil.copytree(s1.path, s1_clone_dir)
-            clone_in = json.loads((s1_clone_dir / "intake.json").read_text(encoding="utf-8"))
-            clone_in["id"] = "ceramics-v1-eval-next"
-            clone_in["evaluator_version"] = "9.9.0"
-            write_json(s1_clone_dir / "intake.json", clone_in)
-            diff_ev = compare_studies("ceramics-v1", "ceramics-v1-eval-next", base=root / "studies")
-            self.assertTrue(diff_ev["evaluator_changed"])
-            self.assertFalse(diff_ev["models_changed"])
-            self.assertFalse(diff_ev["evidence_changed"])
-            self.assertEqual(diff_ev["attribution"], "evaluator_version_changed")
-            self.assertEqual(diff_ev["versions"]["before"]["evaluator_version"], EVALUATOR_VERSION)
-            self.assertEqual(diff_ev["versions"]["after"]["evaluator_version"], "9.9.0")
-            self.assertIsNotNone(s3)
+            # Never rerun an earlier or unknown assessment under today's claims rules.
+            other = _make_two_product_study(root, "other", indicators=["GWP100"])
+            original = other.load_intake()
+            for version in ("7.1.0", "9.9.0"):
+                write_json(other.path / "intake.json", {**original, "evaluator_version": version})
+                with self.assertRaisesRegex(ValueError, "evaluator_version"):
+                    compare_studies("ceramics-v1", "other", base=root / "studies")
+            write_json(other.path / "intake.json", original)
+            previous = {**other.load_baseline(), "evaluator_version": "7.1.0"}
+            with self.assertRaisesRegex(ValueError, "evaluator_version"):
+                check_evaluation(other, ev1, baseline=previous)
+            write_json(other.path / "baseline.json", previous)
+            with self.assertRaisesRegex(ValueError, "evaluator_version"):
+                other.load_baseline()
 
             # SDK v7 properties & calculator
             wb = open_study("ceramics-v1", base=root / "studies")

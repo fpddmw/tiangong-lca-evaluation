@@ -41,29 +41,6 @@ def _all_str_subset(prods, valid_products):
 COMPARISON_TOOLS = ("bounds", "scenarios", "flip", "simulate", "monte-carlo")
 
 
-def _legacy_comparison_calc(prod_set, calc_results):
-    """Only replay the original v7.0/7.1 comparison rule for sealed records."""
-    for rec in calc_results.values():
-        if rec.get("status") != "computed":
-            continue
-        tool = rec.get("tool")
-        if tool not in COMPARISON_TOOLS:
-            continue
-        c_prods = rec.get("products") or []
-        if c_prods and (not prod_set or not (prod_set <= set(c_prods))):
-            continue
-        res = rec.get("result") or {}
-        if tool in ("simulate", "monte-carlo"):
-            if not (isinstance(res.get("threshold"), dict) and res["threshold"]):
-                continue
-        elif tool == "bounds":
-            layers = res.get("layers") or {}
-            if not isinstance(layers.get("HE") or layers.get("H"), dict):
-                continue
-        return True
-    return False
-
-
 def _calc_conflict_reason(cid, rec):
     """Inspect tool-specific physical/mathematical conflict signals."""
     if rec["status"] == "failed":
@@ -259,7 +236,7 @@ def _is_substantive_normative(ns):
     )
 
 
-def _claim_blockers(claim, baseline, all_findings, standards_res, calc_results, norm_facts, *, legacy=False):
+def _claim_blockers(claim, baseline, all_findings, standards_res, calc_results, norm_facts):
     """Collect all deterministic blockers preventing status='met' on a declared claim.
 
     CRITICAL HARD RULE: root_cause=='background_db_gap' NEVER exempts, suppresses, or weakens any blocker.
@@ -357,12 +334,8 @@ def _claim_blockers(claim, baseline, all_findings, standards_res, calc_results, 
 
     # 5. Comparative claim robustness guard
     is_comparison = bool(claim.get("kind") == "compare" or claim.get("direction") or (claim.get("left") and claim.get("right")))
-    if not legacy and (is_comparison or claim.get("comparison_scope")):
+    if is_comparison or claim.get("comparison_scope"):
         blockers.extend(_comparison_blockers(claim, calc_results))
-    elif is_comparison:  # Reproduce the original blocking reasons when reading sealed v7.0/7.1 reports.
-        blockers.extend(_comparison_reversible(claim, calc_results))
-        if not _legacy_comparison_calc(claim_prod_set, calc_results):
-            blockers.append("比较型主张缺少覆盖全部待比产品的定量稳健性/可行域复算（bounds/scenarios/flip/simulate/monte-carlo），禁止直接判 met")
 
     # 6. Positive evidence guard for delivered products
     delivered_in_claim = [p for p in claim_prods if p not in undeliv_set]

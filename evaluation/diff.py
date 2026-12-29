@@ -1,6 +1,6 @@
 """Read-only version comparison between two frozen v7 evaluation studies.
 
-Cleanly separates `(production_version, evaluator_version)` changes, detects renamed
+Compares production versions evaluated with the same current rules, detects renamed
 evidence documents, compares models with unit/demand/version guards, and diffs
 6-aspect profiles (I–VI), standard summaries, remediation backlogs, and declared claims.
 """
@@ -157,24 +157,15 @@ def compare_studies(before_id, after_id, *, base=None):
             indicators=list(ib.get("indicators", [])),
         ),
     )
-    evaluator_changed = bool(
-        versions["before"]["evaluator_version"] != versions["after"]["evaluator_version"]
-        or versions["before"]["study_schema"] != versions["after"]["study_schema"]
-    )
 
     if evidence_changed and models_changed:
-        prod_attr = "model_and_evidence_changed"
+        attribution = "model_and_evidence_changed"
     elif models_changed:
-        prod_attr = "model_changed"
+        attribution = "model_changed"
     elif evidence_changed:
-        prod_attr = "evidence_changed"
+        attribution = "evidence_changed"
     else:
-        prod_attr = "re_evaluation_only"
-
-    if evaluator_changed:
-        attribution = "evaluator_version_changed" if prod_attr == "re_evaluation_only" else f"evaluator_version_changed+{prod_attr}"
-    else:
-        attribution = prod_attr
+        attribution = "re_evaluation_only"
 
     aspect_changes = {}
     backlog_changes = None
@@ -267,10 +258,10 @@ def compare_studies(before_id, after_id, *, base=None):
         before=dict(id=before_id, version=ia.get("version"), evaluator_version=ia.get("evaluator_version"), release_sha256=ia.get("release_sha256")),
         after=dict(id=after_id, version=ib.get("version"), evaluator_version=ib.get("evaluator_version"), release_sha256=ib.get("release_sha256")),
         versions=versions,
-        evaluator_changed=evaluator_changed,
+        evaluator_changed=False,
         evidence_changed=evidence_changed,
         models_changed=models_changed,
-        production_attribution=prod_attr,
+        production_attribution=attribution,
         attribution=attribution,
         documents=doc_changes,
         products=product_changes,

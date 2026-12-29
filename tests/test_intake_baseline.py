@@ -161,7 +161,7 @@ class Stage2DualIntakeTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 intake_directory(pkg, study="bad-prod", base=base)
 
-            # Valid intake + versioning + script registration + legacy archive read-only
+            # Valid intake + versioning + script registration + read-only study summary
             write_json(
                 pkg / "manifest.json",
                 dict(products=[dict(id="A", name="A")], models=[dict(case="m1", product="A", directory="m1")]),
@@ -192,42 +192,26 @@ class Stage2DualIntakeTest(unittest.TestCase):
             v7_view = archive_view("ok-study", base=base)
             self.assertEqual(v7_view["schema"], "lca-eval-study/7")
             self.assertEqual(v7_view["evaluator_version"], EVALUATOR_VERSION)
-            self.assertFalse(v7_view["readonly_legacy"])
+            self.assertEqual(len(v7_view["versions"]), 2)
 
-            # Legacy v6 study is read-only viewable via archive_view, and load_intake rejects with clear guidance
-            legacy_v6 = base / "old-v6"
-            legacy_v6.mkdir(parents=True)
-            write_json(
-                legacy_v6 / "intake.json",
-                dict(
-                    schema="lca-eval-study/6",
-                    id="old-v6",
-                    title="旧版 v6 研究",
-                    company="旧企业",
-                    version="v1",
-                    source_mode="directory",
-                    products=[dict(id="A", name="产品A")],
-                    documents={},
-                    models=[],
-                ),
-            )
-            v6_view = archive_view("old-v6", base=base)
-            self.assertEqual(v6_view["schema"], "lca-eval-study/6")
-            self.assertTrue(v6_view["readonly_legacy"])
-            self.assertIn("v6", v6_view["note"])
-            with self.assertRaises(ValueError) as ctx_v6:
-                StudyStore("old-v6", base=base).load_intake()
-            self.assertIn("archive", str(ctx_v6.exception))
-
-            legacy = base / "old-v5"
-            legacy.mkdir(parents=True)
-            write_json(legacy / "lock.json", {"title": "旧研究", "release_sha256": "a" * 64})
-            v5_view = archive_view("old-v5", base=base)
-            self.assertEqual(v5_view["schema"], "legacy-v5-readonly")
-            self.assertTrue(v5_view["readonly_legacy"])
-            with self.assertRaises(ValueError) as ctx_v5:
-                StudyStore("old-v5", base=base).load_intake()
-            self.assertIn("archive", str(ctx_v5.exception))
+            # Unsupported studies are neither opened nor changed by current tools.
+            for name, filename, content in (
+                ("old-v5", "lock.json", {}),
+                ("old-v6", "intake.json", {"schema": "lca-eval-study/6"}),
+                ("old-v7", "intake.json", {"schema": StudyStore.SCHEMA, "evaluator_version": "7.1.0"}),
+                ("unversioned", "intake.json", {"schema": StudyStore.SCHEMA}),
+            ):
+                old = base / name
+                old.mkdir()
+                write_json(old / filename, content)
+                before = (old / filename).read_bytes()
+                with self.subTest(study=name):
+                    with self.assertRaises(ValueError):
+                        archive_view(name, base=base)
+                    with self.assertRaises(ValueError):
+                        run_baseline(StudyStore(name, base=base))
+                    self.assertEqual(list(old.iterdir()), [old / filename])
+                    self.assertEqual((old / filename).read_bytes(), before)
 
     def test_tidas_formatting_vs_semantic_conflicts_and_ef31_names(self):
         """Blind-eval fixes: 1-byte newline duplicate -> formatting_duplicates (not reference_conflicts);

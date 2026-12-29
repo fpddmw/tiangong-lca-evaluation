@@ -34,7 +34,7 @@ from ..premises import (
     reconcile_fact_evidence_levels,
 )
 from ..standards_eval import ASPECTS_ORDER, load_standards_registry
-from ..versions import EVALUATOR_VERSION, PRE_72_EVALUATORS
+from ..versions import EVALUATOR_VERSION
 from .locations import collect_cited_doc_aliases, collect_cited_refs
 from .tables import build_aspects_standards_rows
 from .verify_books import LEGACY_VERDICT_PHRASES as LEGACY_VERDICT_PHRASES
@@ -261,7 +261,6 @@ def _reverify_hard_invariant_2(record, audit, st, errors):
     findings = audit.get("findings", [])
     calcs = audit.get("calculations", {})
     facts = audit.get("facts", [])
-    legacy = audit.get("evaluator_version") in PRE_72_EVALUATORS
     claims = audit.get("declared_claims", [])
     cdenom = audit.get("claims_denominator", {})
 
@@ -291,16 +290,12 @@ def _reverify_hard_invariant_2(record, audit, st, errors):
                 errors.append(f"record.json 声明 {cid} 原文与冻结声明不一致")
             if set(fc.get("products") or []) - set(cl.get("products") or []):
                 errors.append(f"record.json 声明 {cid} 遗漏冻结产品范围")
-            if legacy and fc.get("direction") and cl.get("direction") and fc["direction"] != cl["direction"]:
-                errors.append(f"record.json 声明 {cid} 比较方向与冻结方向相反")
-
-            if not legacy:
-                for field in ("left", "right", "direction", *COMPARISON_FIELDS):
-                    if field in fc and fc[field] != cl.get(field):
-                        errors.append(f"record.json 声明 {cid} 的 {field} 与冻结声明不一致")
-                if fc.get("kind") == "compare" and cl.get("kind") != "compare":
-                    errors.append(f"record.json 声明 {cid} 丢失比较类型")
-        indep_blockers = _claim_blockers(cl, baseline, findings, st, calcs, facts, legacy=legacy)
+            for field in ("left", "right", "direction", *COMPARISON_FIELDS):
+                if field in fc and fc[field] != cl.get(field):
+                    errors.append(f"record.json 声明 {cid} 的 {field} 与冻结声明不一致")
+            if fc.get("kind") == "compare" and cl.get("kind") != "compare":
+                errors.append(f"record.json 声明 {cid} 丢失比较类型")
+        indep_blockers = _claim_blockers(cl, baseline, findings, st, calcs, facts)
         if set(cl.get("blockers") or []) != set(indep_blockers):
             errors.append(f"record.json 声明 {cid} blockers 列表与独立复核结果不符")
         if c_status == "met" and (
@@ -344,9 +339,8 @@ def _verify_record_invariants(manifest, record, backlog_doc, errors):
 
     if audit.get("schema") != "lca-check/7":
         errors.append(f"audit.schema 无效: {audit.get('schema')}")
-    ev_ver = record.get("evaluator_version")
-    if not ev_ver or manifest.get("evaluator_version") != ev_ver or meta.get("evaluator_version") != ev_ver or audit.get("evaluator_version") != ev_ver:
-        errors.append("evaluator_version 在 manifest / record / meta / audit 之间不一致")
+    if any(doc.get("evaluator_version") != EVALUATOR_VERSION for doc in (record, meta, intake, baseline, audit)):
+        errors.append(f"record / meta / intake / baseline / audit 的 evaluator_version 须为 {EVALUATOR_VERSION}")
 
     expected_edition = f"{audit['status']}-{digest(record_core)[:12]}"
     if manifest.get("edition") != expected_edition or meta.get("edition") != expected_edition:
@@ -468,7 +462,7 @@ def _verify_record_invariants(manifest, record, backlog_doc, errors):
         backlog_doc.get("study_id") != intake.get("id")
         or backlog_doc.get("company") != intake.get("company", "")
         or backlog_doc.get("production_version") != intake.get("version", "")
-        or backlog_doc.get("evaluator_version") != ev_ver
+        or backlog_doc.get("evaluator_version") != EVALUATOR_VERSION
         or backlog_doc.get("items") != exp_backlog
     ):
         errors.append("remediation_backlog.json 元数据或条目内容与 evidence/record.json 不一致")
@@ -633,6 +627,9 @@ def verify_report(report_dir):
 
     try:
         manifest = _strict_json(root / "manifest.json")
+        if manifest.get("evaluator_version") != EVALUATOR_VERSION:
+            errors.append(f"报告 evaluator_version {manifest.get('evaluator_version')!r} 与当前 {EVALUATOR_VERSION} 不符，请用原 Git 版本复现")
+            return _result(len(actual_files))
         record_raw = (root / "evidence" / "record.json").read_bytes()
         record = _strict_json(root / "evidence" / "record.json")
         backlog_raw = (root / "remediation_backlog.json").read_bytes()
@@ -668,7 +665,6 @@ def verify_report(report_dir):
     audit = record["audit"]
     dec = record.get("decisions")
     scripts = record.get("scripts", {})
-    eval_ver = audit.get("evaluator_version") or record.get("evaluator_version") or EVALUATOR_VERSION
 
     # 3. Verify archived flat evidence copies for ALL cited documents
     ev_before = len(errors)
@@ -697,6 +693,6 @@ def verify_report(report_dir):
     # Derive expectations from the archived record, independently of the emitted CSV and prose.
     aspects = build_aspects_standards_rows(record)
     interventions = [(c["id"], hi) for c in (dec or {}).get("chains", []) for hi in c.get("human_interventions", [])]
-    checks["tables"] = verify_tables(root, actual_files, record, backlog_doc, eval_ver, aspects, interventions, errors)
-    verify_books(root, actual_files, record, eval_ver, aspects, interventions, checks, errors)
+    checks["tables"] = verify_tables(root, actual_files, record, backlog_doc, EVALUATOR_VERSION, aspects, interventions, errors)
+    verify_books(root, actual_files, record, EVALUATOR_VERSION, aspects, interventions, checks, errors)
     return _result(len(actual_files), checks["tables"])

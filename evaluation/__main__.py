@@ -9,7 +9,7 @@ Commands:
   report    - Render the 3-book publication-grade HTML/Markdown/CSV/SVG report suite
   verify    - Independently parse and verify a sealed report directory against raw records
   diff      - Compare two frozen study versions (versions, evidence, model deltas, 6 aspects, standards, backlog, claims)
-  archive   - Read-only inspection of any v7 study or legacy v6/v5 archive
+  archive   - Read-only summary of one current study
   standards - List authoritative international/national standard editions, 6 aspects, and pure calculators
 """
 
@@ -116,13 +116,13 @@ def main(argv=None):
     p_diff.add_argument("after")
 
     # 9. archive
-    p_arc = sub.add_parser("archive", help="只读查看任意 v7 研究或旧版 v6/v5 历史归档")
+    p_arc = sub.add_parser("archive", help="只读查看现行研究的快照与报告目录")
     p_arc.add_argument("study")
 
     # 10. standards
     sub.add_parser("standards", help="列出内置国际/国家标准注册表、六方面框架与全部纯计算算子")
 
-    # 11. bench (v8 Layer-3 thin CLI)
+    # 11. bench (Layer 3)
     from .benchmark.cli import add_bench_subparser, run_bench_command
 
     add_bench_subparser(sub)

@@ -90,8 +90,8 @@ def _slim_baseline_for_record(baseline, *, baseline_sha256=""):
             graph_summary=m.get("graph_summary", {}),
         )
     return dict(
-        schema=baseline.get("schema", "lca-baseline/7"),
-        evaluator_version=baseline.get("evaluator_version", EVALUATOR_VERSION),
+        schema=baseline["schema"],
+        evaluator_version=baseline["evaluator_version"],
         study_id=baseline.get("study_id"),
         release_sha256=baseline.get("release_sha256"),
         baseline_sha256=baseline_sha256,

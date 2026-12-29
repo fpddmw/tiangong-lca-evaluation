@@ -18,6 +18,7 @@ from .locators import lookup, safe_resolve
 from .materials import HISTORY, OPINION, classify
 from .native import number
 from .standards_eval import ASPECTS_META
+from .versions import require_current_evaluator
 
 TEXT_EXTS = {".txt", ".md", ".csv", ".py", ".js", ".mjs", ".json", ".sh", ".yaml", ".toml", ".ts"}
 CODE_EXTS = {".py", ".js", ".mjs", ".ts", ".sh"}
@@ -487,7 +488,7 @@ class HistoryView:
 
 
 def open_history(store, *, intake=None):
-    inv = store.load_intake() if intake is None else intake
+    inv = store.load_intake() if intake is None else require_current_evaluator(intake)
     packet = store.load_history_packet()
     if packet is None:
         return None
@@ -536,12 +537,16 @@ def _is_output_panel_ref(alias, pos):
 
 def check_decisions(store, decisions_draft, *, intake=None, baseline=None, scripts=None):
     """Validate lightweight modeling decision chains (decisions.json) against evidence, baseline, scripts & history."""
-    inv = store.load_intake() if intake is None else intake
+    inv = store.load_intake() if intake is None else require_current_evaluator(intake)
+    if baseline is not None:
+        require_current_evaluator(baseline)
     base = store.load_baseline() if baseline is None and store.has_baseline() else baseline
     scr = store.load_scripts() if scripts is None else scripts
     hist = open_history(store, intake=inv)
     doc = decisions_draft or {}
     require(isinstance(doc, dict), "decisions.json must be a JSON object")
+    if "evaluator_version" in doc:
+        require_current_evaluator(doc)
 
     errors = []
     warnings = []

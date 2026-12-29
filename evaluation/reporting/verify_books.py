@@ -10,7 +10,6 @@ from urllib.parse import unquote
 
 from ..analysis import data_quality as dq
 from ..standards_eval import ASPECTS_META, ASPECTS_ORDER
-from ..versions import PRE_72_EVALUATORS
 from .figures import fmt_num
 from .locations import ev_anchor
 from .tables import (
@@ -287,9 +286,8 @@ def verify_books(root, actual_files, record, eval_ver, aspects, interventions, c
     checks["anchors"] = len(errors) == anc_before
 
     md_errors = []
-    legacy_layout = eval_ver in PRE_72_EVALUATORS
-    _verify_overview(root, parsed_html, record, eval_ver, legacy_layout, aspects, errors, md_errors)
-    _verify_aspects(root, parsed_html, record, legacy_layout, errors, md_errors)
+    _verify_overview(root, parsed_html, record, eval_ver, aspects, errors, md_errors)
+    _verify_aspects(root, parsed_html, record, errors, md_errors)
     _verify_decisions(root, parsed_html, record.get("decisions"), interventions, errors, md_errors)
     checks["html"] = len(errors) == html_before
     checks["markdown"] = not md_errors
@@ -321,7 +319,7 @@ def _claim_matches(row, claim):
     )
 
 
-def _verify_overview(root, parsed_html, record, eval_ver, legacy_layout, exp_as_dicts, errors, md_errors):
+def _verify_overview(root, parsed_html, record, eval_ver, exp_as_dicts, errors, md_errors):
     intake = record["intake"]
     baseline = record["baseline"]
     audit = record["audit"]
@@ -380,7 +378,7 @@ def _verify_overview(root, parsed_html, record, eval_ver, legacy_layout, exp_as_
         [_norm_ws(profiles[aid]["summary_text"]), profiles[aid]["title"]]
         for aid in ASPECTS_ORDER if profiles[aid].get("summary_text")
     ]
-    if not legacy_layout and idx_p.tables.get("insights", [])[1:] != expected_insights:
+    if idx_p.tables.get("insights", [])[1:] != expected_insights:
         errors.append("index.html 首页综述与底稿不符")
 
     # aspect-profiles table
@@ -392,7 +390,7 @@ def _verify_overview(root, parsed_html, record, eval_ver, legacy_layout, exp_as_
             p = profiles[aid]
             want_conf = f"{len(p['premise_conflicts'])} / {len(p['normative_conflicts'])} / {len(p['calc_conflicts'])}"
             if (
-                len(row) < (8 if legacy_layout else 7)
+                len(row) < 7
                 or row[0] != p["code"]
                 or row[1] != p["title"]
                 or row[2] != format_aspect_status(p["status"])
@@ -477,7 +475,7 @@ def _verify_overview(root, parsed_html, record, eval_ver, legacy_layout, exp_as_
 
     rep_md_tables = _parse_md_tables(rep_md_text)
     _, md_insights = _find_md_table(rep_md_tables, ["审计综述", "查看依据"])
-    if not legacy_layout and (md_insights or []) != expected_insights:
+    if (md_insights or []) != expected_insights:
         md_errors.append("report.md 首页综述与底稿不符")
     _, md_ap_rows = _find_md_table(rep_md_tables, ["代号", "评价方面", "方面态势"])
     if md_ap_rows is None or len(md_ap_rows) != len(ASPECTS_ORDER):
@@ -523,7 +521,7 @@ def _verify_overview(root, parsed_html, record, eval_ver, legacy_layout, exp_as_
             md_errors.append("report.md 在无 declared_claims 时缺少明确空声明说明")
 
 
-def _verify_aspects(root, parsed_html, record, legacy_layout, errors, md_errors):
+def _verify_aspects(root, parsed_html, record, errors, md_errors):
     baseline = record["baseline"]
     audit = record["audit"]
     st = audit["standards"]
@@ -742,14 +740,13 @@ def _verify_aspects(root, parsed_html, record, legacy_layout, errors, md_errors)
                 for row, f in zip(rows, af):
                     if len(row) < 8 or row[0] != f["id"] or row[4] != f.get("status", "") or row[5] != f.get("severity", "") or row[7] != format_root_cause(f.get("root_cause")):
                         errors.append(f"aspects.html findings-{aid} {f['id']} 状态/严重度/根因与底稿不符")
-                    if not legacy_layout:
-                        detail = f.get("summary") or ""
-                        if f.get("limitation"):
-                            detail += " 局限 " + f["limitation"]
-                        if f.get("remediation_action"):
-                            detail += " 下一步 " + f["remediation_action"]
-                        if len(row) < 9 or row[8] != _norm_ws(detail):
-                            errors.append(f"aspects.html findings-{aid} {f['id']} 发现、局限或建议与底稿不符")
+                    detail = f.get("summary") or ""
+                    if f.get("limitation"):
+                        detail += " 局限 " + f["limitation"]
+                    if f.get("remediation_action"):
+                        detail += " 下一步 " + f["remediation_action"]
+                    if len(row) < 9 or row[8] != _norm_ws(detail):
+                        errors.append(f"aspects.html findings-{aid} {f['id']} 发现、局限或建议与底稿不符")
 
     # aspects.md
     asp_md_text = (root / "aspects.md").read_text(encoding="utf-8")
@@ -883,9 +880,9 @@ def _verify_aspects(root, parsed_html, record, legacy_layout, errors, md_errors)
                         or row[6] != format_impact_share(f.get("impact_share_est"))
                         or row[7] != format_root_cause(f.get("root_cause"))
                         or row[8] != _norm_ws(f.get("summary") or "")
-                        or (not legacy_layout and row[9:11] != [
+                        or row[9:11] != [
                             _norm_ws(f.get("limitation") or "—"), _norm_ws(f.get("remediation_action") or "—")
-                        ])
+                        ]
                     ):
                         md_errors.append(f"aspects.md findings-{aid} {f['id']} 状态/严重度/根因/摘要与底稿不符")
 

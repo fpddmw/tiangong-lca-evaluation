@@ -63,6 +63,26 @@ def _read_csv_headers_rows(path):
 
 
 class V7ReportingAndVerifyTest(unittest.TestCase):
+    def test_unsupported_evaluator_cannot_select_an_older_check(self):
+        with tempfile.TemporaryDirectory() as td:
+            store = _make_two_product_study(Path(td))
+            ev, dec = _full_v7_evaluation_and_decisions()
+            report = Path(render_report(store, evaluation=ev, decisions=dec)["directory"])
+            manifest = report / "manifest.json"
+            original = read_json(manifest)
+            for version in ("7.1.0", "9.9.0", None):
+                write_json(manifest, {**original, "evaluator_version": version})
+                result = verify_report(report)
+                self.assertFalse(result["ok"])
+                self.assertIn("evaluator_version", result["errors"][0])
+            write_json(manifest, original)
+            record = report / "evidence/record.json"
+            data = read_json(record)
+            data["baseline"]["evaluator_version"] = "7.1.0"
+            write_json(record, data)
+            _reseal_manifest(report, recompute_edition=True)
+            self.assertTrue(any("evaluator_version" in e for e in verify_report(report)["errors"]))
+
     def test_full_ef31_3book_report_generation_csvs_figures_and_cli_verify(self):
         """Full multi-product EF3.1-25 3-book report build, 6 core CSVs + detail CSVs,
         remediation_backlog.json, inline SVGs, zero legacy L1-L4 leakage, and CLI report/verify."""

@@ -32,7 +32,7 @@ from .locators import lookup
 from .native import number
 from .standards_eval import ASPECTS_META, ASPECTS_ORDER, ROOT_CAUSES, evaluate_standards, infer_tool_aspect
 from .units import ALLOWED_ERRORS
-from .versions import EVALUATOR_VERSION
+from .versions import EVALUATOR_VERSION, require_current_evaluator
 
 LIFECYCLE_STAGES = {
     "raw_materials",
@@ -566,11 +566,13 @@ def _check_standards(ev, inv, base, norm_facts, all_findings, valid_products, ch
 
 def check_evaluation(store, evaluation, *, baseline=None, intake=None, scripts=None):
     """Audit v7 evaluation.json against intake, baseline, scripts, and Hard Invariants 1 & 2."""
-    inv = store.load_intake() if intake is None else intake
-    base = store.load_baseline() if baseline is None else baseline
+    inv = store.load_intake() if intake is None else require_current_evaluator(intake)
+    base = store.load_baseline() if baseline is None else require_current_evaluator(baseline)
     scr = store.load_scripts() if scripts is None else scripts
     ev = evaluation or {}
     require(isinstance(ev, dict), "evaluation.json must be a JSON object")
+    if "evaluator_version" in ev:
+        require_current_evaluator(ev)
 
     errors = []
     warnings = []

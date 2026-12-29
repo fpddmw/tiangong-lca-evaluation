@@ -2,7 +2,7 @@
 and universal frozen local dataset directories (human-authored or third-party LCA packages).
 
 Strictly read-only on inputs, atomic staging on write (never leaves partial directories or
-overwrites legacy studies), never executes delivered scripts or follows symlinks, and
+overwrites existing studies), never executes delivered scripts or follows symlinks, and
 isolates production self-evaluations/opinions so data quality assessment stays objective.
 """
 
@@ -512,7 +512,7 @@ def intake_release(
     series = digest([str(proj_root.resolve()), project_name])[:10]
     study_id = ident(study or f"{_slug(project_name, 'proj', 40)}-{_slug(ver, 'v1', 20)}-{series}")
     final_store = StudyStore(study_id, base=base)
-    require(not final_store.occupied(), f"study path already exists (v7 or legacy archive): {study_id}")
+    require(not final_store.occupied(), f"study path already exists: {study_id}")
     _check_non_overlap(root, final_store.path)
 
     products = _normalize_products(plan.get("products"))
@@ -821,7 +821,7 @@ def intake_directory(
     )
     study_id = ident(study or f"{_slug(comp, 'dataset', 40)}-{_slug(ver, 'v1', 20)}-{raw_digest[:8]}")
     final_store = StudyStore(study_id, base=base)
-    require(not final_store.occupied(), f"study path already exists (v7 or legacy archive): {study_id}")
+    require(not final_store.occupied(), f"study path already exists: {study_id}")
     _check_non_overlap(src, final_store.path)
 
     final_branch = _normalize_branch(branch if branch is not None else manifest.get("branch"), "external")
