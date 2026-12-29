@@ -16,6 +16,7 @@ from evaluation.benchmark.views import (
     METHOD_VIEW_SCHEMA,
     assemble_method_view,
     audit_directory_for_identity_leaks,
+    verify_view_files_on_disk,
 )
 from examples.layer3_synthetic_inputs import SYNTH_ALIASES
 from tests.benchmark_fixtures import COMMISSION_V2_OPEN, REPO_ROOT, ProtocolV2Case
@@ -96,6 +97,24 @@ class ProtocolV2ViewsTest(ProtocolV2Case):
                     assemble_method_view(self._l2_report_dir, commission=commission, protocol=explicit,
                                          out_dir=root / "bad", mapping_out_path=root / "bad.json")
                 self.assertFalse((root / "bad").exists() or (root / "bad.json").exists())
+
+    def test_method_view_requires_current_l2_even_if_protocol_is_current(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            view = root / "view"
+            manifest = assemble_method_view(self._l2_report_dir, commission=COMMISSION_V2_OPEN,
+                                            out_dir=view, mapping_out_path=root / "private/map.json")
+            for rel in ("l2_overview.json", "l2/evidence/record.json"):
+                item = next(i for i in manifest["visible_files"] if i["rel"] == rel)
+                doc = read_json(view / rel)
+                original = (view / rel).read_bytes()
+                doc.get("l2_report_integrity", doc)["evaluator_version"] = "7.1.0"
+                write_json(view / rel, doc)
+                item["sha256"] = sha256_file(view / rel)
+                self.assertIn("evaluator_version", " ".join(verify_view_files_on_disk(view, manifest)))
+                (view / rel).write_bytes(original)
+                item["sha256"] = sha256_file(view / rel)
+            self.assertEqual(verify_view_files_on_disk(view, manifest), [])
 
     def test_02_scope_status_validation_and_no_l2_backfill(self) -> None:
         with tempfile.TemporaryDirectory(prefix="l3-v2-scope-") as td:

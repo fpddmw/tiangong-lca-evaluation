@@ -207,6 +207,6 @@ bin/lca-eval bench verify b2
 
 ### 识别现行结果
 
-[版本定义](../evaluation/versions.py)集中记录 L2 评测器 `7.2.0` 和 L3 程序 `9.0.0`。L3 清单的 `protocol` 必须是 `lca-bench-method/2`，量表为 `lca-method-rubric/2.0`，核验策略为 `lca-bench-check/3`。`schema` 单独标记文件格式，例如现行封存清单仍写 `lca-bench-method/1`。不要手改这些字段。
+[版本定义](../evaluation/versions.py)集中记录 L2 评测器 `7.2.0` 和 L3 程序 `9.0.0`。L3 清单的 `protocol` 必须是 `lca-bench-method/2`，量表为 `lca-method-rubric/2.0`，核验策略为 `lca-bench-check/3`。匿名视图中的 L2 概览和底稿也须来自当前评测器。`schema` 单独标记文件格式，例如现行封存清单仍写 `lca-bench-method/1`。不要手改这些字段。
 
 新委托可以省略 `--protocol`，也可以明确写 `--protocol lca-bench-method/2`。SDK 可读取 `CURRENT_PROTOCOL`。`--rubric-file` 只接受与冻结量表逐字节一致的副本。复核其他版本需取出[原 Git 提交](archive/README.md)。历史分数不得换算或混入当前统计。

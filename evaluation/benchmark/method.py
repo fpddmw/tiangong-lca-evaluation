@@ -182,6 +182,8 @@ def lock_assessment_basis(
             pl.get("schema") == BASIS_LOCK_SCHEMA
             and pl.get("protocol") == CURRENT_PROTOCOL
             and pl.get("rubric_version") == RUBRIC_VERSION_V2
+            and pl.get("rubric_sha256") == rubric_sha
+            and pl.get("verification_policy") == VERIFICATION_POLICY_V2
             and pl.get("run_id") == vman.get("run_id")
             and pl.get("case_id") == vman.get("case_id")
             and pl.get("basis_version") != basis_version,
@@ -408,12 +410,15 @@ def check_method_evaluation(work_dir: Path, *, view_dir: Optional[Path] = None, 
             _err(errors, "missing_view_manifest", "view/view_manifest.json", "missing view_manifest.json")
         else:
             vman = read_json(vman_p)
+            if vman.get("schema") != METHOD_VIEW_SCHEMA:
+                _err(errors, "invalid_view_schema", "view/view_manifest.json", "expected method view")
             if vman.get("revoked"):
                 _err(errors, "revoked_view_used", "view/view_manifest.json", "revoked view rejected")
             if sha256_file(vman_p) != lock.get("view_manifest_sha256") or vman.get("run_id") != lock.get("run_id") or vman.get("case_id") != lock.get("case_id") or vman.get("protocol") != lock_proto:
                 _err(errors, "view_lock_mismatch", "view/view_manifest.json", "view manifest digest, protocol, or ID mismatch with basis lock")
             for ferr in verify_view_files_on_disk(vdir, vman):
-                _err(errors, "view_file_tampered", "view/view_manifest.json", ferr)
+                code = "view_file_tampered" if ferr.startswith("view file tampered") else "invalid_view"
+                _err(errors, code, "view/view_manifest.json", ferr)
 
         ov_p = vdir / "l2_overview.json"
         if not ov_p.is_file():

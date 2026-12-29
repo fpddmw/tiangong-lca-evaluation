@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
-from ..versions import CURRENT_PROTOCOL, RUBRIC_VERSION_V2
+from ..versions import CURRENT_PROTOCOL, RUBRIC_VERSION_V2, require_current_evaluator
 from .io import (
     _extract_ref_path,
     _validate_refs_in_manifest,
@@ -519,7 +519,7 @@ def derive_redacted_view(
     require(not mp.resolve().is_relative_to(vdir.resolve()) and mdoc.get("run_id") == vman.get("run_id"), "invalid privileged mapping")
     parent_vman_sha = sha256_file(vman_p)
     require(mdoc.get("derived_view_manifest_sha256") == parent_vman_sha, "mapping/view revision mismatch")
-    require(not verify_view_files_on_disk(vdir, vman), "cannot derive from a contaminated view")
+    require(not (errs := verify_view_files_on_disk(vdir, vman)), "cannot derive from this view: " + "; ".join(errs[:3]))
     require(map_out.resolve() != mp.resolve(), "mapping_out_path cannot overwrite source mapping")
 
     guard_output_dir(out_root, marker_file="view_manifest.json", force=force, protected_paths=[vdir, mp, map_out])
@@ -690,7 +690,7 @@ def supplement_method_view(
     require(not mp.resolve().is_relative_to(vdir.resolve()) and mdoc.get("run_id") == vman.get("run_id"), "invalid privileged mapping")
 
     require(mdoc.get("derived_view_manifest_sha256") == sha256_file(vman_p), "mapping/view revision mismatch")
-    require(not verify_view_files_on_disk(vdir, vman), "cannot supplement a contaminated view")
+    require(not (errs := verify_view_files_on_disk(vdir, vman)), "cannot supplement this view: " + "; ".join(errs[:3]))
     require((out_dir is None) == (mapping_out_path is None), "specify both new view and mapping targets")
     target, dest = Path(out_dir or vdir), Path(mapping_out_path or mp)
     marker = "view_manifest.json"
@@ -829,8 +829,10 @@ def verify_view_files_on_disk(view_dir: Path, vman: Dict[str, Any]) -> List[str]
             errs.append(f"view file tampered after manifest generation: {rel}")
     if vman.get("schema") == METHOD_VIEW_SCHEMA and not errs:
         try:
-            require("commission.json" in seen, "missing frozen commission")
+            require({"commission.json", "l2_overview.json", "l2/evidence/record.json"} <= seen, "incomplete method view")
             _validate_commission(read_json(vdir / "commission.json"))
+            require_current_evaluator(read_json(vdir / "l2_overview.json").get("l2_report_integrity") or {})
+            require_current_evaluator(read_json(vdir / "l2/evidence/record.json"))
         except (ValueError, OSError) as exc:
             errs.append(str(exc))
     if vman.get("visible_files_count") != len(vis):
