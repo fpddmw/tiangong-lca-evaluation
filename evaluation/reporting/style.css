@@ -230,6 +230,19 @@ pre.excerpt {
   color: var(--muted);
   font-size: 12.5px;
 }
+table[data-table="insights"] td:first-child { font-size: 14px; }
+@media screen {
+  .card { overflow-x: auto; }
+  .footer, .meta-bar { overflow-wrap: anywhere; }
+}
+@media screen and (max-width: 640px) {
+  .topbar { position: static; padding: 10px 12px; }
+  main { margin: 12px auto; padding: 0 10px; }
+  .card { padding: 14px; }
+  table[data-table="insights"] thead { display: none; }
+  table[data-table="insights"] td { display: block; border: 0; padding: 6px 0; }
+  table[data-table="insights"] td + td { padding-top: 0; border-bottom: 1px solid var(--line); }
+}
 @media print {
   .topbar { position: static; background: #fff; color: #000; border-bottom: 2px solid #000; }
   .topbar nav { display: none; }

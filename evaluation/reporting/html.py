@@ -52,7 +52,7 @@ _NORMATIVE_DEFAULT_ASPECT = {
 
 def _shell(title, company, active, body, footer):
     nav_items = [
-        ("index.html", "1. 执行总览与六维画像", "index"),
+        ("index.html", "1. 研究结论与适用范围", "index"),
         ("aspects.html", "2. 六大方面标准审查", "aspects"),
         ("decisions.html", "3. 决策溯源与附件", "decisions"),
         ("evidence/locations.html", "原件定位", "loc"),
@@ -72,7 +72,7 @@ def _shell(title, company, active, body, footer):
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">{escape(company)} · 六大方面 × 权威标准 LCA 质量评测报告</div>
+  <div class="brand">{escape(company)} · LCA 数据质量评测</div>
   <nav>{nav_html}</nav>
 </header>
 <main>
@@ -135,7 +135,7 @@ def _footer(bundle):
 
 
 def render_index_html(bundle, *, table_names=()):
-    """Book 1 · 执行总览与六维标准画像 (index.html)."""
+    """Book 1 · 研究结论与适用范围 (index.html)."""
     intake = bundle["intake"]
     base = bundle["baseline"]
     audit = bundle["audit"]
@@ -177,7 +177,7 @@ def render_index_html(bundle, *, table_names=()):
     banner_txt = (
         "进展稿：" + "；".join(draft_reasons) + "。"
         if draft_reasons
-        else "独立技术评测已按六大评价方面 × 国际/国家权威标准完成客观实评与矩阵复算。各标准严格保留原生尺度和公式，不设自创总分，不替代第三方正式认证。"
+        else "本报告是技术评测。各标准保留原有尺度，报告不构成第三方认证。"
     )
 
     n_eval_aspects = sum(1 for p in profiles.values() if p["status"] not in ("not_evaluated", "not_applicable"))
@@ -202,10 +202,16 @@ def render_index_html(bundle, *, table_names=()):
       <div class="kpi" data-kpi="claims"><div class="label">交付声明核验</div><div class="value">{cdenom['total_claims']}</div><div class="muted">{escape(claims_sub)}</div></div>
     </div>"""
 
-    # 6-Aspect Overview Table
+    # Show the auditor's own conclusions before the quality counters.
+    insights = []
     ap_rows = []
     for aid in ASPECTS_ORDER:
         p = profiles[aid]
+        if p.get("summary_text"):
+            insights.append([
+                escape(p["summary_text"]),
+                f'<a href="aspects.html#aspect-{escape(aid)}">{escape(p["title"])}</a>',
+            ])
         ap_rows.append(
             [
                 f'<a href="aspects.html#aspect-{escape(aid)}" class="mono"><strong>{escape(p["code"])}</strong></a>',
@@ -215,7 +221,6 @@ def render_index_html(bundle, *, table_names=()):
                 str(p["findings_count"]),
                 str(len(p["open_gaps"])),
                 f"{len(p['premise_conflicts'])} / {len(p['normative_conflicts'])} / {len(p['calc_conflicts'])}",
-                escape(p.get("summary_text") or p.get("basis") or "—"),
             ]
         )
 
@@ -349,13 +354,15 @@ def render_index_html(bundle, *, table_names=()):
     body = f"""
     <div class="card">
       <h1>{escape(intake.get('title') or intake['id'])}</h1>
-      {meta_bar}
       <div class="banner {banner_cls}">{escape(banner_txt)}</div>
-      {kpis}
+      <h2>这份研究能说明什么</h2>
+      {_table(["审计综述", "查看依据"], insights, data_table="insights") if insights else '<p class="muted">尚无审计综述。已有的计算和发现见各方面正文。</p>'}
     </div>
     <div class="card">
-      <h2>六大评价方面态势总览</h2>
-      {_table(["代号", "评价方面", "方面态势", "适用权威标准", "审计发现", "未决缺口", "前提/规范/计算冲突", "核心综述"], ap_rows, num_cols=(4, 5), data_table="aspect-profiles")}
+      <h2>交付和审计情况</h2>
+      {meta_bar}
+      {kpis}
+      {_table(["代号", "评价方面", "方面态势", "适用权威标准", "审计发现", "未决缺口", "前提/规范/计算冲突"], ap_rows, num_cols=(4, 5), data_table="aspect-profiles")}
     </div>
     <div class="card">
       <h2>核心表 1 · 产品 × 六大评价方面权威标准画像总表</h2>
@@ -913,7 +920,10 @@ def render_aspects_html(bundle):
                 sev = f.get("severity", "S1")
                 rc = f.get("root_cause") or "unspecified"
                 all_refs = [*f.get("refs", []), *([f["recompute_ref"]] if f.get("recompute_ref") else [])]
-                rem_txt = f.get("remediation_action") or f.get("limitation") or ""
+                detail = escape(f.get("summary") or "")
+                for label, field in (("局限", "limitation"), ("下一步", "remediation_action")):
+                    if f.get(field):
+                        detail += f'<br> <span class="muted"><strong>{label}</strong> {escape(f[field])}</span>'
                 f_rows.append(
                     [
                         f'<span id="finding-{escape(f["id"])}" class="mono">{escape(f["id"])}</span>',
@@ -924,7 +934,7 @@ def render_aspects_html(bundle):
                         _badge(sev, sev),
                         escape(format_impact_share(f.get("impact_share_est"))),
                         _badge(rc, format_root_cause(rc)),
-                        escape(f.get("summary") or "") + (f"<br><span class='muted'><strong>补强/影响：</strong>{escape(rem_txt)}</span>" if rem_txt else ""),
+                        detail,
                         _ref_pills(all_refs, intake),
                     ]
                 )

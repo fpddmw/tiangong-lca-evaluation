@@ -8,6 +8,9 @@ description: 方面 Ⅲ（III_data_quality · 数据质量、代表性与可辨�
 本清单直接对应 `evaluation.json`（`lca-eval/7`）中的 `aspects.III_data_quality`、标准组 `PEF`（DNM / 表 20–25 DQR）/ `EPA`（流级五维 DQI / 表 10 评审）/ `ILCD`（六维 DQR）/ `CN`（2025 指引附件 8）/ `FORMAT`（GB/T 43620-2023 · ISO/TS 14048:2002）。各权威体系严格独立核算，**绝不跨体系换分、绝不合成无公信力的单一综合分**。
 
 ## 核查原则与硬不变量 1
+
+原件能支持多细的判断？看几份资料能否合起来约束一个未知量，区分测量和推导。
+
 1. **先建原件核实事实台账 (`facts`) 并核验 `evidence_level_claimed`（`E1`–`E5`）**：
    - 先核查关键参数的真实来源性质 `fact_type`：独立分表实测（`metered`）、共表机时/产量/质量/经济分摊（`allocated_by_runtime` / `allocated_by_output` / `allocated_by_mass` / `allocated_by_economic` / `unmetered_shared`）、已核实推算（`verified_calculation`）、未验证实测或推算（`unverified_measure` / `unverified_calculation`）、工程估算或行业/文献/二手库代理（`engineering_estimate` / `industry_proxy` / `literature_default` / `secondary_database`）或缺失/未知（`missing` / `unknown`）。
    - 若生产侧对参数宣称了证据等级（`E1`–`E5`），在 `facts` 中记录 `evidence_level_claimed`（`E1`–`E5`），与核实后的 `fact_type`、`independent_verified`、`years`、`geography_match` 逐项比对；宣称实测（如 `E1`）而原件实为共表分摊、代理或缺失时，必须写入 `aspects.III_data_quality.findings` 并标记 `conflict`。

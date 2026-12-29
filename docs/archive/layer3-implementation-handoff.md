@@ -33,14 +33,14 @@
 
 | 先读的位置 | 已有能力或问题 | 施工动作 |
 |---|---|---|
-| [工作台手册](workbench.md)、[主入口](../.agents/skills/lca-evaluation/SKILL.md) | L2 双路调查、三册报告、证据记录与六表 | 复用已有产物。无需让 L2 重写一套专供 L3 的审计 |
-| [报告构建](../evaluation/reporting/build.py)、[回读](../evaluation/reporting/verify.py) | `render_report` 写入 `lca-report-record/7`，`verify_report` 独立核验 | 从指定版次只读接入。区分报告完整性、审计状态和被审成果的实际质量 |
-| [工作台 SDK](../evaluation/sdk.py)、[决策链](../evaluation/decisions.py) | 现有读取、算子和历史定位能力，决策链可缺失 | 受信材料准备环节复用。Judge 只能访问获准视图，不直接取得完整 StudyWorkbench |
-| [现有 Judge](../.agents/skills/lca-benchmark-judge/SKILL.md) | 固定 3–5 个 SQ、逐题 JSON 与评审卡 | 保留科学原则和独立复算，取消题量、决策数配额及逐题唯一分母 |
-| [视图](../evaluation/benchmark/views.py) | 有视图清单、时点检查、事前锁。调用方可直接传题干、载荷和可选时间戳 | 复用底层校验，增加身份清洗、材料资格和时点追踪。清单本身无法证明匿名或事前可见 |
-| [驱动分析](../evaluation/benchmark/drivers.py)、[伴随偏移](../evaluation/benchmark/collateral.py) | 已有主张条件分析与跨版验证 | 保留为自选研究工具，结果属于计算事实 |
-| [汇总](../evaluation/benchmark/tables.py)、[CLI](../evaluation/benchmark/cli.py) | 旧版按状态映射、平均、0.025 优先比较，直接读 JSON 可出表 | 新版只消费已核验的 LLM 裁决。CLI 和 SDK 共用同一核验路径 |
-| [版本和导出](../evaluation/benchmark/__init__.py)、[顶层版本](../evaluation/__init__.py)、[兼容工具](../evaluation/benchmark/io_compat.py) | 多处版本、公开导出、旧 BAE 资产兼容 | 分离协议版本，排查导入方，保留旧格式识别和只读复现边界 |
+| [工作台手册](../workbench.md)、[主入口](../../.agents/skills/lca-evaluation/SKILL.md) | L2 双路调查、三册报告、证据记录与六表 | 复用已有产物。无需让 L2 重写一套专供 L3 的审计 |
+| [报告构建](../../evaluation/reporting/build.py)、[回读](../../evaluation/reporting/verify.py) | `render_report` 写入 `lca-report-record/7`，`verify_report` 独立核验 | 从指定版次只读接入。区分报告完整性、审计状态和被审成果的实际质量 |
+| [工作台 SDK](../../evaluation/sdk.py)、[决策链](../../evaluation/decisions.py) | 现有读取、算子和历史定位能力，决策链可缺失 | 受信材料准备环节复用。Judge 只能访问获准视图，不直接取得完整 StudyWorkbench |
+| [现有 Judge](../../.agents/skills/lca-benchmark-judge/SKILL.md) | 固定 3–5 个 SQ、逐题 JSON 与评审卡 | 保留科学原则和独立复算，取消题量、决策数配额及逐题唯一分母 |
+| [视图](../../evaluation/benchmark/views.py) | 有视图清单、时点检查、事前锁。调用方可直接传题干、载荷和可选时间戳 | 复用底层校验，增加身份清洗、材料资格和时点追踪。清单本身无法证明匿名或事前可见 |
+| [驱动分析](../../evaluation/benchmark/drivers.py)、[伴随偏移](../../evaluation/benchmark/collateral.py) | 已有主张条件分析与跨版验证 | 保留为自选研究工具，结果属于计算事实 |
+| [汇总](../../evaluation/benchmark/tables.py)、[CLI](../../evaluation/benchmark/cli.py) | 旧版按状态映射、平均、0.025 优先比较，直接读 JSON 可出表 | 新版只消费已核验的 LLM 裁决。CLI 和 SDK 共用同一核验路径 |
+| [版本和导出](../../evaluation/benchmark/__init__.py)、[顶层版本](../../evaluation/__init__.py)、[兼容工具](../../evaluation/benchmark/io_compat.py) | 多处版本、公开导出、旧 BAE 资产兼容 | 分离协议版本，排查导入方，保留旧格式识别和只读复现边界 |
 
 **开工前的三条复现用例**只用合成记录。① 只有 `sound` 和 `target_aligned` 的记录在旧版能形成 1.0。② 有理由却没有主张引用、驱动、脚本或评审卡的事后记录可能通过旧版检查。③ 主张分高但 Core 低的一方仍能按旧优先级获胜。把这些现象留作新旧差异验收，不要通过改写历史成绩消除差异。
 

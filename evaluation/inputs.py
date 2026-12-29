@@ -9,6 +9,9 @@ from .frozen import Snapshot, checked, require, sha
 from .locators import encode
 
 
+COMPARISON_FIELDS = ("comparison_scope", "unit", "relation", "scenario_ids")
+
+
 def ident(k):
     require(isinstance(k, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,89}", k), f"invalid id {k}")
     return k

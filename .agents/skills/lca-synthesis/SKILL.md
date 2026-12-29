@@ -8,6 +8,9 @@ description: 方面 Ⅵ（VI_enterprise_consistency · 企业多产品一致性�
 本清单直接对应 `evaluation.json`（`lca-eval/7`）中的 `aspects.VI_enterprise_consistency`、标准组 `REVIEW`（ISO 14071:2024 评审独立性 · ISO 14072:2024 组织边界与总账）/ `EPD`（ISO 14025:2026 · ISO/TS 14027:2017 EPD/PCR 可比性）/ `GHG`（Ch.11–13 核算、保证与披露）/ `CN`（2025 指引附件 1–7），同时承担 `declared_claims` 客观收口与 `remediation_backlog.json` 完整性核验职责（全面采用 v7 六方面 × 权威标准体系，不含任何旧版自创分级）。
 
 ## 核查重点
+
+各产品能否共同解释企业的生产？说明哪些差异有实际工艺依据，哪些仍需调查。
+
 1. **企业多产品组织总账封闭（ISO 14072、GHG Ch.11–13）**：
    - 将各产品单位清单按报告期总产量放大后，与全厂电表、燃料台账、大宗物料采购及固废外运总账逐项对账（`reconcile`），暴露重复分配、漏算余量、超额分摊或组织边界错位。
 2. **共享过程、专业领域对账与外部可比性（ISO 14025/14027、ISO 14071、CN 附件 1–7）**：

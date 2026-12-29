@@ -2,9 +2,9 @@
 
 **2026-12-26 · 已定案口径与实施验收计划（`lca-bench-method/2`）· 工程协议落地与真实试评指引**
 
-先读[方法学总纲](methodology.md)，尤其是 D01–D30、G01–G12。本计划对照 Git `ffd85ee` 之上的 v9 工作树，承接本轮“两张底账、单案全案 13 档（5 整档质变边界 + `.3/.7` 细分）+ 5 项非数值能力定性诊断、同案比较、跨案综合”的定案决策。本文和[推演与验收附录](layer3-scoring-walkthrough.md)含预期行为与试验答案，均不得直接送入研究或盲评上下文。本文件不签发任何真实企业的新分数。
+先读[方法学总纲](../methodology.md)，尤其是 D01–D30、G01–G12。本计划对照 Git `ffd85ee` 之上的 v9 工作树，承接本轮“两张底账、单案全案 13 档（5 整档质变边界 + `.3/.7` 细分）+ 5 项非数值能力定性诊断、同案比较、跨案综合”的定案决策。本文和[推演与验收附录](layer3-scoring-walkthrough.md)含预期行为与试验答案，均不得直接送入研究或盲评上下文。本文件不签发任何真实企业的新分数。
 
-**协议分域与当前状态**。L2 仍为 `7.1.0`。L3 既有归档继续由 `lca-bench-method/1`、`lca-method-rubric/1.0`、`lca-bench-check/2`（及只读 `legacy_v8`）完整承接；本轮已拍板并在工程协议层落地的 `/2` 方案采用三元组 `lca-bench-method/2`、`lca-method-rubric/2.0`、`lca-bench-check/3`（见总纲 D30），新旧协议严格分域、互不混表。工程协议落地不等于科学有效，真实复杂企业独立试评与跨评审一致性验证仍待按第七、八节完成。老师的原始框架、用户的研究目标、项目的实现选择分别见[总纲第 11 节](methodology.md#inheritance)及[设计决策](methodology.md#adr)。
+**协议分域与当前状态**。L2 仍为 `7.1.0`。L3 既有归档继续由 `lca-bench-method/1`、`lca-method-rubric/1.0`、`lca-bench-check/2`（及只读 `legacy_v8`）完整承接；本轮已拍板并在工程协议层落地的 `/2` 方案采用三元组 `lca-bench-method/2`、`lca-method-rubric/2.0`、`lca-bench-check/3`（见总纲 D30），新旧协议严格分域、互不混表。工程协议落地不等于科学有效，真实复杂企业独立试评与跨评审一致性验证仍待按第七、八节完成。老师的原始框架、用户的研究目标、项目的实现选择分别见[总纲第 11 节](../methodology.md#inheritance)及[设计决策](../methodology.md#adr)。
 
 ## 交给实施者的第一项工作
 
@@ -27,10 +27,10 @@
 
 | 过去的经验 | 本轮保留什么 | 用什么现象检查有没有重犯 |
 |---|---|---|
-| [v5–v7](methodology.md#history) 保留了独立初评、决策摘录、复算和价值各异的原件 | 两路独立形成，L3 合并后双向追查 | 给出一条决策记录，能查到它在模型中有没有真正生效。缺记录时仍能核查可见设计 |
+| [v5–v7](../methodology.md#history) 保留了独立初评、决策摘录、复算和价值各异的原件 | 两路独立形成，L3 合并后双向追查 | 给出一条决策记录，能查到它在模型中有没有真正生效。缺记录时仍能核查可见设计 |
 | v8 让关键判断有迹可循，后期又把逐题状态交给程序赋值 | 保留问题、判断、证据、后果、三条关系及同案证人 | 同一标签在总量、差额、排序上可能产生不同后果。把同一来源多复印几份不会提高成绩 |
 | v9（`/1`）已由 LLM 给正式分数，既有 Python 还负责格式、回读、`M1–M6` 描述均值和一致性 | 保留匿名自由研究、无分依据和独立裁决；`/2` 取消 `M1–M6` 数字分与描述均值，改以 5 项非数值定性诊断与精准紧邻档校验承接 | 程序验过不代表理由成立。删掉分数后仍能找到企业联动、最强反证和真正的改判依据 |
-| [试评与多企复盘](methodology.md#lessons)发现过研究已指出关键风险、打分却依赖一般交付表现，实际邻档也可能写错 | 允许同档，逐条追查差异在何处消失 | 同一材料只改已知关键事实和只改文风，Judge 能作出两种有理由的响应。不会拿看过旧分之后的建议分作为真值 |
+| [试评与多企复盘](../methodology.md#lessons)发现过研究已指出关键风险、打分却依赖一般交付表现，实际邻档也可能写错 | 允许同档，逐条追查差异在何处消失 | 同一材料只改已知关键事实和只改文风，Judge 能作出两种有理由的响应。不会拿看过旧分之后的建议分作为真值 |
 | 单一方法在多家企业反复执行，既有案例受关联性和可观察性限制 | 区分同案多法、同法多案和同法纵向改版 | 两个企业出现相同症状时，能举出支持或否定同一机制的证据。不能自行假设比较对手、初筛用途或分数分布 |
 
 ### 阅读入口
@@ -86,7 +86,7 @@ L2 原件、客观计算、规范适用意见和评审解释的确定性并不�
 | 交付主张 | `tables/declared-claims.csv`、接收记录与审计底稿 | 已冻结的全部原话和范围、交付后摘录、审计判定、反例、限制、缺答。三者保留各自来源 |
 | 过程与信息 | `decisions.md`、`tables/decisions-effort.csv`、获准原件和补件 | `chain_id`、事件、备选、历史声明、人工贡献、实际执行引用和看不见的部分 |
 
-实际 L2 状态以 [audit_check.py](../evaluation/audit_check.py) 为准。主张有 `met / conditional / not_met / refuted / unknown / scope_only / undelivered` 七态。未答是接收与审计间的差集，不自创为 L2 第八态。`conditional` 可能承载最重要的已验证成果或关键限制。保留 `SU`、未知影响、未评方面、草稿状态、缺决策记录及缺原件。报告完整性通过与审计已完成分开。
+实际 L2 状态以 [audit_check.py](../../evaluation/audit_check.py) 为准。主张有 `met / conditional / not_met / refuted / unknown / scope_only / undelivered` 七态。未答是接收与审计间的差集，不自创为 L2 第八态。`conditional` 可能承载最重要的已验证成果或关键限制。保留 `SU`、未知影响、未评方面、草稿状态、缺决策记录及缺原件。报告完整性通过与审计已完成分开。
 
 `impact_share_est` 可能为空，是指定分母下的影响估计。它不能解释反事实误差，不能跨指标相加，也不能证明该项对排序重要。若一项负担占水平值大头却在差额中抵消，另一小项足以翻转排序，后者对排序更重要。查遗漏还要看企业账、物理平衡、外部资料和他法证人。
 
@@ -154,7 +154,7 @@ C7 的研究对象是为何把资源投入这些方向、能否识别影响核�
 
 ### 9. 主张支持与可得性
 
-按[总纲第 7 节](methodology.md#judgment)使用 `target_aligned`、`constraint_mismatched`、`unsupported_overclaim`、`appropriately_bounded`、`missed_available_evidence`，保留 `bounded_uncalibrated`、`omitted` 和未决。它们回答的问题不同，不能按列表顺序当成高低档。
+按[总纲第 7 节](../methodology.md#judgment)使用 `target_aligned`、`constraint_mismatched`、`unsupported_overclaim`、`appropriately_bounded`、`missed_available_evidence`，保留 `bounded_uncalibrated`、`omitted` 和未决。它们回答的问题不同，不能按列表顺序当成高低档。
 
 同一结论可能有多个驱动，一项对位、一项错位，同时整体越界。正文保留各自关系。若要统计，把“证据与量的对位”“主张是否越界”“是否有可达证人”分别按同层对象计数，不用强选一个总状态掩掉其他事实。没有过手的主张不能假装已查，省略的机制可以另记，不能捏造一条生产者从未说过的话。
 
@@ -327,19 +327,19 @@ R11 发现同期证人时，核对原件、公开日期、权限、对象、粒�
 
 | 文件与定位 | 保留 | `/2` 改造内容与验收关注 |
 |---|---|---|
-| [研究主 Skill](../.agents/skills/lca-benchmark/SKILL.md) 阶段 1–3 | 匿名、补查、复算、研究与依据分离 | 将“定题”改为照录委托，明确先合并 L2，采用第 4 节研究指引。要求 `#overall` 按 4 块防过度压缩结构组织。禁止把开发例题复制进去 |
-| [量表](../.agents/skills/lca-benchmark/references/rubric.md) | R11/R12、三条关系、等价解、归属、可观察性 | 单处维护 `/2` 量表（`lca-method-rubric/2.0`）：单案 `overall` 13 档（5 整档质变边界 + `.3/.7` 细分 + 精准紧邻档 `idx-1`/`idx+1` + 复杂企业 `1/2` 边界）与 `U`/`N/A`，以及 5 项非数值 `capability_diagnostics` 口径。旧版 `1.0` 作为历史版本保留 |
-| [模板](../.agents/skills/lca-benchmark/references/templates.md) | 原件与发现引用、合并根因、最少定位 | `assessment_basis.md` 在 `#overall` 内固化 4 块防过度压缩结构，辅以 `#coverage` 查漏；取消新协议 `M1–M6` 数字模板。研究按问题自定篇幅，企业与收束在报告中可定位 |
-| [Judge Skill](../.agents/skills/lca-benchmark-judge/SKILL.md) | 受控原件、独立补查、严格历史模式、污染处理 | 吸收第 10–15 节，按“留下什么、撤回什么、依据为何”评审；强制精准紧邻档核对，填写 5 项非数值 `capability_diagnostics`、`observations[]` 与 `execution_hygiene`。禁止照搬研究者结论 |
-| [比较与综合 Skill](../.agents/skills/lca-benchmark-comparison/SKILL.md) | 原评在先、核实同期证人、跨案反例、BAE 候选 | 接受明确开放的委托；`open` 项要求非空 `compared_questions` 防空壳，同时 `specified` 项逐项保底。先比底账，保留证据不足、相当和不可比的区别。综合报告列独立单位、机会和未知 |
-| [views.py](../evaluation/benchmark/views.py) 的 `assemble_method_view`、`_extract_l2_tracked_items`、`_check_preservation` | 先验原版、身份隔离、源文件与证据映射、补查另版 | 加完整来源导航，区分源状态与导航提示，按来源核对全量集合与关键数值。严禁以新索引覆盖 L2。任何合并都可逆查 |
-| [review.py](../evaluation/benchmark/review.py) 的 `lock_assessment_basis`、`_research_files`、`_extract_coverage_entries` | 研究与无分依据绑定、材料摘要、受控交接、版本关系 | 按协议分派必需锚点与策略（`/2` 用 `lca-bench-check/3`），沿用已登记的 `coverage_index.json`。增加量表内容摘要，校验无分材料不夹带预判。避免两份清点结果互相覆盖 |
+| [研究主 Skill](../../.agents/skills/lca-benchmark/SKILL.md) 阶段 1–3 | 匿名、补查、复算、研究与依据分离 | 将“定题”改为照录委托，明确先合并 L2，采用第 4 节研究指引。要求 `#overall` 按 4 块防过度压缩结构组织。禁止把开发例题复制进去 |
+| [量表](../../.agents/skills/lca-benchmark/references/rubric.md) | R11/R12、三条关系、等价解、归属、可观察性 | 单处维护 `/2` 量表（`lca-method-rubric/2.0`）：单案 `overall` 13 档（5 整档质变边界 + `.3/.7` 细分 + 精准紧邻档 `idx-1`/`idx+1` + 复杂企业 `1/2` 边界）与 `U`/`N/A`，以及 5 项非数值 `capability_diagnostics` 口径。旧版 `1.0` 作为历史版本保留 |
+| [模板](../../.agents/skills/lca-benchmark/references/templates.md) | 原件与发现引用、合并根因、最少定位 | `assessment_basis.md` 在 `#overall` 内固化 4 块防过度压缩结构，辅以 `#coverage` 查漏；取消新协议 `M1–M6` 数字模板。研究按问题自定篇幅，企业与收束在报告中可定位 |
+| [Judge Skill](../../.agents/skills/lca-benchmark-judge/SKILL.md) | 受控原件、独立补查、严格历史模式、污染处理 | 吸收第 10–15 节，按“留下什么、撤回什么、依据为何”评审；强制精准紧邻档核对，填写 5 项非数值 `capability_diagnostics`、`observations[]` 与 `execution_hygiene`。禁止照搬研究者结论 |
+| [比较与综合 Skill](../../.agents/skills/lca-benchmark-comparison/SKILL.md) | 原评在先、核实同期证人、跨案反例、BAE 候选 | 接受明确开放的委托；`open` 项要求非空 `compared_questions` 防空壳，同时 `specified` 项逐项保底。先比底账，保留证据不足、相当和不可比的区别。综合报告列独立单位、机会和未知 |
+| [views.py](../../evaluation/benchmark/views.py) 的 `assemble_method_view`、`_extract_l2_tracked_items`、`_check_preservation` | 先验原版、身份隔离、源文件与证据映射、补查另版 | 加完整来源导航，区分源状态与导航提示，按来源核对全量集合与关键数值。严禁以新索引覆盖 L2。任何合并都可逆查 |
+| [review.py](../../evaluation/benchmark/review.py) 的 `lock_assessment_basis`、`_research_files`、`_extract_coverage_entries` | 研究与无分依据绑定、材料摘要、受控交接、版本关系 | 按协议分派必需锚点与策略（`/2` 用 `lca-bench-check/3`），沿用已登记的 `coverage_index.json`。增加量表内容摘要，校验无分材料不夹带预判。避免两份清点结果互相覆盖 |
 | 同文件 `_validate_scores_doc`、`check_method_evaluation`、`seal_method_evaluation`、`verify_method_bundle` | 正文索引一致、证据位置、档位类型、时序、实际隔离声明和反向核验 | `/2` 仅接受 1 条 `overall`（13 档小数 + `anchor` + `confidence` + 正式必填精准紧邻档 `idx-1`/`idx+1`，草稿允许省略），强制核验 5 项非数值 `capability_diagnostics`、`observations[]` 与 `execution_hygiene`；禁止任何定性诊断数值化。旧版 `/1` 保持完整兼容。无代码审查“论证是否够好” |
 | 同文件 `_responsibilities`、`verify_comparison_bundle`、`_verify_revision`、`verify_synthesis_bundle` | 同案不同 Run、证人可达性、父版清单、跨案引用与候选核验 | 落地第 19 节 `scope_status` 与开放比较 `compared_questions` 非空防空壳（含 `id`/`question`/`provenance`/`report_ref`），同时 `specified` 逐项保底。`/2` 修订不再要求 `M1–M6`。综合核对同方法关联键和材料版本 |
-| [tables.py](../evaluation/benchmark/tables.py) 的 `tabulate_method_evaluations`、`compute_inter_rater_summary`、`_render_method_md` 与 CSV | 逐版验证、原评和修订分表、禁止伪独立 | `/2` 彻底移除 `descriptive_m1_m6_mean` 与固定 `M1–M6` 数字列，展示 `overall` 13 档原判、5 项非数值 `capability_diagnostics`、根因 `observations[]` 事实计数与透明分母；严禁对定性诊断赋值或求均值；拒绝 `/1`、`/2`、`legacy_v8` 混表 |
-| [cli.py](../evaluation/benchmark/cli.py)、[SDK 导出](../evaluation/benchmark/__init__.py)、[兼容工具](../evaluation/benchmark/io_compat.py) | CLI 与 SDK 用同一个验证实现，v8 仅显式只读 | 支持显式协议选择与分域校验。旧版复现与新研究接口分域，防止从兼容导出误用旧评分函数。旧 BAE 资产按原格式读取 |
-| [示例](../examples/layer3_synthetic_inputs.py)、[工程演示](../examples/layer3_method_eval_demo.py)、[测试](../tests/) | 现有 `/1` 与 v8 样本及测试 | 新增 `/2` 协议合成回归与分域拦截测试，手写示例标模拟，独立实评分开保存。不能用程序生成预期科学结论再让同一程序“验证” |
-| [AGENTS](../AGENTS.md)、[README](../README.md)、[工作台](workbench.md)、[总纲记录](methodology.md#maintain) | 原安全边界、历史原文、单一权威量表 | 工程协议落地后同步更新总纲 P10/D25/D30/G 项与工作文档，保留 D24–D29 的历史脉络并明确区分已落地协议与待完成真实独立试评 |
+| [tables.py](../../evaluation/benchmark/tables.py) 的 `tabulate_method_evaluations`、`compute_inter_rater_summary`、`_render_method_md` 与 CSV | 逐版验证、原评和修订分表、禁止伪独立 | `/2` 彻底移除 `descriptive_m1_m6_mean` 与固定 `M1–M6` 数字列，展示 `overall` 13 档原判、5 项非数值 `capability_diagnostics`、根因 `observations[]` 事实计数与透明分母；严禁对定性诊断赋值或求均值；拒绝 `/1`、`/2`、`legacy_v8` 混表 |
+| [cli.py](../../evaluation/benchmark/cli.py)、[SDK 导出](../../evaluation/benchmark/__init__.py)、[兼容工具](../../evaluation/benchmark/io_compat.py) | CLI 与 SDK 用同一个验证实现，v8 仅显式只读 | 支持显式协议选择与分域校验。旧版复现与新研究接口分域，防止从兼容导出误用旧评分函数。旧 BAE 资产按原格式读取 |
+| [示例](../../examples/layer3_synthetic_inputs.py)、[工程演示](../../examples/layer3_method_eval_demo.py)、[测试](../../tests/) | 现有 `/1` 与 v8 样本及测试 | 新增 `/2` 协议合成回归与分域拦截测试，手写示例标模拟，独立实评分开保存。不能用程序生成预期科学结论再让同一程序“验证” |
+| [AGENTS](../../AGENTS.md)、[README](../../README.md)、[工作台](../workbench.md)、[总纲记录](../methodology.md#maintain) | 原安全边界、历史原文、单一权威量表 | 工程协议落地后同步更新总纲 P10/D25/D30/G 项与工作文档，保留 D24–D29 的历史脉络并明确区分已落地协议与待完成真实独立试评 |
 
 ### 19. 两个需在接入层纠正的具体问题
 
@@ -526,11 +526,11 @@ R11 发现同期证人时，核对原件、公开日期、权限、对象、粒�
 
 | 现有测试入口 | 追加的正反对照 | Python 能够断言到哪里 |
 |---|---|---|
-| [test_benchmark_method_views.py](../tests/test_benchmark_method_views.py) | S2 无关键词、仅 `issue_type`、同名不同类、同项多来源、零与未知、缺主张、未交付、缺轨迹、脱敏前后量纲和区间 | 与原版集合、来源和关键字段一致，已知身份不外露，补件另版，原件权限未扩大。哪个事项足以决定全案留给研究 |
-| [test_benchmark_method_review.py](../tests/test_benchmark_method_review.py) 的单案部分 | 分别加载 `/1`（7 项）与 `/2`（1 条 `overall` 13 档 + 5 项非数值 `capability_diagnostics` + `observations[]` + `execution_hygiene`）。拒绝非 13 档小数、错写紧邻档（非 `idx-1`/`idx+1`）、`anchor` 不匹配、布尔、重复整体、错协议三元组、对定性诊断塞入数值、已变动的研究或正文、无依据数字、`U` 附分、正式未审。允许有效的 `0.0`、局部 `N/A`/`U` 和无版本机会 | 新旧三元组结构、摘要、定位、父版、精确紧邻档、分数与正文一致。无分材料识别明显泄漏，不能声称消除暗示。数字合法不等于判断正确 |
+| [test_benchmark_method_views.py](../../tests/test_benchmark_method_views.py) | S2 无关键词、仅 `issue_type`、同名不同类、同项多来源、零与未知、缺主张、未交付、缺轨迹、脱敏前后量纲和区间 | 与原版集合、来源和关键字段一致，已知身份不外露，补件另版，原件权限未扩大。哪个事项足以决定全案留给研究 |
+| [test_benchmark_method_review.py](../../tests/test_benchmark_method_review.py) 的单案部分 | 分别加载 `/1`（7 项）与 `/2`（1 条 `overall` 13 档 + 5 项非数值 `capability_diagnostics` + `observations[]` + `execution_hygiene`）。拒绝非 13 档小数、错写紧邻档（非 `idx-1`/`idx+1`）、`anchor` 不匹配、布尔、重复整体、错协议三元组、对定性诊断塞入数值、已变动的研究或正文、无依据数字、`U` 附分、正式未审。允许有效的 `0.0`、局部 `N/A`/`U` 和无版本机会 | 新旧三元组结构、摘要、定位、父版、精确紧邻档、分数与正文一致。无分材料识别明显泄漏，不能声称消除暗示。数字合法不等于判断正确 |
 | 同文件的比较、修订与综合部分 | 全开放（缺 `compared_questions` 必拦截，提供含 `id/question/provenance/report_ref` 的非空列表可通过）、仅指标明确（`specified` 逐项保底）、双方都漏同一要求、异名同物、同名异物、委托未知、同一 Run 冒充两法、后发证人、校准未改档、误把异版当同法 | 逐维核对冻结要求、开放比较防空壳、来源、时点、声明、引用和版次。语义等价、是否可达、优势和机制靠报告论证 |
-| [test_benchmark_tables_cli.py](../tests/test_benchmark_tables_cli.py) | 模拟与独立分列、同案多评、一个未决、一个争议、无观察机会、`/1` 与 `/2` 与 `legacy_v8` 跨协议混表拦截、修订与原评并存、未登记机会集 | `/2` 不输出 `descriptive_m1_m6_mean` 与 `M1–M6` 数字列，不对 `capability_diagnostics` 赋分求均，不把 `U` 填零，不把修订计作新企业。数量、分母、分组和协议一致，禁止未经授权生成总分或排名 |
-| [旧版视图](../tests/test_benchmark_views.py)、[插件](../tests/test_benchmark_plugins.py)和工程演示 | 保留旧入口与只读复现。用同一合成 L2 分别生成新旧输出，异版错读失败，历史产物摘要不变 | L1 计算、L2 原有科学约束和反向读回不回退。工程样例仅检验流程，不计作独立研究 |
+| [test_benchmark_tables_cli.py](../../tests/test_benchmark_tables_cli.py) | 模拟与独立分列、同案多评、一个未决、一个争议、无观察机会、`/1` 与 `/2` 与 `legacy_v8` 跨协议混表拦截、修订与原评并存、未登记机会集 | `/2` 不输出 `descriptive_m1_m6_mean` 与 `M1–M6` 数字列，不对 `capability_diagnostics` 赋分求均，不把 `U` 填零，不把修订计作新企业。数量、分母、分组和协议一致，禁止未经授权生成总分或排名 |
+| [旧版视图](../../tests/test_benchmark_views.py)、[插件](../../tests/test_benchmark_plugins.py)和工程演示 | 保留旧入口与只读复现。用同一合成 L2 分别生成新旧输出，异版错读失败，历史产物摘要不变 | L1 计算、L2 原有科学约束和反向读回不回退。工程样例仅检验流程，不计作独立研究 |
 
 实施后在干净的开发环境运行 `make check`、`make test`、`make demo-l3`，再用 CLI 和 SDK 对同一合成材料完成新旧两条往返。逐项检查 `assemble-view → lock-basis → check --formal → seal → verify → tabulate`，另做补件、旧版显式读取、原评后比较、修订和跨案路径。演示只用临时目录或合成件。不得扫描历史研究、读取未授权自评、执行交付代码或改动生产仓。技术回归与 LLM 试评各留一份结论。
 
@@ -553,7 +553,7 @@ R11 发现同期证人时，核对原件、公开日期、权限、对象、粒�
 
 ### 25. 首轮精简验证怎样区分问题出在哪里
 
-实施时请主持人使用[科学试评手册](layer3-scientific-pilot.md)。已备的两对单因素记录共用同一 L2，分别检验证据可辨识性和时间归属。另备一对原交付，从源包分别重建 L2，检验主声明与独立卡片的关系。下列真实改模、等价解法、真实企业与留出复核仍须独立开展。演示与手册不发给盲评者。
+实施时请主持人使用[科学试评手册](../layer3-scientific-pilot.md)。已备的两对单因素记录共用同一 L2，分别检验证据可辨识性和时间归属。另备一对原交付，从源包分别重建 L2，检验主声明与独立卡片的关系。下列真实改模、等价解法、真实企业与留出复核仍须独立开展。演示与手册不发给盲评者。
 
 上次分数集中至少有五种可能。实际表现相近，研究没有发现关键差异，整理依据时抹掉了差异，评分者看见却没有落实，或相邻档细分与核对执行失准。它们可以同时发生。**只换一套分数外壳重跑，无法区分这五种解释。**
 
@@ -602,4 +602,4 @@ R11 发现同期证人时，核对原件、公开日期、权限、对象、粒�
 
 交付一条能从开放委托走到 L2、研究、无分依据、独立裁决、比较与综合的可复核实例，一条能推翻先前判断的反例，一份新旧差异和仍然不确定的清单，以及可用现有入口重放的技术回归。读者应该能指出**哪项原始信息经哪项判断变成了哪项认识，哪条新证据会让自己改变看法**。这比出现几个不同的数字更能证明改造有效。
 
-继续阅读[评分推演与验收附录](layer3-scoring-walkthrough.md) · 返回[方法学总纲](methodology.md)。
+继续阅读[评分推演与验收附录](layer3-scoring-walkthrough.md) · 返回[方法学总纲](../methodology.md)。

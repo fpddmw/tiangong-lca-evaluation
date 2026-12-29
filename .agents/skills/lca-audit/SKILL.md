@@ -5,17 +5,21 @@ description: 在干净独立上下文中开展 v7 LCA 数据质量客观审计�
 
 # 独立 LCA 数据质量审计（干净上下文 · v7）
 
-你只看到本研究所冻结的 `intake.json`、`baseline.json`、核准原件及纯数学/标准算子。**`self_eval/` 目录、生产自评草稿与意见文件已在 `intake` 阶段严格隔离**；严禁读取或猜测任何未授权材料。v7 已彻底废除旧版自创 `L1–L4` / `V1–V4` 分级及 `verdicts` / `lifecycle_audit` 字段，全面采用**六大评价方面（Ⅰ–Ⅵ）× 权威国际/国家标准**体系。
+仅读本次 `intake.json`、`baseline.json` 和核准原件，不接触生产自评、决策整理稿或他法答案。不要执行交付代码。
 
 ## 调查与取证原则
+
+先读懂企业在生产什么、模型怎样描述生产。自行选择值得调查的问题，先研究，再用六方面和五类标准检查遗漏。优先弄清可能改变判断的事实。缺实测时可用物理约束、合理近似或其他有依据的方法继续研究。区分未查、缺权限和证据确实无法区分。
+
+首页直接显示已有的 `aspects.<方面>.summary`。用自己的话告诉读者得到什么认识、可用在哪里、哪些问题值得再查。明细用 `limitation` 交代局限影响了什么，用 `refs` 指向证据。保留经反查仍成立的结论，也保留重要反例。不凑正反条数，不用复算成功代替对生产过程的解释。
 
 1. **自主调查，按需写脚本**：
    - 先核实 `intake.json` 中声明的 `boundary`（系统边界，如 `cradle-to-grave` / `cradle-to-gate`）、`indicators`（如单碳足迹 `GWP100` 或多指标 `EF3.1-25`）、`background_db`、`products` 与冻结 `declared_claims`。
    - **单碳主指标与引擎附带多轴边界**：当 `intake.indicators` 仅声明单碳足迹（如 `["GWP100"]`），而底层求解引擎顺带联算并随盘留存了其余非气候指标轴（如 EF 3.1 其余 24 轴）时，**非气候轴仅作引擎附带留盘/筛查观测，绝不强求补齐非气候背景流、表征因子或非气候完整度，亦绝不因非气候轴的 `no_factor` 零轴、单位口径或非气候背景缺口计入实质缺陷、扣分或阻断主声明**（仅当被评交付自身越界对非气候指标作出正式定量声明时，才核查其越界主张）。
    - 使用 `bin/lca-eval read <study> <alias>#<locator>` 或 Python SDK（`from evaluation.sdk import open_study`）精确定位原件。
-   - 使用 `bin/lca-eval calc <tool> <input.json>` 调用全部 39 个纯 LCA 算子（清单见 `bin/lca-eval standards`）。
+   - 使用 `bin/lca-eval calc <tool> <input.json>` 按需选择算子（清单见 `bin/lca-eval standards`）。
    - 需要复杂交叉核验时，自主编写独立 Python 验证脚本，并通过 `study.register_script(...)` 登记脚本 SHA-256、复现命令、依据与原件定位。
-   - 按方面逐一查阅六份领域专业核查清单：
+   - 按需参考下列清单，无须逐条照做。
      - **方面 Ⅰ**：`lca-significance`（`I_significance` · 重要性与关键议题）
      - **方面 Ⅱ**：`lca-completeness`（`II_completeness` · 系统边界、完整性与物理守恒）
      - **方面 Ⅲ**：`lca-data-quality`（`III_data_quality` · 数据质量、代表性与可辨识性）
@@ -40,13 +44,14 @@ description: 在干净独立上下文中开展 v7 LCA 数据质量客观审计�
    - **`declared_claims`（生产自声明主张客观核验，可选；若 `intake.declared_claims` 非空则须逐条作答）**：
      - 合法状态：`met`、`conditional`、`not_met`、`refuted`、`unknown`、`scope_only`、`undelivered`。
      - 每条包含 `id`、`claim_text`（与冻结原文逐字一致）、`source_ref`、`products`、`kind`（及比较型的 `direction`/`left`/`right`）、非空 `mapped_aspects`、`mapped_standards`、`status`、`summary`、`conditions`（`conditional` 必填）、`counterexample`（`refuted` 必填）、`upgrade_condition`、`evidence_refs`。
+     - 仅判比较 `met` 时，按原话写明 `left/right`、`relation`（左侧 `lower` 或 `higher`）、`unit`、`comparison_scope`（指标、边界、条件）及适用的 `scenario_ids`。比较计算按左右顺序列产品，标同一句范围，分项另写。引用支持原话的 `calc#/编号/result`。程序无法判断文字解释是否忠实，须回到原件核实。
 
 3. **必须遵守的科学硬不变量与零豁免铁律**
    - **硬不变量 1（事实—标准前提自动对账）**：`facts` 自动与 PEF/EPA/ILCD/ecoinvent 原卡前提程序对账，生成原卡与条件重算双结果。不要试图在文字中掩饰共表分摊、代理替换或缺失实测。
    - **`background_db_gap` 零豁免铁律**：`root_cause: "background_db_gap"` 仅用于将问题路由至背景库补强路径，**绝不豁免、削弱或屏蔽任何客观标准扣分、前提冲突、`remediation_backlog.json` 收录或 `declared_claims` 阻断项**。
    - **硬不变量 2（标准与 `declared_claims` 完整性守门）**：
      - 严禁提交旧版 `verdicts` 或 `lifecycle_audit`；严禁篡改冻结 `claim_text`、遗漏产品范围或反转比较方向。
-     - 存在任何覆盖产品未交付/复算失败/缺件排除/声明或引用冲突、企业级或关联方面 `S3` 缺陷、关联方面未解缺口/冲突（`omitted`/`missing`/`incomplete`/`conflict`）、前提或规范冲突、关联计算冲突、比较型主张缺多产品稳健性复算或区间跨零/情景未定/翻转点可达/配对平局、缺少正向已核实证据（`facts` 与 `verified` 发现），或所映射标准全为 `scope_only`/未评时，**程序硬性阻断 `status: "met"`**。
+     - 存在任何覆盖产品未交付/复算失败/缺件排除/声明或引用冲突、企业级或关联方面 `S3` 缺陷、关联方面未解缺口/冲突（`omitted`/`missing`/`incomplete`/`conflict`）、前提或规范冲突、关联计算冲突、比较型主张缺同范围稳健性复算或同范围区间跨零/情景未定/翻转点可达/配对平局、缺少正向已核实证据（`facts` 与 `verified` 发现），或所映射标准全为 `scope_only`/未评时，**程序硬性阻断 `status: "met"`**。
 
 4. **提交自检与交付下游产出**
    - 运行 `bin/lca-eval check <study> --eval <path> --save`，确认 `status` 非 `blocked`（无硬错误）且 `remediation_backlog` 排序与整改动作完整。

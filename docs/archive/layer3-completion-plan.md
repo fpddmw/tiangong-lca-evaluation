@@ -2,7 +2,7 @@
 
 **2026-12-27 · D32 提案 · 供主持、设计、实施和复核人员使用，不进入盲评包**
 
-先读[方法学总纲](methodology.md)，再读[原 /2 施工决议](layer3-scoring-plan.md)和本稿。当前正式口径仍为 `lca-bench-method/2`、`lca-method-rubric/2.0`、`lca-bench-check/3`。本文给出可试验的替换内容，未启用新量表，未重签旧成绩。配套[分段试评方案](layer3-completion-trial.md)说明怎么知道改动有没有用。四份真实材料的定位、核算、旧分与复议意见只在授权研究区分开保存。
+先读[方法学总纲](../methodology.md)，再读[原 /2 施工决议](layer3-scoring-plan.md)和本稿。当前正式口径仍为 `lca-bench-method/2`、`lca-method-rubric/2.0`、`lca-bench-check/3`。本文给出可试验的替换内容，未启用新量表，未重签旧成绩。配套[分段试评方案](layer3-completion-trial.md)说明怎么知道改动有没有用。四份真实材料的定位、核算、旧分与复议意见只在授权研究区分开保存。
 
 > **交给下一位实施者的第一件事**
 > 找一份同版匿名材料，把分数、能力词和评审新做的工作遮住。请另一位读者解释，原方法自己让我们对这家企业的什么问题有了什么把握，客户现在能沿用什么，哪一个关键选择改变了这个答案。若两人讲不清，先找证据在哪一步丢了。不要先改 Python，也不要先改分档。
@@ -43,7 +43,7 @@
 
 ### 1.3 对当前集中现象的可证伪解释
 
-现行 [2.0 量表](../.agents/skills/lca-benchmark/references/rubric.md)已经要求反事实、主干成果、原有控制和紧邻档。问题可能出在执行中把两件连续的科学判断缩成两个存在判断，即“还有可留结果吗”“还有严重问题吗”。结果是刚够形成答案和已形成可维护体系但在一处失效的工作，都容易写成“有成果又有断点”。随后通用的“部分推进、接近上档”给不出区分证据。反过来，也有评审把一个决定性断点扩大到所有独立成果。
+现行 [2.0 量表](../../.agents/skills/lca-benchmark/references/rubric.md)已经要求反事实、主干成果、原有控制和紧邻档。问题可能出在执行中把两件连续的科学判断缩成两个存在判断，即“还有可留结果吗”“还有严重问题吗”。结果是刚够形成答案和已形成可维护体系但在一处失效的工作，都容易写成“有成果又有断点”。随后通用的“部分推进、接近上档”给不出区分证据。反过来，也有评审把一个决定性断点扩大到所有独立成果。
 
 还可能是材料本身相近、首稿漏查、压缩错署名、评委习惯、身份或文风影响、任务口径和人工条件不同。**单凭分数分布分不开这些原因。** 只有在同事实同条件下，同行读出的科学完成程度可区别，而数字或理由持续抹去这种区别，才有直接理由改量表。若全案程度相同而强项不同，应保留同分，把差异留给诊断和比较。
 
@@ -51,7 +51,7 @@
 
 ## 2　为什么值得这样改，怎样证明没有再丢东西
 
-历史以总纲的[来源账](methodology.md#sources)、[母本映射](methodology.md#inheritance)、[演进史](methodology.md#history)、[反例](methodology.md#lessons)和[决定](methodology.md#adr)为准。早期材料按已有核读记录引用。v1–v4 缺可核实的完整沿革，继续留白。右栏是可以推翻本提案的观察。
+历史以总纲的[来源账](../methodology.md#sources)、[母本映射](../methodology.md#inheritance)、[演进史](../methodology.md#history)、[反例](../methodology.md#lessons)和[决定](../methodology.md#adr)为准。早期材料按已有核读记录引用。v1–v4 缺可核实的完整沿革，继续留白。右栏是可以推翻本提案的观察。
 
 | 从哪次尝试继承 | 当时有效的部分与真正的损失 | 这次改在哪，为什么可能更好 | 什么现象说明仍失败 |
 |---|---|---|---|
@@ -74,7 +74,7 @@
 
 ### 3.1 在哪里改
 
-[研究 Skill](../.agents/skills/lca-benchmark/SKILL.md)阶段 1、4 沿用。阶段 2 已有双向追查、三线归因、补件和收束，保留这些内容。把开头改为下面的开放邀请。将量表、结构示范、覆盖清点放到整理时才用的材料。阶段 3 改为第 4 节的四段。日常是一位研究者在一份工作稿内自由往返。首稿留档、何时出示量表只为检验发现做受控对照。
+[研究 Skill](../../.agents/skills/lca-benchmark/SKILL.md)阶段 1、4 沿用。阶段 2 已有双向追查、三线归因、补件和收束，保留这些内容。把开头改为下面的开放邀请。将量表、结构示范、覆盖清点放到整理时才用的材料。阶段 3 改为第 4 节的四段。日常是一位研究者在一份工作稿内自由往返。首稿留档、何时出示量表只为检验发现做受控对照。
 
 **可单独交给研究者的首读文字**（同时发角色安全说明和匿名视图，首读不给本文件）
 
@@ -106,7 +106,7 @@
 
 ## 4　统一 schema 放在证据和论证里
 
-改[模板](../.agents/skills/lca-benchmark/references/templates.md)第 II、III、IV 部分。复用 `research.md → assessment_basis.md → method_review.md → scores.json`。前两份由研究者承担，后两份由独立 Judge 承担。第一份允许生长，第二份能被挑战，第三份给完整理由，第四份是索引。以下是 Markdown 内容契约，不增加必填 JSON，不增加新执行阶段。
+改[模板](../../.agents/skills/lca-benchmark/references/templates.md)第 II、III、IV 部分。复用 `research.md → assessment_basis.md → method_review.md → scores.json`。前两份由研究者承担，后两份由独立 Judge 承担。第一份允许生长，第二份能被挑战，第三份给完整理由，第四份是索引。以下是 Markdown 内容契约，不增加必填 JSON，不增加新执行阶段。
 
 ### 4.1 研究稿保留一条判断的来龙去脉
 
@@ -175,7 +175,7 @@
 
 ### 5.1 把判断写在数字前面
 
-修改 [Judge Skill](../.agents/skills/lca-benchmark-judge/SKILL.md)模式 A 步骤 1–5。单一干净上下文，独立直读原件。拟将“全案到底做成了什么”放在反事实之后、五诊断及数字之前，写入原报告首节。无需拆出第三个裁决代理、预评分表或中间锁。模式 B 的严格时点条件与不可回写规则不变。
+修改 [Judge Skill](../../.agents/skills/lca-benchmark-judge/SKILL.md)模式 A 步骤 1–5。单一干净上下文，独立直读原件。拟将“全案到底做成了什么”放在反事实之后、五诊断及数字之前，写入原报告首节。无需拆出第三个裁决代理、预评分表或中间锁。模式 B 的严格时点条件与不可回写规则不变。
 
 **给 Judge 的可用文字**
 
@@ -290,7 +290,7 @@ F03 同时含有“曾讨论改正”的辩护和“终版未见替换”的决�
 
 ### 7.1 比较 Skill 的最小改动
 
-改[比较 Skill](../.agents/skills/lca-benchmark-comparison/SKILL.md)第二、三节的写作顺序，保留第四节 BAE、现有格式和核验。两种方法原评封存后，主持人另备**物理去分**的材料。仅隐藏总分而让文件名、邻档、摘要、诊断评价词或旧排名泄露倾向，仍会诱导比较。先留无分比较稿，再看原评解释差异。试验影子结果另行记录。
+改[比较 Skill](../../.agents/skills/lca-benchmark-comparison/SKILL.md)第二、三节的写作顺序，保留第四节 BAE、现有格式和核验。两种方法原评封存后，主持人另备**物理去分**的材料。仅隐藏总分而让文件名、邻档、摘要、诊断评价词或旧排名泄露倾向，仍会诱导比较。先留无分比较稿，再看原评解释差异。试验影子结果另行记录。
 
 1. 从双方真实委托和已查实的工作提取共同责任与可对照的认识。`common_commission.scope_status` 保留原始差异。`compared_questions` 沿用 `id/question/provenance/report_ref`，保全明示项，区分双方共同责任、单方明示责任和自主扩展。没有共同口径时写清不能比较什么，不能为了非空复制一份虚构委托。
 2. 对每个共同问题问，哪一方在同一对象和条件下多确立了什么，凭何种证据，靠谁的动作，在哪些接收端生效，最强反例是什么。给出局部方向、相当、各有取舍或不可比，保留单方独特贡献与共同盲点。原分相同也可有明确局部优劣，不倒推重写单案。
@@ -331,18 +331,18 @@ F03 同时含有“曾讨论改正”的辩护和“终版未见替换”的决�
 
 | 文件与位置 | 实证支持后怎样落地 | 保持原样 |
 |---|---|---|
-| [.agents/skills/lca-benchmark/SKILL.md](../.agents/skills/lca-benchmark/SKILL.md) 阶段 2、3 | 把开放首读文字放在最前，将查漏和研究稿整理移至后段，删除重复提醒。示范一次从成功开始、一次从争议开始的走法 | 真实委托、补件、锁定、匿名和原始材料隔离 |
-| [references/templates.md](../.agents/skills/lca-benchmark/references/templates.md) II–IV | 替换 F 段、四段依据和报告提示。五诊断给可见范围，观察示例明确独立标题。多评引用用工作根相对路径 | 文件数量、锚点、覆盖单源、索引名、引用和别名 |
-| [lca-benchmark-judge/SKILL.md](../.agents/skills/lca-benchmark-judge/SKILL.md) 模式 A | 独立读 L2、挑战、撤除与替换、写无分结论、诊断与邻档论证、报告转录。让发分前已有可以单独阅读的判断 | 严格历史盲评模式 B、解释分歧和事实补件分流 |
-| [rubric.md](../.agents/skills/lca-benchmark/references/rubric.md) 第二节 | 候选在独立文稿替换 II.2–3，II.4–5 与第 5 节对齐，删去彼此冲突的通用小数解释。一个评审只收到一份适用量表 | 原 2.0 字节、五个整档的质变、非补偿、U、五项诊断及第四节科学纪律 |
-| [lca-benchmark-comparison/SKILL.md](../.agents/skills/lca-benchmark-comparison/SKILL.md) II–III | 先写共同命题的无分比较，明确未对齐的分母、证人和例外，再解释原分 | R11、R12、BAE、明示责任、共同问题来源及历史独立性 |
-| [总纲](methodology.md)、[工作流](workbench.md)、[README](../README.md)、[AGENTS](../AGENTS.md) | 只有采纳后更新具体入口、适用版次和科学验证范围。总纲补 P、G、D 和修订记录 | 旧施工稿、历史评审、旧口径原样保管 |
+| [.agents/skills/lca-benchmark/SKILL.md](../../.agents/skills/lca-benchmark/SKILL.md) 阶段 2、3 | 把开放首读文字放在最前，将查漏和研究稿整理移至后段，删除重复提醒。示范一次从成功开始、一次从争议开始的走法 | 真实委托、补件、锁定、匿名和原始材料隔离 |
+| [references/templates.md](../../.agents/skills/lca-benchmark/references/templates.md) II–IV | 替换 F 段、四段依据和报告提示。五诊断给可见范围，观察示例明确独立标题。多评引用用工作根相对路径 | 文件数量、锚点、覆盖单源、索引名、引用和别名 |
+| [lca-benchmark-judge/SKILL.md](../../.agents/skills/lca-benchmark-judge/SKILL.md) 模式 A | 独立读 L2、挑战、撤除与替换、写无分结论、诊断与邻档论证、报告转录。让发分前已有可以单独阅读的判断 | 严格历史盲评模式 B、解释分歧和事实补件分流 |
+| [rubric.md](../../.agents/skills/lca-benchmark/references/rubric.md) 第二节 | 候选在独立文稿替换 II.2–3，II.4–5 与第 5 节对齐，删去彼此冲突的通用小数解释。一个评审只收到一份适用量表 | 原 2.0 字节、五个整档的质变、非补偿、U、五项诊断及第四节科学纪律 |
+| [lca-benchmark-comparison/SKILL.md](../../.agents/skills/lca-benchmark-comparison/SKILL.md) II–III | 先写共同命题的无分比较，明确未对齐的分母、证人和例外，再解释原分 | R11、R12、BAE、明示责任、共同问题来源及历史独立性 |
+| [总纲](../methodology.md)、[工作流](../workbench.md)、[README](../../README.md)、[AGENTS](../../AGENTS.md) | 只有采纳后更新具体入口、适用版次和科学验证范围。总纲补 P、G、D 和修订记录 | 旧施工稿、历史评审、旧口径原样保管 |
 
 ### 8.3 Python 的小边界与版本处理
 
 **眼下方案零运行代码改动。** 既有工具做材料隔离、反向回读、按需矩阵及数值复算、标识、引用、时点与哈希、精确邻位、封存和忠实出表。研究、命题归并、重要性、责任、等价解、程度、置信度、比较方向与改判由研究者或 Judge 用证据说明。不给 Python 加“发现数达标”“主要成果存在”“严重错误自动封顶”“文中含某句话才准过”等规则。实验记录与同行复核不进常规 CLI。
 
-**为何试评先隔离。** 现有 [review.py](../evaluation/benchmark/review.py) 的 `_protocol_spec(protocol)` 将 `/2` 绑定 2.0 和 check/3。`lock_assessment_basis` 比较版本，`--rubric-file` 只改变所用文件的哈希依据。不能把候选换入默认路径仍登记 2.0。此轮基线量表 SHA-256 为 `b0b09098f8345dd6b1a7f38c3718b9c4591166c1a83d84e8cb0e727a902cbd36`。
+**为何试评先隔离。** 现有 [review.py](../../evaluation/benchmark/review.py) 的 `_protocol_spec(protocol)` 将 `/2` 绑定 2.0 和 check/3。`lock_assessment_basis` 比较版本，`--rubric-file` 只改变所用文件的哈希依据。不能把候选换入默认路径仍登记 2.0。此轮基线量表 SHA-256 为 `b0b09098f8345dd6b1a7f38c3718b9c4591166c1a83d84e8cb0e727a902cbd36`。
 
 - **验证期。** 复用已核验的只读视图。试验组和重新跑的对照组在受控实验目录保存普通 Markdown 和材料摘要。试验编号、研究稿、依据、量表文本、提示、条件和作者用实验日志关联。明确“影子试评，非正式成绩”。不得写成现行 `scores.json`、冒用旧锁、调用正式 `check / seal / tabulate` 为候选背书。已有正式原评只作历史观察。
 - **若只改变表述或提示。** 语义不改就保留 2.0，记录提示与模板版本并分层报告。若改变评分含义，即使数值和 schema 不变，也要另定量表版本。
@@ -350,10 +350,10 @@ F03 同时含有“曾讨论改正”的辩护和“终版未见替换”的决�
 
 **仅在最后一种情况下涉及下列机械改动**
 
-1. [review.py](../evaluation/benchmark/review.py) 让 `_protocol_spec` 按协议和明确量表版解析既有 /1、/2 及新增组合。`lock_assessment_basis`、`check_method_evaluation`、`seal_method_evaluation`、`verify_method_bundle` 及交接、父版复核共用版次依据。新锁将声明版次绑定到该版真实文本摘要。旧锁按原策略验证，不拿今天默认文本重判。不同量表的试验不冒充同量表补证修订。
-2. [cli.py](../evaluation/benchmark/cli.py) 复用 `lock-basis --rubric-version` 与 `--rubric-file`，明确提示实际口径。[views.py](../evaluation/benchmark/views.py) 只核对显式协议与范围的解析兼容性，保持视图材料中立。不要在发现阶段给案例贴完成度标签。
-3. 对照 `verify_comparison_bundle`、`verify_synthesis_bundle` 与 [tables.py](../evaluation/benchmark/tables.py) 的 `tabulate_method_evaluations`。现有部分一致性汇总已分量表与摘要，全批入口有协议检查。新增同协议异量表时，同一正式比较、综合或统计池也须分清版本及适用摘要，未知摘要单列。历史兼容读取不受影响。跨尺实验只在研究记录中配对。
-4. 在 [协议回归](../tests/test_benchmark_protocol_v2.py) 等原位置用临时合成材料演示旧档原样可验、新档可往返、错版错摘要和混池可发现、父版不串、端点与缺测、多人报告相对路径和独立标题可读。评委身份用中性别名，勿为格式问题放宽匿名。**不在测试中写某企业应该得几分，亦不为此增加评分函数。**
+1. [review.py](../../evaluation/benchmark/review.py) 让 `_protocol_spec` 按协议和明确量表版解析既有 /1、/2 及新增组合。`lock_assessment_basis`、`check_method_evaluation`、`seal_method_evaluation`、`verify_method_bundle` 及交接、父版复核共用版次依据。新锁将声明版次绑定到该版真实文本摘要。旧锁按原策略验证，不拿今天默认文本重判。不同量表的试验不冒充同量表补证修订。
+2. [cli.py](../../evaluation/benchmark/cli.py) 复用 `lock-basis --rubric-version` 与 `--rubric-file`，明确提示实际口径。[views.py](../../evaluation/benchmark/views.py) 只核对显式协议与范围的解析兼容性，保持视图材料中立。不要在发现阶段给案例贴完成度标签。
+3. 对照 `verify_comparison_bundle`、`verify_synthesis_bundle` 与 [tables.py](../../evaluation/benchmark/tables.py) 的 `tabulate_method_evaluations`。现有部分一致性汇总已分量表与摘要，全批入口有协议检查。新增同协议异量表时，同一正式比较、综合或统计池也须分清版本及适用摘要，未知摘要单列。历史兼容读取不受影响。跨尺实验只在研究记录中配对。
+4. 在 [协议回归](../../tests/test_benchmark_protocol_v2.py) 等原位置用临时合成材料演示旧档原样可验、新档可往返、错版错摘要和混池可发现、父版不串、端点与缺测、多人报告相对路径和独立标题可读。评委身份用中性别名，勿为格式问题放宽匿名。**不在测试中写某企业应该得几分，亦不为此增加评分函数。**
 
 ### 8.4 交接时要交的判断
 

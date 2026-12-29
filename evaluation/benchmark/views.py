@@ -162,7 +162,7 @@ def _collect_protected_keys_and_values(orig_rec: Dict[str, Any]) -> Tuple[Set[st
     vals: List[str] = []
     for cl in (orig_rec.get("audit") or {}).get("declared_claims") or []:
         if isinstance(cl, dict):
-            for fld in ("id", "status", "kind", "direction"):
+            for fld in ("id", "status", "kind", "direction", "relation", "unit"):
                 if cl.get(fld):
                     vals.append(str(cl[fld]).lower())
     for mk, mv in ((orig_rec.get("baseline") or {}).get("models") or {}).items():
@@ -473,7 +473,7 @@ def _extract_l2_tracked_items(record: Dict[str, Any], *, qualified: bool = True)
 def _check_preservation(orig_rec: Dict[str, Any], anon_rec: Dict[str, Any], orig_csv: str, anon_csv: str) -> Dict[str, Any]:
     errs: List[str] = []
     oc, ac = (orig_rec.get("audit") or {}).get("declared_claims") or [], (anon_rec.get("audit") or {}).get("declared_claims") or []
-    if len(oc) != len(ac) or any(o.get(k) != a.get(k) for o, a in zip(oc, ac) for k in ("id", "status", "kind", "direction")):
+    if len(oc) != len(ac) or any(o.get(k) != a.get(k) for o, a in zip(oc, ac) for k in ("id", "status", "kind", "direction", "relation", "unit")):
         errs.append("declared_claims_altered")
     om, am = (orig_rec.get("baseline") or {}).get("models") or {}, (anon_rec.get("baseline") or {}).get("models") or {}
     if len(om) != len(am):
@@ -547,7 +547,9 @@ def assemble_method_view(
     rep_dir, out_root, map_path = Path(l2_report_dir), Path(out_dir), Path(mapping_out_path)
     check_no_symlink_target(rep_dir)
     require(rep_dir.is_dir(), "L2 report directory does not exist")
-    att_paths = [Path(att["src"]) for att in extra_attachments if isinstance(att, dict) and att.get("src")]
+    for att in extra_attachments:
+        require(isinstance(att, dict) and att.get("authorized", True) is True, "extra attachment not authorized")
+    att_paths = [Path(att["src"]) for att in extra_attachments]
     guard_output_dir(out_root, marker_file="view_manifest.json", force=force, protected_paths=[rep_dir, map_path, *att_paths])
     guard_output_file(map_path, force=force, forbidden_parents=[out_root, rep_dir])
 
@@ -632,12 +634,19 @@ def assemble_method_view(
         _put("l2/remediation_backlog.json", anon_bl, "l2_audit", is_json=True)
 
         anon_rec = anon.scrub_obj(orig_rec)
+        requestable, private_docs = {}, {}
         if isinstance(anon_rec.get("intake"), dict):
             anon_rec["intake"].update({"id": anon_run, "company": f"[{anon_case}]", "project_root": "[ANON_SOURCE_PATH]"})
-            anon_rec["intake"]["documents"] = {
-                alias_to_ev.get(a, f"UNPACKAGED_{i:03d}"): {**anon.scrub_obj(d), "file": alias_to_ev.get(a, f"UNPACKAGED_{i:03d}"), "packaged_in_l2": a in alias_to_ev}
-                for i, (a, d) in enumerate((intake.get("documents") or {}).items(), 1)
-            }
+            docs = {}
+            for i, (alias, doc) in enumerate((intake.get("documents") or {}).items(), 1):
+                doc_id = alias_to_ev.get(alias, f"UNPACKAGED_{i:03d}")
+                entry = dict(anon.scrub_obj(doc), file=doc_id, packaged_in_l2=alias in alias_to_ev)
+                docs[doc_id] = entry
+                if resolved_protocol == "lca-bench-method/2" and alias not in alias_to_ev:
+                    # Surface only metadata already visible in the L2 record. No access to the study here.
+                    requestable[doc_id] = {"label": entry.get("alias"), "role": entry.get("role")}
+                    private_docs[doc_id] = {"alias": alias, "sha256": doc["sha256"]}
+            anon_rec["intake"]["documents"] = docs
             if isinstance(anon_rec["intake"].get("deferred"), list):
                 anon_rec["intake"]["deferred"] = [{"item": f"DEFERRED-{i:03d}", "reason": anon.scrub_text(str(d.get("reason") if isinstance(d, dict) else "isolated"))} for i, d in enumerate(anon_rec["intake"]["deferred"], 1)]
         if isinstance(anon_rec.get("baseline"), dict):
@@ -682,7 +691,16 @@ def assemble_method_view(
             "l2_audited_findings": {"provenance": "l2_audit", "challengeable": True, "boundary": intake.get("boundary"), "indicators": intake.get("indicators"), "critical_items": tracked["critical_items"], "verified_positives": tracked["verified_positives"], "declared_claims": tracked["declared_claims"]},
             "l2_navigation": tracked["navigation"],
         }, "l2_audit", is_json=True)
-        _put("evidence/evidence_index.json", {"schema": "lca-bench-evidence-index/1", "items": ev_index}, "source_document", is_json=True)
+        index = {"schema": "lca-bench-evidence-index/1", "items": ev_index}
+        if private_docs:
+            # An authorized attachment may already supply the same document at first reading.
+            by_hash = {ev_map[x["evidence_id"]]["original_sha256"]: x for x in ev_index}
+            for key, doc in private_docs.items():
+                if doc["sha256"] in by_hash:
+                    by_hash[doc["sha256"]]["document_id"] = key
+                    requestable.pop(key)
+            index["requestable"] = requestable
+        _put("evidence/evidence_index.json", index, "source_document", is_json=True)
 
         pres = _check_preservation(orig_rec, anon_rec, orig_recomp, anon_recomp)
         require(pres["ok"], "anonymization damaged scientific integrity: " + "; ".join(pres["errors"]))
@@ -711,7 +729,7 @@ def assemble_method_view(
             "l2_report_dir": str(rep_dir.resolve()), "original_l2_manifest_sha256": orig_man_sha,
             "redacted_identity_tokens": auto_toks + exp_toks, "auto_identity_tokens": auto_toks, "explicit_identity_tokens": exp_toks, "ident_bound_identity_tokens": ib_toks,
         },
-        "evidence_id_map": ev_map, "derived_view_dir": str(out_root.resolve()), "derived_view_manifest_sha256": vman_sha,
+        "unpackaged_documents": private_docs, "evidence_id_map": ev_map, "derived_view_dir": str(out_root.resolve()), "derived_view_manifest_sha256": vman_sha,
     })
     os.chmod(map_path, stat.S_IRUSR | stat.S_IWUSR)
     return manifest
@@ -980,21 +998,29 @@ def _supplement_stage(vdir, mdoc, request_id, requests, extra_identity_tokens):
         rec = {"request_id": request_id, "scope_missing": scope, "reason": reason, "recorded_at": now, "r11_note": note}
         unavail.append(rec); rejected.append(rec)
 
+    docs = mdoc.get("unpackaged_documents", {})
+    by_alias = {d["alias"]: key for key, d in docs.items()}
     for idx, req in enumerate(requests, 1):
-        scope = anon.scrub_text(str(req.get("scope") or req.get("label") or f"request_{idx}"))
-        if not req.get("authorized"):
+        alias = str(req.get("doc_alias") or "")
+        doc_id = alias if alias in docs else by_alias.get(alias)
+        scope = doc_id or anon.scrub_text(str(req.get("scope") or req.get("label") or f"request_{idx}"))
+        if doc_id:
+            ev_idx.get("requestable", {}).pop(doc_id, None)
+        if req.get("authorized") is not True:
             _reject(scope, "unauthorized", "未获授权仅记录缺失范围，不得据此断言外界无披露。")
             continue
         src_raw, lbl = req.get("src"), str(req.get("label") or "")
-        if not src_raw and req.get("study_dir") and req.get("doc_alias"):
+        if doc_id:
+            alias = docs[doc_id]["alias"]
+        if not src_raw and req.get("study_dir") and alias:
             from ..frozen import sha as _l2_sha
             from ..locators import safe_resolve as _l2_safe_resolve
             sdir = Path(req["study_dir"]); check_no_symlink_target(sdir)
-            d_ent = (read_json(safe_subpath(sdir, "intake.json")).get("documents") or {}).get(str(req["doc_alias"]))
+            d_ent = (read_json(safe_subpath(sdir, "intake.json")).get("documents") or {}).get(alias)
             if isinstance(d_ent, dict) and d_ent.get("file"):
                 cand = _l2_safe_resolve(sdir / "evidence", str(d_ent["file"]))
                 if cand.is_file() and (not d_ent.get("sha256") or _l2_sha(cand.read_bytes()) == d_ent["sha256"]):
-                    src_raw, lbl = cand, lbl or str(req["doc_alias"])
+                    src_raw, lbl = cand, lbl or alias
         if not src_raw:
             _reject(scope, "not_available", "材料不可获得，保留缺口并继续可完成判断。")
             continue
@@ -1003,6 +1029,9 @@ def _supplement_stage(vdir, mdoc, request_id, requests, extra_identity_tokens):
             _check_safe_evidence_source(src_p, lbl or src_p.name)
         except ValueError as exc:
             _reject(scope, f"blocked:{exc}", "不安全材料已隔离。")
+            continue
+        if doc_id and sha256_file(src_p) != docs[doc_id]["sha256"]:
+            _reject(scope, "not_available", "补件与本版原件不一致，请核对研究版次。")
             continue
         prov = str(req.get("provenance") or "source_document")
         require(prov != "verified_fact" and prov in ALLOWED_PROVENANCE_TAGS, f"invalid provenance: {prov!r}")
@@ -1014,6 +1043,8 @@ def _supplement_stage(vdir, mdoc, request_id, requests, extra_identity_tokens):
         ent.update({"acquired_at": now, "request_id": request_id})
         vis[rel_dst] = ent
         ev_idx["items"].append({"evidence_id": ev_id, "rel": rel_dst, "sha256": ent["sha256"], "clean_mode": mode, "acquired_at": now, "request_id": request_id, "provenance": prov, "source_kind": "supplement"})
+        if doc_id:
+            ev_idx["items"][-1]["document_id"] = doc_id
         ev_map[ev_id] = {"original_alias": lbl or src_p.name, "original_file": src_p.name, "original_sha256": sha256_file(src_p), "staged_rel": rel_dst, "request_id": request_id, "acquired_at": now}
         added.append(ev_id)
 

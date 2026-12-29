@@ -19,7 +19,7 @@ from . import EVALUATOR_VERSION
 from .baseline import resolve_axis_name
 from .config import resolve_projects_root
 from .frozen import Snapshot, checked, infer_actor, is_human_event, require, sha
-from .inputs import Mapped, digest, evidence_blob, ident, timeline
+from .inputs import COMPARISON_FIELDS, Mapped, digest, evidence_blob, ident, timeline
 from .locators import read_json, safe_resolve, safe_resolve_dir
 from .materials import classify, is_self_eval_path, role, structured
 from .native import cutoffs, number
@@ -441,6 +441,11 @@ def _normalize_declared_claims(raw_claims, product_ids, ordered_product_ids, sta
             mapped_aspects=mapped_aspects,
             mapped_standards=mapped_standards,
         )
+        # Optional qualifiers from the original statement. Do not infer them from the wording.
+        if kind == "compare" or direction or (left and right) or "comparison_scope" in c:
+            for key in COMPARISON_FIELDS:
+                if key in c:
+                    entry[key] = c[key]
         if direction is not None:
             entry["direction"] = direction
         if left is not None:

@@ -1,6 +1,6 @@
-"""Subject-neutral LCA data quality evaluation (v7.1) & Layer-3 method evaluation workbench (v9 / lca-bench-method/1)."""
+"""Subject-neutral LCA data quality evaluation (v7.2) & Layer-3 method evaluation workbench (v9)."""
 
-EVALUATOR_VERSION = "7.1.0"
+EVALUATOR_VERSION = "7.2.0"
 BENCHMARK_VERSION = "9.0.0"
 BENCHMARK_PROTOCOL = "lca-bench-method/1"
 

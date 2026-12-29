@@ -21,7 +21,7 @@ from examples.cradle_to_grave_demo import _build_evaluation_and_decisions, _buil
 def _build_synthetic_l2_report(
     root: Path, *, company: str = "AcmeSecretCeramicsCo", study_id: str = "acme-secret-study-v1",
     include_decisions: bool = True, include_history: bool = True, extra_identity_marker: str = "TEAM_PHOENIX_SECRET",
-    card_scope: str | None = None,
+    card_scope: str | None = None, equipment_limit: int | None = None,
 ) -> Tuple[Path, Path]:
     pkg = _build_local_directory_package(root / f"src_{study_id}")
     if not include_history:
@@ -45,7 +45,15 @@ def _build_synthetic_l2_report(
             f"适用范围　{card_scope}\n", encoding="utf-8"
         )
     write_json(pkg / "manifest.json", man)
-    (pkg / "docs" / "unreferenced_equipment_log.csv").write_text(f"site,line,rated_kw,max_hours\n{company},AL2O3-95,80.0,500.0\n", encoding="utf-8")
+    equipment = pkg / "docs" / "unreferenced_equipment_log.csv"
+    if equipment_limit is None:
+        equipment.write_text(f"site,line,rated_kw,max_hours\n{company},AL2O3-95,80.0,500.0\n", encoding="utf-8")
+    else:
+        equipment.write_text(
+            "period,site,kiln,product,unit,scope,certified_low,certified_high\n"
+            f"2025-Q1,{company},1,AL2O3-95,kWh,full_batch_load_bound,350,{equipment_limit}\n",
+            encoding="utf-8",
+        )
     if extra_identity_marker:
         (pkg / "docs" / "process_spec.md").write_text((pkg / "docs" / "process_spec.md").read_text(encoding="utf-8") + f"\n参考链接：https://internal.{extra_identity_marker.lower()}.example/spec#{extra_identity_marker}\n", encoding="utf-8")
 

@@ -8,6 +8,9 @@ description: 方面 Ⅱ（II_completeness · 系统边界、完整性与物理�
 本清单直接对应 `evaluation.json`（`lca-eval/7`）中的 `aspects.II_completeness`、标准组 `PEF`（§4.6.3–4.6.4）/ `EPA`（表 12）/ `ISO` / `CFP` / `GB` / `GBCFP` / `ILCD` / `GHG` / `CN`。核查须严格尊重 `intake.json` 中声明的 `boundary`（如 `cradle-to-gate` 与 `cradle-to-grave`）和 `indicators`（如单碳足迹 `GWP100` 与多指标 `EF3.1-25`），既不越界苛求边界外阶段，也绝不放过边界内缺项。在单碳足迹（如 `["GWP100"]`）范围下，若底层引擎随盘联算输出了 EF 3.1 其余 24 项非气候轴，**非气候轴与非气候专属背景流/表征因子不属于完整性要求，绝不以非气候 `no_factor` 零轴、水稀缺/毒性缺流或非气候背景缺口判作完整性缺陷或扣分**；物理守恒核查聚焦与碳排放、主物料、能耗及核心工序直接相关的质量/能量/关键元素平衡。
 
 ## 核查重点
+
+对照实际工艺看缺了什么，估计缺项会改变哪些结论，哪些仍可用。
+
 1. **声明边界内的阶段与工序覆盖**：
    - 在声明的 `boundary` 范围内，逐项核查原料获取（`raw_materials`）、上游与厂际运输（`transport`）、生产制造与公用工程（`manufacturing`）、包装与分销（`packaging_distribution`）、使用与维护（`use_maintenance`）、生命末期（`end_of_life`）的工序、辅料、三废处置与能源流完整性；若声明为 `cradle-to-gate`，须核查是否如实披露排除下游阶段的适用限制（ISO 14067 / GB/T 24067-2024 部分碳足迹要求）。
    - 发现缺工序、缺关键基本流/中间流、缺件排除模型或未交付产品时，写入 `aspects.II_completeness.findings`，标明 `stage`、`status`（`omitted`/`missing`/`incomplete`/`conflict`）、`severity`（核心工序缺失为 `S3`）、`impact_share_est`、`root_cause`（`background_db_gap` 不得豁免完整性缺陷）与 `remediation_action`。

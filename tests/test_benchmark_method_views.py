@@ -1,5 +1,6 @@
 """Acceptance tests A1–A5 & adversarial probes 01/13/14 for Layer 3 views & time isolation."""
 
+import csv
 import os
 from pathlib import Path
 import re
@@ -13,7 +14,7 @@ from evaluation.benchmark.views import (
     derive_redacted_view, lock_blind_decision_record, revoke_anonymized_view,
     supplement_method_view, verify_blind_decision_lock, verify_view_files_on_disk,
 )
-from examples.layer3_synthetic_inputs import COMMISSION, SYNTH_ALIASES, _build_synthetic_l2_report
+from examples.layer3_synthetic_inputs import COMMISSION, COMMISSION_V2, SYNTH_ALIASES, _build_synthetic_l2_report
 
 
 class Layer3MethodViewsAcceptanceTest(unittest.TestCase):
@@ -167,6 +168,79 @@ class Layer3MethodViewsAcceptanceTest(unittest.TestCase):
             self.assertEqual(old_mapping, map_path.read_bytes())
             self.assertEqual(read_json(new / "view_manifest.json")["view_revision"], 3)
             self.assertEqual(read_json(new / "evidence/evidence_index.json")["items"][-1]["provenance"], "source_document")
+
+    def test_uncited_documents_can_be_requested_by_anonymous_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            first = None
+            for limit in (405, 510):
+                root = Path(tmp) / str(limit)
+                report, study = _build_synthetic_l2_report(root, equipment_limit=limit)
+                view, mapping = root / "view", root / "mapping.json"
+                assemble_method_view(report, commission=COMMISSION_V2, out_dir=view,
+                                     mapping_out_path=mapping, identity_tokens=SYNTH_ALIASES)
+                index = read_json(view / "evidence/evidence_index.json")
+                audited = read_json(view / "l2/evidence/record.json")["audit"]
+                comparison = next(c for c in audited["declared_claims"] if c["kind"] == "compare")
+                self.assertEqual((comparison["relation"], comparison["unit"]), ("lower", "kg CO2e/件"))
+                self.assertFalse(any("meter-bounds" in reason for reason in comparison["blockers"]))
+                self.assertTrue(any("alloc-flip-point" in reason for reason in comparison["blockers"]))
+                self.assertEqual(len(index["requestable"]), 1)
+                key, metadata = next(iter(index["requestable"].items()))
+                self.assertTrue(key.startswith("UNPACKAGED_"))
+                self.assertEqual(metadata, {"label": "unreferenced_equipment_log", "role": "evidence"})
+                self.assertNotIn("full_batch_load_bound", "".join(
+                    p.read_text() for p in view.rglob("*") if p.is_file()
+                ))
+                # Same L2 findings and visible originals. The authorized equipment record changes the answer.
+                visible = (read_json(view / "l2_overview.json")["l2_audited_findings"],
+                           [(view / item["rel"]).read_bytes() for item in index["items"]])
+                if first is None:
+                    first = visible
+                    first_study = study
+                    doc = read_json(study / "intake.json")["documents"][metadata["label"]]
+                    attachment = {"src": study / "evidence" / doc["file"]}
+                    with self.assertRaisesRegex(ValueError, "not authorized"):
+                        assemble_method_view(report, commission=COMMISSION_V2, out_dir=root / "refused",
+                                             mapping_out_path=root / "refused.json", identity_tokens=SYNTH_ALIASES,
+                                             extra_attachments=[dict(attachment, authorized=False)])
+                    self.assertFalse((root / "refused").exists())
+                    ready = root / "ready"
+                    assemble_method_view(report, commission=COMMISSION_V2, out_dir=ready,
+                                         mapping_out_path=root / "ready.json", identity_tokens=SYNTH_ALIASES,
+                                         extra_attachments=[attachment])
+                    upfront = read_json(ready / "evidence/evidence_index.json")
+                    self.assertNotIn(key, upfront["requestable"])
+                    self.assertEqual(upfront["items"][-1]["document_id"], key)
+                self.assertEqual(first, visible)
+                parent = sha256_file(view / "view_manifest.json")
+
+                def supplement(tag, authorized, directory):
+                    return supplement_method_view(
+                        view, mapping_path=mapping, request_id=tag,
+                        requests=[dict(authorized=authorized, doc_alias=key, study_dir=directory)],
+                        out_dir=root / tag, mapping_out_path=root / f"{tag}.json",
+                    )
+
+                denied = supplement("denied", False, study)
+                self.assertEqual(denied["unavailable_requests"][0]["reason"], "unauthorized")
+                self.assertEqual(denied["unavailable_requests"][0]["scope_missing"], key)
+                self.assertEqual(denied["added_evidence_ids"], [])
+                if limit == 510:
+                    mismatch = supplement("different-revision", True, first_study)
+                    self.assertEqual(mismatch["added_evidence_ids"], [])
+                    self.assertEqual(mismatch["unavailable_requests"][0]["reason"], "not_available")
+                supplement("granted", True, study)
+                updated = read_json(root / "granted/evidence/evidence_index.json")
+                self.assertNotIn(key, updated["requestable"])
+                item = updated["items"][-1]
+                self.assertEqual(item["document_id"], key)
+                with (root / "granted" / item["rel"]).open() as fp:
+                    row = next(csv.DictReader(fp))
+                self.assertNotIn("AcmeSecretCeramicsCo", row["site"])
+                high = float(row["certified_high"])
+                self.assertEqual(high, limit)
+                self.assertEqual(-1.5 + 0.5 * (high / 36 - (900 - high) / 54) < 0, limit == 405)
+                self.assertEqual(sha256_file(view / "view_manifest.json"), parent)
 
     def test_probe01_assemble_view_refuses_existing_nonempty_dir_and_existing_mapping(self) -> None:
         with tempfile.TemporaryDirectory(prefix="l3-p01-dir-") as td:

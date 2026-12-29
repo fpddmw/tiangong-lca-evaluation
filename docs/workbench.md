@@ -1,18 +1,27 @@
-# LCA 数据质量评测与方法科学基准工作台指南（Layer 2 v7.1 / Layer 3 v9）
+# LCA 数据质量评测与方法科学基准工作台指南（Layer 2 v7.2 / Layer 3 v9）
 
 **接手必读**　先读[方法学总纲与设计决策记录](methodology.md)，再按本手册操作。涉及开放委托、必答主张和对照范围时，先核对[要求的来源](methodology.md#boundary)与[现有协议的限制](methodology.md#gaps)。盲评者仅接收角色获准材料。
 
-本工作台整合三层能力：Layer 1 确定性矩阵/算子与防穿越隔离底座、Layer 2 主体中立数据质量盲评（`EVALUATOR_VERSION = 7.1.0`）以及 Layer 3 LLM 主导的自主方法评价科学基准（`BENCHMARK_VERSION = 9.0.0`，现支持协议 `lca-bench-method/2` · 量表 `lca-method-rubric/2.0` · 核验策略 `lca-bench-check/3`，同时完整保留旧版 `lca-bench-method/1` / `lca-method-rubric/1.0` / `lca-bench-check/2` 与 `legacy_v8` `8.0.0` 分域只读兼容）。无论待评数据集由人类咨询团队、企业 ESG 团队还是 AI 代理产出，Layer 2 均执行一致的**六大评价方面（Ⅰ–Ⅵ）× 国际/国家权威标准**、原生技术矩阵复算、三项科学硬不变量与反向回读核验；Layer 3 则在核验后的匿名 L2 产物与受控原件上，由 LLM 自主调查、固化无分数评分依据并在干净上下文中独立评议与报告（`/2` 输出单 Run 唯一 13 档 `overall` + 5 项非数值 `capability_diagnostics` + 根因正交 `observations[]` + 底线 `execution_hygiene`；旧版 `/1` 按原版 `MⅠ–MⅥ` + `overall` 只读保留，严禁跨协议混表或换算）。当前仅完成工程协议与合成演示闭环，真实多产品企业独立盲评与量表校准仍待实证完成。
+[第一性原理](../AGENTS.md#principles)与[用语](../GLOSSARY.md)说明研究目的。先自主读原件和模型，按问题选工具。下表是 L1 入口，六方面和标准在整理结果时用来查漏。无需运行全部工具。
 
-> **v7 架构演进说明**：v7 已彻底废除旧版自创 `L1–L4` / `V1–V4` 分级与 `verdicts` / `lifecycle_audit` 结构，改以**六大评价方面（Ⅰ–Ⅵ）直接映射国际/国家权威标准**、客观核验生产自声明主张（`declared_claims`），并导出可直接驱动下一版本迭代的 `remediation_backlog.json` 与 6 张标准化分析 CSV。历史 v6 / v5 研究保持只读归档，可通过 `archive` 无损查阅。
-
----
+| 想弄清什么 | 可选方法 |
+|---|---|
+| 原模型能否复算 | `baseline` 独立重解，并核对原声明 |
+| 物料、能耗和企业总量能否对上 | `balance`、`power`、`reconcile` |
+| 未知量能被约束到什么范围 | `bounds`、独立推导 |
+| 主要负荷和产品差额分别由什么决定 | `contribution`、`difference` |
+| 改变假设后结论还成立吗 | `scenarios`、`flip`、配对模拟 |
+| 共用工艺和修订影响哪些产品 | `shared-process`、`bench collateral-diff` |
 
 ## 一、六大评价方面（Ⅰ–Ⅵ）× 权威标准架构与两文件轻契约
 
 工作台围绕每个冻结研究在 `.local/studies/<study_id>/`（`schema: "lca-eval-study/7"`）下管理不可变证据副本与版本化底稿，核心评审契约仅需两份结构化 JSON：
 
 ### 1. `evaluation.json`（`schema: "lca-eval/7"`，客观数据质量评测底稿）
+
+报告首页直接显示审计者写的 `aspects.<方面>.summary`。用它说明哪些结果可以用、什么假设会改变判断、值得优先补查什么。每项发现可以同时保留 `limitation` 和 `remediation_action`。没有把握时如实说明，程序不会代写结论。
+
+
 - **`facts`（原件核实事实台账）**：记录关键参数的真实来源类型 `fact_type`（15 类合法枚举：`metered`、`unverified_measure`、`verified_calculation`、`allocated_by_runtime`、`allocated_by_mass`、`allocated_by_output`、`allocated_by_economic`、`unmetered_shared`、`unverified_calculation`、`engineering_estimate`、`industry_proxy`、`literature_default`、`secondary_database`、`missing`、`unknown`）、可选宣称证据层级 `evidence_level_claimed`（`E1`–`E5`）、`independent_verified`、`years` / `geography_match`、非豁免根因路由 `root_cause`、原件定位 `refs` 及可选数值自动绑定 `value` + `value_ref`。
 - **`calculations`（嵌入纯 LCA 算子复算）**：由程序确定性执行内置纯算子（35 个推荐主算子 + 4 个向后兼容子入口，共 39 个可调用算子：LP 联合可行域、守恒平衡、多情景、配对蒙特卡洛、电力/权益/温室气体对账等），支持自动归属至方面 Ⅰ–Ⅵ 及 `source_bindings` 原件实值核验。
 - **`standards`（五类国际与国家标准独立核算）**：`pef`、`epa`、`ilcd`、`ecoinvent`、`normative`（覆盖 `ISO40`、`ISO`、`CFP`、`GB`、`GBCFP`、`FORMAT`、`GHG`、`EPD`、`REVIEW`、`CN`、`TIDAS`）。
@@ -29,6 +38,24 @@
 
   每条 finding 包含 `id`、`stage`、`products`、`standard_refs`、`status`（`verified`/`conditional`/`omitted`/`missing`/`incomplete`/`conflict`/`unknown`/`inapplicable`）、`severity`（`S0`–`S3`/`SU`）、`impact_share_est`（`[0.0, 1.0]`）、非豁免根因 `root_cause`、`remediation_action`、`summary`、`limitation`、`refs` 及可选 `recompute_ref`。
 - **`declared_claims`（生产自声明主张客观核验，可选；若 `intake.declared_claims` 非空则须逐条作答）**：状态取 `met`、`conditional`、`not_met`、`refuted`、`unknown`、`scope_only`、`undelivered`，显式绑定 `mapped_aspects` 与 `mapped_standards`。
+
+#### 比较主张怎样核实（L2 7.2）
+
+普通发现、探索性计算和未判成立的主张沿用原格式。只有准备把严格大小比较判为 `met` 时，才要把原话与差值计算对上。示意片段如下。
+
+```json
+{
+  "kind": "compare", "products": ["A", "B"], "left": "A", "right": "B",
+  "comparison_scope": "GWP100，已建工序合计，指定两种分配", "unit": "kg CO2e/件",
+  "relation": "lower", "scenario_ids": ["按机时", "按产量"],
+  "evidence_refs": ["calc#/total/result"]
+}
+```
+
+- `relation` 描述原话中左方相对右方是较低（`lower`）还是较高（`higher`）。`direction` 只描述减法顺序。接收时已有的限定不可改写，原件仅有文字时由研究者在核验稿中补明，原文不变。不能确认含义就保留未决。
+- `comparison_scope` 用一句话标明指标、系统范围和适用条件。核实同一问题的计算使用同一句话，分项另写。用户明确指定离散情景时，用 `scenario_ids` 列出对应的 `scenarios` 行 ID。情景表中的其他行仍可探索，不改变这个限定主张。抽样不能证明全部可行条件都成立。
+- 计算按输入左右顺序列 `products`。差值默认第一项减第二项，反向时在计算上标 `direction: "right-left"`。配对模拟以算子实际输出为准。未输出单位的算子在计算上填 `unit`。引用计算结果。同范围反证即使未引用也检查。涉及双方而未说明范围的比较计算不能用来绕过反证检查。
+- 工具核对标注和数值。原文含义、范围是否等价、情景是否有代表性仍由研究者复核。旧报告按原版本只读核验。新评测不要从旧版的 `met` 自动推断本版结论。
 
 ### 2. `decisions.json`（建模决策链脉络，可选）
 - `scope`：整理范围、时间起点、版本跨度与可见性限制
@@ -80,7 +107,7 @@
   - 存在企业级 `S3` 缺陷，或关联方面存在 `S3` 缺陷或未解决缺口/冲突（`omitted`/`missing`/`incomplete`/`conflict`）；
   - 关联标准/方面存在前提冲突、规范冲突或 PEF 研究级范围限制；
   - 关联嵌入计算失败或存在物理/对账冲突；
-  - 比较型主张缺少覆盖全部待比产品的定量稳健性复算，或区间跨零/不可行/情景未定/翻转点可达/配对存在翻转或平局；
+  - 比较型主张缺少同范围、同单位、方向支持原话的复算，或同范围区间跨零/不可行/情景未定/翻转点可达/配对存在翻转或平局；
   - 缺少正向已核实证据（`facts` 为空或关联方面缺少针对覆盖产品的 `verified` 发现）；
   - 映射标准全部仅为 `scope_only` 或未实质评估（须判 `scope_only` 或 `conditional`）。
 
@@ -142,12 +169,20 @@ Layer 3 位于 `evaluation/benchmark/`，配合三份角色分明的研究 Skill
 冻结委托时仅照录真实发生过的委托条款，记录 `protocol: "lca-bench-method/2"`、`rubric_version: "lca-method-rubric/2.0"`、`scope_status`（`products`、`claims`、`indicators` 各自标注 `specified | open | unknown`；`specified` 维必须非空并保留原 ID，`open`/`unknown` 维如实留空、严禁评测方事后补造产品或主张清单）、用途、功能单位、边界、资源和 `info_cutoff`。真实名称和映射只由准备者掌握。核对可见文件全集、单位和数值，人工再查未知别名及文风线索。附件默认 `source_document`，文件获准查阅不代表其中每句都已核实。
 
 1. 研究者从匿名委托、三册、表、底稿与获准原件出发，开放首读并合并回溯 L2 成果审计与独立决策记录（首次接触材料时不预看量表与旧分）。先提炼值得核实的判断，再按模板查漏；严格区分 `已核实事实 / 条件推断 / 待验证假说`，并区隔外部给定约束与原方法自主选择。`l2_overview.json` 的 `refs_by_chain` 可定位已解析引用，不保证本视图附有历史事件或模型端口。说明亲见材料、记录者陈述及自己的新推断，有辨别力的缺件可按需补查。新视图清点沿用本版带来源的 ID，同一整改事项看 `coverage_id`，旧版锁不重写。按科学问题三线查证（L2 事实 / 限制与贡献来源 / 方法应对与后果），尝试反驳首选解释。交付 `research.md`，再按[模板](../.agents/skills/lca-benchmark/references/templates.md)写无分数 `assessment_basis.md`（在 `{#overall}` 内按完成导向的四小节防过度压缩结构组织，并在 `{#coverage}` 或单源 `evidence/coverage_index.json` 完成 L2 事项清点且二者零冲突）。正文允许定性发现、相互冲突的证词和无法辨别的机制。复算是可选的，需留存时登记脚本、输入、输出及发现引用。
-2. 主持者锁定依据，把交接包和同版匿名视图只读交给新会话。Judge 先直读 L2 与原件以及完整 `research.md`（不仅看压缩依据），质疑研究者并严审事实与假说边界（严禁以待验证假说扣分），经反事实撤除先形成无分数五问科学完成程度判断（分四类明确原样沿用/条件沿用/撤回重做/明示未答并剥离评审补做），再映射到冻结的 `lca-method-rubric/2.0` 量表，写出可独立阅读的完整 `method_review.md` 及 `scores.json`（单条 13 档 `overall` + 精确紧邻档论证与改判条件 + 5 项非数值 `capability_diagnostics` + 根因正交 `observations[]`〔须指向独立标题锚点〕+ 纯底线 `execution_hygiene`）。多位 Judge 分别写 `judges/<id>/`，互不见稿。`U`、`N/A` 与草稿 `unreviewed` 分开保存、零折算。发现足以改变事实前提的新证据时退回研究者修订重锁。
+2. 主持者锁定依据，只将交接包、同版只读匿名视图和 [Judge 指引](../.agents/skills/lca-benchmark-judge/SKILL.md)交给独立新会话。Judge 先直读 L2 与原件以及完整 `research.md`（不仅看压缩依据），质疑研究者并严审事实与假说边界（严禁以待验证假说扣分），经反事实撤除先形成无分数五问科学完成程度判断（分四类明确原样沿用/条件沿用/撤回重做/明示未答并剥离评审补做）。保存无分稿后，主持者另交量表与模板，评委再映射到冻结的 `lca-method-rubric/2.0` 量表，写出可独立阅读的完整 `method_review.md` 及 `scores.json`（单条 13 档 `overall` + 精确紧邻档论证与改判条件 + 5 项非数值 `capability_diagnostics` + 根因正交 `observations[]`〔须指向独立标题锚点〕+ 纯底线 `execution_hygiene`）。多位 Judge 分别写 `judges/<id>/`，互不见稿。`U`、`N/A` 与草稿 `unreviewed` 分开保存、零折算。发现足以改变事实前提的新证据时退回研究者修订重锁。
 3. 时间顺序和摘要仅验证制品。当前最高披露为 `declared_independent`。同会话探索标 `same_context`，工程模拟另标 `simulation: true`，两者都不参加独立双评统计。单 Run 双评仅记档差与诊断一致数（绝不算 κ），跨案 13 档线性加权 κ 仅在独立案例数 ≥ 2 时按每案至多一组独立配对计算。历史盲评走 SDK `build_blind_decision_view` → `lock_blind_decision_record` → `verify_blind_decision_lock`，先封存当时预测，再打开后见材料。泄漏审计 `audit_directory_for_identity_leaks` 仅对合法 `lca-bench-scores/1` 中的 `judge_model` 元数据豁免同名模型词误报（仍拦截主机路径与其余字段泄漏）。
 
 ### 补查和追溯
 
-`requests.json` 为请求数组，列出准备者核准的 `src`、`authorized` 与 `label`，私有文件不得交给评审。保留旧版视图与封存目录，使用新视图与新工作目录编写修订研究。以下目录都是示意，`b1`、`b2` 为同级封存目录（`/2` 修订在 `--affected-aspect` 中填 `overall`，并在 `diff-summary` 与 `rationale` 中区隔具体能力诊断与发现）。
+先查 `evidence/evidence_index.json`。在 `items` 中按 `rel` 阅读获准原件或节选，留意 `clean_mode`。新建的 `/2` 视图还把 L2 已登记、未随报告打包的材料列在 `requestable`。研究者可按匿名编号申请。权限不足或材料不可得时，查 `view_manifest.json` 的 `unavailable_evidence_requests`。旧视图可查 `l2/evidence/record.json` 中的原件目录。隔离材料不进入申请目录。
+
+准备者核对可披露范围，已获准的材料可在首次分发前补齐。SDK 的 `extra_attachments` 只接收准备者已核准的材料，明确标为未授权的附件会被拒绝。下例为仅准备者可见的 `requests.json`，用真实申请编号与原 L2 研究目录替换示意值。正文交付前核对原件摘要。未获准填 `false`，其他新增材料仍可按 `src` 和 `label` 提交。分别写清原研究、L2 和 L3 在何时能看到哪些材料。
+
+```json
+[{"doc_alias":"UNPACKAGED_004","authorized":true,"study_dir":"path/to/study"}]
+```
+
+保留旧版视图与封存目录，使用新视图与新工作目录编写修订研究。以下目录都是示意，`b1`、`b2` 为同级封存目录（`/2` 修订在 `--affected-aspect` 中填 `overall`，并在 `diff-summary` 与 `rationale` 中区隔具体能力诊断与发现）。
 
 ```sh
 bin/lca-eval bench supplement-view view1 --mapping priv/v1.json --requests requests.json \
@@ -163,7 +198,7 @@ bin/lca-eval bench verify b2
 
 一般证据修订记 `evidence_revised`。R11 信息池化修订记 `r11_calibrated`，锁前写 `evidence/calibration.json`。记录 `original_edition_id`、`original_info_cutoff`、`witness_source`（相对新视图的 `evidence/` 下原证）、`witness_published_at`、`available_in_original_boundary` 与 `availability_verification_basis`。以父版委托的截止时间为准，研究者论证当时权限、适用性和可获得性，并在分析中区隔 `information_discovery_use` 与 `epistemic_boundaries_claims`。迟到材料只更新事后认识（BAE），严禁挂接修订版次。
 
-比较必须在全部参与单方法版次完成独立评审并封存核验之后开展，推荐采用先物理遮分比底账与 R11 同期证人、再揭分对照原评与能力诊断的两阶段顺序。比较研究者写 `comparison.md` 和 `comparison.json`（推荐填写 UTC `compared_at`）：`/2` 按 `common_commission.scope_status` 逐维保底（`specified` 维完整保留原冻结要求与显式别名映射，`open`/`unknown` 维强制提供非空 `compared_questions` 防空壳比较）。用 SDK `seal_comparison_bundle(Path("comparison"), base_dir=Path("."))` 绑定比较正文与版次摘要，执行 `bench verify comparison --kind comparison --base-dir .` 回读（同时校验 `compared_at` 与 `comparison.manifest.json#/sealed_at` 均不早于参与单评 `sealed_at`）。跨案例综合（`synthesis.md` + `synthesis.json`）须覆盖 ≥ 2 个同协议已核验独立案例，将先导/开发案例与正式批次明确分开，按复杂度分层 × 13 档分布、5 项能力诊断矩阵、带严格分母的观察统计与反例呈现，**严禁计算企业均分**。`bench tabulate` 的 JSON 清单示例为 `{"protocol":"lca-bench-method/2","editions":["b1","b2"]}`，附比较时另列 `comparisons`。BAE 原证路径相对于候选文件目录或显式 `--base-dir`，程序验证可达性，科学适用性和确认由人负责。
+比较必须在全部参与单方法版次完成独立评审并封存核验之后开展，采用先物理遮分比底账与 R11 同期证人、再揭分对照原评与能力诊断的两阶段顺序。比较研究者写 `comparison.md` 和 `comparison.json`（推荐填写 UTC `compared_at`）：`/2` 按 `common_commission.scope_status` 逐维保底（`specified` 维完整保留原冻结要求与显式别名映射，`open`/`unknown` 维强制提供非空 `compared_questions` 防空壳比较）。用 SDK `seal_comparison_bundle(Path("comparison"), base_dir=Path("."))` 绑定比较正文与版次摘要，执行 `bench verify comparison --kind comparison --base-dir .` 回读（同时校验 `compared_at` 与 `comparison.manifest.json#/sealed_at` 均不早于参与单评 `sealed_at`）。跨案例综合（`synthesis.md` + `synthesis.json`）须覆盖 ≥ 2 个同协议已核验独立案例，将先导/开发案例与正式批次明确分开，按复杂度分层 × 13 档分布、5 项能力诊断矩阵、带严格分母的观察统计与反例呈现，**严禁计算企业均分**。`bench tabulate` 的 JSON 清单示例为 `{"protocol":"lca-bench-method/2","editions":["b1","b2"]}`，附比较时另列 `comparisons`。BAE 原证路径相对于候选文件目录或显式 `--base-dir`，程序验证可达性，科学适用性和确认由人负责。
 
 **如何读出表与研究分母**
 

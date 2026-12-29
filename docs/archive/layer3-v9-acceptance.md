@@ -32,7 +32,7 @@ PYTHONPATH=. .venv/bin/python examples/layer3_synthetic_inputs.py --out "$TMP/a"
 PYTHONPATH=. .venv/bin/python examples/layer3_synthetic_inputs.py --out "$TMP/b" --without-history
 ```
 
-只把新生成的 `view/` 交给研究者。生成器构建并核验对应 L2，使用真实生成时间及新匿名标识，内容可重建，摘要不承诺相同。复查当次精确输入请使用交付包内封存的 `view/`。输入包中的脚本一律只读。复算由研究者在隔离工作区自行编写。工程演示五行均为模拟，一致性配对为零。角色分工、修订 CLI 及兼容行为见[工作台](workbench.md)。本轮未改 L2 科学不变量、v9 评分刻度或 v8 只读复现入口。
+只把新生成的 `view/` 交给研究者。生成器构建并核验对应 L2，使用真实生成时间及新匿名标识，内容可重建，摘要不承诺相同。复查当次精确输入请使用交付包内封存的 `view/`。输入包中的脚本一律只读。复算由研究者在隔离工作区自行编写。工程演示五行均为模拟，一致性配对为零。角色分工、修订 CLI 及兼容行为见[工作台](../workbench.md)。本轮未改 L2 科学不变量、v9 评分刻度或 v8 只读复现入口。
 
 ### 反例落实情况
 

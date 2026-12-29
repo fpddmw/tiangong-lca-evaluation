@@ -16,6 +16,8 @@ from evaluation.decisions import check_decisions, open_history
 from evaluation.diff import compare_studies
 from evaluation.intake import intake_directory
 from evaluation.locators import write_json
+from evaluation.reporting.build import render_report
+from evaluation.reporting.verify import verify_report
 from evaluation.sdk import open_study
 from evaluation.standards_eval import ASPECTS_ORDER
 from evaluation.store import StudyStore
@@ -500,12 +502,123 @@ class HardInvariant2AuditV7Test(unittest.TestCase):
             self.assertEqual(s2_items[0]["id"], "find-polish-s2")
             self.assertTrue(any(x["id"] == "unpropagated:eco-unprop" for x in s2_items))
 
+    def test_comparison_scope_and_sign_through_report(self):
+        """A local contrast neither proves nor overturns a statement about the whole product."""
+        total = "GWP100 已建工序合计，指定分配情景"
+        unit = "kg CO2e/件"
+
+        def contrast(cid, scope, values):
+            return dict(
+                id=cid, tool="scenarios", products=["A", "B"], comparison_scope=scope,
+                basis=scope, refs=["meter#L2!kwh"],
+                input=dict(unit=unit, delta=0, rows=[
+                    dict(id=f"s{i}", basis=scope, difference=[x, x]) for i, x in enumerate(values)
+                ]),
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, ids, relation, expected in (
+                ("base", ["total"], "lower", True),
+                ("extra", ["total", "power"], "lower", True),
+                ("wrong-direction", ["total"], "higher", False),
+                ("missing-total", ["other"], "lower", False),
+                ("same-direction-extra", ["total", "other"], "lower", True),
+                ("reversible", ["total"], "lower", False),
+                ("unreported-reversal", ["other", "total"], "lower", False),
+                ("opposite-uncited", ["total", "opposite"], "lower", False),
+                ("extra-scenario", ["total"], "lower", True),
+                ("touch-zero", ["total"], "lower", False),
+            ):
+                with self.subTest(case=name):
+                    wording = "低于" if relation == "lower" else "高于"
+                    claim = dict(
+                        id="pair", claim_text=f"两个指定情景下已建工序单件碳足迹 A 均{wording} B",
+                        products=["A", "B"], kind="compare", left="A", right="B", direction="left-right",
+                        comparison_scope=total, relation=relation, unit=unit, scenario_ids=["s0", "s1"],
+                        mapped_aspects=["V_uncertainty"], mapped_standards=["GHG"],
+                    )
+                    store = _make_two_product_study(
+                        Path(tmp), name, indicators=["GWP100"], declared_claims=[claim],
+                    )
+                    # Shared 900 kWh, 36 and 54 units. The non-electric difference is -1.5 per unit.
+                    flip = name in ("reversible", "missing-total", "unreported-reversal")
+                    power = [0.5 * (x / 36 - (900 - x) / 54) for x in (351.36, 450 if flip else 403.2)]
+                    calculations = {
+                        "total": contrast("total", total, [x - 1.5 for x in power]),
+                        "other": contrast("other", "仅非电工序", [-1.5, -1.5]),
+                        "power": contrast("power", "仅烧成用电", power),
+                        "opposite": contrast("opposite", total, [1, 2]),
+                    }
+                    if name == "extra-scenario":
+                        calculations["total"]["input"]["rows"].append(
+                            dict(id="s2", basis="另试一个未在声明中指定的情景", difference=[0.5, 1])
+                        )
+                    if name == "touch-zero":
+                        calculations["total"]["input"]["rows"][1]["difference"] = [-0.3, 0]
+                    refs = [f"calc#/{ids[0]}/result"]
+                    evaluation = dict(
+                        schema="lca-eval/7",
+                        facts=[dict(id="meter", object="kiln", fact_type="metered", value=900,
+                                    value_ref="meter#L2!kwh", summary="总表", refs=["meter#L2!kwh"])],
+                        findings=[dict(id="paired", stage="cross_stage", aspect="V_uncertainty",
+                                       products=["A", "B"], status="verified", severity="S0",
+                                       summary="两情景已复算", refs=refs)],
+                        standards=dict(
+                            **{k: dict(status="not_applicable", basis="合成对照") for k in ("epa", "ilcd", "ecoinvent")},
+                            normative=[dict(code="GHG", clauses=[dict(
+                                clause="Ch.9", topic="分配", state="supported", basis="合成原卡", refs=["spec#L1"],
+                            )])],
+                        ),
+                        calculations=[calculations[k] for k in ids],
+                        declared_claims=[dict(id="pair", claim_text=claim["claim_text"], status="met",
+                                              summary="核验成立", evidence_refs=refs)],
+                    )
+                    checked = check_evaluation(store, evaluation)
+                    if expected:
+                        self.assertEqual(checked["status"], "ready", checked["errors"])
+                        report = Path(tmp) / f"report-{name}"
+                        render_report(store, evaluation=evaluation, out_dir=report)
+                        self.assertTrue(verify_report(report)["ok"])
+                    else:
+                        self.assertIn("illegal_claim_met", {e["code"] for e in checked["errors"]})
+
+                    if name == "base":
+                        original = calculations["total"]
+                        for changed in (
+                            dict(original, comparison_scope=None),
+                            dict(original, input=dict(original["input"], unit="kg CO2e/kg")),
+                            dict(original, input=dict(original["input"], rows=original["input"]["rows"][:1])),
+                            dict(original, products=["B", "A"]),
+                            dict(original, direction="right-left"),
+                        ):
+                            bad = check_evaluation(store, dict(evaluation, calculations=[changed]))
+                            self.assertIn("illegal_claim_met", {e["code"] for e in bad["errors"]})
+                        reversed_calc = dict(original, products=["B", "A"], direction="right-left")
+                        ok = check_evaluation(store, dict(evaluation, calculations=[reversed_calc]))
+                        self.assertEqual(ok["status"], "ready", ok["errors"])
+                        for change in (dict(relation="higher"), dict(left="B", right="A"), dict(kind="claim")):
+                            altered = dict(evaluation["declared_claims"][0], **change)
+                            bad = check_evaluation(store, dict(evaluation, declared_claims=[altered]))
+                            self.assertIn("comparison_mismatch", {e["code"] for e in bad["errors"]})
+                        # Report verification must also check the frozen predicate, not trust 'met'.
+                        record_path = report / "evidence/record.json"
+                        record = json.loads(record_path.read_text())
+                        record["audit"]["declared_claims"][0]["relation"] = "higher"
+                        record_path.chmod(0o600)
+                        write_json(record_path, record)
+                        self.assertTrue(any("relation" in msg for msg in verify_report(report)["errors"]))
+
     def test_clean_claim_met_passes_and_source_value_binding_still_enforced(self):
         """A genuinely verified claim with positive facts, verified aspect finding,
         substantive standard evaluation, and unanimous comparison calc CAN pass as status='met';
         CSV value drift (900 -> 960) is still caught loudly."""
         with tempfile.TemporaryDirectory() as tmp:
-            store = _make_two_product_study(Path(tmp), indicators=["GWP100"])
+            sample_claim = "在指定的 50 次配对模拟中，产品 A 的单件碳足迹每次都低于产品 B"
+            store = _make_two_product_study(Path(tmp), indicators=["GWP100"], declared_claims=[
+                dict(id="cl-repro", claim_text="产品 A 与 B 的已建模型可独立复算且符合清单边界要求", products=["A", "B"]),
+                dict(id="cl-cmp-ab", claim_text=sample_claim, products=["A", "B"], kind="compare",
+                     left="A", right="B", direction="left-right"),
+            ])
             clean_ev = dict(
                 schema="lca-eval/7",
                 facts=[
@@ -532,6 +645,7 @@ class HardInvariant2AuditV7Test(unittest.TestCase):
                 calculations=[
                     dict(
                         id="sim-ok",
+                        comparison_scope="单件 GWP100，指定的 50 次配对模拟",
                         tool="simulate",
                         products=["A", "B"],
                         basis="全样本 A 严格低于 B（无等价/平局）",
@@ -582,9 +696,10 @@ class HardInvariant2AuditV7Test(unittest.TestCase):
                     ),
                     dict(
                         id="cl-cmp-ab",
-                        claim_text="在全部合理分摊条件下，产品 A 碳足迹始终低于产品 B",
+                        claim_text=sample_claim,
                         products=["A", "B"],
                         kind="compare",
+                        comparison_scope="单件 GWP100，指定的 50 次配对模拟", unit="kg CO2e", relation="lower",
                         direction="left-right",
                         mapped_aspects=["IV_modelling", "V_uncertainty"],
                         mapped_standards=["GHG", "ECO"],

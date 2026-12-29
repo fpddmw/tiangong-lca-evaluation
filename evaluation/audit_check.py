@@ -18,8 +18,9 @@ import re
 
 from . import EVALUATOR_VERSION
 from .analysis import CALCULATORS, calculator
+from .analysis.uncertainty import classify
 from .frozen import require
-from .inputs import ident
+from .inputs import COMPARISON_FIELDS, ident
 from .locators import lookup
 from .native import number
 from .standards_eval import (
@@ -118,13 +119,16 @@ def _all_str_subset(prods, valid_products):
     return isinstance(prods, list) and all(isinstance(p, str) for p in prods) and set(prods) <= valid_products
 
 
-def _has_valid_comparison_calc(prod_set, calc_results):
-    """Positive quantitative robustness gate for comparative claims (no point-only or single-product bypass)."""
+COMPARISON_TOOLS = ("bounds", "scenarios", "flip", "simulate", "monte-carlo")
+
+
+def _legacy_comparison_calc(prod_set, calc_results):
+    """Only replay the original v7.0/7.1 comparison rule for sealed records."""
     for rec in calc_results.values():
         if rec.get("status") != "computed":
             continue
         tool = rec.get("tool")
-        if tool not in ("bounds", "scenarios", "flip", "simulate", "monte-carlo"):
+        if tool not in COMPARISON_TOOLS:
             continue
         c_prods = rec.get("products") or []
         if c_prods and (not prod_set or not (prod_set <= set(c_prods))):
@@ -188,6 +192,10 @@ def _run_embedded_calculations(calcs, valid_products):
                 result=res,
                 status="computed",
             )
+            if tool in COMPARISON_TOOLS:
+                for key in ("comparison_scope", "direction"):
+                    if key in item:
+                        results[cid][key] = item[key]
         except ALLOWED_ERRORS as exc:
             errors.append(dict(code="calc_failed", target=cid, message=f"计算 {cid} ({tool}) 失败: {exc}"))
             results[cid] = dict(
@@ -273,7 +281,7 @@ def _comparison_reversible(claim, calc_results):
                 candidate_ids.append(cid)
     # Scan ALL comparison-relevant calculations covering this product set (prevents omission bypass)
     for cid, rec in calc_results.items():
-        if cid in candidate_ids or rec["tool"] not in ("bounds", "scenarios", "flip", "simulate", "monte-carlo"):
+        if cid in candidate_ids or rec["tool"] not in COMPARISON_TOOLS:
             continue
         r_prods = set(rec.get("products", []))
         if not r_prods or (c_prods_set and c_prods_set <= r_prods) or (r_prods and r_prods <= c_prods_set):
@@ -330,6 +338,99 @@ def _comparison_reversible(claim, calc_results):
     return list(dict.fromkeys(reasons))
 
 
+def _supports_relation(rec, pair, relation):
+    """Compare left vs right, independent of product order and the calculator's subtraction order."""
+    result = rec["result"]
+    order = result.get("direction", rec.get("direction", "left-right"))
+    if order not in ("left-right", "right-left") or rec.get("direction", order) != order:
+        return False
+    minuend = rec["products"][0 if order == "left-right" else 1]
+    smaller = pair[0] if relation == "lower" else pair[1]
+    negative = minuend == smaller
+    if rec["tool"] in ("simulate", "monte-carlo"):
+        return (result.get("threshold") or {}).get("lower" if negative else "higher") == 1
+    if rec["tool"] == "bounds":
+        interval = result["layers"].get("HE") or result["layers"]["H"]
+        lo, hi = interval.get("lo"), interval.get("hi")
+    elif rec["tool"] == "flip":
+        lo, hi = result["range"]
+    else:
+        lo, hi = result["lo"], result["hi"]
+    return lo is not None and hi is not None and (hi < 0 if negative else lo > 0)
+
+
+def _comparison_blockers(claim, calculations):
+    """Scope is supplied by the researcher, not inferred from keywords or matching products."""
+    scope, unit = claim.get("comparison_scope"), claim.get("unit")
+    require_support = claim.get("status") == "met"
+    pair = [claim.get("left"), claim.get("right")]
+    relation, ids = claim.get("relation"), claim.get("scenario_ids")
+    reasons = []
+    if not all(isinstance(v, str) and v.strip() for v in (scope, unit, *pair)) or relation not in ("lower", "higher"):
+        reasons.append("须对照原文明确比较对象 left/right、范围 comparison_scope、单位 unit 及关系 relation (lower/higher)")
+    elif pair[0] == pair[1] or sorted(claim["products"]) != sorted(pair):
+        reasons.append("比较双方须与声明的两个产品一致")
+    if ids is not None and not (
+        isinstance(ids, list) and ids and all(isinstance(i, str) and i.strip() for i in ids)
+        and len(set(ids)) == len(ids)
+    ):
+        reasons.append("指定情景 scenario_ids 须为不重复的非空情景编号")
+        ids = None
+
+    cited = {
+        ref.split("/")[1] for ref in claim.get("evidence_refs", [])
+        if isinstance(ref, str) and re.fullmatch(r"calc#/[^/]+(?:/result(?:/.*)?)?", ref)
+    }
+    matching = {}
+    supported = False
+    covered = set()
+    for cid, rec in calculations.items():
+        if rec["tool"] not in COMPARISON_TOOLS or rec["status"] != "computed":
+            continue
+        products = rec.get("products") or []
+        if products and not set(claim["products"]) <= set(products):
+            continue
+        other = rec.get("comparison_scope")
+        if not scope or not isinstance(other, str) or not other.strip():
+            if require_support and scope:
+                reasons.append(f"计算 {cid} 未标明 comparison_scope，无法区分总量和分项")
+            if require_support:
+                matching[cid] = rec
+            continue
+        if _norm_text(scope) != _norm_text(other):
+            continue
+        result = rec["result"]
+        if ids and rec["tool"] == "scenarios":
+            # Other scenarios remain in the report but do not widen a finite claim.
+            rows = [b for b in result["branches"] if b["id"] in ids]
+            if not rows:
+                continue
+            lo, hi = min(b["lo"] for b in rows), max(b["hi"] for b in rows)
+            result = dict(result, branches=rows, lo=lo, hi=hi, state=classify(lo, hi, result["delta"]))
+            rec = dict(rec, result=result)
+        matching[cid] = rec
+        if not require_support:
+            continue
+        if products != pair and products != pair[::-1]:
+            reasons.append(f"计算 {cid} 须按左右输入顺序标明两个产品")
+        elif (result.get("unit") or rec.get("unit")) != unit or rec.get("unit") not in (None, unit):
+            reasons.append(f"计算 {cid} 与声明的比较单位不一致")
+        elif not _supports_relation(rec, pair, relation):
+            reasons.append(f"计算 {cid} 的差值方向不支持声明的大小关系 {relation}")
+        elif cid in cited:
+            supported = True
+            covered.update(b["id"] for b in result.get("branches", []))
+    reversals = _comparison_reversible(claim, matching)
+    if not require_support:
+        return reversals
+    reasons.extend(reversals)
+    if not supported:
+        reasons.append("比较型主张缺少覆盖全部待比产品的定量稳健性复算引用，须核对范围和单位")
+    elif ids and not set(ids) <= covered:
+        reasons.append("引用的复算未覆盖全部指定情景")
+    return reasons
+
+
 def _is_substantive_normative(ns):
     """True only when a normative standard is applicable, backed by full text or public guide,
     and has at least one substantive (non-inapplicable) clause evaluation."""
@@ -340,7 +441,7 @@ def _is_substantive_normative(ns):
     )
 
 
-def _claim_blockers(claim, baseline, all_findings, standards_res, calc_results, norm_facts):
+def _claim_blockers(claim, baseline, all_findings, standards_res, calc_results, norm_facts, *, legacy=False):
     """Collect all deterministic blockers preventing status='met' on a declared claim.
 
     CRITICAL HARD RULE: root_cause=='background_db_gap' NEVER exempts, suppresses, or weakens any blocker.
@@ -438,9 +539,11 @@ def _claim_blockers(claim, baseline, all_findings, standards_res, calc_results, 
 
     # 5. Comparative claim robustness guard
     is_comparison = bool(claim.get("kind") == "compare" or claim.get("direction") or (claim.get("left") and claim.get("right")))
-    if is_comparison:
+    if not legacy and (is_comparison or claim.get("comparison_scope")):
+        blockers.extend(_comparison_blockers(claim, calc_results))
+    elif is_comparison:  # Reproduce the original blocking reasons when reading sealed v7.0/7.1 reports.
         blockers.extend(_comparison_reversible(claim, calc_results))
-        if not _has_valid_comparison_calc(claim_prod_set, calc_results):
+        if not _legacy_comparison_calc(claim_prod_set, calc_results):
             blockers.append("比较型主张缺少覆盖全部待比产品的定量稳健性/可行域复算（bounds/scenarios/flip/simulate/monte-carlo），禁止直接判 met")
 
     # 6. Positive evidence guard for delivered products
@@ -1422,7 +1525,7 @@ def check_evaluation(store, evaluation, *, baseline=None, intake=None, scripts=N
 
         kind = _clean_str(raw_c.get("kind") or (frozen.get("kind") if frozen else "claim")).strip() or "claim"
         direction = raw_c.get("direction") if raw_c.get("direction") is not None else (frozen.get("direction") if frozen else None)
-        if frozen is not None and frozen.get("direction") and raw_c.get("direction") and raw_c["direction"] != frozen["direction"]:
+        if frozen is not None and frozen.get("direction") and direction != frozen["direction"]:
             errors.append(
                 dict(
                     code="direction_mismatch",
@@ -1522,6 +1625,16 @@ def check_evaluation(store, evaluation, *, baseline=None, intake=None, scripts=N
             upgrade_condition=c_upgrade,
             evidence_refs=list(ev_refs),
         )
+        original = frozen or {}
+        if kind == "compare" or direction or (left and right) or "comparison_scope" in raw_c or "comparison_scope" in original:
+            for key in COMPARISON_FIELDS:
+                if key in raw_c or key in original:
+                    claim_obj[key] = raw_c.get(key, original.get(key))
+        if original.get("kind") == "compare" and kind != "compare":
+            errors.append(dict(code="comparison_mismatch", target=cid, message=f"声明 {cid} 丢失冻结比较类型"))
+        for key in ("left", "right", *COMPARISON_FIELDS):
+            if key in original and claim_obj.get(key) != original[key]:
+                errors.append(dict(code="comparison_mismatch", target=cid, message=f"声明 {cid} 的 {key} 与冻结内容不符"))
         blockers = _claim_blockers(claim_obj, base, all_findings, standards_res, calc_results, norm_facts)
         claim_obj["blockers"] = blockers
 

@@ -283,6 +283,7 @@ def _build_local_directory_package(root):
 
 
 def _build_evaluation_and_decisions(script_id):
+    carbon_scope = "单件 GWP100，已建工序合计，允许的共表分配"
     evaluation = dict(
         schema="lca-eval/7",
         facts=[
@@ -313,7 +314,7 @@ def _build_evaluation_and_decisions(script_id):
         ],
         aspects=dict(
             I_significance=dict(
-                summary="完成 AL2O3-95 与 ZTA-80 原生矩阵复算，识别烧成用电与上游粉体为主导热点。",
+                summary="按现有机时分摊，AL2O3-95 每件排放 12.5 kg CO2e，粉体生产和烧成用电合计占 84%。可优先调查这两项，还不能据此估计减排量。",
                 findings=[
                     dict(
                         id="sig-al2o3-kiln",
@@ -323,13 +324,14 @@ def _build_evaluation_and_decisions(script_id):
                         status="verified",
                         severity="S0",
                         root_cause="unspecified",
-                        summary="AL2O3-95 烧成用电与粉体合计贡献 84%，为主导热点环节",
-                        refs=["native#/mAL2O3/panels/climate/net"],
+                        summary="工艺记录列出的粉体和烧成用电合计占 AL2O3-95 已建工序排放的 84%（5.5 加 5.0，再除以 12.5）。",
+                        limitation="这里按机时分给 AL2O3-95 的 360 kWh 是估计值。复算总量不能独立验证分项。",
+                        refs=["process_spec#L5", "kiln_meter_2025#L2!total_kwh", "native#/mAL2O3/panels/climate/net"],
                     ),
                 ],
             ),
             II_completeness=dict(
-                summary="AL2O3-95 质量守恒闭合；ZTA-80 缺失湿磨抛光及 EOL，SIC-HF 尚未交付模型。",
+                summary="AL2O3-95 的投入产出范围与质量守恒相容。ZTA-80 漏了湿磨抛光、废物处置和生命末期，不能据此比较完整生命周期。SIC-HF 没有交付模型。",
                 findings=[
                     dict(
                         id="ok-al2o3-c2g",
@@ -371,7 +373,7 @@ def _build_evaluation_and_decisions(script_id):
                 ],
             ),
             III_data_quality=dict(
-                summary="1 号高温电炉无支路分表触发实测前提冲突；区域电网背景因子采用较旧二级均值。",
+                summary="两款产品共用一只电表，各自用电量只能估算。电网排放因子沿用 2023 年区域平均值。",
                 findings=[
                     dict(
                         id="warn-shared-meter",
@@ -383,7 +385,7 @@ def _build_evaluation_and_decisions(script_id):
                         impact_share_est=0.18,
                         root_cause="foreground_evidence_gap",
                         summary="1 号高温电炉无支路分表，按机时分摊引发 PEF/EPA/ecoinvent 实测前提冲突",
-                        remediation_action="加装 1 号电炉支路分表以实测计量替代机时分摊",
+                        remediation_action="先查同批次的负荷、运行时段和设备记录，仍不能区分时再安排分表计量",
                         limitation="无法排除单炉批次功率波动导致的反超区间",
                         refs=["process_spec#L2", "kiln_meter_2025#L2!total_kwh", f"script:{script_id}#/summary"],
                     ),
@@ -403,7 +405,7 @@ def _build_evaluation_and_decisions(script_id):
                 ],
             ),
             IV_modelling=dict(
-                summary="共表电炉按 120:180 机时分摊，废瓷回用已按 PEF CFF 公式独立核算。",
+                summary="按 120 与 180 小时分电，两款产品恰好都是每件 10 kWh。需要用同批设备记录核对两条线的实际负荷。",
                 findings=[
                     dict(
                         id="alloc-kiln-runtime",
@@ -414,17 +416,17 @@ def _build_evaluation_and_decisions(script_id):
                         severity="S1",
                         root_cause="foreground_modeling_error",
                         summary="共用 1 号高温电炉尚未物理拆分，现行 120:180 机时分摊对跨产品比较敏感",
-                        remediation_action="优先采用支路分表物理细分以消除分配层级争议",
+                        remediation_action="用同批负荷记录核对按机时分摊的假设，再同步重算两款产品",
                         refs=["process_spec#L2"],
                     ),
                 ],
             ),
             V_uncertainty=dict(
-                summary="联合约束可行域、多情景分析与翻转点均表明排序可翻转，且 ecoinvent 谱系方差未传播。",
+                summary="只改变用电分摊，AL2O3-95 每批分到 424.8 kWh 时两款产品每件排放相同。允许范围为 350–550 kWh，已建工序的排名也会变。",
                 findings=[],
             ),
             VI_enterprise_consistency=dict(
-                summary="厂区 2025-Q1 电力进出总账闭合；未对外签发 EPD。",
+                summary="按给定数据，入厂 945 kWh 扣去损耗 45 kWh，和炉表 900 kWh 相符。总量相符仍不能确定每款产品用了多少电。",
                 findings=[
                     dict(
                         id="ent-power-reconcile",
@@ -443,6 +445,7 @@ def _build_evaluation_and_decisions(script_id):
         calculations=[
             dict(
                 id="meter-bounds",
+                comparison_scope="两条线的批用电量差，限于共表分配",
                 tool="bounds",
                 aspect="V_uncertainty",
                 unit="kWh/批",
@@ -499,13 +502,14 @@ def _build_evaluation_and_decisions(script_id):
             ),
             dict(
                 id="alloc-scenarios",
+                comparison_scope=carbon_scope,
                 tool="scenarios",
                 aspect="V_uncertainty",
                 products=["AL2O3-95", "ZTA-80"],
                 basis="基于 kiln_meter_2025.csv（900 kWh，36 vs 54 件，0.50 kg CO2e/kWh）与非电工艺差额 -1.50 kg CO2e/件精确推导各分摊情景单件差额（AL2O3-95 − ZTA-80）",
                 refs=["kiln_meter_2025#L2!total_kwh", "process_spec#L2", f"script:{script_id}#/summary"],
                 input=dict(
-                    unit="kg CO2e",
+                    unit="kg CO2e/件",
                     delta=0.2,
                     rows=[
                         dict(id="runtime_120_180", basis="按 120:180 机时分摊（360 vs 540 kWh，均 10 kWh/件）", difference=[-1.5, -1.5]),
@@ -516,6 +520,8 @@ def _build_evaluation_and_decisions(script_id):
             ),
             dict(
                 id="alloc-flip-point",
+                comparison_scope=carbon_scope,
+                unit="kg CO2e/件",
                 tool="flip",
                 aspect="V_uncertainty",
                 products=["AL2O3-95", "ZTA-80"],
@@ -816,12 +822,13 @@ def _build_evaluation_and_decisions(script_id):
                 left="AL2O3-95",
                 right="ZTA-80",
                 direction="left-right",
+                comparison_scope=carbon_scope, unit="kg CO2e/件", relation="lower",
                 mapped_aspects=["IV_modelling", "V_uncertainty"],
                 mapped_standards=["ISO", "ECO"],
                 status="refuted",
-                summary="原全称优胜命题被可行反例与多情景结果推翻：共表联合可行域跨零且翻转点落在 [350, 550] kWh 内，且 ZTA-80 尚缺抛光工序不可直接断言优劣。",
+                summary="在已建工序内就能找到 AL2O3-95 每件排放更高的可行分摊。ZTA-80 仍缺抛光等工序，完整生命周期的排序未知。",
                 counterexample="在满足总表 900 kWh 与单线边界 350–550 kWh 的可行点 AL2O3-95=550 kWh（36 件合 15.28 kWh/件，单件电碳 7.64 + 工艺 7.5 = 15.14 kg CO2e）vs ZTA-80=350 kWh（54 件合 6.48 kWh/件，单件电碳 3.24 + 工艺 9.0 = 12.24 kg CO2e）下，AL2O3-95 单件碳足迹反超 ZTA-80（+2.90 kg CO2e）。",
-                upgrade_condition="安装并核验两产品独立支路电表，并补齐 ZTA-80 缺失工序后重新比较。",
+                upgrade_condition="先核查同期设备记录能否将用电范围限定在翻转点一侧。全生命周期比较还须补齐缺失工序。",
                 evidence_refs=["calc#/meter-bounds/result/layers/HE", "calc#/alloc-scenarios/result/state", "calc#/alloc-flip-point/result/roots", "kiln_meter_2025#L2!total_kwh"],
             ),
             dict(

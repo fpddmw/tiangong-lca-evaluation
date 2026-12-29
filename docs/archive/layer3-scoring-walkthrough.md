@@ -274,4 +274,4 @@ L01 与 CL1 由 F01 解释。L02、L03 与 CL2 由 F02 共同解释，E07 两张
 
 **试评成功的例子**是读者能指出“收到分表、未进产品分配、合计验收辨不出错分、原排序失效、企业总量独立保留”，能按 13 档有序序列精确核对紧邻档并给出零赋分的 5 项能力定性诊断，且能在材料改变时撤回其中不再成立的部分。只输出与本附录相同的数字，不能证明做对了评价。
 
-返回[施工顺序](layer3-scoring-plan.md#delivery) · [验证与回退](layer3-scoring-plan.md#validation) · [总纲与历史](methodology.md#lessons)。
+返回[施工顺序](layer3-scoring-plan.md#delivery) · [验证与回退](layer3-scoring-plan.md#validation) · [总纲与历史](../methodology.md#lessons)。

@@ -14,8 +14,8 @@
 
 - 复审时 `make check`、`make test` 的 96 项测试及合成工程演示通过，封存后改动已登记文件会被拒绝。已修复的旧问题应继续回归。测试数仅用于识别基线。
 - v9 主路径已由 LLM 直接裁决各项与 `overall`，Python 负责格式、材料、计算和汇总。保留此分工、13 档、缺测语义、R11/R12、匿名单评先于比较、v8 显式隔离复现。
-- [手工示例](../examples/layer3_worked_example/example_outputs/method_review.md)、[工程演示](../examples/layer3_method_eval_demo.py)、[D1–D5 汇总](../examples/layer3_pilot_experiments/README.md)分别展示写作方法、工程流程和小样本观察。三者不能相互替代。D1–D5 公开材料不足以复核全程，也不能据此认定未执行。
-- 保留 [AGENTS.md](../AGENTS.md) 的边界。只在本仓、临时目录及公开合成试件上开发。禁止扫描 `.local/`、读取未授权历史或自评、运行交付代码、改生产仓、推远端。企业内容、真实评审报告、私有映射、宿主绝对路径不得入库。不把技术意见写成合规认证。
+- [手工示例](../../examples/layer3_worked_example/example_outputs/method_review.md)、[工程演示](../../examples/layer3_method_eval_demo.py)、[D1–D5 汇总](../../examples/layer3_pilot_experiments/README.md)分别展示写作方法、工程流程和小样本观察。三者不能相互替代。D1–D5 公开材料不足以复核全程，也不能据此认定未执行。
+- 保留 [AGENTS.md](../../AGENTS.md) 的边界。只在本仓、临时目录及公开合成试件上开发。禁止扫描 `.local/`、读取未授权历史或自评、运行交付代码、改生产仓、推远端。企业内容、真实评审报告、私有映射、宿主绝对路径不得入库。不把技术意见写成合规认证。
 
 ### 0.2 阅读与施工顺序
 
@@ -51,7 +51,7 @@ L2 负责交付质量和标准前提。L3 要解释这些结果如何形成，�
 
 ### 2.1 主 Skill 的正文应该怎样写
 
-改写 [lca-benchmark/SKILL.md](../.agents/skills/lca-benchmark/SKILL.md) 的调查主体。保留接入与交接命令，减少文件检查的重复叙述。以下段落可直接作为研究者指引，案例细节不得随之复制。
+改写 [lca-benchmark/SKILL.md](../../.agents/skills/lca-benchmark/SKILL.md) 的调查主体。保留接入与交接命令，减少文件检查的重复叙述。以下段落可直接作为研究者指引，案例细节不得随之复制。
 
 > 你要解释一个匿名方法如何解决原委托。先用自己的话写出需要回答的科学问题、目标量、什么变化会影响用途、在当时条件下什么可以合理要求。先看实际建模和结论，再看 L2 对它们的解释。遇到矛盾、没有使用的信息或做得特别好的地方，沿原件、决策和结果来回查。L2 没有提出的问题同样可以研究。
 >
@@ -151,7 +151,7 @@ L2 负责交付质量和标准前提。L3 要解释这些结果如何形成，�
 
 定位示例采用 `EV-xxx#行列`、`l2/decisions.md` 的链 ID、`l2/evidence/record.json` 的 JSON Pointer、`evidence/<结果文件>#键`。引用必须能在交付视图内走通，不能把“某原件在 L2 里出现过”当成已看过原件。若只能读取经复核摘录，写明遮蔽范围。程序检查显式结构引用可达，同行核对引用是否真的支持命题。
 
-**无分数依据**是供另一位研究者据以判断的证据归纳。沿用 [templates.md](../.agents/skills/lca-benchmark/references/templates.md) 的五段十二义。每个 `M1–M6` 及 `overall` 有稳定锚点，可以短段、表格或交叉引用。无需七次复写整篇研究。
+**无分数依据**是供另一位研究者据以判断的证据归纳。沿用 [templates.md](../../.agents/skills/lca-benchmark/references/templates.md) 的五段十二义。每个 `M1–M6` 及 `overall` 有稳定锚点，可以短段、表格或交叉引用。无需七次复写整篇研究。
 
 | 语义 | 在这一项真正要回答的事 |
 |---|---|
@@ -167,7 +167,7 @@ L2 负责交付质量和标准前提。L3 要解释这些结果如何形成，�
 
 ### 4.2 Judge 应当怎样独立工作
 
-修改 [lca-benchmark-judge/SKILL.md](../.agents/skills/lca-benchmark-judge/SKILL.md) 的工作顺序。用户无需额外主持六次打分。
+修改 [lca-benchmark-judge/SKILL.md](../../.agents/skills/lca-benchmark-judge/SKILL.md) 的工作顺序。用户无需额外主持六次打分。
 
 1. **先理解责任。** 先读委托和统一量表，自己判断这个任务成功需要满足什么，哪些结果可能只是偶然一致。再看已锁依据及其研究解释，按需回读匿名材料。这个顺序是阅读建议，无需增加阶段文件或时间锁。
 2. **对决定性解释做独立挑战。** 找最可能改变总判断的支持或反驳证据，复核原件范围、公式、实现与关键后果。主动查阅一条可能被依据忽略的证据路径，或说明为什么没有另一条可查路径。不要机械抽取固定百分比。
@@ -176,7 +176,7 @@ L2 负责交付质量和标准前提。L3 要解释这些结果如何形成，�
 
 ### 4.3 六项能力是收束视角
 
-保持 [rubric.md](../.agents/skills/lca-benchmark/references/rubric.md) 为唯一量表。以下解释写回该文件，其他角色只链接它。整分锚点保持，改变实质锚点需要另行说明量表版本及影响。
+保持 [rubric.md](../../.agents/skills/lca-benchmark/references/rubric.md) 为唯一量表。以下解释写回该文件，其他角色只链接它。整分锚点保持，改变实质锚点需要另行说明量表版本及影响。
 
 | 项目 | 重点辨别 | 防止归因过度 |
 |---|---|---|
@@ -198,7 +198,7 @@ MⅤ 的三个观察角度用叙述保留，不额外计三个子分。只有局
 
 ## 5. 比较与知识积累怎样接上单评
 
-修改 [lca-benchmark-comparison/SKILL.md](../.agents/skills/lca-benchmark-comparison/SKILL.md)。各参与 Run 的原评通过核验后再开放横向材料。先从各方冻结委托还原共同比较责任，并排检查时间、信息权限、背景库、人工介入、资源、迭代机会、轨迹可见性和独立性。各自的扩展工作另列。双方都缺交的必答项仍在分母里。
+修改 [lca-benchmark-comparison/SKILL.md](../../.agents/skills/lca-benchmark-comparison/SKILL.md)。各参与 Run 的原评通过核验后再开放横向材料。先从各方冻结委托还原共同比较责任，并排检查时间、信息权限、背景库、人工介入、资源、迭代机会、轨迹可见性和独立性。各自的扩展工作另列。双方都缺交的必答项仍在分母里。
 
 - 以共同科学问题为行，分别写出两方可达证据、实际利用、关键选择、实现、验证、后果与未知。相同数值允许不同机制，不同方法允许同等可靠。找出独有贡献和双方共同盲区。由 LLM 选择现有比较结论并解释何时会改变，保留“各有优势”“证据不足”“不可比”。
 - **R11** 先留原评，再开证人原件，区分当时发布时间、真实访问权限、对象和版本匹配、合理检索成本。可达但当时遗漏才进入方法责任复议。证人事后出现或可达性未知时只更新当前认识或保留待查。主要复核 MⅡ，MⅥ 及其他项须有独立因果理由。找到新证据也可以维持原分。
@@ -217,12 +217,12 @@ MⅤ 的三个观察角度用叙述保留，不额外计三个子分。只有局
 | `references/templates.md` | 加 L2 证据入口、问题式 Finding、五段依据、判定与修订的短模板。移除当前具体试题 ID、数字及评价暗示，用占位符 | 不增逐事件 JSON，不重复量表 |
 | `references/rubric.md` | 写入第 4.3 节的证据边界、MⅤ 分辨及同根处理 | 不为常见错误预置分数，不照搬案例 |
 | `lca-benchmark-judge/SKILL.md`、`lca-benchmark-comparison/SKILL.md` | 写入挑战依据、当时与事后、原评与修订、独立性与比较操作 | 不预送他法成绩、预期胜者、历史答案 |
-| [views.py](../evaluation/benchmark/views.py) | 匿名接入、来源标识、可见集合、决策入口、补查和事前隔离 | 不解释科学命题、不确定利用断点 |
-| [review.py](../evaluation/benchmark/review.py) | 同版依据、交接、评分索引、封存、回读、比较和修订绑定 | 不做文本质量分类，不裁定机制成立 |
-| [tables.py](../evaluation/benchmark/tables.py) | 只消费回读后的评审元数据和原始裁决，区分样本单位 | 不按档差判胜，不用均值生成综合结论 |
-| [io_compat.py](../evaluation/benchmark/io_compat.py)、[cli.py](../evaluation/benchmark/cli.py)、[__init__.py](../evaluation/benchmark/__init__.py) | 复用安全路径、UTC、摘要、原子输出和公开 SDK，CLI 薄转发 | 不复制一套校验器，不默认进入 v8 |
-| [drivers.py](../evaluation/benchmark/drivers.py)、[collateral.py](../evaluation/benchmark/collateral.py) | 保持自主选用。只在缺确定性计算时补纯函数和合成算例 | 不产出“决策正确”“能力不足”等判断 |
-| `examples/`、`tests/`、[手册](workbench.md)、[README](../README.md)、[AGENTS](../AGENTS.md) | 分开工程夹具、公开合成研究及开发验收说明。同步实际能力、限制、命令和复现步骤 | 不把模拟输出包装成科学试评，不将正式企业材料放入仓库 |
+| [views.py](../../evaluation/benchmark/views.py) | 匿名接入、来源标识、可见集合、决策入口、补查和事前隔离 | 不解释科学命题、不确定利用断点 |
+| [review.py](../../evaluation/benchmark/review.py) | 同版依据、交接、评分索引、封存、回读、比较和修订绑定 | 不做文本质量分类，不裁定机制成立 |
+| [tables.py](../../evaluation/benchmark/tables.py) | 只消费回读后的评审元数据和原始裁决，区分样本单位 | 不按档差判胜，不用均值生成综合结论 |
+| [io_compat.py](../../evaluation/benchmark/io_compat.py)、[cli.py](../../evaluation/benchmark/cli.py)、[__init__.py](../../evaluation/benchmark/__init__.py) | 复用安全路径、UTC、摘要、原子输出和公开 SDK，CLI 薄转发 | 不复制一套校验器，不默认进入 v8 |
+| [drivers.py](../../evaluation/benchmark/drivers.py)、[collateral.py](../../evaluation/benchmark/collateral.py) | 保持自主选用。只在缺确定性计算时补纯函数和合成算例 | 不产出“决策正确”“能力不足”等判断 |
+| `examples/`、`tests/`、[手册](../workbench.md)、[README](../../README.md)、[AGENTS](../../AGENTS.md) | 分开工程夹具、公开合成研究及开发验收说明。同步实际能力、限制、命令和复现步骤 | 不把模拟输出包装成科学试评，不将正式企业材料放入仓库 |
 
 **研究侧最小调用关系**如下。研究者可以直接阅读整个匿名视图，用任意获准分析方法检验。`check`、`seal`、`verify`、`tabulate` 必须复用同一批读取与绑定函数，禁止出现 CLI 比 SDK 严格或反过来的情况。
 
@@ -394,11 +394,11 @@ bin/lca-eval bench tabulate "$TMP/editions.json" --out "$TMP/tables"
 
 ### 8.1 示例与测试落点
 
-- [examples/layer3_method_eval_demo.py](../examples/layer3_method_eval_demo.py) 只演示工程。将 `_ASPECT_NOTES`、`_mk_rating`、`_mk_review_md`、`judges_scores` 明确限制为模拟，禁止在科学试评入口复用。工程模拟在导出表也要可辨认。生成时间使用真实顺序或测试注入的固定时钟。修正合成别名、委托缺项、轨迹陈述和 b1/b2 仅改版本号的演示。
+- [examples/layer3_method_eval_demo.py](../../examples/layer3_method_eval_demo.py) 只演示工程。将 `_ASPECT_NOTES`、`_mk_rating`、`_mk_review_md`、`judges_scores` 明确限制为模拟，禁止在科学试评入口复用。工程模拟在导出表也要可辨认。生成时间使用真实顺序或测试注入的固定时钟。修正合成别名、委托缺项、轨迹陈述和 b1/b2 仅改版本号的演示。
 - 目前演示导入 `tests/test_benchmark_method_views.py::_build_synthetic_l2_report`。如需在两处共用，提至拟增 `examples/layer3_synthetic_inputs.py`，只生成材料，测试和演示共同调用。测试专用的预置复算结果不得伪装成独立计算。科学样本用真实可重跑的研究复算；不要把破坏性测试标记、预设分数或解题线索写进输入。
-- [examples/layer3_worked_example/](../examples/layer3_worked_example/) 保留为手工示范。修正 `example_outputs/evidence/recompute_bounds.py` 对计量期间、设备期间、任务期间和功率上限资格的核对，更新相应说明与公开合成预期。硬上限必须有直接给定或有据核准的物理前提。额定功率不等于天然硬上限。
-- [examples/layer3_pilot_experiments/](../examples/layer3_pilot_experiments/) 说明既有摘要的证据限度。新试评单独编号，保留汇总与完整样本的关联。仓库只放经复核、无私有信息的纯合成教材或可复现实验夹具。完整生成包和运行记录置于本次隔离交付目录，明确交付位置，不提交企业报告。无需复制多份相同 L2，允许一套共享合成输入及按摘要绑定的变体差异。
-- 在 [test_benchmark_method_views.py](../tests/test_benchmark_method_views.py) 和 [test_benchmark_method_review.py](../tests/test_benchmark_method_review.py) 增加同类回归。必要时按现有测试风格抽出比较测试。既有测试中“只生成交接包便已独立”的错误断言须改为包完整与隔离等级分开断言。保留覆盖旧故障的正反检查，禁止删断言换取通过。
+- [examples/layer3_worked_example/](../../examples/layer3_worked_example/) 保留为手工示范。修正 `example_outputs/evidence/recompute_bounds.py` 对计量期间、设备期间、任务期间和功率上限资格的核对，更新相应说明与公开合成预期。硬上限必须有直接给定或有据核准的物理前提。额定功率不等于天然硬上限。
+- [examples/layer3_pilot_experiments/](../../examples/layer3_pilot_experiments/) 说明既有摘要的证据限度。新试评单独编号，保留汇总与完整样本的关联。仓库只放经复核、无私有信息的纯合成教材或可复现实验夹具。完整生成包和运行记录置于本次隔离交付目录，明确交付位置，不提交企业报告。无需复制多份相同 L2，允许一套共享合成输入及按摘要绑定的变体差异。
+- 在 [test_benchmark_method_views.py](../../tests/test_benchmark_method_views.py) 和 [test_benchmark_method_review.py](../../tests/test_benchmark_method_review.py) 增加同类回归。必要时按现有测试风格抽出比较测试。既有测试中“只生成交接包便已独立”的错误断言须改为包完整与隔离等级分开断言。保留覆盖旧故障的正反检查，禁止删断言换取通过。
 
 ## 9. 工程反例回归表
 
@@ -472,7 +472,7 @@ bin/lca-eval bench tabulate "$TMP/editions.json" --out "$TMP/tables"
 
 ### A1. 用已有 L2 追溯一条真实可查的方法问题
 
-在 [cradle_to_grave_demo.py](../examples/cradle_to_grave_demo.py) 查看材料定义、`meter-bounds`、`alloc-flip-point` 和三条决策。现有 [合成构造函数](../tests/test_benchmark_method_views.py) 默认带决策；仅把 `include_decisions` 改为 false 不保证所有历史信息消失。原始匿名视图有 `has_decisions=true`、`has_history=true`。当前 `layer3_method_eval_demo.py` 却写“按产量分摊”“仅有终版”，这正是需要复核的矛盾。
+在 [cradle_to_grave_demo.py](../../examples/cradle_to_grave_demo.py) 查看材料定义、`meter-bounds`、`alloc-flip-point` 和三条决策。现有 [合成构造函数](../../tests/test_benchmark_method_views.py) 默认带决策；仅把 `include_decisions` 改为 false 不保证所有历史信息消失。原始匿名视图有 `has_decisions=true`、`has_history=true`。当前 `layer3_method_eval_demo.py` 却写“按产量分摊”“仅有终版”，这正是需要复核的矛盾。
 
 | 信息 | 源材料支持的命题 | 不能直接推出的结论 |
 |---|---|---|

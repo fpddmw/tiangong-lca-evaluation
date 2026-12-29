@@ -732,6 +732,8 @@ class V7ReportingAndVerifyTest(unittest.TestCase):
 
             # 4. Pre-seal tamper of HTML books (index.html, aspects.html, decisions.html) & return link
             html_tampers = [
+                ("html-insight", "index.html", "开展 PEF 热点识别", "确认产品全生命周期更低"),
+                ("html-limitation", "aspects.html", "当前结果仅代表已建烧成小计", "当前结果可代表全生命周期"),
                 ("html-idx-meta", "index.html", 'data-meta="boundary">cradle-to-grave', 'data-meta="boundary">cradle-to-gate'),
                 ("html-idx-claim", "index.html", "refuted 已被反证推翻", "met 满足"),
                 ("html-idx-legacy", "index.html", "conditional 有条件成立", "L1 可用"),
@@ -754,6 +756,8 @@ class V7ReportingAndVerifyTest(unittest.TestCase):
 
             # 5. Pre-seal tamper of Markdown books (report.md, aspects.md incl. facts & findings, decisions.md)
             md_tampers = [
+                ("md-insight", "report.md", "开展 PEF 热点识别", "确认产品全生命周期更低"),
+                ("md-limitation", "aspects.md", "当前结果仅代表已建烧成小计", "当前结果可代表全生命周期"),
                 ("md-rep-bullet", "report.md", "已复算模型 2 个", "已复算模型 9 个"),
                 ("md-rep-claim", "report.md", "refuted 已被反证推翻", "met 满足"),
                 ("md-asp-norm", "aspects.md", "| scope_checked |", "| supported |"),

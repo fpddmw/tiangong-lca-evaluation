@@ -29,10 +29,15 @@ from urllib.parse import unquote
 
 from .. import EVALUATOR_VERSION
 from ..analysis import data_quality as dq
-from ..audit_check import CLAIM_STATUSES, _build_remediation_backlog, _claim_blockers, _norm_text
+from ..audit_check import (
+    CLAIM_STATUSES,
+    _build_remediation_backlog,
+    _claim_blockers,
+    _norm_text,
+)
 from ..baseline import resolve_axis_name
 from ..frozen import sha
-from ..inputs import digest
+from ..inputs import COMPARISON_FIELDS, digest
 from ..standards_eval import (
     ASPECTS_META,
     ASPECTS_ORDER,
@@ -521,6 +526,9 @@ def _reverify_hard_invariant_1(audit, st, errors):
                 errors.append(f"record.json 规范 {ns.get('code')}/{cl.get('clause')} 缺正文却标为 supported")
 
 
+_PRE_72 = ("7.0.0", "7.1.0")
+
+
 def _reverify_hard_invariant_2(record, audit, st, errors):
     """Independently re-verify Hard Invariant 2 (no illegal 'met', no scope_only escalation, zero legacy L1–L4)."""
     if "verdicts" in audit:
@@ -533,6 +541,7 @@ def _reverify_hard_invariant_2(record, audit, st, errors):
     findings = audit.get("findings", [])
     calcs = audit.get("calculations", {})
     facts = audit.get("facts", [])
+    legacy = audit.get("evaluator_version") in _PRE_72
     claims = audit.get("declared_claims", [])
     cdenom = audit.get("claims_denominator", {})
 
@@ -562,10 +571,16 @@ def _reverify_hard_invariant_2(record, audit, st, errors):
                 errors.append(f"record.json 声明 {cid} 原文与冻结声明不一致")
             if set(fc.get("products") or []) - set(cl.get("products") or []):
                 errors.append(f"record.json 声明 {cid} 遗漏冻结产品范围")
-            if fc.get("direction") and cl.get("direction") and fc["direction"] != cl["direction"]:
+            if legacy and fc.get("direction") and cl.get("direction") and fc["direction"] != cl["direction"]:
                 errors.append(f"record.json 声明 {cid} 比较方向与冻结方向相反")
 
-        indep_blockers = _claim_blockers(cl, baseline, findings, st, calcs, facts)
+            if not legacy:
+                for field in ("left", "right", "direction", *COMPARISON_FIELDS):
+                    if field in fc and fc[field] != cl.get(field):
+                        errors.append(f"record.json 声明 {cid} 的 {field} 与冻结声明不一致")
+                if fc.get("kind") == "compare" and cl.get("kind") != "compare":
+                    errors.append(f"record.json 声明 {cid} 丢失比较类型")
+        indep_blockers = _claim_blockers(cl, baseline, findings, st, calcs, facts, legacy=legacy)
         if set(cl.get("blockers") or []) != set(indep_blockers):
             errors.append(f"record.json 声明 {cid} blockers 列表与独立复核结果不符")
         if c_status == "met" and (
@@ -1516,6 +1531,14 @@ def verify_report(report_dir):
         if idx_p.kpis.get(k_name, "") != exp_exact:
             errors.append(f"index.html KPI 卡片 {k_name} 数值与底稿不符 (got={idx_p.kpis.get(k_name)!r}, expected={exp_exact!r})")
 
+    legacy_layout = eval_ver in _PRE_72
+    expected_insights = [
+        [_norm_ws(profiles[aid]["summary_text"]), profiles[aid]["title"]]
+        for aid in ASPECTS_ORDER if profiles[aid].get("summary_text")
+    ]
+    if not legacy_layout and idx_p.tables.get("insights", [])[1:] != expected_insights:
+        errors.append("index.html 首页综述与底稿不符")
+
     # aspect-profiles table
     ap_rows = idx_p.tables.get("aspect-profiles", [])[1:]
     if len(ap_rows) != len(ASPECTS_ORDER):
@@ -1525,7 +1548,7 @@ def verify_report(report_dir):
             p = profiles[aid]
             want_conf = f"{len(p['premise_conflicts'])} / {len(p['normative_conflicts'])} / {len(p['calc_conflicts'])}"
             if (
-                len(row) < 8
+                len(row) < (8 if legacy_layout else 7)
                 or row[0] != p["code"]
                 or row[1] != p["title"]
                 or row[2] != format_aspect_status(p["status"])
@@ -1823,6 +1846,14 @@ def verify_report(report_dir):
                 for row, f in zip(rows, af):
                     if len(row) < 8 or row[0] != f["id"] or row[4] != f.get("status", "") or row[5] != f.get("severity", "") or row[7] != format_root_cause(f.get("root_cause")):
                         errors.append(f"aspects.html findings-{aid} {f['id']} 状态/严重度/根因与底稿不符")
+                    if not legacy_layout:
+                        detail = f.get("summary") or ""
+                        if f.get("limitation"):
+                            detail += " 局限 " + f["limitation"]
+                        if f.get("remediation_action"):
+                            detail += " 下一步 " + f["remediation_action"]
+                        if len(row) < 9 or row[8] != _norm_ws(detail):
+                            errors.append(f"aspects.html findings-{aid} {f['id']} 发现、局限或建议与底稿不符")
 
     # 6c. decisions.html (summary table + full prose + HITL + replay execution cross-check)
     if dec and dec.get("chains"):
@@ -1957,6 +1988,9 @@ def verify_report(report_dir):
             errors.append(f"report.md 执行总览计数与底稿不符，缺失精确摘要行: {b_txt}")
 
     rep_md_tables = _parse_md_tables(rep_md_text)
+    _, md_insights = _find_md_table(rep_md_tables, ["审计综述", "查看依据"])
+    if not legacy_layout and (md_insights or []) != expected_insights:
+        errors.append("report.md 首页综述与底稿不符")
     _, md_ap_rows = _find_md_table(rep_md_tables, ["代号", "评价方面", "方面态势"])
     if md_ap_rows is None or len(md_ap_rows) != len(ASPECTS_ORDER):
         errors.append("report.md 缺少六大评价方面态势表或行数与底稿不符")
@@ -2149,6 +2183,9 @@ def verify_report(report_dir):
                         or row[6] != format_impact_share(f.get("impact_share_est"))
                         or row[7] != format_root_cause(f.get("root_cause"))
                         or row[8] != _norm_ws(f.get("summary") or "")
+                        or (not legacy_layout and row[9:11] != [
+                            _norm_ws(f.get("limitation") or "—"), _norm_ws(f.get("remediation_action") or "—")
+                        ])
                     ):
                         errors.append(f"aspects.md findings-{aid} {f['id']} 状态/严重度/根因/摘要与底稿不符")
 

@@ -66,7 +66,7 @@ def _one_line(val):
 
 
 def render_report_md(bundle, *, table_names=()):
-    """Book 1 · 执行总览与六维标准画像 (report.md)."""
+    """Book 1 · 研究结论与适用范围 (report.md)."""
     intake = bundle["intake"]
     base = bundle["baseline"]
     audit = bundle["audit"]
@@ -98,6 +98,8 @@ def render_report_md(bundle, *, table_names=()):
     n_eval_aspects = sum(1 for p in profiles.values() if p["status"] not in ("not_evaluated", "not_applicable"))
     abs_cnt = audit["summary"].get("aspects_by_status", {})
 
+    insights = [[profiles[aid]["summary_text"], profiles[aid]["title"]]
+                for aid in ASPECTS_ORDER if profiles[aid].get("summary_text")]
     lines = [
         f"# {intake.get('title') or intake['id']}",
         "",
@@ -106,10 +108,12 @@ def render_report_md(bundle, *, table_names=()):
         f"> **系统边界**：{intake.get('boundary', 'cradle-to-grave')} · **指标体系**：{ind_str} · "
         f"**背景数据库**：{bg_str} · **交付指纹**：`{intake['release_sha256'][:16]}…`",
         ">",
-        "> **声明**：本报告基于国际/国家权威 LCA 标准与独立矩阵复算形成客观技术评测，严格保留各标准原始公式与尺度，不跨体系换分、不设自创总分，亦**不构成第三方认证签发**。",
+        "> **声明**：本报告是技术评测。各标准保留原有尺度，报告不构成第三方认证。",
         "",
+        "## 这份研究能说明什么",
+        _md_table(["审计综述", "查看依据"], insights) if insights else "尚无审计综述。已有的计算和发现见各方面正文。\n",
         "## 导航",
-        "- [Book 1 · 执行总览与六维标准画像](report.md)",
+        "- [Book 1 · 研究结论与适用范围](report.md)",
         "- [Book 2 · 六大方面国际/国家标准审查正文](aspects.md)",
         "- [Book 3 · 决策溯源与离线附件](decisions.md)",
         "- [下一版整改机器可读清单](remediation_backlog.json)",
@@ -146,10 +150,9 @@ def render_report_md(bundle, *, table_names=()):
                 len(p["premise_conflicts"]),
                 len(p["normative_conflicts"]),
                 len(p["calc_conflicts"]),
-                _one_line(p.get("summary_text") or p.get("basis") or "—"),
             ]
         )
-    lines.append(_md_table(["代号", "评价方面", "方面态势", "适用权威标准", "审计发现", "未决缺口", "前提冲突", "规范冲突", "计算冲突", "核心综述"], ap_rows))
+    lines.append(_md_table(["代号", "评价方面", "方面态势", "适用权威标准", "审计发现", "未决缺口", "前提冲突", "规范冲突", "计算冲突"], ap_rows))
 
     # Core Table 1: Product × 6-Aspect Authoritative Standards Profile
     lines.append("## 二、核心表 1：产品 × 六大评价方面权威标准画像总表")
@@ -767,14 +770,15 @@ def render_aspects_md(bundle):
                     format_impact_share(f.get("impact_share_est")),
                     format_root_cause(f.get("root_cause")),
                     _one_line(f.get("summary")),
-                    _one_line(f.get("remediation_action") or f.get("limitation") or "—"),
+                    _one_line(f.get("limitation") or "—"),
+                    _one_line(f.get("remediation_action") or "—"),
                     ", ".join([*f.get("refs", []), *([f["recompute_ref"]] if f.get("recompute_ref") else [])]) or "—",
                 ]
                 for f in a_findings
             ]
             lines.append(
                 _md_table(
-                    ["编号", "生命周期阶段", "涉及产品", "关联标准", "状态", "严重度", "影响占比估计", "根因分类", "核查发现", "补强动作/影响", "证据定位"],
+                    ["编号", "生命周期阶段", "涉及产品", "关联标准", "状态", "严重度", "影响占比估计", "根因分类", "核查发现", "局限", "下一步", "证据定位"],
                     f_rows,
                 )
             )

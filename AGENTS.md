@@ -1,4 +1,19 @@
-# LCA 数据质量评测与方法科学基准工作台（评测与研究侧 · Layer 2 v7.1 + Layer 3 v9）
+# LCA 数据质量评测与方法科学基准工作台（评测与研究侧 · Layer 2 v7.2 + Layer 3 v9）
+
+<a id="principles"></a>
+
+## 第一性原理
+
+**在现有信息条件下，尽可能获得可靠、有用的认识，并准确说明这些认识能够成立到什么程度。**
+
+研究人或 AI 面对真实、资料不全的企业，怎样理解生产过程、建立模型、检验并修正结论。我们要知道交付让人多懂了什么，原方法怎样做到的，换一种方法或条件后是否依然有效。以下原则优先于默认的审计习惯、评分偏好和模板。
+
+- **先理解生产。** 从真实委托和原件出发。未指定的产品、假设、问题、工具、调查路径和停止条件由研究者自主选择。不得事后补造试题。六方面和标准用于查漏与核实，不预定答案。
+- **缺数据时继续问。** 可以估算、类比、求界或另找解释。说明依据和假设改变后的后果。用证据证明无法区分两种情况也有价值。未查、无权查看和确实无法分辨要分清。
+- **按实际影响判断。** 主动找反证，也找仍成立的结论。说明哪些能用、哪些须附条件、哪些要撤回，什么新材料能改判。不凑优点或缺点，不用条数和篇幅评优。客观缺陷及标准不符合仍完整记录。
+- **把成果归给实际完成者。** 分清原资料、人工帮助、原方法、工具提示和评审新增。依据当时可用的信息判断，缺记录就保留未知。复算一致不等于实测准确。
+- **先判断，后评分。** 去掉分数，读者仍应看懂具体贡献、局限和分歧。不得按分差自动判胜，允许各有优势或证据不足。
+- **直接说发生了什么。** 修了脚本就说修了什么、影响哪个结果。新增规则或字段前说明已有机制解决不了的实际问题，优先简化。研究目的、[核心概念](GLOSSARY.md)和评分依据的变更由科研负责人决定，AI 可提出建议。
 
 ## 接手先读
 
@@ -6,7 +21,7 @@
 
 独立盲评仍按角色隔离。主持者负责先读全文，只向盲评者提供获准的通用原则及本角色材料，不把历史复盘、第二编、旧分或验收答案带入盲评上下文。[科学试评手册](docs/layer3-scientific-pilot.md)含对照条件与复算答案，仅供主持与事后复核。检验自主发现时先保留未见量表或模板的初稿，另记提示、补件与评审新增。
 
-本仓提供**主体中立**的生命周期（LCA）三层评测与基准工作台：Layer 1 为确定性矩阵/算子与防穿越隔离底座，Layer 2（`EVALUATOR_VERSION = 7.1.0`）对任意单交付数据集执行**六大评价方面（Ⅰ–Ⅵ）× 国际/国家权威标准**客观盲评，Layer 3（`BENCHMARK_VERSION = 9.0.0`，现支持协议 `lca-bench-method/2` · 量表 `lca-method-rubric/2.0` · 核验策略 `lca-bench-check/3`，同时完整保留旧版 `lca-bench-method/1` / `lca-method-rubric/1.0` / `lca-bench-check/2` 与 `legacy_v8` `8.0.0` 分域只读兼容）在匿名核验视图上开展 LLM 主导的方法自主科学评价、干净上下文单一 13 档 `overall` 独立评分与 5 项非数值能力诊断、开放比较与动态 BAE 候选沉淀。当前仅完成工程协议与合成演示闭环，真实多产品企业独立盲评与量表校准仍待实证完成。详细指南见 [README.md](README.md)、[docs/workbench.md](docs/workbench.md) 与 [docs/standards-guide.md](docs/standards-guide.md)。
+操作见[工作台指南](docs/workbench.md)和[标准指南](docs/standards-guide.md)。本仓只评价成果与方法，不替生产者改模型。真实企业的独立对照与量表校准仍待实证。
 
 ## 严格边界与安全红线
 
@@ -31,13 +46,13 @@
    - `bin/lca-eval check <study> --eval <path> [--decisions <path>] --save`
    - `bin/lca-eval report <study>`（输出 3 册统一报告 `index.html`/`report.md`、`aspects.html`/`aspects.md`、`decisions.html`/`decisions.md` + `remediation_backlog.json` + 6 张标准化分析 CSV `tables/*.csv` + 双向证据定位，并自动通过 `verify` 独立反向回读核验）
    - 版本对照：`bin/lca-eval diff <before> <after>`（清晰区分 `production_version` 与 `evaluator_version` 变化）；只读查看历史归档：`bin/lca-eval archive <study>`。
-5. **Layer 3 LLM 主导方法科学评价基准（`lca-benchmark` / `lca-benchmark-judge` / `lca-benchmark-comparison` + `bin/lca-eval bench`）**：
-   - 单方法研究与封存读取 [.agents/skills/lca-benchmark/SKILL.md](.agents/skills/lca-benchmark/SKILL.md)（单一权威冻结量表 `lca-method-rubric/2.0` 见 [.agents/skills/lca-benchmark/references/rubric.md](.agents/skills/lca-benchmark/references/rubric.md)），现行定版协议为 **`lca-bench-method/2`**（核验策略 `lca-bench-check/3`，D33 冻结）：依次经 `bench assemble-view --protocol lca-bench-method/2`（核验 L2 原版、照录开放委托 `scope_status`、生成全量无损 L2 导航、确定性脱敏并记录 `residual_anonymity_risk`；如需二次脱敏或重编代号一律走 `bench redact-view` 重算全量摘要）→ 开放首读并合并 L2 成果审计与独立决策记录双向追查、严格区隔 `已核实事实 / 条件推断 / 待验证假说` 及外部约束与方法自主贡献、按需独立复算 → 无分数依据固化 `bench lock-basis --judge-package-out`（`#overall` 四小节完成导向防过度压缩 + 单源 `#coverage` 无冲突，绑定冻结 `rubric_sha256`）→ 干净上下文调用 [.agents/skills/lca-benchmark-judge/SKILL.md](.agents/skills/lca-benchmark-judge/SKILL.md) 直读视图原件与完整 `research.md`、先形成无分五问科学完成程度判断（剥离评审补做、严禁以待验证假说扣分），再映射到冻结 2.0 量表签发单 Run 唯一 13 档细分小数 `overall`（含精确紧邻档防呆核对与 `U`/`N/A` 零折算）、5 项非数值 `capability_diagnostics`、根因正交 `observations[]`（须独立标题锚点）、纯底线 `execution_hygiene` 与可独立阅读的完整 `method_review.md` → `bench check --view-dir --formal` / `bench seal --view-dir` / `bench verify`。
-   - 研究者与 Judge 只看各自授权的材料。评审前不打开开发者交接稿、验收记录、演示及旧分。交接摘要可证明材料一致，不能证明实际隔离。当前独立性最高记 `declared_independent`，工程模拟必须标记 `same_context` 和 `simulation: true`。补查请另存视图及私有映射，锁后修改依据必须保留父版并独立重评（`/2` 修订 `--affected-aspect overall`）。
-   - 单方法全部原评封存核验后（`verify_comparison_bundle` 校验比较及封存时序不早于参与版次 `sealed_at`），方可开展两阶段物理遮分的开放匿名横向比较（`compared_questions` 防空壳与 `specified` 保底）、R11 信息池化校准、无企业均分的跨案例分布综合（先导开发案例须与正式批次严格分开）或动态 BAE 候选提炼，读取 [.agents/skills/lca-benchmark-comparison/SKILL.md](.agents/skills/lca-benchmark-comparison/SKILL.md)，并通过强制核验的 `bench tabulate` 出表（单 Run 绝不算 κ）。旧版 **`lca-bench-method/1`**（`lca-method-rubric/1.0` · `lca-bench-check/2`）与 **`legacy_v8`**（显式 `bench legacy-tabulate`）均完整保留分域只读兼容，严禁跨协议混表、跨口径换算或程序自动判胜；按 D33 评测口径已正式冻结进入规模化运行，跨评委评分分歧仍作为客观研究局限如实披露。
+5. **Layer 3 方法研究**
+   - [准备与研究](.agents/skills/lca-benchmark/SKILL.md)按 D33 使用 `lca-bench-method/2`。照录委托，核验、匿名组包。允许回查未引用的获准原件。研究者先自主调查，再整理无分依据。区分已核实事实、条件推断和待验证假说。
+   - [独立评委](.agents/skills/lca-benchmark-judge/SKILL.md)先读同版匿名视图、完整研究稿和已锁依据，写下无分判断后才接收冻结量表和模板。假说不得扣分。同会话模拟标 `same_context`、`simulation: true`，交接记录最多支持 `declared_independent`。补件另存视图，锁后改依据保留父版并独立重评。
+   - [比较与综合](.agents/skills/lca-benchmark-comparison/SKILL.md)在全部单评封存核验后先遮分比较，再看原评。先导与正式样本分开，不算企业均分。旧 `/1` 和 `legacy_v8` 仅分域只读，禁止混表或换算。
 
 ## 必须守住的三项科学硬不变量
 
 1. **事实—标准前提自动对账**：核实原件事实（共表分摊、缺表计、代理均值、缺失及 `evidence_level_claimed` `E1–E5` 核验）与五类标准原卡输入自动程序对账，冲突显式暴露并附带条件重算结果；**`root_cause: "background_db_gap"` 仅作整改路由，对一切客观标准扣分与冲突零豁免**。
-2. **标准与 `declared_claims` 完整性守门**：严禁提交旧版 `verdicts`/`lifecycle_audit`；保留全部冻结自声明主张与交付分母，存在 `S3` 缺口、未解发现、前提/规范/计算冲突、模型失败/未交付、比较区间跨零/翻转点可达、缺正向核实证据或全 `scope_only` 标准时硬性阻断 `status: "met"`。
+2. **标准与 `declared_claims` 完整性守门**：严禁提交旧版 `verdicts`/`lifecycle_audit`；保留全部冻结自声明主张与交付分母，存在 `S3` 缺口、未解发现、前提/规范/计算冲突、模型失败/未交付、同范围比较区间跨零/翻转点可达、缺正向核实证据或全 `scope_only` 标准时硬性阻断 `status: "met"`。
 3. **报告独立反向回读核验 (`verify`)**：独立解析 3 册 HTML、3 册 Markdown、6 张标准化 CSV、`remediation_backlog.json`、`evidence/record.json` 内建科学不变量及正反向锚点，拦截一切封存前后失真。
