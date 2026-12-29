@@ -4,7 +4,6 @@ import re
 from collections import defaultdict
 from html import escape
 
-from ..baseline import resolve_axis_name
 from ..standards_eval import ASPECTS_META, ASPECTS_ORDER
 from ..versions import EVALUATOR_VERSION
 from .figures import (
@@ -16,13 +15,17 @@ from .figures import (
 )
 from .locations import backlog_anchor, ev_anchor, is_evidence_ref, loc_anchor
 from .tables import (
+    CFF_TERMS,
     COVERAGE_LABELS,
+    EPA_FLOW_INDICATORS,
     STAGE_LABELS,
     _aspect_short,
     _prod_label,
     build_aspect_gaps_breakdown,
     build_aspects_standards_rows,
     build_pef_chart_rows,
+    cutoff_entries,
+    declaration_entries,
     format_aspect_status,
     format_background_db,
     format_calc_summary,
@@ -40,7 +43,10 @@ from .tables import (
     select_primary_chart_series,
     select_recomputation_summary,
     stage_coverage_rows,
+    topology_rows,
+    topology_totals,
     uncovered_pef_study_products,
+    variance_entries,
 )
 
 
@@ -493,21 +499,11 @@ def render_aspects_html(bundle):
         elif aid == "II_completeness":
             sec_parts.append(_cov_note("normative", "ISO / GB/T / GHG / 国内指引"))
             if st["pef"]["cutoffs"]:
-                co_rows = []
-                for c in st["pef"]["cutoffs"]:
-                    for dom in ("process_and_flows", "process"):
-                        for ax, v in (c["result"].get(dom) or {}).items():
-                            co_rows.append(
-                                [
-                                    escape(c["id"]),
-                                    escape(c.get("product") or "—"),
-                                    escape(dom),
-                                    escape(ax),
-                                    _badge(v.get("state", "unknown"), v.get("state", "unknown")),
-                                    f"[{fmt_num(v.get('lo'), 4)}, {fmt_num(v.get('hi'), 4)}]" if v.get("lo") is not None else "—",
-                                    _ref_pills(c.get("refs"), intake),
-                                ]
-                            )
+                co_rows = [
+                    [escape(c["id"]), escape(c.get("product") or "—"), escape(domain), escape(axis),
+                     _badge(item.get("state", "unknown")), bounds, _ref_pills(c.get("refs"), intake)]
+                    for c, domain, axis, item, bounds in cutoff_entries(st["pef"]["cutoffs"])
+                ]
                 sec_parts.append("<h3>PEF §4.6.4 双分母 3% 截断核查</h3>" + _table(["编号", "产品", "口径", "分项", "状态", "排除占比区间", "定位"], co_rows, data_table="pef-cutoffs"))
 
             if st["epa"]["processes"]:
@@ -538,48 +534,27 @@ def render_aspects_html(bundle):
             if gap_rows:
                 sec_parts.append("<h3>交付缺口、失败与排除模型</h3>" + _table(["类型", "对象", "原因与明细"], gap_rows, data_table="delivery-gaps"))
 
-            decl_rows = []
-            graph_rows = []
-            for case, m in sorted(base.get("models", {}).items()):
-                for ax, dv in sorted((m.get("declarations") or {}).items()):
-                    decl_rows.append(
-                        [
-                            f'<span id="decl-{escape(case)}-{escape(ax)}" class="mono">{escape(case)}</span>',
-                            escape(m["product"]),
-                            escape(resolve_axis_name(ax, m["panels"].get(ax, {}).get("name"))),
-                            fmt_num(dv.get("declared"), 6),
-                            fmt_num(dv.get("reconstructed"), 6),
-                            fmt_num(dv.get("residual"), 6),
-                            _badge("ok" if dv.get("matched") else "conflict", "匹配" if dv.get("matched") else "冲突"),
-                            escape(", ".join(dv.get("unknown_ports", [])) or "—"),
-                            _ref_pills([dv["source"]] if dv.get("source") else [], intake),
-                        ]
-                    )
-                gs = m.get("graph_summary", {})
-                graph_rows.append(
-                    [
-                        f"<span class='mono'>{escape(case)}</span>",
-                        escape(m["product"]),
-                        str(gs.get("processes", 0)),
-                        str(gs.get("cutoffs", 0)),
-                        str(gs.get("root_cutoffs", 0)),
-                        str(len(gs.get("unreachable", []))),
-                        str(len(gs.get("link_conflicts", []))),
-                        str(len(gs.get("cycles", []))),
-                        fmt_num(gs.get("spectral_radius"), 4),
-                    ]
-                )
+            decl_rows = [
+                [
+                    f'<span id="decl-{escape(case)}-{escape(axis)}" class="mono">{escape(case)}</span>',
+                    escape(product), escape(name), *values,
+                    _badge("ok" if entry.get("matched") else "conflict", "匹配" if entry.get("matched") else "冲突"),
+                    escape(ports), _ref_pills([entry["source"]] if entry.get("source") else [], intake),
+                ]
+                for case, product, axis, name, values, entry, ports in declaration_entries(base)
+            ]
             if decl_rows:
                 sec_parts.append("<h3>声明值与独立复算对账</h3>" + _table(["算例", "产品", "类别", "声明值", "复算+调整", "残差", "状态", "未知截断端口", "定位"], decl_rows, num_cols=(3, 4, 5), data_table="declarations"))
+            graph_rows = topology_rows(base)
             if graph_rows:
                 if len(graph_rows) <= 25:
+                    graph_rows = [
+                        [f"<span class='mono'>{escape(case)}</span>", escape(product), *map(str, values)]
+                        for case, product, *values in graph_rows
+                    ]
                     sec_parts.append("<h3>模型图拓扑诊断（截断与可达性）</h3>" + _table(["算例", "产品", "过程数", "截断端口", "根截断", "不可达", "连接冲突", "回路", "谱半径"], graph_rows, num_cols=(2, 3, 4, 5, 6, 7, 8), data_table="graph-topology"))
                 else:
-                    max_p = max(int(r[2]) for r in graph_rows)
-                    nz_root = sum(1 for r in graph_rows if int(r[4]) > 0)
-                    nz_unreach = sum(1 for r in graph_rows if int(r[5]) > 0)
-                    nz_link = sum(1 for r in graph_rows if int(r[6]) > 0)
-                    nz_cyc = sum(1 for r in graph_rows if int(r[7]) > 0)
+                    max_p, nz_root, nz_unreach, nz_link, nz_cyc = topology_totals(graph_rows)
                     sec_parts.append(
                         f"<h3>模型图拓扑诊断（截断与可达性）</h3>"
                         f"<p class='muted'>全量 {len(graph_rows)} 个原生模型拓扑汇总：最大过程数 {max_p}；含根截断 {nz_root} 个；不可达 {nz_unreach} 个；连接冲突 {nz_link} 个；回路 {nz_cyc} 个。</p>"
@@ -682,11 +657,7 @@ def render_aspects_html(bundle):
                         escape(rec.get("product") or "—"),
                         f"<span class='mono'>{escape(rec.get('target') or '—')}</span>",
                         escape(str(rec["card_input"].get("source", "—"))),
-                        escape(fmt_num(rec["result"].get("reliability"))),
-                        escape(fmt_num(rec["result"].get("temporal"))),
-                        escape(fmt_num(rec["result"].get("geographic"))),
-                        escape(fmt_num(rec["result"].get("technological"))),
-                        escape(fmt_num(rec["result"].get("collection"))),
+                        *(escape(fmt_num(rec["result"].get(key))) for key in EPA_FLOW_INDICATORS),
                         _badge(rec["premise_status"], format_premise_label(rec["premise_status"])),
                         str(len(rec["premise_conflicts"])),
                         f"<strong>{escape(format_epa_conditional(rec))}</strong>",
@@ -749,16 +720,9 @@ def render_aspects_html(bundle):
         elif aid == "IV_modelling":
             if st["pef"]["cff"]:
                 cff_rows = [
-                    [
-                        escape(c["id"]),
-                        escape(c.get("product") or "—"),
-                        fmt_num(c["result"].get("material"), 4),
-                        fmt_num(c["result"].get("energy"), 4),
-                        fmt_num(c["result"].get("disposal"), 4),
-                        fmt_num(c["result"].get("total"), 4),
-                        escape(c["result"].get("unit", "")),
-                        _ref_pills(c.get("refs"), intake),
-                    ]
+                    [escape(c["id"]), escape(c.get("product") or "—"),
+                     *(fmt_num(c["result"].get(key)) for key in CFF_TERMS),
+                     escape(c["result"].get("unit", "")), _ref_pills(c.get("refs"), intake)]
                     for c in st["pef"]["cff"]
                 ]
                 sec_parts.append("<h3>EU PEF 循环足迹公式 (CFF)</h3>" + _table(["编号", "产品", "材料项", "能量回收项", "处置项", "合计", "单位", "定位"], cff_rows, num_cols=(2, 3, 4, 5), data_table="pef-cff"))
@@ -803,26 +767,16 @@ def render_aspects_html(bundle):
         elif aid == "V_uncertainty":
             sec_parts.append(_cov_note("ecoinvent", "ecoinvent v3 Pedigree"))
             if st["ecoinvent"]["exchanges"]:
-                eco_rows = []
-                for rec in st["ecoinvent"]["exchanges"]:
-                    ped = rec["result"]["pedigree"]
-                    ln = rec["result"].get("lognormal") or {}
-                    cond = rec.get("conditional_result") or {}
-                    cond_ped = (cond.get("result") or {}).get("pedigree") or {}
-                    eco_rows.append(
-                        [
-                            escape(rec["id"]),
-                            escape(rec.get("product") or "—"),
-                            escape(rec.get("database_version", "")),
-                            escape(rec.get("exchange_type") or "—"),
-                            fmt_num(ped.get("additional_variance"), 6),
-                            fmt_num(ln.get("log_variance"), 6) if ln else "—",
-                            _badge("ok" if rec["propagated"] else "warn", "已传播" if rec["propagated"] else "未传播"),
-                            _badge(rec["premise_status"], format_premise_label(rec["premise_status"])),
-                            fmt_num(cond_ped.get("additional_variance"), 6) if cond_ped else "—",
-                            _ref_pills(rec.get("refs"), intake),
-                        ]
-                    )
+                eco_rows = [
+                    [
+                        escape(rec["id"]), escape(rec.get("product") or "—"),
+                        escape(rec.get("database_version", "")), escape(rec.get("exchange_type") or "—"),
+                        native, log, _badge("ok" if rec["propagated"] else "warn", "已传播" if rec["propagated"] else "未传播"),
+                        _badge(rec["premise_status"], format_premise_label(rec["premise_status"])),
+                        adjusted, _ref_pills(rec.get("refs"), intake),
+                    ]
+                    for rec, native, log, adjusted in variance_entries(st["ecoinvent"]["exchanges"])
+                ]
                 sec_parts.append("<h3>ecoinvent v3 谱系矩阵与对数正态方差（表 10.3–10.5）</h3>" + _table(["交换", "产品", "库版本", "交换类型", "附加方差", "总对数方差", "传播状态", "前提状态", "条件重算附加方差", "定位"], eco_rows, num_cols=(4, 5, 8), data_table="ecoinvent-exchanges"))
 
             append_normative(sec_parts, aid)

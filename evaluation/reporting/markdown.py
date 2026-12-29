@@ -1,15 +1,18 @@
 """Publication-grade v7 3-book Markdown report renderer (report.md, aspects.md, decisions.md)."""
 
-from ..baseline import resolve_axis_name
 from ..standards_eval import ASPECTS_META, ASPECTS_ORDER
 from ..versions import EVALUATOR_VERSION
 from .figures import fmt_num
 from .tables import (
+    CFF_TERMS,
     COVERAGE_LABELS,
+    EPA_FLOW_INDICATORS,
     STAGE_LABELS,
     _aspect_short,
     _prod_label,
     build_aspects_standards_rows,
+    cutoff_entries,
+    declaration_entries,
     format_aspect_status,
     format_background_db,
     format_calc_summary,
@@ -26,7 +29,10 @@ from .tables import (
     report_draft_reasons,
     select_recomputation_summary,
     stage_coverage_rows,
+    topology_rows,
+    topology_totals,
     uncovered_pef_study_products,
+    variance_entries,
 )
 
 
@@ -362,20 +368,10 @@ def render_aspects_md(bundle):
         elif aid == "II_completeness":
             lines.extend(_cov_md("normative", "ISO / GB/T / GHG / 国内指引"))
             if st["pef"]["cutoffs"]:
-                co_rows = []
-                for c in st["pef"]["cutoffs"]:
-                    for dom in ("process_and_flows", "process"):
-                        for ax, v in (c["result"].get(dom) or {}).items():
-                            co_rows.append(
-                                [
-                                    c["id"],
-                                    c.get("product") or "—",
-                                    dom,
-                                    ax,
-                                    v.get("state"),
-                                    f"[{fmt_num(v.get('lo'), 4)}, {fmt_num(v.get('hi'), 4)}]" if v.get("lo") is not None else "—",
-                                ]
-                            )
+                co_rows = [
+                    [c["id"], c.get("product") or "—", domain, axis, item.get("state"), bounds]
+                    for c, domain, axis, item, bounds in cutoff_entries(st["pef"]["cutoffs"])
+                ]
                 lines.append("### PEF §4.6.4 双分母 3% 截断核查")
                 lines.append(_md_table(["编号", "产品", "口径", "分项", "状态", "排除占比区间"], co_rows))
 
@@ -408,49 +404,20 @@ def render_aspects_md(bundle):
                     gap_rows.append(["缺件排除", ", ".join(ex.get("products", [])), f"{ex.get('directory', '')}: {ex.get('reason', '')}"])
                 lines.append(_md_table(["类型", "对象", "原因与明细"], gap_rows))
 
-            decl_rows = []
-            graph_rows = []
-            for case, m in sorted(base.get("models", {}).items()):
-                for ax, dv in sorted((m.get("declarations") or {}).items()):
-                    decl_rows.append(
-                        [
-                            case,
-                            m["product"],
-                            resolve_axis_name(ax, m["panels"].get(ax, {}).get("name")),
-                            fmt_num(dv.get("declared"), 6),
-                            fmt_num(dv.get("reconstructed"), 6),
-                            fmt_num(dv.get("residual"), 6),
-                            "匹配" if dv.get("matched") else "冲突",
-                            ", ".join(dv.get("unknown_ports", [])) or "—",
-                        ]
-                    )
-                gs = m.get("graph_summary", {})
-                graph_rows.append(
-                    [
-                        case,
-                        m["product"],
-                        gs.get("processes", 0),
-                        gs.get("cutoffs", 0),
-                        gs.get("root_cutoffs", 0),
-                        len(gs.get("unreachable", [])),
-                        len(gs.get("link_conflicts", [])),
-                        len(gs.get("cycles", [])),
-                        fmt_num(gs.get("spectral_radius"), 4),
-                    ]
-                )
+            decl_rows = [
+                [case, product, name, *values, "匹配" if entry.get("matched") else "冲突", ports]
+                for case, product, _, name, values, entry, ports in declaration_entries(base)
+            ]
             if decl_rows:
                 lines.append("### 声明值与复算对账")
                 lines.append(_md_table(["算例", "产品", "类别", "声明值", "复算+调整", "残差", "状态", "未知截断端口"], decl_rows))
+            graph_rows = topology_rows(base)
             if graph_rows:
                 lines.append("### 模型图拓扑诊断（截断与可达性）")
                 if len(graph_rows) <= 25:
                     lines.append(_md_table(["算例", "产品", "过程数", "截断端口", "根截断", "不可达数", "连接冲突", "回路数", "谱半径"], graph_rows))
                 else:
-                    max_p = max(r[2] for r in graph_rows)
-                    nz_root = sum(1 for r in graph_rows if r[4] > 0)
-                    nz_unreach = sum(1 for r in graph_rows if r[5] > 0)
-                    nz_link = sum(1 for r in graph_rows if r[6] > 0)
-                    nz_cyc = sum(1 for r in graph_rows if r[7] > 0)
+                    max_p, nz_root, nz_unreach, nz_link, nz_cyc = topology_totals(graph_rows)
                     lines.append(
                         f"> 全量 {len(graph_rows)} 个原生模型拓扑汇总：单模型最大过程数 {max_p}；含根截断 {nz_root} 个；不可达节点 {nz_unreach} 个；连接冲突 {nz_link} 个；回路 {nz_cyc} 个。\n"
                     )
@@ -537,11 +504,7 @@ def render_aspects_md(bundle):
                         rec.get("product") or "—",
                         rec.get("target") or "—",
                         rec["card_input"].get("source", "—"),
-                        fmt_num(rec["result"].get("reliability")),
-                        fmt_num(rec["result"].get("temporal")),
-                        fmt_num(rec["result"].get("geographic")),
-                        fmt_num(rec["result"].get("technological")),
-                        fmt_num(rec["result"].get("collection")),
+                        *(fmt_num(rec["result"].get(key)) for key in EPA_FLOW_INDICATORS),
                         format_premise_label(rec["premise_status"]),
                         len(rec["premise_conflicts"]),
                         format_epa_conditional(rec),
@@ -606,15 +569,8 @@ def render_aspects_md(bundle):
         elif aid == "IV_modelling":
             if st["pef"]["cff"]:
                 cff_rows = [
-                    [
-                        c["id"],
-                        c.get("product") or "—",
-                        fmt_num(c["result"].get("material"), 4),
-                        fmt_num(c["result"].get("energy"), 4),
-                        fmt_num(c["result"].get("disposal"), 4),
-                        fmt_num(c["result"].get("total"), 4),
-                        c["result"].get("unit", ""),
-                    ]
+                    [c["id"], c.get("product") or "—", *(fmt_num(c["result"].get(key)) for key in CFF_TERMS),
+                     c["result"].get("unit", "")]
                     for c in st["pef"]["cff"]
                 ]
                 lines.append("### EU PEF 循环足迹公式 (CFF)")
@@ -649,25 +605,14 @@ def render_aspects_md(bundle):
         elif aid == "V_uncertainty":
             lines.extend(_cov_md("ecoinvent", "ecoinvent v3 Pedigree"))
             if st["ecoinvent"]["exchanges"]:
-                eco_rows = []
-                for rec in st["ecoinvent"]["exchanges"]:
-                    ped = rec["result"]["pedigree"]
-                    ln = rec["result"].get("lognormal") or {}
-                    cond = rec.get("conditional_result") or {}
-                    cond_ped = (cond.get("result") or {}).get("pedigree") or {}
-                    eco_rows.append(
-                        [
-                            rec["id"],
-                            rec.get("product") or "—",
-                            rec.get("database_version", ""),
-                            rec.get("exchange_type") or "—",
-                            fmt_num(ped.get("additional_variance"), 6),
-                            fmt_num(ln.get("log_variance"), 6) if ln else "—",
-                            "已传播" if rec["propagated"] else "未传播",
-                            format_premise_label(rec["premise_status"]),
-                            fmt_num(cond_ped.get("additional_variance"), 6) if cond_ped else "—",
-                        ]
-                    )
+                eco_rows = [
+                    [
+                        rec["id"], rec.get("product") or "—", rec.get("database_version", ""),
+                        rec.get("exchange_type") or "—", native, log, "已传播" if rec["propagated"] else "未传播",
+                        format_premise_label(rec["premise_status"]), adjusted,
+                    ]
+                    for rec, native, log, adjusted in variance_entries(st["ecoinvent"]["exchanges"])
+                ]
                 lines.append("### ecoinvent v3 谱系矩阵与对数正态方差（表 10.3–10.5）")
                 lines.append(_md_table(["交换", "产品", "库版本", "交换类型", "附加方差", "总对数方差", "传播状态", "前提状态", "条件重算附加方差"], eco_rows))
 

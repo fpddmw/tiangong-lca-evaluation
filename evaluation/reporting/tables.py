@@ -9,6 +9,9 @@ from ..versions import EVALUATOR_VERSION
 from .figures import fmt_num
 from .locations import is_evidence_ref
 
+EPA_FLOW_INDICATORS = ("reliability", "temporal", "geographic", "technological", "collection")
+CFF_TERMS = ("material", "energy", "disposal", "total")
+
 PRIORITY_EF31_AXES = (
     "6209b35f-9447-40b5-b68c-a1099e3674a0",  # Climate change (total)
     "7fce5b3a-66b8-4ce1-91e8-a925aee1f186",  # Climate change - fossil
@@ -370,6 +373,50 @@ def select_primary_chart_series(baseline):
         if best_ax in m.get("panels", {}) and m["panels"][best_ax]["unit"] == dom_unit
     ]
     return all_axes[best_ax], dom_unit, bars
+
+
+def cutoff_entries(cutoffs):
+    for rec in cutoffs:
+        for domain in ("process_and_flows", "process"):
+            for axis, item in (rec["result"].get(domain) or {}).items():
+                bounds = f"[{fmt_num(item['lo'])}, {fmt_num(item.get('hi'))}]" if item.get("lo") is not None else "—"
+                yield rec, domain, axis, item, bounds
+
+
+def declaration_entries(baseline):
+    for case, model in sorted(baseline.get("models", {}).items()):
+        for axis, entry in sorted((model.get("declarations") or {}).items()):
+            name = resolve_axis_name(axis, model["panels"].get(axis, {}).get("name"))
+            values = [fmt_num(entry.get(field), 6) for field in ("declared", "reconstructed", "residual")]
+            ports = ", ".join(entry.get("unknown_ports", [])) or "—"
+            yield case, model["product"], axis, name, values, entry, ports
+
+
+def topology_rows(baseline):
+    rows = []
+    for case, model in sorted(baseline.get("models", {}).items()):
+        graph = model.get("graph_summary", {})
+        rows.append([
+            case, model["product"], graph.get("processes", 0), graph.get("cutoffs", 0), graph.get("root_cutoffs", 0),
+            len(graph.get("unreachable", [])), len(graph.get("link_conflicts", [])), len(graph.get("cycles", [])),
+            fmt_num(graph.get("spectral_radius")),
+        ])
+    return rows
+
+
+def topology_totals(rows):
+    """Largest model and numbers of models with root cutoffs, unreachable nodes, link conflicts or cycles."""
+    return max(row[2] for row in rows), *(sum(row[i] > 0 for row in rows) for i in range(4, 8))
+
+
+def variance_entries(exchanges):
+    for rec in exchanges:
+        result = rec["result"]
+        conditional = (rec.get("conditional_result") or {}).get("result") or {}
+        native = result["pedigree"].get("additional_variance")
+        log = (result.get("lognormal") or {}).get("log_variance")
+        adjusted = (conditional.get("pedigree") or {}).get("additional_variance")
+        yield rec, fmt_num(native, 6), fmt_num(log, 6), fmt_num(adjusted, 6)
 
 
 def stage_coverage_rows(findings):
@@ -970,15 +1017,14 @@ def build_all_csv_tables(bundle):
             for r in st["pef"]["datasets"]
         ],
     )
-    flow_indicators = ["reliability", "temporal", "geographic", "technological", "collection"]
     add_detail(
         "epa-flows.csv",
-        ["id", "product", "target", "card_source", *flow_indicators, "premise_status",
+        ["id", "product", "target", "card_source", *EPA_FLOW_INDICATORS, "premise_status",
          "premise_conflicts", "conditional_reliability", "conditional_changes"],
         [
             [
                 r["id"], r.get("product") or "", r.get("target") or "", r["card_input"].get("source", ""),
-                *(r["result"].get(field) for field in flow_indicators),
+                *(r["result"].get(field) for field in EPA_FLOW_INDICATORS),
                 r["premise_status"], len(r["premise_conflicts"]),
                 (r.get("conditional_result") or {}).get("result", {}).get("reliability"),
                 format_epa_conditional(r) if r.get("conditional_result") else "",
