@@ -11,7 +11,7 @@ if __name__ == "__main__":
 
 from evaluation.baseline import run_baseline
 from evaluation.benchmark.io import read_json, write_json
-from evaluation.benchmark.review import BENCHMARK_PROTOCOL_V2, RUBRIC_VERSION_V2
+from evaluation.benchmark.review import CURRENT_PROTOCOL, RUBRIC_VERSION
 from evaluation.intake import intake_directory
 from evaluation.reporting.build import render_report
 from evaluation.store import StudyStore
@@ -90,8 +90,8 @@ print(json.dumps({"summary": "conditional flip, kWh", "flip_al_kwh": round(flip,
 
 SYNTH_ALIASES = ["华衡精陶制造有限公司", "华衡精陶", "华衡一厂", "huaheng-ceramics", "TEAM_PHOENIX_SECRET"]
 COMMISSION_V2 = {
-    "protocol": BENCHMARK_PROTOCOL_V2,
-    "rubric_version": RUBRIC_VERSION_V2,
+    "protocol": CURRENT_PROTOCOL,
+    "rubric_version": RUBRIC_VERSION,
     "task_version": "demo-v2-open-task",
     "task_ref": "commission.json#/task_text",
     "task_text": "对本企业主要陶瓷产品开展碳足迹（GWP100）建模分析，识别关键工序与产品差异并说明结论边界。",
@@ -142,7 +142,7 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description="Build a fresh anonymous synthetic view without a scoring key.")
     parser.add_argument("--out", type=Path, required=True, help="new private working directory")
-    parser.add_argument("--protocol", choices=(BENCHMARK_PROTOCOL_V2,), default=BENCHMARK_PROTOCOL_V2)
+    parser.add_argument("--protocol", choices=(CURRENT_PROTOCOL,), default=CURRENT_PROTOCOL)
     parser.add_argument("--panel", action="store_true", help="Build five fixed-L2 views and two separately audited deliveries. Share one anonymous view per reader.")
     parser.add_argument("--without-history", action="store_true", help="omit both historical records and decisions at source")
     args = parser.parse_args()

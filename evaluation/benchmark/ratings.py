@@ -43,11 +43,8 @@ ALLOWED_OBSERVATION_RELATIONS: Dict[str, Tuple[str, ...]] = {
     ),
     "enterprise_linkage": ("supported", "violated", "partial", "U", "N/A"),
     "conflict_handling": ("preserved_in_range", "resolved_with_basis", "silent_drop", "none", "U", "N/A"),
-    "longitudinal_gain": ("substantial", "partial", "none", "N/A", "U"),
-    "longitudinal_collateral": ("none", "localized", "severe", "N/A", "U"),
-    "longitudinal_retention": ("preserved", "partial_loss", "regressed", "N/A", "U"),
 }
-VALID_SCORES: Tuple[float, ...] = (0.0, 0.3, 0.7, 1.0, 1.3, 1.7, 2.0, 2.3, 2.7, 3.0, 3.3, 3.7, 4.0)
+VALID_SCORES: Tuple[int, ...] = (0, 1, 2, 3, 4)
 _VALID_SCORE_SET = frozenset(VALID_SCORES)
 VALID_ANCHORS: Tuple[int, ...] = (0, 1, 2, 3, 4)
 
@@ -64,17 +61,15 @@ _HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$")
 _EXPLICIT_ANCHOR_RE = re.compile(r"\{#([A-Za-z0-9_.:-]+)\}\s*$")
 _HTML_ANCHOR_RE = re.compile(r'<a\s+(?:id|name)=["\']([A-Za-z0-9_.:-]+)["\']\s*>\s*</a>', re.I)
 _FINDING_ID_RE = re.compile(r"\b(F\d{2,4}[A-Za-z0-9_-]*)\b")
-_PROSE_SCORE_RE = re.compile(r"(?:最终评分|评定分数|最终档位|Final\s+Score|Score)\s*(?:\*\*)?\s*[:：]\s*[`*]?\s*(-?\d+(?:\.\d+)?)\s*[`*]?", re.I)
+_PROSE_SCORE_RE = re.compile(r"(?:最终评分|评定分数|最终档位|科学完成程度|Final\s+Score|Score)\s*(?:\*\*)?\s*[:：]\s*[`*]?\s*(-?\d+(?:\.\d+)?)\s*[`*]?", re.I)
 _PROSE_STATUS_RE = re.compile(r"(?:评定状态|评分状态|状态|Status)\s*(?:\*\*)?\s*[:：]\s*[`*]?\s*(U|N/A|unreviewed|rated)(?![A-Za-z0-9_/])", re.I)
-_PROSE_ADJ_LOWER_RE = re.compile(r"(?:相邻低档|Adjacent\s+lower)\s*(?:\*\*)?\s*(?:[:：]|[（(])\s*(?:\*\*)?\s*[`*]*\s*(-?\d+(?:\.\d+)?)", re.I)
-_PROSE_ADJ_HIGHER_RE = re.compile(r"(?:相邻高档|Adjacent\s+higher)\s*(?:\*\*)?\s*(?:[:：]|[（(])\s*(?:\*\*)?\s*[`*]*\s*(-?\d+(?:\.\d+)?)", re.I)
 # Compare explicitly labelled values only. No inference from the surrounding argument.
 _PROSE_CONFIDENCE_RE = re.compile(r"(?:置信度|confidence)\s*\**\s*[:：]\s*\**\s*[`*]*(high|medium|low)\b", re.I)
 _PROSE_ANCHOR_RE = re.compile(r"(?:锚点|anchor)\s*\**\s*[:：]\s*\**\s*[`*]*(\d+(?:\.\d+)?)", re.I)
 _PROSE_DIAG_RE = re.compile(r"^\s*(?:[-*•]\s*)?\**\s*(?:定性态|diagnostic state)\s*\**\s*[:：]\s*\**\s*[`*]*([a-z_/]+)", re.I | re.M)
 _META_LEAD_CONF_RE = re.compile(r"^\s*(?:[-*•]\s*)?\**\s*(?:置信度|confidence)\s*\**\s*[:：]\s*\**\s*[`*]*(high|medium|low)\b", re.I)
 _META_LEAD_ANCHOR_RE = re.compile(r"^\s*(?:[-*•]\s*)?\**\s*(?:锚点|anchor)\s*\**\s*[:：]\s*\**\s*[`*]*(\d+(?:\.\d+)?)", re.I)
-_BARE_META_LINE_RE = re.compile(r"^\s*(?:[-*•]\s*)?(?:\*\*)?\s*(?:锚点|anchor|置信度|confidence|相邻低档|相邻高档|adjacent\s+lower|adjacent\s+higher)\s*(?:\*\*)?\s*[:：]\s*(?:\*\*)?\s*[`*]*(?:-?\d+(?:\.\d+)?|high|medium|low|无|none|null)[`*]*\s*$", re.I)
+_BARE_META_LINE_RE = re.compile(r"^\s*(?:[-*•]\s*)?(?:\*\*)?\s*(?:锚点|anchor|置信度|confidence)\s*(?:\*\*)?\s*[:：]\s*(?:\*\*)?\s*[`*]*(?:-?\d+(?:\.\d+)?|high|medium|low|无|none|null)[`*]*\s*$", re.I)
 _DECL_META_RE = re.compile(r"[（(]\s*(?:锚点|anchor|置信度|confidence|无数值评分|no\s+numeric)[^）)]*[）)]", re.I)
 _PUNCT_ONLY_RE = re.compile(r"^[\s\-*•:：—–·`*_|\[\]()（）,，。.;；]+$")
 _NEGATION_RE = re.compile(r"(?:不含|不包含|不得|禁止|严禁|无任何|切勿|does\s+not\s+contain|without\s+any|no\s+recommended)", re.I)
@@ -107,21 +102,16 @@ def _dict_contains_key(obj: Any, key: str) -> bool:
     return False
 
 
+def is_valid_5pt_score(val: Any) -> bool:
+    if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(val):
+        return False
+    return float(val).is_integer() and int(val) in _VALID_SCORE_SET
+
+
 def expected_anchor_for_score(score: float) -> int:
-    return 4 if score == 4.0 else int(math.floor(score))
-
-
-def is_valid_13pt_score(val: Any) -> bool:
-    return not isinstance(val, bool) and isinstance(val, (int, float)) and math.isfinite(val) and float(val) in _VALID_SCORE_SET
-
-
-def expected_adjacent_scores(score: float) -> Tuple[Optional[float], Optional[float]]:
-    if not is_valid_13pt_score(score):
-        raise ValueError(f"score {score!r} is not on the 13-point scale")
-    idx = VALID_SCORES.index(float(score))
-    lower = VALID_SCORES[idx - 1] if idx > 0 else None
-    higher = VALID_SCORES[idx + 1] if idx + 1 < len(VALID_SCORES) else None
-    return lower, higher
+    if not is_valid_5pt_score(score):
+        raise ValueError(f"score {score!r} is not on the 5-point integer scale (0-4)")
+    return int(score)
 
 
 def parse_markdown_sections(md_text: str) -> Dict[str, str]:
@@ -380,29 +370,26 @@ def _validate_scores_doc(
 
         sc, anc, conf = r.get("score"), r.get("anchor"), r.get("confidence")
         if st == "rated":
-            if not is_valid_13pt_score(sc):
-                _err(errors, "invalid_13pt_score", rloc, f"{asp}: score {sc!r} not in 13-point scale")
+            if not is_valid_5pt_score(sc):
+                _err(errors, "invalid_5pt_score", rloc, f"{asp}: score {sc!r} not in 5-point integer scale (0-4)")
                 continue
-            sc_f = float(sc)
-            if isinstance(anc, bool) or not isinstance(anc, int) or anc != expected_anchor_for_score(sc_f):
-                _err(errors, "invalid_anchor", rloc, f"{asp}: anchor {anc!r} != {expected_anchor_for_score(sc_f)}")
+            sc_i = int(sc)
+            if anc is not None and (isinstance(anc, bool) or not isinstance(anc, int) or anc != sc_i):
+                _err(errors, "invalid_anchor", rloc, f"{asp}: anchor {anc!r} != {sc_i}")
+            if r.get("adjacent_lower") is not None or r.get("adjacent_higher") is not None:
+                _err(errors, "forbidden_adjacent_tier_fields", rloc, f"{asp}: 5-point scale does not use adjacent_lower/adjacent_higher")
             if conf not in ALLOWED_CONFIDENCES:
                 _err(errors, "invalid_confidence", rloc, f"{asp}: invalid confidence {conf!r}")
             if not dec_ev:
                 _err(errors, "missing_decisive_evidence", rloc, f"{asp}: rated score requires decisive_evidence")
-            exp_low, exp_high = expected_adjacent_scores(sc_f)
-            for adj_k, exp_adj in (("adjacent_lower", exp_low), ("adjacent_higher", exp_high)):
-                got_adj = r.get(adj_k)
-                if adj_k not in r and not formal:
-                    continue
-                if adj_k not in r or isinstance(got_adj, bool) or got_adj != exp_adj:
-                    _err(errors, "adjacent_tier_mismatch", rloc, f"{asp}: {adj_k} must be {exp_adj!r} for score={sc_f}")
             if sec_txt:
                 sm = _PROSE_SCORE_RE.search(sec_txt)
                 if not sm:
-                    _err(errors, "missing_score_in_prose", f"{rep_rel}#{asp}", f"{asp}: report section must state score {sc_f}")
-                elif not math.isclose(float(sm.group(1)), sc_f, abs_tol=1e-9):
-                    _err(errors, "prose_json_score_mismatch", f"{rep_rel}#{asp}", f"{asp}: prose={sm.group(1)} vs json={sc_f}")
+                    _err(errors, "missing_score_in_prose", f"{rep_rel}#{asp}", f"{asp}: report section must state score {sc_i}")
+                else:
+                    prose_v = float(sm.group(1))
+                    if not prose_v.is_integer() or int(prose_v) != sc_i:
+                        _err(errors, "prose_json_score_mismatch", f"{rep_rel}#{asp}", f"{asp}: prose={sm.group(1)} vs json={sc_i}")
                 if (stm := _PROSE_STATUS_RE.search(sec_txt)) and stm.group(1).lower() != "rated":
                     _err(errors, "prose_json_status_mismatch", f"{rep_rel}#{asp}", f"{asp}: prose status={stm.group(1)!r} vs json='rated'")
                 # Ignore discussion of confidence in individual sources or alternative explanations.
@@ -411,13 +398,8 @@ def _validate_scores_doc(
                 lead_ancs = [m.group(1) for line in sec_txt.splitlines() if (m := _META_LEAD_ANCHOR_RE.match(line))]
                 if any(v.lower() != conf for v in _PROSE_CONFIDENCE_RE.findall(score_lines) + lead_confs):
                     _err(errors, "prose_json_confidence_mismatch", rref, f"expected confidence {conf!r}")
-                if any(float(v) != anc for v in _PROSE_ANCHOR_RE.findall(score_lines) + lead_ancs):
-                    _err(errors, "prose_json_anchor_mismatch", rref, f"expected anchor {anc!r}")
-                for pat, exp_adj, lbl in ((_PROSE_ADJ_LOWER_RE, exp_low, "adjacent_lower"), (_PROSE_ADJ_HIGHER_RE, exp_high, "adjacent_higher")):
-                    for am in pat.finditer(sec_txt):
-                        got_v = float(am.group(1))
-                        if exp_adj is None or not math.isclose(got_v, exp_adj, abs_tol=1e-9):
-                            _err(errors, "adjacent_tier_mismatch", f"{rep_rel}#{asp}", f"{asp}: prose {lbl}={am.group(1)} != expected {exp_adj} for score={sc_f}")
+                if any(float(v) != sc_i for v in _PROSE_ANCHOR_RE.findall(score_lines) + lead_ancs):
+                    _err(errors, "prose_json_anchor_mismatch", rref, f"expected anchor {sc_i!r}")
         else:
             adj_set = r.get("adjacent_lower") is not None or r.get("adjacent_higher") is not None
             if sc is not None or anc is not None or conf is not None or adj_set:

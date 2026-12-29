@@ -158,6 +158,8 @@ class V7ReportingAndVerifyTest(unittest.TestCase):
             self.assertIn('data-figure="pef-dqr"', idx_html)
             self.assertIn('data-figure="aspect-gaps"', idx_html)
             self.assertIn('data-figure="recomputation-bar"', idx_html)
+            self.assertLess(idx_html.index("这份研究能说明什么"), idx_html.index("appendix-divider"))
+            self.assertLess(rep_md.index("这份研究能说明什么"), rep_md.index("## 附录"))
             self.assertIn('data-figure="interval-bounds"', asp_html)
             self.assertIn("background_db_gap", idx_html)
             for aid in ASPECTS_ORDER:

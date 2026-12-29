@@ -5,10 +5,11 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from ..versions import (  # noqa: F401 -- current protocol exports
-    BENCHMARK_PROTOCOL_V2,
-    REQUIRED_ASPECTS_V2,
-    RUBRIC_VERSION_V2,
-    VERIFICATION_POLICY_V2,
+    BENCHMARK_PROTOCOL,
+    CURRENT_PROTOCOL,
+    REQUIRED_ASPECTS,
+    RUBRIC_VERSION,
+    VERIFICATION_POLICY,
 )
 from .io import parse_iso_utc, read_json, require, safe_subpath, sha256_file, utc_now, write_json
 from .method import (  # noqa: F401 -- existing public review API
@@ -39,9 +40,8 @@ from .ratings import (  # noqa: F401 -- existing public review API
     VALID_ANCHORS,
     VALID_SCORES,
     _section_body,
-    expected_adjacent_scores,
     expected_anchor_for_score,
-    is_valid_13pt_score,
+    is_valid_5pt_score,
     parse_markdown_sections,
 )
 from .views import _HOST_PATH_RE, ALLOWED_SCOPE_STATUSES
@@ -66,6 +66,19 @@ ALLOWED_COMPARISON_CONCLUSIONS = (
     "method_a_clear_advantage", "method_a_limited_advantage",
     "method_b_clear_advantage", "method_b_limited_advantage",
     "comparable", "mixed_no_unified_ranking", "insufficient_evidence", "not_comparable",
+)
+ALLOWED_PAIRWISE_OUTCOMES: Tuple[str, ...] = (
+    "run_a_better",
+    "run_b_better",
+    "substantially_equivalent",
+    "mixed_strengths",
+    "insufficient_evidence",
+)
+ALLOWED_R11_DISCOVERY_TYPES: Tuple[str, ...] = (
+    "new_fact",
+    "shared_blind_spot",
+    "missed_evidence",
+    "disputed_evidence",
 )
 ALLOWED_BAE_CANDIDATE_STATUSES = ("candidate", "confirmed", "challenged", "superseded")
 ALLOWED_BAE_ORIGINS = ("method_discovery", "judge_new_discovery", "comparative_pooling")
@@ -132,7 +145,7 @@ def verify_comparison_bundle(comp_dir: Path, *, base_dir: Optional[Path] = None,
                     errors.append(f"comparison file tampered after seal: {fn}")
 
     comp_proto = doc.get("protocol")
-    if doc.get("schema") != COMPARISON_SCHEMA or comp_proto != BENCHMARK_PROTOCOL_V2:
+    if doc.get("schema") != COMPARISON_SCHEMA or comp_proto != CURRENT_PROTOCOL:
         errors.append("invalid comparison schema/protocol")
     if cman is not None and cman.get("protocol") != comp_proto:
         errors.append(f"comparison.manifest.json protocol ({cman.get('protocol')!r}) mismatches comparison.json ({comp_proto!r})")
@@ -274,6 +287,73 @@ def verify_comparison_bundle(comp_dir: Path, *, base_dir: Optional[Path] = None,
     if rref and not _local_report_ref(rref, "comparison.md", csecs):
         errors.append(f"broken or empty comparison report_ref: {rref!r}")
 
+    verified_run_ids = {str(v["run_id"]) for v in verified}
+    if "pairwise_outcomes" in doc and doc["pairwise_outcomes"] is not None:
+        pw_list = doc["pairwise_outcomes"]
+        if not isinstance(pw_list, list):
+            errors.append("pairwise_outcomes must be a list")
+        else:
+            seen_pairs = set()
+            for pidx, pw in enumerate(pw_list):
+                ploc = f"pairwise_outcomes[{pidx}]"
+                if not isinstance(pw, dict):
+                    errors.append(f"{ploc} must be object")
+                    continue
+                ra = str(pw.get("run_a") or "").strip()
+                rb = str(pw.get("run_b") or "").strip()
+                if not ra or not rb or ra == rb:
+                    errors.append(f"{ploc} requires two distinct non-empty run_a and run_b")
+                    continue
+                if verified_run_ids and (ra not in verified_run_ids or rb not in verified_run_ids):
+                    errors.append(f"{ploc} references run outside verified compared_editions: ({ra!r}, {rb!r})")
+                pkey = tuple(sorted((ra, rb)))
+                if pkey in seen_pairs:
+                    errors.append(f"{ploc} duplicate pairwise entry for runs {pkey}")
+                seen_pairs.add(pkey)
+                if pw.get("outcome") not in ALLOWED_PAIRWISE_OUTCOMES:
+                    errors.append(f"{ploc} invalid outcome: {pw.get('outcome')!r}")
+                if not isinstance(pw.get("summary"), str) or not pw["summary"].strip():
+                    errors.append(f"{ploc} missing non-empty summary")
+                pref = str(pw.get("report_ref") or "").strip()
+                if pref and not _local_report_ref(pref, "comparison.md", csecs):
+                    errors.append(f"{ploc} broken or empty report_ref: {pref!r}")
+
+    if "r11_discoveries" in doc and doc["r11_discoveries"] is not None:
+        disc_list = doc["r11_discoveries"]
+        if not isinstance(disc_list, list):
+            errors.append("r11_discoveries must be a list")
+        else:
+            for didx, disc in enumerate(disc_list):
+                dloc = f"r11_discoveries[{didx}]"
+                if not isinstance(disc, dict):
+                    errors.append(f"{dloc} must be object")
+                    continue
+                if any(k in disc for k in ("score", "fault_count", "error_count", "penalty")):
+                    errors.append(f"{dloc} must record scientific facts or blind spots, not fault counts or scores")
+                kind = disc.get("kind", "new_fact")
+                if kind not in ALLOWED_R11_DISCOVERY_TYPES:
+                    errors.append(f"{dloc} invalid kind: {kind!r}")
+                if not isinstance(disc.get("summary"), str) or not disc["summary"].strip():
+                    errors.append(f"{dloc} missing non-empty summary")
+                dref = str(disc.get("report_ref") or "").strip()
+                if dref and not _local_report_ref(dref, "comparison.md", csecs):
+                    errors.append(f"{dloc} broken or empty report_ref: {dref!r}")
+
+    if "shared_blind_spots" in doc and doc["shared_blind_spots"] is not None:
+        sbs = doc["shared_blind_spots"]
+        if not isinstance(sbs, list):
+            errors.append("shared_blind_spots must be a list")
+        else:
+            for sidx, item in enumerate(sbs):
+                if isinstance(item, str):
+                    if not item.strip():
+                        errors.append(f"shared_blind_spots[{sidx}] cannot be empty")
+                elif isinstance(item, dict):
+                    if not isinstance(item.get("summary"), str) or not item["summary"].strip():
+                        errors.append(f"shared_blind_spots[{sidx}] missing non-empty summary")
+                else:
+                    errors.append(f"shared_blind_spots[{sidx}] must be string or object")
+
     for idx, cal in enumerate(doc.get("calibrations") or []):
         if not isinstance(cal, dict) or cal.get("schema") != CALIBRATION_SCHEMA:
             errors.append(f"calibrations[{idx}] invalid schema")
@@ -379,8 +459,8 @@ def verify_synthesis_bundle(synth_dir: Path, *, base_dir: Optional[Path] = None)
         errors.append("missing or empty synthesis.md")
     if doc.get("schema") != SYNTHESIS_SCHEMA:
         errors.append("invalid synthesis schema")
-    doc_proto = doc.get("protocol", BENCHMARK_PROTOCOL_V2)
-    if doc_proto != BENCHMARK_PROTOCOL_V2:
+    doc_proto = doc.get("protocol", CURRENT_PROTOCOL)
+    if doc_proto != CURRENT_PROTOCOL:
         errors.append(f"invalid synthesis protocol: {doc_proto!r}")
     declared = {str(c.get("case_id") or "") for c in (doc.get("cases") or []) if isinstance(c, dict) and c.get("case_id")}
     if len(declared) < 2:

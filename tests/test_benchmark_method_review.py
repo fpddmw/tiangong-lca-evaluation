@@ -11,9 +11,9 @@ from typing import Any, Dict
 from evaluation.benchmark.io import parse_iso_utc, read_json, sha256_file, write_json
 from evaluation.benchmark.review import (
     BAE_CANDIDATE_SCHEMA,
-    BENCHMARK_PROTOCOL_V2,
     CALIBRATION_SCHEMA,
     COMPARISON_SCHEMA,
+    CURRENT_PROTOCOL,
     SYNTHESIS_SCHEMA,
     check_method_evaluation,
     lock_assessment_basis,
@@ -99,7 +99,7 @@ class MethodReviewTest(ProtocolV2Case):
             root = Path(td)
             w1, v1, _ = _build_v2_work_dir(root, self._l2_report_dir, tag="p02", edition_id="ed_p02")
             s1 = root / "s_p02"; seal_method_evaluation(w1, out_dir=s1, view_dir=v1, edition_id="ed_p02")
-            man = {"protocol": BENCHMARK_PROTOCOL_V2, "editions": [{"path": str(s1)}]}
+            man = {"protocol": CURRENT_PROTOCOL, "editions": [{"path": str(s1)}]}
             existing = root / "existing"; existing.mkdir(); keep = existing / "existing.txt"; keep.write_text("keep\n", encoding="utf-8")
             for ff in (False, True):
                 with self.assertRaises(ValueError):
@@ -182,7 +182,7 @@ class MethodReviewTest(ProtocolV2Case):
             sa, sb = root / "sa", root / "sb"
             seal_method_evaluation(wa, out_dir=sa, view_dir=va, edition_id="ed_a"); seal_method_evaluation(wb, out_dir=sb, view_dir=vb, edition_id="ed_b")
             base = {
-                "schema": COMPARISON_SCHEMA, "protocol": BENCHMARK_PROTOCOL_V2, "case_id": "case_p08",
+                "schema": COMPARISON_SCHEMA, "protocol": CURRENT_PROTOCOL, "case_id": "case_p08",
                 "common_commission": {"required_indicators": ["GWP100"], "mandatory_products": ["AL2O3-95", "ZTA-80", "SIC-HF"], "evaluated_denominator_products": ["AL2O3-95", "ZTA-80", "SIC-HF"], "mandatory_claims": ["cl-compare", "cl-sic"]},
                 "compared_editions": [{"run_id": "run_a", "edition_id": "ed_a", "edition_path": str(sa), "manifest_sha256": sha256_file(sa / "manifest.json")}, {"run_id": "run_b", "edition_id": "ed_b", "edition_path": str(sb), "manifest_sha256": sha256_file(sb / "manifest.json")}],
                 "conclusion": "mixed_no_unified_ranking", "conclusion_summary": "Complementary.", "report_ref": "comparison.md#conclusion",
@@ -230,13 +230,13 @@ class MethodReviewTest(ProtocolV2Case):
             w_dup = root / "w_dup"; shutil.copytree(w1, w_dup); sd = read_json(w_dup / "scores.json"); sd["edition_id"] = "ed_copy"; write_json(w_dup / "scores.json", sd)
             s_dup = root / "s_dup"; seal_method_evaluation(w_dup, out_dir=s_dup, view_dir=v1, edition_id="ed_copy")
             with self.assertRaises(ValueError):
-                tabulate_method_evaluations({"protocol": BENCHMARK_PROTOCOL_V2, "editions": [{"path": str(s1)}, {"path": str(s_dup)}]}, out_dir=root / "t_dup")
+                tabulate_method_evaluations({"protocol": CURRENT_PROTOCOL, "editions": [{"path": str(s1)}, {"path": str(s_dup)}]}, out_dir=root / "t_dup")
             self.assertFalse((root / "t_dup").exists())
             row = {"case_id": "c1", "run_id": "r1", "basis_file_sha256": "a" * 64, "judge_id": "same",
-                   "overall": {"status": "rated", "score": 2.0}}
+                   "overall": {"status": "rated", "score": 2}}
             with self.assertRaisesRegex(ValueError, "duplicate judge_id"):
                 compute_inter_rater_summary([row, copy.deepcopy(row)])
-            for old in ({"aspects": {}}, {"protocol": "lca-bench-method/1"}, {"rubric_version": "lca-method-rubric/1.0"}):
+            for old in ({"aspects": {}}, {"protocol": "lca-bench-method/2"}, {"rubric_version": "lca-method-rubric/2.0"}):
                 with self.assertRaisesRegex(ValueError, "expected an overall"):
                     compute_inter_rater_summary([{**row, **old}])
 

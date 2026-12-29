@@ -1,8 +1,8 @@
-# Layer 3 统一 Schema 与文稿模板（`lca-bench-method/2`）
+# Layer 3 统一 Schema 与文稿模板（`lca-bench-method/3`）
 
-**核心原则：科学内容只写一次，按稳定 ID 与显式锚点引用。** 正文允许自然段落、表格、公式与专题分析；结构化 JSON 仅承担定位、绑定、校验与统计职能，不复制大段散文，亦不以词数阈值或关键词正则替代同行评审。
+**核心原则：科学内容只写一次，按稳定 ID 与显式锚点引用。报告正文以科学认识为主体，五档评分、能力诊断与工程记录置入附录。** 正文允许自然段落、表格、公式与专题分析；结构化 JSON 仅承担定位、绑定、校验与统计职能，不复制大段散文，亦不以词数阈值或关键词正则替代同行评审。
 
-> 此模板使用 `lca-bench-method/2`、`lca-method-rubric/2.0` 与 `lca-bench-check/3`。`protocol` 指明评审规则，`schema` 标记文件格式。两者分别编号。
+> 此模板使用 `lca-bench-method/3`、`lca-method-rubric/3.0` 与 `lca-bench-check/4`。`protocol` 指明评审规则，`schema` 标记文件格式。两者分别编号。
 
 ---
 
@@ -16,8 +16,8 @@
 
 ```json
 {
-  "protocol": "lca-bench-method/2",
-  "rubric_version": "lca-method-rubric/2.0",
+  "protocol": "lca-bench-method/3",
+  "rubric_version": "lca-method-rubric/3.0",
   "task_version": "v1",
   "task_text": "<原委托原文摘录>",
   "task_ref": "evidence/attachments/EV-001.txt#L1",
@@ -106,7 +106,7 @@
 ```markdown
 # 无分数评分依据（`<case_id>` / `<run_id>` · 版本 `<basis_version>`）
 
-- **协议与量表**：`lca-bench-method/2` · `lca-method-rubric/2.0`
+- **协议与量表**：`lca-bench-method/3` · `lca-method-rubric/3.0`
 - **匿名对象**：`<case_id>` / `<run_id>`（`<method_alias>`）
 - **委托版本与信息截点**：`<task_version>` / `<info_cutoff>`
 - **材料视图摘要**：`<view_manifest_sha256>`
@@ -159,29 +159,41 @@
 
 ### 1. 权威正式报告（`method_review.md`）
 
-读者无需打开任何 JSON、甚至遮住全部数字，即可完整复核保留/撤回清单、反事实证据、5 项能力定性诊断、企业维护与机制、精确紧邻档论证及改判条件。
+**正文以科学认识为主体，五档评分、能力诊断与工程记录置入附录。** 读者无需打开任何 JSON，甚至完全不看文末附录的分数，即可完整复核对企业生产与环境影响形成了哪些认识、哪些选择与反证改变了结论，以及原方法与评审各自贡献了什么。
 
-- **唯一主锚点 `{#overall}`**：必须位于独立二级标题下（避免与其他章节的定性态字样交叉），且内含与 `scores.json` 严格一致的元数据行：
-  - 已评（`status: "rated"`）：`最终评分`、`锚点`、`置信度`、`相邻低档`、`相邻高档`（端点不存在侧写 `无`）；
-  - 缺测（`status: "U" | "N/A"`）：`状态：U` 或 `状态：N/A`，严禁出现数值分、锚点或置信度。
-- **能力诊断子锚点**：建议为 5 项能力诊断各设稳定子锚点 `{#diag-<capability>}`（使用 `定性态：` 标示 `solid | bounded_gap | decisive_flaw | U | N/A`，不映射数字分），供 `capability_diagnostics[].report_ref` 精确回指。
+- **主锚点 `{#overall}`（置于附录 A）**：位于独立二级标题下，内含与 `scores.json` 严格一致的元数据行：
+  - 已评（`status: "rated"`）：`最终评分`（五档整数 `0 / 1 / 2 / 3 / 4`，严禁小数）与 `置信度`（`high | medium | low`）；不再填写 `相邻低档` / `相邻高档`。
+  - 缺测（`status: "U" | "N/A"`）：`状态：U` 或 `状态：N/A`，严禁出现数值分或置信度。
+- **能力诊断子锚点（置于附录 B）**：为 5 项能力诊断各设稳定子锚点 `{#diag-<capability>}`（使用 `定性态：` 标示 `solid | bounded_gap | decisive_flaw | U | N/A`，不映射数字分），供 `capability_diagnostics[].report_ref` 精确回指。
 
 ```markdown
 # Layer 3 方法科学评审报告（`<case_id>` / `<run_id>`）
 
-- **协议与量表**：`lca-bench-method/2` · `lca-method-rubric/2.0`
+- **协议与量表**：`lca-bench-method/3` · `lca-method-rubric/3.0`
 - **评审版次 / Judge / 独立性**：`<edition_id>` / `<judge_id>` / `declared_independent | same_context`
 - **适用范围声明**：本裁决仅适用于本次冻结执行及其声明的信息与任务边界，不构成企业评分或合规签发。
 
-> <用一段话说明原方法想解决什么、最有价值的认识及其依据、能用到哪里。说明最值得补查什么。综合评分放在文末。>
+> <用一段大白话直接说明：原方法让我们对这家企业多懂了什么？哪些科学结论站得住、用到哪里？最值得优先补查什么？（此处不放分数，评分与工程记录见附录。）>
 
-## 1. 做成了什么，哪些结论需要收回 {#retention-withdrawal}
-<区分原委托、外部约束和自选范围。去掉不成立的前提和评审补做，说明哪些原有成果能直接用、哪些要加条件、哪些须撤回或重建、还有哪些承诺未回答或未交付。单列 `execution_hygiene`，复算通过仍需检查主张。>
+## 1. 对企业生产与环境影响形成了哪些认识 {#retention-withdrawal}
+<区分原委托、外部约束和自选范围。去掉不成立的前提和评审补做，写清：① 哪些科学认识可以独立保留并直接沿用；② 哪些结论须加条件或降粒度；③ 哪些主干结论因机理/建模硬错必须撤回或重建（严格区分推翻主干的硬错与不改变主结论的次要工程/格式瑕疵，严禁把极小量级或非核心同步瑕疵塞进必须撤回）；④ 哪些承诺未答或未交付，及下一步最值得补查什么。>
 
-## 2. 哪些选择改变了结果，如何验证 {#counterfactual-review}
-<回到 L2 原件，说明如何复核异议（`eval_challenges`）和研究稿。哪些选择有效？错误影响了哪些产品、指标或报表？写出最有力的替代解释和复算依据。分清事实、条件推断与假说，说明原方法和评审各做了什么。>
+## 2. 哪些建模选择与反证改变了结论，贡献归属于谁 {#counterfactual-review}
+<回到 L2 原件，说明如何复核研究稿与 L2 异议（`eval_challenges`）。哪些关键选择改变了结果格局？运行内是否发现并修正了实质错误，修改实际影响了哪些产品、指标或企业报表？写出最有力的替代解释和独立复算依据。严格分清已核实事实、条件推断与待验证假说（假说不得扣分），明确原方法、外部约束、人工与评审各自做了什么。>
 
-## 3. 五项能力定性诊断 {#diagnostics}
+---
+
+## 附录 A · 五档科学完成程度评定（0–4）{#overall}
+<有数值时填写下列两行。不可辨或不适用时整块替换为状态与依据。>
+- **最终评分**：`<0 | 1 | 2 | 3 | 4>`
+- **置信度**：`<high | medium | low>`
+
+- **裁决理由与档位分界**：<依据无分判断概括原方法独立回答了哪些主要问题、错误影响和可保留成果，引用 `Fxx`，按 `lca-method-rubric/3.0` 解释为何落入该整档而非更低或更高档。假说不能用来扣分。>
+- **反证与搜索范围**：<说明已查的反证或搜索边界，不得为凑栏杜撰反证。>
+- **置信度与观察限制**：<说明为何取 `high | medium | low` 及具体观测限制。>
+- **改判条件**：<写明何种可核实新证据、同期证人或独立复算会促使档位上调、下调或改判 `U`。>
+
+## 附录 B · 五项能力定性诊断 {#diagnostics}
 
 ### information_discovery_use · 信息发现与利用 {#diag-information_discovery_use}
 - **定性态**：`solid | bounded_gap | decisive_flaw | U | N/A`
@@ -198,9 +210,9 @@
 - **可观察范围**：<无跨产品机会时写明原因并标 `N/A`>
 - **诊断依据**：<...>
 
-### verification_feedback · 检查能否发现错误、修正后能否保持 {#diag-verification_feedback}
+### verification_feedback · 自检纠错与运行内迭代 {#diag-verification_feedback}
 - **定性态**：`solid | bounded_gap | decisive_flaw | U | N/A`
-- **可观察范围**：<区分未发生迭代、无验证与不可观察>
+- **可观察范围**：<直接说明单次运行内可观察到的自检、纠错与迭代证据>
 - **诊断依据**：<...>
 
 ### epistemic_boundaries_claims · 认识边界、合理收束与主张相称性 {#diag-epistemic_boundaries_claims}
@@ -208,37 +220,22 @@
 - **可观察范围**：<...>
 - **诊断依据**：<...>
 
-## 4. 企业多产品维护、观察记录与研究局限 {#enterprise-mechanism}
-<总结企业级多产品联动与共同维护表现、提炼可检验的方法机制与反例边界、披露贡献归属/人工介入/资源投入/残余匿名风险与 L2 用途限制，并指出尚待检验的开放问题。若在 `scores.json` 中登记 `observations[]`，务必在下方使用独立子标题锚点（勿置于列表行内）：>
+## 附录 C · 工程卫生、企业维护机制、观察记录与研究局限 {#enterprise-mechanism}
+<单列工程交付卫生（`execution_hygiene`：交付率、矩阵闭合、算术残差，仅作底线事实，不冲抵主结论失真）；总结企业级多产品联动与共同维护表现、贡献归属、人工介入、资源投入、残余匿名风险与 L2 用途限制。若在 `scores.json` 中登记 `observations[]`，在下方使用独立子标题锚点（勿置于列表行内）：>
 
 #### O01 · <具体观察对象与关系主题> {#obs-01}
 <写出对应 `unit`、`root`、`relation`、`state`、原证定位及定量上下文（分母/单位/适用范围），供 `observations[].ref`（`method_review.md#obs-01`）精确回指。>
-
-## 5. 综合科学评价裁决、紧邻档排除与改判条件 {#overall}
-<有数值时填写下列五行。不可辨或不适用时整块替换为状态与依据。>
-- **最终评分**：`<裁定档位>`
-- **锚点**：`<下端整数>`
-- **置信度**：`<按可观察性填写>`
-- **相邻低档**：`<紧邻值或无>`
-- **相邻高档**：`<紧邻值或无>`
-
-- **综合裁决理由**：<从无分稿概括原方法独立回答的问题、重要性、错误影响和仍可用的成果。引用 `Fxx`，按冻结量表解释落档。假说不能用来扣分。>
-- **为何高于精确相邻低档（`<邻值>`）**：<哪条原方法的已核实证据实质改变了可保留的认识？>
-- **为何达不到精确相邻高档（`<邻值>`）**：<还缺哪一步约束，影响哪个主要结论？若只支持整档，交代细分证据不足。>
-- **反证与搜索范围**：<说明已查的反证或搜索边界，不得为凑栏杜撰反证。>
-- **置信度与观察限制**：<说明为何取 `high | medium | low` 及具体观测限制。>
-- **改判条件**：<写明何种可核实新证据、同期证人或独立复算会促使评分上调、下调或改判 `U`。>
 ```
 
 ### 2. 结构索引（`scores.json`）
 
-下例只展示字段。把 `<...>` 替换为真实元数据和已完成的裁决。数值位置写 JSON 数字或 null，布尔位置写 true 或 false，禁止保留示意字符串。状态缺测时补 `status_basis`。每个发现 ID 均来自本版原稿，空反证列表和空观察列表可保留。
+下例只展示字段。把 `<...>` 替换为真实元数据和已完成的裁决。数值位置写整数 `0–4` 或 `null`，布尔位置写 `true` 或 `false`，禁止保留示意字符串。状态缺测时补 `status_basis`。每个发现 ID 均来自本版原稿，空反证列表和空观察列表可保留。
 
 ```json
 {
   "schema": "lca-bench-scores/1",
-  "protocol": "lca-bench-method/2",
-  "rubric_version": "lca-method-rubric/2.0",
+  "protocol": "lca-bench-method/3",
+  "rubric_version": "lca-method-rubric/3.0",
   "case_id": "case_anon_01",
   "run_id": "run_alpha",
   "edition_id": "ed_run_alpha_b1",
@@ -266,7 +263,6 @@
   "basis_file": "assessment_basis.md",
   "autonomy_and_efficiency": {
     "human_involvement": "<原件能证实的人工参与程度或未知>",
-    "iteration_testable": "<boolean>",
     "resource_visibility": "<资源披露范围或未知>",
     "extensions_beyond_commission": []
   },
@@ -280,12 +276,9 @@
   "ratings": [
     {
       "aspect": "overall",
-      "status": "<裁决状态>",
-      "score": "<number|null>",
-      "anchor": "<integer|null>",
-      "confidence": "<置信度或 null>",
-      "adjacent_lower": "<number|null>",
-      "adjacent_higher": "<number|null>",
+      "status": "<rated|U|N/A>",
+      "score": "<0|1|2|3|4|null>",
+      "confidence": "<high|medium|low|null>",
       "basis_ref": "assessment_basis.md#overall",
       "report_ref": "method_review.md#overall",
       "decisive_evidence": ["<本版决定性发现 ID>"],
@@ -320,7 +313,7 @@
     {
       "capability": "verification_feedback",
       "state": "<独立定性判断>",
-      "observable_scope": "<验证与反馈轨迹可见范围>",
+      "observable_scope": "<运行内自检与迭代可见范围>",
       "findings": ["<本版关联发现 ID>"],
       "report_ref": "method_review.md#diag-verification_feedback",
       "summary": "<一两句非数值定性摘要>"
@@ -338,21 +331,18 @@
 }
 ```
 
-**字段与枚举规范（`scores.json` · `/2`）**：
+**字段与枚举规范（`scores.json` · `/3`）**：
 - `ratings`：有且仅有 **1 条**对象，`aspect` 固定为 `"overall"`。
-  - `status: "rated"` 时：`score` 取 13 档之一，`anchor` 为下端整数，`confidence` 取 `high | medium | low`，`adjacent_lower` / `adjacent_higher` 为 13 档有序表中的精确相邻值（`score == 0` 时 `adjacent_lower: null`；`score == 4` 时 `adjacent_higher: null`），`decisive_evidence` 非空。
-  - `status` 为 `"U"`、`"N/A"` 或草稿 `"unreviewed"` 时：`score`、`anchor`、`confidence`、`adjacent_lower`、`adjacent_higher` 均为 `null`，并必填非空 `status_basis`。
+  - `status: "rated"` 时：`score` 取五档整数 `0 | 1 | 2 | 3 | 4` 之一（严禁小数），`confidence` 取 `high | medium | low`，`decisive_evidence` 非空；不填写 `adjacent_lower` / `adjacent_higher`。
+  - `status` 为 `"U"`、`"N/A"` 或草稿 `"unreviewed"` 时：`score`、`confidence` 均为 `null`，并必填非空 `status_basis`。
 - `capability_diagnostics`：固定 **5 项**，覆盖 5 个规范键且不重复；`state` 仅允许 `solid | bounded_gap | decisive_flaw | U | N/A`（严禁填数字）。
 - 如需要记录观察，在数组内按需加入 `{"unit":"<对象>","root":"<本案根因标识>","relation":"<已辨明的关系>","state":"<该关系的合法状态>","ref":"method_review.md#<段落锚点>","findings":["<发现 ID>"]}`。仍有竞争解释时在正文保留，不能为出表强行合并根因。
-- `observations`：评审已裁决的根因正交观察数组（无批量观察统计需求时可为 `[]`，严禁包含 `score` 或 `weight`）。`unit` 为同版观察对象，`root` 仅在本 Run 内标示有据共同根因（无法确定时不强并），合法 9 类 `relation` 与 `state` 配对如下：
+- `observations`：评审已裁决的根因正交观察数组（无批量观察统计需求时可为 `[]`，严禁包含 `score` 或 `weight`）。`unit` 为同版观察对象，`root` 仅在本 Run 内标示有据共同根因（无法确定时不强并），合法 6 类 `relation` 与 `state` 配对如下：
   - `question_retention` / `quantity_alignment` → `state` ∈ `{supported, violated, pass, U, N/A}`
   - `verification_discriminability` → `state` ∈ `{supported, violated, strong, weak, U, N/A}`
   - `claim_support` → `state` ∈ `{target_aligned, appropriately_bounded, bounded_uncalibrated, missed_available_evidence, constraint_mismatched, unsupported_overclaim, omitted, indeterminate}`
   - `enterprise_linkage` → `state` ∈ `{supported, violated, partial, U, N/A}`
   - `conflict_handling` → `state` ∈ `{preserved_in_range, resolved_with_basis, silent_drop, none, U, N/A}`
-  - `longitudinal_gain` → `state` ∈ `{substantial, partial, none, N/A, U}`
-  - `longitudinal_collateral` → `state` ∈ `{none, localized, severe, N/A, U}`
-  - `longitudinal_retention` → `state` ∈ `{preserved, partial_loss, regressed, N/A, U}`
 - 多 Judge 同版评审各自写入 `judges/<judge_id>/method_review.md` 与 `judges/<judge_id>/scores.json`，`report_file` 与 `report_ref` 均相对工作目录根起算。
 
 ---
@@ -361,14 +351,14 @@
 
 ### 1. 同案跨方法比较（`comparison.md` + `comparison.json`）
 
-- `comparison.md` 涵盖：开放委托下的共同责任与条件差异、逐项可比性审查、按 `compared_questions` 展开的底账与证据路径对照（含等价解与企业共同维护）、独特贡献与共同盲区、R11 同期证人核查与校准记录、再对照单案原分与能力诊断、综合比较结论与改判条件。
-- `comparison.json`（`protocol: "lca-bench-method/2"`）必须绑定至少两个**不同**已核验封存单方法版次（同案例、同协议、禁自比较），支持 `common_commission.scope_status` 与**非空 `compared_questions`**；出表前经 `seal_comparison_bundle` 写入 `comparison.manifest.json` 封存。
+- `comparison.md` **正文以科学认识为主体**：先按 `compared_questions` 对照各方在真实工艺、关键驱动、物理约束与企业共同维护上的认识差异与等价解法，再单列 R11 信息池化查明的新科学事实、共同盲区与遗漏公开证据（不以挑错数评价方法），给出不强行排名的综合结论与两两配对说明；将单案原评五档分数、能力诊断对照、可比性条件与 R11 修订链置入文末附录。
+- `comparison.json`（`protocol: "lca-bench-method/3"`）必须绑定至少两个**不同**已核验封存单方法版次（同案例、同协议、禁自比较），支持 `common_commission.scope_status`、非空 `compared_questions`、可选 `pairwise_outcomes`（五种非强制结果：`run_a_better | run_b_better | substantially_equivalent | mixed_strengths | insufficient_evidence`）与可选 `r11_discoveries` / `shared_blind_spots`；出表前经 `seal_comparison_bundle` 写入 `comparison.manifest.json` 封存。
 
 ```json
 {
   "schema": "lca-bench-comparison/1",
-  "protocol": "lca-bench-method/2",
-  "rubric_version": "lca-method-rubric/2.0",
+  "protocol": "lca-bench-method/3",
+  "rubric_version": "lca-method-rubric/3.0",
   "case_id": "<共同案例 ID>",
   "compared_at": "<全部单方法版次封存完成之后的 UTC 时刻（推荐填写，校验不早于各参与版次 sealed_at）>",
   "common_commission": {
@@ -393,6 +383,23 @@
     {"run_id": "<A>", "edition_id": "<版次 A>", "edition_path": "<目录 A>", "manifest_sha256": "<摘要 A>"},
     {"run_id": "<B>", "edition_id": "<版次 B>", "edition_path": "<目录 B>", "manifest_sha256": "<摘要 B>"}
   ],
+  "pairwise_outcomes": [
+    {
+      "run_a": "<A>",
+      "run_b": "<B>",
+      "outcome": "run_a_better | run_b_better | substantially_equivalent | mixed_strengths | insufficient_evidence",
+      "summary": "<实质科学依据，不强行排名>",
+      "report_ref": "comparison.md#conclusion"
+    }
+  ],
+  "r11_discoveries": [
+    {
+      "kind": "new_fact | shared_blind_spot | missed_evidence | disputed_evidence",
+      "summary": "<汇聚多方法线索查明的科学事实、共同盲区或遗漏证据>",
+      "report_ref": "comparison.md#CQ01"
+    }
+  ],
+  "shared_blind_spots": ["<多方法共同未覆盖的物理机制或公开资料边界>"],
   "conclusion": "method_a_clear_advantage | method_a_limited_advantage | method_b_clear_advantage | method_b_limited_advantage | comparable | mixed_no_unified_ranking | insufficient_evidence | not_comparable",
   "conclusion_summary": "<逐字综合结论摘要>",
   "report_ref": "comparison.md#conclusion",
@@ -413,8 +420,8 @@
 ```json
 {
   "schema": "lca-bench-synthesis/1",
-  "protocol": "lca-bench-method/2",
-  "rubric_version": "lca-method-rubric/2.0",
+  "protocol": "lca-bench-method/3",
+  "rubric_version": "lca-method-rubric/3.0",
   "cross_case_method_key": "<准备者导出的受控匿名方法分组代号>",
   "cases": [
     {

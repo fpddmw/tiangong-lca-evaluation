@@ -381,8 +381,8 @@ class Layer3MethodViewsAcceptanceTest(unittest.TestCase):
             note = root / "extra_note.txt"
             note.write_text("Produced by RP-v0.2 ticker 300274.SZ SubBrandAlpha, mass 10 kg.\n", encoding="utf-8")
             comm = {
-                "protocol": "lca-bench-method/2",
-                "rubric_version": "lca-method-rubric/2.0",
+                "protocol": "lca-bench-method/3",
+                "rubric_version": "lca-method-rubric/3.0",
                 "task_version": "t-red",
                 "task_text": "Open task for SubBrandAlpha (300274.SZ) using RP-v0.2",
                 "scope_status": {"products": "open", "claims": "open", "indicators": "specified"},
@@ -462,7 +462,7 @@ class Layer3MethodViewsAcceptanceTest(unittest.TestCase):
             (work / "method_review.md").write_text("# 评审报告\n无真实身份泄漏。\n", encoding="utf-8")
             base_score = {
                 "schema": "lca-bench-scores/1",
-                "protocol": "lca-bench-method/2",
+                "protocol": "lca-bench-method/3",
                 "judge_id": "judge_a",
                 "judge_model": "deepseek-reasoner",
                 "autonomy_and_efficiency": {"human_involvement": "未知"},
@@ -471,7 +471,7 @@ class Layer3MethodViewsAcceptanceTest(unittest.TestCase):
             res_ok = audit_directory_for_identity_leaks(work, mapping_path=mp)
             self.assertTrue(res_ok["ok"], res_ok["leaks"])
 
-            write_json(work / "scores.json", {**base_score, "protocol": "lca-bench-method/1"})
+            write_json(work / "scores.json", {**base_score, "protocol": "lca-bench-method/2"})
             self.assertFalse(audit_directory_for_identity_leaks(work, mapping_path=mp)["ok"])
 
             # Host path inside judge_model must STILL be caught

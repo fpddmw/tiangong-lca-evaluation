@@ -99,105 +99,13 @@ def render_report_md(bundle, *, table_names=()):
         f"> **系统边界**：{intake.get('boundary', 'cradle-to-grave')} · **指标体系**：{ind_str} · "
         f"**背景数据库**：{bg_str} · **交付指纹**：`{intake['release_sha256'][:16]}…`",
         ">",
-        "> **声明**：本报告是技术评测。各标准保留原有尺度，报告不构成第三方认证。",
+        "> **声明**：本报告是技术评测。正文呈现这份研究能说明什么与主张成立边界，标准底账、审计计数与整改清单置入附录。各标准保留原有尺度，报告不构成第三方认证。",
         "",
-        "## 这份研究能说明什么",
+        "## 一、这份研究能说明什么",
         _md_table(["审计综述", "查看依据"], insights) if insights else "尚无审计综述。已有的计算和发现见各方面正文。\n",
-        "## 导航",
-        "- [Book 1 · 研究结论与适用范围](report.md)",
-        "- [Book 2 · 六大方面国际/国家标准审查正文](aspects.md)",
-        "- [Book 3 · 决策溯源与离线附件](decisions.md)",
-        "- [下一版整改机器可读清单](remediation_backlog.json)",
-        "",
-        "## 一、执行总览与六大评价方面态势",
-        f"- **评价对象**：{intake.get('company', '')}（预期产品 {bs['expected_products']} 项；已复算模型 {bs['verified_models']} 个；复算失败 {bs['failed_models']} 个；未交付产品 {bs['undelivered_products']} 项；缺件排除 {bs['excluded_models']} 个）",
-        f"- **六大评价方面态势**：实质实评 {n_eval_aspects} / 6 方面（冲突 {abs_cnt.get('conflict', 0)} · 检出缺口 {abs_cnt.get('gaps_found', 0)} · 条件受限 {abs_cnt.get('conditional', 0)} · 清晰 {abs_cnt.get('clear', 0)} · 不适用 {abs_cnt.get('not_applicable', 0)} · 未评 {abs_cnt.get('not_evaluated', 0)}）",
-        f"- **标准前提与规范冲突**：事实前提冲突 {st_sum['total_premise_conflicts']} 项（PEF {st_sum['pef']['premise_conflicts']} / EPA {st_sum['epa']['premise_conflicts']} / ILCD {st_sum['ilcd']['premise_conflicts']} / ecoinvent {st_sum['ecoinvent']['premise_conflicts']}）；规范条款冲突 {st_sum['total_normative_conflicts']} 项；实质缺口与补强清单 {len(backlog)} 项",
-        f"- **交付声明与建模决策**：自声明核验 {cdenom['total_claims']} 条（冻结应答 {cdenom['answered']} / {cdenom['expected']}）；建模决策链 {dec_sum.get('chains', 0)} 条（{dec_detail}）",
-        "",
+        "## 二、交付声明核验与成立边界",
     ]
 
-    draft_reasons = report_draft_reasons(cdenom, st_sum, n_eval_aspects)
-    if draft_reasons:
-        lines.append(f"> **进展稿提示（{meta['status']}）**：{'；'.join(draft_reasons)}。\n")
-
-    ap_rows = []
-    for aid in ASPECTS_ORDER:
-        p = profiles[aid]
-        ap_rows.append(
-            [
-                p["code"],
-                p["title"],
-                format_aspect_status(p["status"]),
-                ", ".join(p.get("applicable_standards") or []) or "—",
-                p["findings_count"],
-                len(p["open_gaps"]),
-                len(p["premise_conflicts"]),
-                len(p["normative_conflicts"]),
-                len(p["calc_conflicts"]),
-            ]
-        )
-    lines.append(_md_table(["代号", "评价方面", "方面态势", "适用权威标准", "审计发现", "未决缺口", "前提冲突", "规范冲突", "计算冲突"], ap_rows))
-
-    # Core Table 1: Product × 6-Aspect Authoritative Standards Profile
-    lines.append("## 二、核心表 1：产品 × 六大评价方面权威标准画像总表")
-    as_rows = [
-        [
-            _prod_label(r["product_id"]),
-            _aspect_short(r["aspect_id"]),
-            r["standard_code"],
-            format_coverage_label(r["coverage_status"]),
-            r["native_metric"] or "—",
-            r["native_band_or_state"] or "—",
-            r["conditional_metric"] or "—",
-            r["premise_conflicts"],
-            r["normative_conflicts"],
-            r["scope_caveats"],
-        ]
-        for r in build_aspects_standards_rows(bundle)
-    ]
-    lines.append(
-        _md_table(
-            ["产品/范围", "评价方面", "权威标准", "覆盖状态", "原标准指标", "原标准档位/状态", "条件重算指标", "前提冲突", "规范冲突", "范围限制"],
-            as_rows,
-        )
-    )
-
-    # Core Table 2: Substantive Gaps & Next-Version Remediation Backlog
-    lines.append("## 三、核心表 2：实质缺口与下一版补强清单")
-    lines.append(
-        "> **零豁免原则**：下表按严重度（S3 → SU → S2 → S1 → S0）与影响占比降序排列。"
-        "无论根因归属前景取证缺口（`foreground_evidence_gap`）、前景建模误差（`foreground_modeling_error`）还是背景库缺口（`background_db_gap`），"
-        "均如实记录、不予豁免，并已同步导出至 [`remediation_backlog.json`](remediation_backlog.json) 与 [`tables/gaps-backlog.csv`](tables/gaps-backlog.csv)。\n"
-    )
-    if backlog:
-        bl_rows = [
-            [
-                item["id"],
-                _aspect_short(item["aspect_id"]),
-                ", ".join(item.get("standard_refs") or []) or "—",
-                ", ".join(item.get("products") or []) or "全企业",
-                item["severity"],
-                format_impact_share(item.get("impact_share_est")),
-                format_root_cause(item.get("root_cause")),
-                item.get("issue_type") or "—",
-                _one_line(item.get("summary")),
-                _one_line(item.get("remediation_action") or "—"),
-                ", ".join(item.get("refs") or []) or "—",
-            ]
-            for item in backlog
-        ]
-        lines.append(
-            _md_table(
-                ["编号", "评价方面", "关联标准", "涉及产品", "严重度", "影响占比估计", "根因分类", "缺口类型", "缺口摘要", "下一版补强动作", "证据定位"],
-                bl_rows,
-            )
-        )
-    else:
-        lines.append("_当前版本无未解决实质缺口或高严重度补强项。_\n")
-
-    # Core Table 3: Production-Declared Claims Verification
-    lines.append("## 四、核心表 3：交付声明逐条核验表")
     if claims or cdenom.get("unanswered_details"):
         cl_rows = []
         for cl in claims:
@@ -247,11 +155,109 @@ def render_report_md(bundle, *, table_names=()):
     else:
         lines.append(
             "> 本版交付未附带额外的对外比较或合规自声明主张（`declared_claims` 为空）；"
-            "质量画像以上方六大评价方面权威标准实评与实质缺口清单为准。\n"
+            "质量画像以附录六大评价方面权威标准实评与实质缺口清单为准。\n"
         )
 
+    lines += [
+        "---",
+        "",
+        "## 附录：审计态势、国际/国家标准底账与工程核验记录",
+        "",
+        "### 导航",
+        "- [Book 1 · 研究结论与适用范围](report.md)",
+        "- [Book 2 · 六大方面国际/国家标准审查正文](aspects.md)",
+        "- [Book 3 · 决策溯源与离线附件](decisions.md)",
+        "- [下一版整改机器可读清单](remediation_backlog.json)",
+        "",
+        "### 附录 A · 交付分母与六大评价方面态势",
+        f"- **评价对象**：{intake.get('company', '')}（预期产品 {bs['expected_products']} 项；已复算模型 {bs['verified_models']} 个；复算失败 {bs['failed_models']} 个；未交付产品 {bs['undelivered_products']} 项；缺件排除 {bs['excluded_models']} 个）",
+        f"- **六大评价方面态势**：实质实评 {n_eval_aspects} / 6 方面（冲突 {abs_cnt.get('conflict', 0)} · 检出缺口 {abs_cnt.get('gaps_found', 0)} · 条件受限 {abs_cnt.get('conditional', 0)} · 清晰 {abs_cnt.get('clear', 0)} · 不适用 {abs_cnt.get('not_applicable', 0)} · 未评 {abs_cnt.get('not_evaluated', 0)}）",
+        f"- **标准前提与规范冲突**：事实前提冲突 {st_sum['total_premise_conflicts']} 项（PEF {st_sum['pef']['premise_conflicts']} / EPA {st_sum['epa']['premise_conflicts']} / ILCD {st_sum['ilcd']['premise_conflicts']} / ecoinvent {st_sum['ecoinvent']['premise_conflicts']}）；规范条款冲突 {st_sum['total_normative_conflicts']} 项；实质缺口与补强清单 {len(backlog)} 项",
+        f"- **交付声明与建模决策**：自声明核验 {cdenom['total_claims']} 条（冻结应答 {cdenom['answered']} / {cdenom['expected']}）；建模决策链 {dec_sum.get('chains', 0)} 条（{dec_detail}）",
+        "",
+    ]
+
+    draft_reasons = report_draft_reasons(cdenom, st_sum, n_eval_aspects)
+    if draft_reasons:
+        lines.append(f"> **进展稿提示（{meta['status']}）**：{'；'.join(draft_reasons)}。\n")
+
+    ap_rows = []
+    for aid in ASPECTS_ORDER:
+        p = profiles[aid]
+        ap_rows.append(
+            [
+                p["code"],
+                p["title"],
+                format_aspect_status(p["status"]),
+                ", ".join(p.get("applicable_standards") or []) or "—",
+                p["findings_count"],
+                len(p["open_gaps"]),
+                len(p["premise_conflicts"]),
+                len(p["normative_conflicts"]),
+                len(p["calc_conflicts"]),
+            ]
+        )
+    lines.append(_md_table(["代号", "评价方面", "方面态势", "适用权威标准", "审计发现", "未决缺口", "前提冲突", "规范冲突", "计算冲突"], ap_rows))
+
+    # Appendix B: Product × 6-Aspect Authoritative Standards Profile
+    lines.append("### 附录 B · 产品 × 六大评价方面权威标准画像总表")
+    as_rows = [
+        [
+            _prod_label(r["product_id"]),
+            _aspect_short(r["aspect_id"]),
+            r["standard_code"],
+            format_coverage_label(r["coverage_status"]),
+            r["native_metric"] or "—",
+            r["native_band_or_state"] or "—",
+            r["conditional_metric"] or "—",
+            r["premise_conflicts"],
+            r["normative_conflicts"],
+            r["scope_caveats"],
+        ]
+        for r in build_aspects_standards_rows(bundle)
+    ]
+    lines.append(
+        _md_table(
+            ["产品/范围", "评价方面", "权威标准", "覆盖状态", "原标准指标", "原标准档位/状态", "条件重算指标", "前提冲突", "规范冲突", "范围限制"],
+            as_rows,
+        )
+    )
+
+    # Appendix C: Substantive Gaps & Next-Version Remediation Backlog
+    lines.append("### 附录 C · 实质缺口与下一版补强清单")
+    lines.append(
+        "> **零豁免原则**：下表按严重度（S3 → SU → S2 → S1 → S0）与影响占比降序排列。"
+        "无论根因归属前景取证缺口（`foreground_evidence_gap`）、前景建模误差（`foreground_modeling_error`）还是背景库缺口（`background_db_gap`），"
+        "均如实记录、不予豁免，并已同步导出至 [`remediation_backlog.json`](remediation_backlog.json) 与 [`tables/gaps-backlog.csv`](tables/gaps-backlog.csv)。\n"
+    )
+    if backlog:
+        bl_rows = [
+            [
+                item["id"],
+                _aspect_short(item["aspect_id"]),
+                ", ".join(item.get("standard_refs") or []) or "—",
+                ", ".join(item.get("products") or []) or "全企业",
+                item["severity"],
+                format_impact_share(item.get("impact_share_est")),
+                format_root_cause(item.get("root_cause")),
+                item.get("issue_type") or "—",
+                _one_line(item.get("summary")),
+                _one_line(item.get("remediation_action") or "—"),
+                ", ".join(item.get("refs") or []) or "—",
+            ]
+            for item in backlog
+        ]
+        lines.append(
+            _md_table(
+                ["编号", "评价方面", "关联标准", "涉及产品", "严重度", "影响占比估计", "根因分类", "缺口类型", "缺口摘要", "下一版补强动作", "证据定位"],
+                bl_rows,
+            )
+        )
+    else:
+        lines.append("_当前版本无未解决实质缺口或高严重度补强项。_\n")
+
     if table_names:
-        lines.append("## 五、标准化 CSV 底表与机器可读附件")
+        lines.append("### 附录 D · 标准化 CSV 底表与机器可读附件")
         lines.append("- 整改清单 JSON：[`remediation_backlog.json`](remediation_backlog.json)")
         lines.append("- 完整封存底稿：[`evidence/record.json`](evidence/record.json)")
         lines.append("- 标准化底表：" + " · ".join(f"[`tables/{t}`](tables/{t})" for t in sorted(table_names)))

@@ -93,9 +93,10 @@ def add_bench_subparser(subparsers: argparse._SubParsersAction) -> None:
     p_vf.add_argument("--kind", choices=("method", "comparison", "synthesis", "bae"), default="method")
     p_vf.add_argument("--base-dir", type=Path)
 
-    p_tb = bsub.add_parser("tabulate", help="逐版独立核验后输出无畸变统计表（拒绝旧版混表）")
+    p_tb = bsub.add_parser("tabulate", help="逐版独立核验后输出科学比较报告与无畸变统计表（拒绝旧版混表）")
     p_tb.add_argument("manifest", type=Path)
     p_tb.add_argument("--out", type=Path, required=True)
+    p_tb.add_argument("--exploratory-bt", action="store_true", help="可选：基于决定性跨方法配对计算探索性 Bradley-Terry 统计（不作核心结论）")
     p_tb.add_argument("--force", action="store_true")
 
     p_dr = bsub.add_parser("drivers", help="确定性反算主张驱动权重 w_j(c) 与自反探针")
@@ -135,7 +136,7 @@ def run_bench_command(args: argparse.Namespace) -> Tuple[Dict[str, Any], int]:
         res = fn()
         return res, (0 if res["ok"] else 1)
     if bcmd == "tabulate":
-        return tabulate_method_evaluations(read_json(args.manifest), out_dir=args.out, base_dir=args.manifest.resolve().parent, force=args.force), 0
+        return tabulate_method_evaluations(read_json(args.manifest), out_dir=args.out, base_dir=args.manifest.resolve().parent, force=args.force, exploratory_bt=args.exploratory_bt), 0
     if bcmd == "drivers":
         pa, pb = read_json(args.prepared_a), read_json(args.prepared_b) if args.prepared_b else None
         out: Dict[str, Any] = {"drivers": extract_drivers(pa, claim_kind=args.claim_kind, axis_id=args.axis, prepared_b=pb, top_k=args.top_k)}

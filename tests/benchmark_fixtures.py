@@ -9,12 +9,10 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from evaluation.benchmark.io import parse_iso_utc, read_json, sha256_file, write_json
 from evaluation.benchmark.review import (
-    BENCHMARK_PROTOCOL_V2,
     CAPABILITY_DIAGNOSTIC_KEYS,
-    RUBRIC_VERSION_V2,
+    CURRENT_PROTOCOL,
+    RUBRIC_VERSION,
     SCORES_SCHEMA,
-    expected_adjacent_scores,
-    expected_anchor_for_score,
     lock_assessment_basis,
 )
 from evaluation.benchmark.views import assemble_method_view
@@ -36,7 +34,7 @@ COMMISSION_V2_SPECIFIED: Dict[str, Any] = {
                          {"id": "cl-sic", "statement": "核算 SIC-HF，未能交付时说明限制"}],
     "information_boundary": "已授权厂内记录与同期公开资料", "resource_boundary": "投入未披露",
     "info_cutoff": "2026-06-01T00:00:00Z",
-    "rubric_version": RUBRIC_VERSION_V2,
+    "rubric_version": RUBRIC_VERSION,
     "scope_status": {"products": "specified", "claims": "specified", "indicators": "specified"},
 }
 
@@ -51,7 +49,7 @@ COMMISSION_V2_OPEN: Dict[str, Any] = {
     "required_indicators": ["GWP100"],
     "information_boundary": "已授权厂内记录与同期公开资料",
     "info_cutoff": "2026-06-01T00:00:00Z",
-    "rubric_version": RUBRIC_VERSION_V2,
+    "rubric_version": RUBRIC_VERSION,
 }
 
 
@@ -68,8 +66,9 @@ def _cli_bench(args: Sequence[str], *, check: bool = True) -> subprocess.Complet
 def _make_v2_overall_rating(
     *,
     status: str = "rated",
-    score: Optional[float] = 2.7,
+    score: Optional[Any] = 2,
     confidence: Optional[str] = "high",
+    anchor: Any = _UNSET,
     adjacent_lower: Any = _UNSET,
     adjacent_higher: Any = _UNSET,
     decisive: Optional[List[str]] = None,
@@ -79,34 +78,36 @@ def _make_v2_overall_rating(
 ) -> Dict[str, Any]:
     if status == "rated":
         assert score is not None
-        sc_f = float(score)
-        exp_low, exp_high = expected_adjacent_scores(sc_f)
         out: Dict[str, Any] = {
             "aspect": "overall",
             "basis_ref": "assessment_basis.md#overall",
             "status": "rated",
-            "score": sc_f,
-            "anchor": expected_anchor_for_score(sc_f),
+            "score": score,
             "confidence": confidence,
-            "adjacent_lower": exp_low if adjacent_lower is _UNSET else adjacent_lower,
-            "adjacent_higher": exp_high if adjacent_higher is _UNSET else adjacent_higher,
             "decisive_evidence": decisive if decisive is not None else ["F01", "F02"],
             "counter_evidence": counter if counter is not None else ["F03"],
             "report_ref": f"{report_file}#overall",
         }
+        if anchor is not _UNSET:
+            out["anchor"] = anchor
+        if adjacent_lower is not _UNSET:
+            out["adjacent_lower"] = adjacent_lower
+        if adjacent_higher is not _UNSET:
+            out["adjacent_higher"] = adjacent_higher
         return out
     out = {
         "aspect": "overall",
         "basis_ref": "assessment_basis.md#overall",
         "status": status,
         "score": None,
-        "anchor": None,
         "confidence": None,
         "status_basis": status_basis or f"整体评定记为 {status}：受观测范围或委托适用边界限制。",
         "decisive_evidence": [],
         "counter_evidence": [],
         "report_ref": f"{report_file}#overall",
     }
+    if anchor is not _UNSET:
+        out["anchor"] = anchor
     if adjacent_lower is not _UNSET:
         out["adjacent_lower"] = adjacent_lower
     if adjacent_higher is not _UNSET:
@@ -180,20 +181,21 @@ def _render_v2_review_md(
     lines = [
         f"# Layer 3 方法独立评审报告（`{run_id}` · `{basis_version}`）",
         "",
-        "## 整体评判 {#overall}",
+        "## 科学认识与保留边界 {#retention-withdrawal}",
+        "- AL2O3-95 烧成与粉体主驱动成立，ZTA-80 边界与共表比较排序须收窄。",
+        "",
+        "---",
+        "",
+        "## 附录 A · 整体评判 {#overall}",
     ]
     if overall_body_override is not None:
         lines.append(overall_body_override)
     elif overall["status"] == "rated":
-        sc = float(overall["score"])
-        exp_low, exp_high = expected_adjacent_scores(sc)
-        low_txt = "无" if exp_low is None else f"`{exp_low}`"
-        high_txt = "无" if exp_high is None else f"`{exp_high}`"
+        sc = overall["score"]
+        sc_disp = int(sc) if isinstance(sc, (int, float)) and not isinstance(sc, bool) and float(sc).is_integer() else sc
         lines += [
-            f"- **最终评分**：`{sc}`（锚点：`{overall['anchor']}` · 置信度：`{overall['confidence']}`）",
-            f"- **相邻低档**：{low_txt}",
-            f"- **相邻高档**：{high_txt}",
-            f"- **核心论证**：综合 {', '.join(overall['decisive_evidence'])} 核实事实与独立复算，明确给出精确紧邻档对比与改判边界。",
+            f"- **最终评分**：`{sc_disp}`（置信度：`{overall['confidence']}`）",
+            f"- **核心论证**：综合 {', '.join(overall['decisive_evidence'])} 核实事实与独立复算，明确给出五档完成程度与改判边界。",
             *extra_overall_lines,
         ]
     else:
@@ -202,7 +204,7 @@ def _render_v2_review_md(
             f"- **状态依据**：{overall.get('status_basis', '受观测范围或适用边界限制，无数值评分。')}",
             *extra_overall_lines,
         ]
-    lines += ["", "## 五项能力定性诊断 {#capability_diagnostics}", ""]
+    lines += ["", "## 附录 B · 五项能力定性诊断 {#capability_diagnostics}", ""]
     for d in diagnostics:
         cap = d.get("capability") or d.get("key")
         lines += [
@@ -211,7 +213,7 @@ def _render_v2_review_md(
             "",
         ]
     lines += [
-        "## 正交观察记录 {#obs_notes}",
+        "## 附录 C · 正交观察记录 {#obs_notes}",
         "- 以上观察均锚定于匿名 L2 视图与研究发现 F01–F03，不做二次加权赋分。",
         "",
     ]
@@ -327,7 +329,7 @@ def _build_v2_work_dir(
         case_id=case_id,
         run_id=run_id,
         method_alias=f"method_{tag}",
-        protocol=BENCHMARK_PROTOCOL_V2,
+        protocol=CURRENT_PROTOCOL,
         identity_tokens=SYNTH_ALIASES,
     )
     wdir = root / f"work_{tag}"
@@ -420,8 +422,8 @@ def _build_v2_work_dir(
         )
         sdoc: Dict[str, Any] = {
             "schema": SCORES_SCHEMA,
-            "protocol": BENCHMARK_PROTOCOL_V2,
-            "rubric_version": RUBRIC_VERSION_V2,
+            "protocol": CURRENT_PROTOCOL,
+            "rubric_version": RUBRIC_VERSION,
             "case_id": case_id,
             "run_id": run_id,
             "edition_id": ed_id,
@@ -456,7 +458,7 @@ def _build_v2_work_dir(
                 jid=jid,
                 scores_rel=f"judges/{jid}/scores.json",
                 report_rel=f"judges/{jid}/method_review.md",
-                ov=jspec.get("overall") or _make_v2_overall_rating(score=jspec.get("score", 2.7)),
+                ov=jspec.get("overall") or _make_v2_overall_rating(score=jspec.get("score", 2)),
                 diags=jspec.get("diagnostics") or _make_v2_diagnostics(state_by_cap=jspec.get("state_by_cap")),
                 obs=jspec["observations"] if "observations" in jspec else _make_v2_observations(),
                 eh=jspec.get("execution_hygiene", execution_hygiene),

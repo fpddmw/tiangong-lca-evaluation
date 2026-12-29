@@ -1,4 +1,4 @@
-# LCA 数据质量评测与方法科学基准工作台（评测与研究侧 · Layer 2 v7.3 + Layer 3 v9）
+# LCA 数据质量评测与方法科学基准工作台（评测与研究侧 · Layer 2 v7.3 + Layer 3 v10）
 
 <a id="principles"></a>
 
@@ -34,11 +34,11 @@
 - **Layer 2（单交付成果评价 · v7.3）**：入口见 [.agents/skills/lca-evaluation/SKILL.md](.agents/skills/lca-evaluation/SKILL.md)。经 `intake`（隔离 `self_eval/`、锁定边界/指标/主张）→ `baseline`（矩阵独立重解与交付分母）→ 两路干净独立作业：
   - **数据质量与科学结论审计**（[.agents/skills/lca-audit/SKILL.md](.agents/skills/lca-audit/SKILL.md)）：**先研究企业生产与稳健物理结论，再补机器可审计的六大方面（Ⅰ–Ⅵ）× 五类标准底账**，输出 `evaluation.json`；6 份方面清单（`lca-significance` / `lca-completeness` / `lca-data-quality` / `lca-modelling` / `lca-uncertainty` / `lca-synthesis`）仅按需查漏参考。
   - **建模决策链整理**（[.agents/skills/lca-decisions/SKILL.md](.agents/skills/lca-decisions/SKILL.md)）：只读经清洗的历史轨迹或修订记录，输出问题导向、诚实区隔真实落地状态的 `decisions.json`。
-  - 经 `check --save` 硬门控与 `report`（自动 `verify`），产出**机器可审计底账**（`evidence/record.json`、`remediation_backlog.json`、6 张标准 CSV）与**面向人类阅读的报告**（3 册 HTML/Markdown，后续可扩展接入人类科学看板视图）。`diff` 同口径对比，`archive` 只读查阅。
-- **Layer 3（方法科学研究与横向比较 · v9 / `lca-bench-method/2`）**：
-  - [准备与研究](.agents/skills/lca-benchmark/SKILL.md)：照录真实委托、匿名组包并开放授权补件索引（`requestable`）。研究者先围绕真实物理与信息增益问题自主追查（**严禁拿 L2 缺陷清单当提纲逐条改写**），再整理无分依据，将 `#coverage` 作为收尾防遗漏索引。
-  - [独立评委](.agents/skills/lca-benchmark-judge/SKILL.md)：先直读匿名视图、完整研究稿和锁定依据，围绕认识增量、探索深度、主干稳健与缺陷分权写下无分判断副本，**之后才接收冻结量表和模板**；13 档分数仅作有序综合索引，不得奖励零错但无推进的保守方法；假说不得扣分。
-  - [比较与综合](.agents/skills/lca-benchmark-comparison/SKILL.md)：全部单评封存核验后先遮分比底账与 R11 同期证人，再对照原评；先导与正式分开，不算企业均分，历史成绩不混表不换算。
+  - 经 `check --save` 硬门控与 `report`（自动 `verify`），产出**机器可审计底账**（`evidence/record.json`、`remediation_backlog.json`、6 张标准 CSV）与**科学正文优先、底账置入附录的 3 册离线报告**（HTML/Markdown）。`diff` 同口径对比，`archive` 只读查阅。
+- **Layer 3（方法科学研究与横向比较 · v10 / `lca-bench-method/3`）**：
+  - [准备与研究](.agents/skills/lca-benchmark/SKILL.md)：照录真实委托、匿名组包并开放授权补件索引（`requestable`）。研究者先围绕真实物理与信息增益问题自主追查（**严禁拿 L2 缺陷清单当提纲逐条改写**），直接从单次运行内的决策与验证记录评价迭代纠错（不再虚设跨版本“第 2 列纵向演进”），再整理无分依据，将 `#coverage` 作为收尾防遗漏索引。
+  - [独立评委](.agents/skills/lca-benchmark-judge/SKILL.md)：先直读匿名视图、完整研究稿和锁定依据，围绕认识增量、探索深度、主干稳健与缺陷分权写下无分判断副本，**之后才接收冻结五档量表（`0–4`）和模板**；正文写科学认识，五档评分与五项定性诊断置入附录；取消小数档位与精确紧邻档，不得奖励零错但无推进的保守方法，假说不得扣分。
+  - [比较与综合](.agents/skills/lca-benchmark-comparison/SKILL.md)：全部单评封存核验后先遮分比底账再对照原评。横向比较允许**胜、负、实质相当、各有优势、证据不足**，不强行排名；**R11 信息池化以查明更多科学事实、发现共同盲区和遗漏证据为主要目的，不以挑错数量评价方法**；Bradley-Terry 降为可选探索统计（`--exploratory-bt`），不作为小样本核心结论。完整保留历史 `/1` 与 `/2`（13 档）研究材料，新量表须重新绑定依据并独立评分，严禁直接换算旧分或混表。
 
 ## 必须守住的三项科学硬不变量
 

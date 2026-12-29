@@ -11,12 +11,12 @@ from evaluation.benchmark.review import (
     ALLOWED_DIAGNOSTIC_STATES,
     ALLOWED_OBSERVATION_RELATIONS,
     BASIS_LOCK_SCHEMA,
-    BENCHMARK_PROTOCOL_V2,
     CAPABILITY_DIAGNOSTIC_KEYS,
+    CURRENT_PROTOCOL,
     JUDGE_HANDOFF_SCHEMA,
-    RUBRIC_VERSION_V2,
+    RUBRIC_VERSION,
     VALID_SCORES,
-    VERIFICATION_POLICY_V2,
+    VERIFICATION_POLICY,
     check_method_evaluation,
     lock_assessment_basis,
     seal_method_evaluation,
@@ -114,13 +114,13 @@ class ProtocolV2RatingsTest(ProtocolV2Case):
             expected_rubric_sha = sha256_file(DEFAULT_RUBRIC_PATH)
 
             self.assertEqual(lock_doc["schema"], BASIS_LOCK_SCHEMA)
-            self.assertEqual(lock_doc["protocol"], BENCHMARK_PROTOCOL_V2)
-            self.assertEqual(lock_doc["rubric_version"], RUBRIC_VERSION_V2)
-            self.assertEqual(lock_doc["verification_policy"], VERIFICATION_POLICY_V2)
+            self.assertEqual(lock_doc["protocol"], CURRENT_PROTOCOL)
+            self.assertEqual(lock_doc["rubric_version"], RUBRIC_VERSION)
+            self.assertEqual(lock_doc["verification_policy"], VERIFICATION_POLICY)
             self.assertEqual(lock_doc["rubric_sha256"], expected_rubric_sha)
             self.assertEqual(ev_handoff["schema"], JUDGE_HANDOFF_SCHEMA)
-            self.assertEqual(ev_handoff["protocol"], BENCHMARK_PROTOCOL_V2)
-            self.assertEqual(ev_handoff["rubric_version"], RUBRIC_VERSION_V2)
+            self.assertEqual(ev_handoff["protocol"], CURRENT_PROTOCOL)
+            self.assertEqual(ev_handoff["rubric_version"], RUBRIC_VERSION)
             self.assertEqual(ev_handoff["rubric_sha256"], expected_rubric_sha)
             self.assertEqual(pkg_handoff["rubric_sha256"], expected_rubric_sha)
             self.assertEqual(lk_res["lock"]["rubric_sha256"], expected_rubric_sha)
@@ -158,8 +158,8 @@ class ProtocolV2RatingsTest(ProtocolV2Case):
             _write_v2_research_and_basis(another, v2_dir, run_id="run_lock")
             manifest = v2_dir / "view_manifest.json"
             with self.assertRaisesRegex(ValueError, "rubric_version"):
-                lock_assessment_basis(another, view_manifest_path=manifest, rubric_version="lca-method-rubric/1.0")
-            write_json(manifest, {**read_json(manifest), "protocol": "lca-bench-method/1"})
+                lock_assessment_basis(another, view_manifest_path=manifest, rubric_version="lca-method-rubric/2.0")
+            write_json(manifest, {**read_json(manifest), "protocol": "lca-bench-method/2"})
             with self.assertRaisesRegex(ValueError, "protocol"):
                 lock_assessment_basis(another, view_manifest_path=manifest)
             self.assertFalse((another / "evidence/basis.lock.json").exists())
@@ -174,7 +174,7 @@ class ProtocolV2RatingsTest(ProtocolV2Case):
                 commission=COMMISSION_V2_SPECIFIED,
                 out_dir=probe_v,
                 mapping_out_path=root / "priv/map_probe.json",
-                protocol=BENCHMARK_PROTOCOL_V2,
+                protocol=CURRENT_PROTOCOL,
                 identity_tokens=SYNTH_ALIASES,
             )
             af = read_json(probe_v / "l2_overview.json")["l2_audited_findings"]
@@ -230,10 +230,10 @@ class ProtocolV2RatingsTest(ProtocolV2Case):
                 self.assertFalse(chk_bad["ok"])
                 self.assertIn("coverage_disposition_conflict", {e["code"] for e in chk_bad["errors"]})
 
-    def test_06_scores_v2_13pt_scale_missing_states_and_structural_rejections(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="l3-v2-scores-") as td:
+    def test_06_scores_v3_5pt_scale_missing_states_and_structural_rejections(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="l3-v3-scores-") as td:
             root = Path(td)
-            wdir, vdir, _ = _build_v2_work_dir(root, self._l2_report_dir, tag="sc13")
+            wdir, vdir, _ = _build_v2_work_dir(root, self._l2_report_dir, tag="sc5")
             base_sdoc = read_json(wdir / "scores.json")
             base_diags = base_sdoc["capability_diagnostics"]
 
@@ -255,7 +255,8 @@ class ProtocolV2RatingsTest(ProtocolV2Case):
                         )
                 return check_method_evaluation(wdir, view_dir=vdir, formal=formal)
 
-            # All 13 valid decimal scores pass formal check
+            # All 5 integer tiers (0, 1, 2, 3, 4) pass formal check without adjacent_lower/adjacent_higher
+            self.assertEqual(VALID_SCORES, (0, 1, 2, 3, 4))
             for sc in VALID_SCORES:
                 mut = copy.deepcopy(base_sdoc)
                 mut["ratings"] = [_make_v2_overall_rating(status="rated", score=sc)]
@@ -271,7 +272,7 @@ class ProtocolV2RatingsTest(ProtocolV2Case):
 
             # Missing state U with adjacent_lower set must be rejected
             mut_u_adj = copy.deepcopy(base_sdoc)
-            mut_u_adj["ratings"] = [_make_v2_overall_rating(status="U", score=None, confidence=None, adjacent_lower=2.0)]
+            mut_u_adj["ratings"] = [_make_v2_overall_rating(status="U", score=None, confidence=None, adjacent_lower=2)]
             chk_u_adj = _apply_and_check(mut_u_adj)
             self.assertIn("values_forbidden_for_missing_status", {e["code"] for e in chk_u_adj["errors"]})
 
@@ -282,8 +283,7 @@ class ProtocolV2RatingsTest(ProtocolV2Case):
                     "aspect": "M1",
                     "basis_ref": "assessment_basis.md#M1",
                     "status": "rated",
-                    "score": 2.3,
-                    "anchor": 2,
+                    "score": 2,
                     "confidence": "high",
                     "decisive_evidence": ["F01"],
                     "counter_evidence": [],
@@ -299,15 +299,15 @@ class ProtocolV2RatingsTest(ProtocolV2Case):
             chk_dup = _apply_and_check(mut_dup)
             self.assertIn("duplicate_aspect", {e["code"] for e in chk_dup["errors"]})
 
-            # Off-scale values (2.5, -0.3, 4.3, bool True) rejected
-            for bad_sc in (2.5, -0.3, 4.3, True):
+            # All legacy decimal values (.3/.7) and off-scale values rejected
+            for bad_sc in (0.3, 0.7, 1.3, 1.7, 2.3, 2.7, 3.3, 3.7, 2.5, -1, 5, True):
                 mut_off = copy.deepcopy(base_sdoc)
                 mut_off["ratings"][0]["score"] = bad_sc
                 chk_off = _apply_and_check(
                     mut_off,
                     md_override=_render_v2_review_md(base_sdoc["ratings"][0], base_diags, run_id=base_sdoc["run_id"]),
                 )
-                self.assertIn("invalid_13pt_score", {e["code"] for e in chk_off["errors"]}, f"bad_sc={bad_sc!r}")
+                self.assertIn("invalid_5pt_score", {e["code"] for e in chk_off["errors"]}, f"bad_sc={bad_sc!r}")
 
             # Metadata-only prose body in #overall (no substantive reasoning) rejected
             mut_meta = copy.deepcopy(base_sdoc)
@@ -316,76 +316,36 @@ class ProtocolV2RatingsTest(ProtocolV2Case):
                 base_diags,
                 run_id=mut_meta["run_id"],
                 overall_body_override=(
-                    "- **最终评分**：`2.7`\n"
-                    "- **锚点**：`2`\n"
-                    "- **置信度**：`high`\n"
-                    "- **相邻低档**：`2.3`\n"
-                    "- **相邻高档**：`3.0`"
+                    "- **最终评分**：`2`\n"
+                    "- **置信度**：`high`"
                 ),
             )
             chk_meta = _apply_and_check(mut_meta, md_override=meta_only_md)
             self.assertIn("empty_rating_rationale", {e["code"] for e in chk_meta["errors"]})
 
-    def test_07_adjacent_tier_bidirectional_guard_json_and_prose(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="l3-v2-adj-") as td:
+    def test_07_legacy_adjacent_fields_and_prose_decimal_rejected(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="l3-v3-noadj-") as td:
             root = Path(td)
-            wdir, vdir, _ = _build_v2_work_dir(root, self._l2_report_dir, tag="adj")
+            wdir, vdir, _ = _build_v2_work_dir(root, self._l2_report_dir, tag="noadj")
             base_sdoc = read_json(wdir / "scores.json")
             base_diags = base_sdoc["capability_diagnostics"]
 
-            def _check_case(
-                *,
-                score: float,
-                adj_low: Any = _UNSET,
-                adj_high: Any = _UNSET,
-                extra_prose: Sequence[str] = (),
-            ) -> Dict[str, Any]:
+            # Legacy adjacent_lower/adjacent_higher fields are forbidden on 5-point scale
+            for kw in ({"adjacent_lower": 1}, {"adjacent_higher": 3}, {"adjacent_lower": 1.7, "adjacent_higher": 2.3}):
                 mut = copy.deepcopy(base_sdoc)
-                ov = _make_v2_overall_rating(score=score, adjacent_lower=adj_low, adjacent_higher=adj_high)
+                ov = _make_v2_overall_rating(score=2, **kw)
                 mut["ratings"] = [ov]
                 write_json(wdir / "scores.json", mut)
-                (wdir / "method_review.md").write_text(
-                    _render_v2_review_md(ov, base_diags, run_id=mut["run_id"], extra_overall_lines=extra_prose),
-                    encoding="utf-8",
-                )
-                return check_method_evaluation(wdir, view_dir=vdir, formal=True)
+                (wdir / "method_review.md").write_text(_render_v2_review_md(ov, base_diags, run_id=mut["run_id"]), encoding="utf-8")
+                chk = check_method_evaluation(wdir, view_dir=vdir, formal=True)
+                self.assertIn("forbidden_adjacent_tier_fields", {e["code"] for e in chk["errors"]}, kw)
 
-            # JSON exact adjacent tiers pass
-            self.assertTrue(_check_case(score=2.7, adj_low=2.3, adj_high=3.0)["ok"])
-            self.assertTrue(_check_case(score=0.0, adj_low=None, adj_high=0.3)["ok"])
-            self.assertTrue(_check_case(score=4.0, adj_low=3.7, adj_high=None)["ok"])
-
-            # JSON mismatches rejected with adjacent_tier_mismatch
-            for label, kw in (
-                ("2.7_low_2.0", {"score": 2.7, "adj_low": 2.0, "adj_high": 3.0}),
-                ("2.7_high_4.0", {"score": 2.7, "adj_low": 2.3, "adj_high": 4.0}),
-                ("0.0_low_nonnull", {"score": 0.0, "adj_low": 0.0, "adj_high": 0.3}),
-                ("0.0_high_wrong", {"score": 0.0, "adj_low": None, "adj_high": 0.7}),
-                ("4.0_high_nonnull", {"score": 4.0, "adj_low": 3.7, "adj_high": 4.0}),
-                ("4.0_low_wrong", {"score": 4.0, "adj_low": 3.0, "adj_high": None}),
-            ):
-                chk = _check_case(**kw)
-                self.assertFalse(chk["ok"], label)
-                self.assertIn("adjacent_tier_mismatch", {e["code"] for e in chk["errors"]}, label)
-
-            # Prose mismatches rejected with adjacent_tier_mismatch (even when JSON is valid!)
-            for label, sc, bad_line in (
-                ("prose_3.3_low_0.0", 3.3, "- 对比说明：相邻低档：0.0 与本案差距显著。"),
-                ("prose_3.0_why_above_2.0", 3.0, "- 边界论证：为何高于精确相邻低档（2.0）且未达高档。"),
-                ("prose_3.0_high_4.0", 3.0, "- 边界论证：为何低于精确相邻高档（4.0）。"),
-                ("prose_0.0_has_lower", 0.0, "- 补充：相邻低档：0.0 不存在。"),
-                ("prose_4.0_has_higher", 4.0, "- 补充：相邻高档：4.0 不存在。"),
-            ):
-                chk = _check_case(score=sc, extra_prose=[bad_line])
-                self.assertFalse(chk["ok"], label)
-                self.assertIn("adjacent_tier_mismatch", {e["code"] for e in chk["errors"]}, label)
-
-            # Valid exact prose comparison passes
-            chk_good_prose = _check_case(
-                score=3.3,
-                extra_prose=["- 边界论证：为何高于精确相邻低档（3.0）且暂未达精确相邻高档（3.7）。"],
-            )
-            self.assertTrue(chk_good_prose["ok"], chk_good_prose["errors"])
+            # Prose decimal score when JSON has integer 2 is rejected
+            write_json(wdir / "scores.json", base_sdoc)
+            bad_md = _render_v2_review_md(base_sdoc["ratings"][0], base_diags, run_id=base_sdoc["run_id"]).replace("`2`（置信度", "`2.3`（置信度")
+            (wdir / "method_review.md").write_text(bad_md, encoding="utf-8")
+            chk_dec = check_method_evaluation(wdir, view_dir=vdir, formal=True)
+            self.assertIn("prose_json_score_mismatch", {e["code"] for e in chk_dec["errors"]})
 
     def test_explicit_metadata_cannot_disagree_with_report(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -397,13 +357,12 @@ class ProtocolV2RatingsTest(ProtocolV2Case):
             md.write_text(free, encoding="utf-8")
             valid = check_method_evaluation(w, view_dir=v, formal=True)
             self.assertTrue(valid["ok"], valid["errors"])
-            md.write_text(original.replace("锚点：", "锚点：9"), encoding="utf-8")
+            md.write_text(original.replace("- **最终评分**：", "- **锚点**：9\n- **最终评分**："), encoding="utf-8")
             bad = check_method_evaluation(w, view_dir=v, formal=True)
             self.assertIn("prose_json_anchor_mismatch", {e["code"] for e in bad["errors"]})
-            # Trailing parenthetical note on confidence line & bold-wrapped colon on diagnostic state must still be caught
             md_trail = original.replace(
-                "- **最终评分**：`2.7`（锚点：`2` · 置信度：`high`）",
-                "- **最终评分**：`2.7`\n- **锚点**：`2`（基线锚点）\n- **置信度：** `low`（因轨迹仅局部可见）",
+                "- **最终评分**：`2`（置信度：`high`）",
+                "- **最终评分**：`2`\n- **置信度：** `low`（因轨迹仅局部可见）",
             )
             md.write_text(md_trail, encoding="utf-8")
             bad_trail = check_method_evaluation(w, view_dir=v, formal=True)
@@ -413,17 +372,13 @@ class ProtocolV2RatingsTest(ProtocolV2Case):
             bad_diag = check_method_evaluation(w, view_dir=v, formal=True)
             self.assertIn("prose_json_diagnostic_mismatch", {e["code"] for e in bad_diag["errors"]})
             md.write_text(original, encoding="utf-8")
-            for field, code in (("adjacent_lower", "adjacent_tier_mismatch"),
-                                ("adjacent_higher", "adjacent_tier_mismatch"),
-                                ("confidence", "prose_json_confidence_mismatch"),
+            for field, code in (("confidence", "prose_json_confidence_mismatch"),
                                 ("state", "prose_json_diagnostic_mismatch")):
                 score = copy.deepcopy(base)
                 if field == "state":
                     score["capability_diagnostics"][0]["state"] = "decisive_flaw"
-                elif field == "confidence":
-                    score["ratings"][0][field] = "low" if base["ratings"][0][field] != "low" else "high"
                 else:
-                    score["ratings"][0].pop(field)
+                    score["ratings"][0][field] = "low" if base["ratings"][0][field] != "low" else "high"
                 write_json(w / "scores.json", score)
                 chk = check_method_evaluation(w, view_dir=v, formal=True)
                 self.assertIn(code, {e["code"] for e in chk["errors"]}, field)
@@ -440,7 +395,7 @@ class ProtocolV2RatingsTest(ProtocolV2Case):
 
             # Crucial invariant: all 5 capability_diagnostics == "decisive_flaw" + overall score=3.0 MUST PASS!
             all_flaw = copy.deepcopy(base_sdoc)
-            all_flaw["ratings"] = [_make_v2_overall_rating(score=3.0)]
+            all_flaw["ratings"] = [_make_v2_overall_rating(score=3)]
             all_flaw["capability_diagnostics"] = _make_v2_diagnostics(
                 state_by_cap={cap: "decisive_flaw" for cap in CAPABILITY_DIAGNOSTIC_KEYS}
             )
@@ -474,11 +429,11 @@ class ProtocolV2RatingsTest(ProtocolV2Case):
                 self.assertFalse(chk["ok"], label)
                 self.assertIn(exp_code, {e["code"] for e in chk["errors"]}, f"{label}: got {chk['errors']}")
 
-    def test_09_observations_nine_relations_and_execution_hygiene(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="l3-v2-obs-") as td:
+    def test_09_observations_six_single_run_relations_and_execution_hygiene(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="l3-v3-obs-") as td:
             root = Path(td)
-            # Build all 9 orthogonal relations (6 single-run + 3 longitudinal)
-            all_nine_obs = [
+            # Build all 6 single-run orthogonal relations (longitudinal_* retired in D38)
+            all_six_obs = [
                 {
                     "unit": f"unit_{rel}",
                     "root": f"root_{rel}",
@@ -489,21 +444,20 @@ class ProtocolV2RatingsTest(ProtocolV2Case):
                 }
                 for rel, states in ALLOWED_OBSERVATION_RELATIONS.items()
             ]
-            self.assertEqual(len(all_nine_obs), 9)
+            self.assertEqual(len(all_six_obs), 6)
             wdir, vdir, _ = _build_v2_work_dir(
                 root,
                 self._l2_report_dir,
                 tag="obs",
-                observations=all_nine_obs,
+                observations=all_six_obs,
                 execution_hygiene={
                     "human_involvement": "minimal",
-                    "iteration_testable": False,
                     "resource_visibility": "partial",
                     "details": {"tool_calls": 12, "rework_rounds": 1},
                 },
             )
-            chk_all9 = check_method_evaluation(wdir, view_dir=vdir, formal=True)
-            self.assertTrue(chk_all9["ok"], chk_all9["errors"])
+            chk_all6 = check_method_evaluation(wdir, view_dir=vdir, formal=True)
+            self.assertTrue(chk_all6["ok"], chk_all6["errors"])
 
             base_sdoc = read_json(wdir / "scores.json")
 
@@ -513,17 +467,17 @@ class ProtocolV2RatingsTest(ProtocolV2Case):
             write_json(wdir / "scores.json", mut_empty)
             self.assertTrue(check_method_evaluation(wdir, view_dir=vdir, formal=True)["ok"])
 
-            # Negative observation & execution_hygiene cases
+            # Negative observation & execution_hygiene cases (including retired longitudinal_gain)
             bad_cases: List[Tuple[str, Any, str]] = [
                 ("bad_relation", lambda d: d["observations"][0].__setitem__("relation", "made_up_relation"), "invalid_observation_relation"),
+                ("retired_longitudinal", lambda d: d["observations"][0].__setitem__("relation", "longitudinal_gain"), "invalid_observation_relation"),
                 ("bad_state_single", lambda d: d["observations"][3].__setitem__("state", "not_a_claim_state"), "invalid_observation_state"),
-                ("bad_state_long", lambda d: d["observations"][-1].__setitem__("state", "severe"), "invalid_observation_state"),
                 ("broken_ref", lambda d: d["observations"][0].__setitem__("ref", "method_review.md#no_such_anchor"), "broken_report_anchor"),
                 ("broken_finding", lambda d: d["observations"][0].__setitem__("findings", ["F404"]), "broken_finding_ref"),
-                ("obs_score", lambda d: d["observations"][0].__setitem__("score", 1.0), "forbidden_observation_numeric"),
+                ("obs_score", lambda d: d["observations"][0].__setitem__("score", 1), "forbidden_observation_numeric"),
                 ("obs_weight", lambda d: d["observations"][0].__setitem__("weight", 0.5), "forbidden_observation_numeric"),
-                ("hygiene_nested_score", lambda d: d["execution_hygiene"]["details"].__setitem__("score", 3.0), "forbidden_execution_hygiene_score"),
-                ("hygiene_list_nested_score", lambda d: d["execution_hygiene"].__setitem__("items", [{"score": 2.0}]), "forbidden_execution_hygiene_score"),
+                ("hygiene_nested_score", lambda d: d["execution_hygiene"]["details"].__setitem__("score", 3), "forbidden_execution_hygiene_score"),
+                ("hygiene_list_nested_score", lambda d: d["execution_hygiene"].__setitem__("items", [{"score": 2}]), "forbidden_execution_hygiene_score"),
                 ("hygiene_non_dict", lambda d: d.__setitem__("execution_hygiene", ["bad"]), "invalid_execution_hygiene"),
             ]
             for label, mut_fn, exp_code in bad_cases:

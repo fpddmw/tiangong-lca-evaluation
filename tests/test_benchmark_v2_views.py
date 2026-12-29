@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from evaluation.benchmark.io import read_json, sha256_file, write_json
-from evaluation.benchmark.review import BENCHMARK_PROTOCOL_V2, RUBRIC_VERSION_V2
+from evaluation.benchmark.review import CURRENT_PROTOCOL, RUBRIC_VERSION
 from evaluation.benchmark.views import (
     METHOD_VIEW_SCHEMA,
     assemble_method_view,
@@ -77,20 +77,21 @@ class ProtocolV2ViewsTest(ProtocolV2Case):
             root = Path(td)
             for i, (commission, explicit) in enumerate((
                 ({"task_version": "open"}, None),
-                ({"rubric_version": RUBRIC_VERSION_V2}, BENCHMARK_PROTOCOL_V2),
-                ({"protocol": BENCHMARK_PROTOCOL_V2}, None),
+                ({"rubric_version": RUBRIC_VERSION}, CURRENT_PROTOCOL),
+                ({"protocol": CURRENT_PROTOCOL}, None),
             )):
                 view = root / f"view{i}"
                 man = assemble_method_view(self._l2_report_dir, commission=commission, protocol=explicit,
                                            out_dir=view, mapping_out_path=root / f"private/{i}.json")
                 self.assertEqual(man["schema"], METHOD_VIEW_SCHEMA)
-                self.assertEqual(man["protocol"], BENCHMARK_PROTOCOL_V2)
+                self.assertEqual(man["protocol"], CURRENT_PROTOCOL)
                 self.assertNotIn("scope_status", read_json(view / "commission.json"))
             for commission, explicit in (
                 ({}, "lca-bench-method/1"),
+                ({}, "lca-bench-method/2"),
                 ({"protocol": "lca-bench-method/1"}, None),
-                ({"protocol": "lca-bench-method/1"}, BENCHMARK_PROTOCOL_V2),
-                ({"rubric_version": "lca-method-rubric/1.0"}, BENCHMARK_PROTOCOL_V2),
+                ({"protocol": "lca-bench-method/2"}, CURRENT_PROTOCOL),
+                ({"rubric_version": "lca-method-rubric/2.0"}, CURRENT_PROTOCOL),
                 ({"protocol": "unknown"}, None),
             ):
                 with self.subTest(commission=commission, explicit=explicit), self.assertRaisesRegex(ValueError, "protocol|rubric_version"):
@@ -166,7 +167,7 @@ class ProtocolV2ViewsTest(ProtocolV2Case):
                 mapping_out_path=root / "priv/m_open_e.json",
                 identity_tokens=SYNTH_ALIASES,
             )
-            self.assertEqual(man_e["protocol"], BENCHMARK_PROTOCOL_V2)
+            self.assertEqual(man_e["protocol"], CURRENT_PROTOCOL)
             comm_e = read_json(v_empty / "commission.json")
             self.assertEqual(comm_e["required_products"], [])
             self.assertEqual(comm_e["mandatory_claims"], [])
@@ -307,7 +308,7 @@ class ProtocolV2ViewsTest(ProtocolV2Case):
                     commission=COMMISSION_V2_OPEN,
                     out_dir=view_dir,
                     mapping_out_path=root / "priv/m_nav.json",
-                    protocol=BENCHMARK_PROTOCOL_V2,
+                    protocol=CURRENT_PROTOCOL,
                     identity_tokens=SYNTH_ALIASES,
                 )
 

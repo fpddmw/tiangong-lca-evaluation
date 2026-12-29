@@ -11,14 +11,14 @@ from typing import Any, Dict
 
 from evaluation.benchmark.io import parse_iso_utc, read_json, sha256_file, write_json
 from evaluation.benchmark.review import (
-    BENCHMARK_PROTOCOL_V2,
     CAPABILITY_DIAGNOSTIC_KEYS,
     COMPARISON_SCHEMA,
+    CURRENT_PROTOCOL,
     METHOD_MANIFEST_SCHEMA,
-    RUBRIC_VERSION_V2,
+    RUBRIC_VERSION,
     SCORES_SCHEMA,
     SYNTHESIS_SCHEMA,
-    VERIFICATION_POLICY_V2,
+    VERIFICATION_POLICY,
     lock_assessment_basis,
     seal_comparison_bundle,
     seal_method_evaluation,
@@ -26,6 +26,7 @@ from evaluation.benchmark.review import (
     verify_method_bundle,
     verify_synthesis_bundle,
 )
+from evaluation.benchmark.table_utils import compute_exploratory_bradley_terry
 from evaluation.benchmark.tables import (
     TABULATE_SCHEMA,
     compute_inter_rater_summary,
@@ -49,7 +50,7 @@ from tests.benchmark_fixtures import (
 def _unsupported_copy(source, target):
     shutil.copytree(source, target)
     for rel in ("manifest.json", "evidence/basis.lock.json"):
-        write_json(target / rel, {**read_json(target / rel), "protocol": "lca-bench-method/1"})
+        write_json(target / rel, {**read_json(target / rel), "protocol": "lca-bench-method/2"})
     return target
 
 
@@ -71,12 +72,12 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
                 "--case-id", "case_cli_01",
                 "--run-id", "run_cli_a",
                 "--method-alias", "method_cli_a",
-                "--protocol", BENCHMARK_PROTOCOL_V2,
+                "--protocol", CURRENT_PROTOCOL,
             ]
             for tok in SYNTH_ALIASES:
                 av_args += ["--redact", tok]
             av_out = json.loads(_cli_bench(av_args).stdout)
-            self.assertEqual(av_out["protocol"], BENCHMARK_PROTOCOL_V2)
+            self.assertEqual(av_out["protocol"], CURRENT_PROTOCOL)
 
             # 2) lock-basis
             wdir = root / "work_cli"
@@ -91,13 +92,13 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
                     "--judge-package-out", str(jpkg),
                 ]).stdout
             )
-            self.assertEqual(lk_out["lock"]["protocol"], BENCHMARK_PROTOCOL_V2)
-            self.assertEqual(lk_out["lock"]["rubric_version"], RUBRIC_VERSION_V2)
-            self.assertEqual(lk_out["lock"]["verification_policy"], VERIFICATION_POLICY_V2)
+            self.assertEqual(lk_out["lock"]["protocol"], CURRENT_PROTOCOL)
+            self.assertEqual(lk_out["lock"]["rubric_version"], RUBRIC_VERSION)
+            self.assertEqual(lk_out["lock"]["verification_policy"], VERIFICATION_POLICY)
             self.assertTrue(lk_out["lock"].get("rubric_sha256"))
 
-            # Write v2 scores.json & method_review.md
-            ov = _make_v2_overall_rating(score=2.7)
+            # Write v3 5-tier scores.json & method_review.md
+            ov = _make_v2_overall_rating(score=3)
             diags = _make_v2_diagnostics()
             obs = _make_v2_observations()
             (wdir / "method_review.md").write_text(
@@ -109,8 +110,8 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
                 wdir / "scores.json",
                 {
                     "schema": SCORES_SCHEMA,
-                    "protocol": BENCHMARK_PROTOCOL_V2,
-                    "rubric_version": RUBRIC_VERSION_V2,
+                    "protocol": CURRENT_PROTOCOL,
+                    "rubric_version": RUBRIC_VERSION,
                     "case_id": "case_cli_01",
                     "run_id": "run_cli_a",
                     "edition_id": "ed_cli_01",
@@ -141,14 +142,14 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
                     "ratings": [ov],
                     "capability_diagnostics": diags,
                     "observations": obs,
-                    "execution_hygiene": {"human_involvement": "not_reported", "iteration_testable": False},
+                    "execution_hygiene": {"human_involvement": "not_reported"},
                 },
             )
 
             # 3) check --formal
             ck_out = json.loads(_cli_bench(["check", str(wdir), "--view-dir", str(view_dir), "--formal"]).stdout)
             self.assertTrue(ck_out["ok"])
-            self.assertEqual(ck_out["protocol"], BENCHMARK_PROTOCOL_V2)
+            self.assertEqual(ck_out["protocol"], CURRENT_PROTOCOL)
 
             # 4) seal
             sealed_dir = root / "sealed_cli"
@@ -161,25 +162,26 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
                 ]).stdout
             )
             self.assertTrue(sl_out["verified"])
-            self.assertEqual(sl_out["protocol"], BENCHMARK_PROTOCOL_V2)
+            self.assertEqual(sl_out["protocol"], CURRENT_PROTOCOL)
             sealed_man = read_json(sealed_dir / "manifest.json")
             self.assertEqual(sealed_man["schema"], METHOD_MANIFEST_SCHEMA)
-            self.assertEqual(sealed_man["verification_policy"], VERIFICATION_POLICY_V2)
+            self.assertEqual(sealed_man["verification_policy"], VERIFICATION_POLICY)
             self.assertEqual(sealed_man["rubric_sha256"], lk_out["lock"]["rubric_sha256"])
 
             # 5) verify
             vf_out = json.loads(_cli_bench(["verify", str(sealed_dir), "--kind", "method"]).stdout)
             self.assertTrue(vf_out["ok"])
-            self.assertEqual(vf_out["protocol"], BENCHMARK_PROTOCOL_V2)
+            self.assertEqual(vf_out["protocol"], CURRENT_PROTOCOL)
 
             # 6) tabulate
             tab_man = root / "tab_manifest.json"
             tab_out_dir = root / "tab_cli_out"
-            write_json(tab_man, {"protocol": BENCHMARK_PROTOCOL_V2, "editions": [{"path": str(sealed_dir)}]})
+            write_json(tab_man, {"protocol": CURRENT_PROTOCOL, "editions": [{"path": str(sealed_dir)}]})
             tb_out = json.loads(_cli_bench(["tabulate", str(tab_man), "--out", str(tab_out_dir)]).stdout)
             self.assertEqual(tb_out["schema"], TABULATE_SCHEMA)
-            self.assertEqual(tb_out["protocol"], BENCHMARK_PROTOCOL_V2)
-            for fn in ("original_method_scores.csv", "capability_diagnostics.csv", "observations_summary.csv", "benchmark_summary.md"):
+            self.assertEqual(tb_out["protocol"], CURRENT_PROTOCOL)
+            self.assertNotIn("exploratory_bradley_terry", tb_out)
+            for fn in ("original_method_scores.csv", "capability_diagnostics.csv", "observations_summary.csv", "benchmark_summary.md", "benchmark_report.html"):
                 self.assertTrue((tab_out_dir / fn).is_file(), f"missing {fn}")
 
             # 7) Tamper rejection via independent verify
@@ -235,14 +237,14 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
                 parent_edition_id="ed_rev_orig",
                 parent_lock_path=ed_orig / "evidence/basis.lock.json",
                 affected_aspects=("overall",),
-                overall_rating=_make_v2_overall_rating(score=2.3),
+                overall_rating=_make_v2_overall_rating(score=2),
                 edition_id="ed_rev_evr",
             )
             ed_evr = editions_dir / "ed_rev_evr"
             seal_method_evaluation(w_evr, out_dir=ed_evr, view_dir=v_evr, edition_id="ed_rev_evr", parent_edition=ed_orig)
             ver_evr = verify_method_bundle(ed_evr)
             self.assertTrue(ver_evr["ok"], ver_evr["errors"])
-            self.assertEqual(ver_evr["protocol"], BENCHMARK_PROTOCOL_V2)
+            self.assertEqual(ver_evr["protocol"], CURRENT_PROTOCOL)
 
             # Valid r11_calibrated with affected_aspects=["overall"]
             w_r11, v_r11, _ = _build_v2_work_dir(
@@ -256,14 +258,14 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
                 parent_edition_id="ed_rev_orig",
                 parent_lock_path=ed_orig / "evidence/basis.lock.json",
                 affected_aspects=("overall",),
-                overall_rating=_make_v2_overall_rating(score=2.0),
+                overall_rating=_make_v2_overall_rating(score=1),
                 edition_id="ed_rev_r11",
             )
             ed_r11 = editions_dir / "ed_rev_r11"
             seal_method_evaluation(w_r11, out_dir=ed_r11, view_dir=v_r11, edition_id="ed_rev_r11", parent_edition=ed_orig)
             ver_r11 = verify_method_bundle(ed_r11)
             self.assertTrue(ver_r11["ok"], ver_r11["errors"])
-            self.assertEqual(ver_r11["protocol"], BENCHMARK_PROTOCOL_V2)
+            self.assertEqual(ver_r11["protocol"], CURRENT_PROTOCOL)
 
             # Cross-protocol parent revision (/1 parent with /2 child) rejected at lock time
             ed_v1_parent = _unsupported_copy(ed_orig, root / "v1_parent")
@@ -304,7 +306,7 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
                 case_id="case_open_cmp",
                 run_id="run_open_a",
                 commission=COMMISSION_V2_OPEN,
-                overall_rating=_make_v2_overall_rating(score=3.0),
+                overall_rating=_make_v2_overall_rating(score=3),
                 edition_id="ed_open_a",
             )
             wb, vb, _ = _build_v2_work_dir(
@@ -314,7 +316,7 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
                 case_id="case_open_cmp",
                 run_id="run_open_b",
                 commission=COMMISSION_V2_OPEN,
-                overall_rating=_make_v2_overall_rating(score=2.3),
+                overall_rating=_make_v2_overall_rating(score=2),
                 edition_id="ed_open_b",
             )
             sa, sb = root / "sa", root / "sb"
@@ -330,7 +332,7 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
             )
             base_cmp: Dict[str, Any] = {
                 "schema": COMPARISON_SCHEMA,
-                "protocol": BENCHMARK_PROTOCOL_V2,
+                "protocol": CURRENT_PROTOCOL,
                 "case_id": "case_open_cmp",
                 "common_commission": {
                     "mandatory_products": [],
@@ -346,8 +348,15 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
                     {"id": "Q2", "question": "ZTA-80 抛光与 EOL 缺失是否守恒闭环", "provenance": "enterprise_physics", "report_ref": "comparison.md#q2"},
                     {"id": "Q3", "question": "未交付产品是否从企业分母静默移除", "provenance": "reviewer", "report_ref": "comparison.md#q3"},
                 ],
-                "conclusion": "method_a_limited_advantage",
-                "conclusion_summary": "A 在边界透明与共表反转提示上更完整。",
+                "pairwise_outcomes": [
+                    {"run_a": "run_open_a", "run_b": "run_open_b", "outcome": "mixed_strengths", "summary": "A 在边界透明上占优，B 在分摊讨论上更细。", "report_ref": "comparison.md#conclusion"},
+                ],
+                "r11_discoveries": [
+                    {"kind": "new_fact", "summary": "合并两法原件确定 1 号电炉总表 900 kWh。", "report_ref": "comparison.md#q1"},
+                ],
+                "shared_blind_spots": ["两法均未取得抛光工序分表实测。"],
+                "conclusion": "mixed_no_unified_ranking",
+                "conclusion_summary": "两者各有优势，不强行制造排名。",
                 "report_ref": "comparison.md#conclusion",
             }
 
@@ -385,9 +394,31 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
             seal_comparison_bundle(c_ok)
             ver_sealed = verify_comparison_bundle(c_ok, require_seal=True)
             self.assertTrue(ver_sealed["ok"], ver_sealed["errors"])
-            self.assertEqual(ver_sealed["protocol"], BENCHMARK_PROTOCOL_V2)
+            self.assertEqual(ver_sealed["protocol"], CURRENT_PROTOCOL)
 
-            # 2a) Comparison-relative edition_path (../../ed_*) verifies both standalone and via dict-manifest tabulate
+            # 2a) Validate all 5 non-forced pairwise outcomes + reject invalid/duplicate/fault-counting R11
+            for valid_out in ("run_a_better", "run_b_better", "substantially_equivalent", "mixed_strengths", "insufficient_evidence"):
+                c_pw = root / f"cmp_pw_{valid_out}"
+                c_pw.mkdir()
+                (c_pw / "comparison.md").write_text(comp_md, encoding="utf-8")
+                dpw = copy.deepcopy(base_cmp)
+                dpw["pairwise_outcomes"][0]["outcome"] = valid_out
+                write_json(c_pw / "comparison.json", dpw)
+                self.assertTrue(verify_comparison_bundle(c_pw)["ok"], valid_out)
+            for bad_tag, patch_fn in (
+                ("bad_pw_outcome", lambda d: d["pairwise_outcomes"][0].__setitem__("outcome", "forced_rank_1")),
+                ("dup_pw", lambda d: d["pairwise_outcomes"].append({"run_a": "run_open_b", "run_b": "run_open_a", "outcome": "substantially_equivalent", "summary": "dup"})),
+                ("r11_fault_count", lambda d: d["r11_discoveries"][0].__setitem__("fault_count", 5)),
+            ):
+                c_bp = root / f"cmp_{bad_tag}"
+                c_bp.mkdir()
+                (c_bp / "comparison.md").write_text(comp_md, encoding="utf-8")
+                dbp = copy.deepcopy(base_cmp)
+                patch_fn(dbp)
+                write_json(c_bp / "comparison.json", dbp)
+                self.assertFalse(verify_comparison_bundle(c_bp)["ok"], bad_tag)
+
+            # 2b) Comparison-relative edition_path (../../ed_*) verifies both standalone and via dict-manifest tabulate
             c_rel = root / "comparisons" / "cmp_rel"
             c_rel.mkdir(parents=True)
             (c_rel / "comparison.md").write_text(comp_md, encoding="utf-8")
@@ -399,13 +430,41 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
             self.assertTrue(verify_comparison_bundle(c_rel, require_seal=True)["ok"])
             tab_rel = tabulate_method_evaluations(
                 {
-                    "protocol": BENCHMARK_PROTOCOL_V2,
+                    "protocol": CURRENT_PROTOCOL,
                     "editions": [{"path": str(sa)}, {"path": str(sb)}],
                     "comparisons": [{"path": str(c_rel)}],
                 },
                 out_dir=root / "tab_rel_cmp",
             )
             self.assertEqual(tab_rel["counts"]["comparisons"], 1)
+            self.assertEqual(tab_rel["counts"]["pairwise_outcomes"], 1)
+            self.assertEqual(tab_rel["counts"]["r11_discoveries"], 2)
+            self.assertTrue((root / "tab_rel_cmp/pairwise_outcomes.csv").is_file())
+            self.assertTrue((root / "tab_rel_cmp/benchmark_report.html").is_file())
+            self.assertNotIn("exploratory_bradley_terry", tab_rel)
+            # Optional exploratory BT when explicitly requested: non-decisive mixed_strengths -> not_estimable with small-sample caveat
+            tab_bt = tabulate_method_evaluations(
+                {
+                    "protocol": CURRENT_PROTOCOL,
+                    "editions": [{"path": str(sa)}, {"path": str(sb)}],
+                    "comparisons": [{"path": str(c_rel)}],
+                },
+                out_dir=root / "tab_rel_bt",
+                exploratory_bt=True,
+            )
+            self.assertTrue(tab_bt["exploratory_bradley_terry"]["exploratory_only"])
+            self.assertEqual(tab_bt["exploratory_bradley_terry"]["status"], "not_estimable")
+            self.assertIn("small_sample", tab_bt["exploratory_bradley_terry"]["caveat"])
+            # Connected decisive win graph produces exploratory MLE tagged exploratory_only=True
+            bt_est = compute_exploratory_bradley_terry([
+                {"case_id": "c1", "method_a": "M1", "method_b": "M2", "outcome": "run_a_better"},
+                {"case_id": "c2", "method_a": "M1", "method_b": "M2", "outcome": "run_b_better"},
+                {"case_id": "c2", "method_a": "M1", "method_b": "M2", "outcome": "substantially_equivalent"},
+            ])
+            self.assertEqual(bt_est["status"], "estimated_exploratory")
+            self.assertTrue(bt_est["exploratory_only"])
+            self.assertEqual(bt_est["n_decisive_pairs"], 2)
+            self.assertEqual(bt_est["n_non_decisive_pairs"], 1)
 
             # 2a) Post-seal timestamp enforcement on comparison.json#/compared_at & comparison.manifest.json#/sealed_at
             c_ts = root / "cmp_ts"
@@ -489,7 +548,7 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
                 syn_ok / "synthesis.json",
                 {
                     "schema": SYNTHESIS_SCHEMA,
-                    "protocol": BENCHMARK_PROTOCOL_V2,
+                    "protocol": CURRENT_PROTOCOL,
                     "cases": [{"case_id": "case_s1"}, {"case_id": "case_s2"}],
                     "edition_refs": [
                         {"edition_path": str(s1), "edition_id": "ed_s1", "cross_case_method_key": "method_family_X"},
@@ -502,7 +561,7 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
             )
             ver_ok = verify_synthesis_bundle(syn_ok)
             self.assertTrue(ver_ok["ok"], ver_ok["errors"])
-            self.assertEqual(ver_ok["protocol"], BENCHMARK_PROTOCOL_V2)
+            self.assertEqual(ver_ok["protocol"], CURRENT_PROTOCOL)
             self.assertEqual(ver_ok["case_count"], 2)
 
             original = read_json(syn_ok / "synthesis.json")
@@ -531,7 +590,7 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
                 syn_list / "synthesis.json",
                 {
                     "schema": SYNTHESIS_SCHEMA,
-                    "protocol": BENCHMARK_PROTOCOL_V2,
+                    "protocol": CURRENT_PROTOCOL,
                     "cases": [{"case_id": "case_s1"}, {"case_id": "case_s2"}],
                     "edition_refs": [{"edition_path": str(s1)}, {"edition_path": str(s2)}],
                     "method_groups": [{"cross_case_method_key": "method_family_X", "edition_ids": ["ed_s1", "ed_s2"]}],
@@ -539,9 +598,9 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
             )
             self.assertTrue(verify_synthesis_bundle(syn_list)["ok"])
 
-            # Mixing /1 and /2 editions in synthesis must be rejected
+            # Mixing /2 and /3 editions in synthesis must be rejected
             s_v1 = _unsupported_copy(s2, root / "syn_v1")
-            for tag, proto_val in (("mix_declared_v2", BENCHMARK_PROTOCOL_V2), ("mix_omitted_proto", None)):
+            for tag, proto_val in (("mix_declared_v3", CURRENT_PROTOCOL), ("mix_omitted_proto", None)):
                 syn_mix = root / f"syn_{tag}"
                 syn_mix.mkdir()
                 (syn_mix / "synthesis.md").write_text("# 混装协议测试\n不应通过。\n", encoding="utf-8")
@@ -570,7 +629,7 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
                 refs.append({"edition_path": t})
             (d / "comparison.md").write_text("## Comparison {#q1}\nScope of the supporting evidence.\n")
             doc = {
-                "schema": COMPARISON_SCHEMA, "protocol": BENCHMARK_PROTOCOL_V2, "compared_editions": refs,
+                "schema": COMPARISON_SCHEMA, "protocol": CURRENT_PROTOCOL, "compared_editions": refs,
                 "common_commission": {"mandatory_products": comm["required_products"],
                                       "mandatory_claims": [c["id"] for c in comm["mandatory_claims"]]},
                 "conclusion": "insufficient_evidence", "conclusion_summary": "No independent cases.",
@@ -586,7 +645,7 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
     def test_cross_case_agreement_invariant_under_anonymous_renaming(self) -> None:
         def pair(case, method, scores):
             return [{"case_id": case, "run_id": method, "cross_case_method_key": method,
-                     "materials_sha256": case + method, "judge_id": judge, "rubric_version": RUBRIC_VERSION_V2,
+                     "materials_sha256": case + method, "judge_id": judge, "rubric_version": RUBRIC_VERSION,
                      "overall": {"status": "rated", "score": value},
                      "capability_diagnostics": {c: {"state": "solid"} for c in CAPABILITY_DIAGNOSTIC_KEYS}}
                     for judge, value in zip(("J1", "J2"), scores)]
@@ -662,14 +721,14 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
                 run_id="run_ir_1",
                 edition_id="ed_ir_c1",
                 multi_judges=[
-                    {"judge_id": "judge_a", "score": 2.7, "observations": obs_a},
-                    {"judge_id": "judge_b", "score": 3.0, "observations": obs_b},
+                    {"judge_id": "judge_a", "score": 3, "observations": obs_a},
+                    {"judge_id": "judge_b", "score": 4, "observations": obs_b},
                 ],
             )
             ed_c1 = root / "ed_ir_c1"
             seal_method_evaluation(w_c1, out_dir=ed_c1, view_dir=v_c1, edition_id="ed_ir_c1")
 
-            # 1) Mixing /1 and /2 editions in tabulate raises ValueError and writes no output dir
+            # 1) Mixing /2 and /3 editions in tabulate raises ValueError and writes no output dir
             ed_v1 = _unsupported_copy(ed_c1, root / "tab_v1")
             with self.assertRaisesRegex(ValueError, "protocol"):
                 tabulate_method_evaluations(
@@ -681,20 +740,23 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
             # 2) Single-case tabulate: check CSV schemas, pure counts, and single_run_no_kappa
             out_single = root / "tab_single"
             tab1 = tabulate_method_evaluations(
-                {"protocol": BENCHMARK_PROTOCOL_V2, "editions": [{"path": str(ed_c1), "cross_case_method_key": "M_X"}]},
+                {"protocol": CURRENT_PROTOCOL, "editions": [{"path": str(ed_c1), "cross_case_method_key": "M_X"}]},
                 out_dir=out_single,
             )
-            self.assertEqual(tab1["protocol"], BENCHMARK_PROTOCOL_V2)
+            self.assertEqual(tab1["protocol"], CURRENT_PROTOCOL)
 
-            # Verify original_method_scores.csv columns
+            # Verify original_method_scores.csv columns (no M1-M6, no adjacent_lower/higher)
             with (out_single / "original_method_scores.csv").open(encoding="utf-8", newline="") as f:
                 score_reader = csv.DictReader(f)
                 score_cols = list(score_reader.fieldnames or [])
                 score_rows = list(score_reader)
             self.assertEqual(len(score_rows), 2)
             self.assertNotIn("M1_score", score_cols)
+            self.assertNotIn("adjacent_lower", score_cols)
+            self.assertNotIn("adjacent_higher", score_cols)
             self.assertNotIn("descriptive_m1_m6_mean_non_ranking", score_cols)
             self.assertIn("overall_score", score_cols)
+            self.assertEqual(score_rows[0]["overall_score"], "3")
             for cap in CAPABILITY_DIAGNOSTIC_KEYS:
                 self.assertIn(f"diag_{cap}", score_cols)
 
@@ -726,8 +788,6 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
             self.assertEqual(raw[0]["manifest_sha256"], sha256_file(ed_c1 / "manifest.json"))
             self.assertTrue(raw[0]["research_refs"].startswith("research.md#"))
             self.assertIn("#", raw[0]["report_ref"])
-            self.assertEqual(score_rows[0]["adjacent_lower"], "2.3")
-            self.assertEqual(float(score_rows[0]["adjacent_higher"]), 3.0)
             self.assertIn("#overall", score_rows[0]["basis_ref"])
             self.assertIn("#overall", score_rows[0]["report_ref"])
             self.assertTrue(score_rows[0]["decisive_evidence"].startswith("research.md#"))
@@ -742,7 +802,7 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
             self.assertFalse(ir1["exact_match"])
             self.assertTrue(ir1["adjacent_match"])
 
-            # 3) Second independent case with same judge pair (judge_a=1.7, judge_b=2.0) -> cross_case 13-pt linear weighted kappa
+            # 3) Second independent case with same judge pair (judge_a=1, judge_b=2) -> cross_case 5-pt linear weighted kappa
             w_c2, v_c2, _ = _build_v2_work_dir(
                 root,
                 self._l2_report_dir,
@@ -751,8 +811,8 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
                 run_id="run_ir_2",
                 edition_id="ed_ir_c2",
                 multi_judges=[
-                    {"judge_id": "judge_a", "score": 1.7, "observations": []},
-                    {"judge_id": "judge_b", "score": 2.0, "observations": []},
+                    {"judge_id": "judge_a", "score": 1, "observations": []},
+                    {"judge_id": "judge_b", "score": 2, "observations": []},
                 ],
             )
             ed_c2 = root / "ed_ir_c2"
@@ -762,8 +822,8 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
             syn = root / "multiple_judges"
             syn.mkdir()
             (syn / "synthesis.md").write_text("## 同案分歧 {#differences}\n对比两位评审的意见。\n", encoding="utf-8")
-            doc = {"schema": SYNTHESIS_SCHEMA, "protocol": BENCHMARK_PROTOCOL_V2,
-                   "cases": [{"case_id": "case_ir_01", "edition_id": ed_c1.name, "overall_score": 2.7},
+            doc = {"schema": SYNTHESIS_SCHEMA, "protocol": CURRENT_PROTOCOL,
+                   "cases": [{"case_id": "case_ir_01", "edition_id": ed_c1.name, "overall_score": 3},
                              {"case_id": "case_ir_02", "edition_id": ed_c2.name}],
                    "report_ref": "synthesis.md#differences",
                    "edition_refs": [{"edition_path": str(d), "edition_id": d.name} for d in (ed_c1, ed_c2)],
@@ -778,7 +838,7 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
             out_two = root / "tab_two_cases"
             tab2 = tabulate_method_evaluations(
                 {
-                    "protocol": BENCHMARK_PROTOCOL_V2,
+                    "protocol": CURRENT_PROTOCOL,
                     "editions": [
                         {"path": str(ed_c1), "cross_case_method_key": "M_X"},
                         {"path": str(ed_c2), "cross_case_method_key": "M_X"},
@@ -794,10 +854,10 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
             cc = cross_ir[0]
             self.assertEqual(cc["level"], "cross_case")
             self.assertEqual(cc["n_cases"], 2)
-            self.assertEqual(cc["kappa_weights"], "linear_13pt_ordinal")
-            self.assertAlmostEqual(cc["weighted_kappa"], 0.5, places=4)
+            self.assertEqual(cc["kappa_weights"], "linear_5pt_ordinal")
+            self.assertAlmostEqual(cc["weighted_kappa"], 0.3333, places=4)
             self.assertEqual(cc["kappa_caveat"], "small_sample_not_calibrated")
-            self.assertEqual(cc["confusion_counts"], {"1.7->2.0": 1, "2.7->3.0": 1})
+            self.assertEqual(cc["confusion_counts"], {"1->2": 1, "3->4": 1})
             self.assertTrue((out_two / "inter_rater_summary.csv").is_file())
             with (out_two / "inter_rater_summary.csv").open(encoding="utf-8", newline="") as f:
                 ir_csv_rows = list(csv.DictReader(f))
@@ -824,10 +884,10 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
             self.assertEqual(
                 compute_inter_rater_summary(
                     [
-                        {"case_id": "c1", "run_id": "r1", "rubric_version": RUBRIC_VERSION_V2, "judge_id": "ja", "simulation": True, "independence_mode": "same_context", "overall": {"status": "rated", "score": 2.7}},
-                        {"case_id": "c1", "run_id": "r1", "rubric_version": RUBRIC_VERSION_V2, "judge_id": "jb", "simulation": True, "independence_mode": "same_context", "overall": {"status": "rated", "score": 3.0}},
-                        {"case_id": "c2", "run_id": "r2", "rubric_version": RUBRIC_VERSION_V2, "judge_id": "ja", "simulation": False, "independence_mode": "same_context", "overall": {"status": "rated", "score": 2.0}},
-                        {"case_id": "c2", "run_id": "r2", "rubric_version": RUBRIC_VERSION_V2, "judge_id": "jb", "simulation": False, "independence_mode": "same_context", "overall": {"status": "rated", "score": 2.3}},
+                        {"case_id": "c1", "run_id": "r1", "rubric_version": RUBRIC_VERSION, "judge_id": "ja", "simulation": True, "independence_mode": "same_context", "overall": {"status": "rated", "score": 2}},
+                        {"case_id": "c1", "run_id": "r1", "rubric_version": RUBRIC_VERSION, "judge_id": "jb", "simulation": True, "independence_mode": "same_context", "overall": {"status": "rated", "score": 3}},
+                        {"case_id": "c2", "run_id": "r2", "rubric_version": RUBRIC_VERSION, "judge_id": "ja", "simulation": False, "independence_mode": "same_context", "overall": {"status": "rated", "score": 2}},
+                        {"case_id": "c2", "run_id": "r2", "rubric_version": RUBRIC_VERSION, "judge_id": "jb", "simulation": False, "independence_mode": "same_context", "overall": {"status": "rated", "score": 3}},
                     ]
                 ),
                 [],
@@ -843,14 +903,14 @@ class Layer3ProtocolV2Test(ProtocolV2Case):
                 simulation=True,
                 include_handoff=False,
                 multi_judges=[
-                    {"judge_id": "judge_a", "score": 2.7, "observations": obs_a},
+                    {"judge_id": "judge_a", "score": 2, "observations": obs_a},
                     {"judge_id": "judge_b", "overall": _make_v2_overall_rating(status="U", score=None), "observations": []},
                 ],
             )
             ed_sim = root / "ed_sim_1"
             seal_method_evaluation(w_sim, out_dir=ed_sim, view_dir=v_sim, edition_id="ed_sim_1")
             tab_sim = tabulate_method_evaluations(
-                {"protocol": BENCHMARK_PROTOCOL_V2, "editions": [{"path": str(ed_sim)}]},
+                {"protocol": CURRENT_PROTOCOL, "editions": [{"path": str(ed_sim)}]},
                 out_dir=root / "tab_sim_out",
             )
             self.assertEqual(tab_sim["inter_rater_summary"], [])

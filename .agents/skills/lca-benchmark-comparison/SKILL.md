@@ -1,11 +1,11 @@
 ---
 name: lca-benchmark-comparison
-description: 第三层（Layer 3）跨方法匿名比较、R11 信息池化校准、跨案例方法级综合与动态 BAE 候选提炼指南（lca-bench-method/2 · lca-method-rubric/2.0）。支持开放委托下的共同科学问题对比（compared_questions 与 scope_status）、先比底账与 R11 同期证人再对照原分，以及复杂度分层 × 13 档分布、5 项能力诊断矩阵、带严格分母的 observations 统计与反例综合，严禁企业均分与按分差自动判胜。
+description: 第三层（Layer 3）跨方法匿名比较、R11 信息池化与跨案例方法级综合指南（lca-bench-method/3 · lca-method-rubric/3.0）。横向比较允许胜、负、实质相当、各有优势、证据不足，不强行排名；R11 以查明更多科学事实、发现共同盲区和遗漏证据为主要目的，不以挑错数量评价方法；Bradley-Terry 仅为可选探索统计；报告以科学认识为正文、五档评分与工程记录置入附录。
 ---
 
 # Layer 3 跨方法比较、校准与方法级综合指南（`lca-benchmark-comparison`）
 
-遵循 [AGENTS.md 第一性原理](../../../AGENTS.md#principles) 与 [GLOSSARY.md](../../../GLOSSARY.md)。你负责在**各单方法独立评测核验封存之后**，开展同案例匿名横向比较、R11 信息池化校准、跨案例方法级综合分析与动态 BAE 知识候选沉淀（协议 `lca-bench-method/2` · 量表 `lca-method-rubric/2.0`）。比较时坚持按实际物理认识增量与证据边界判断，绝不让“零错误但几乎未推进认识的保守方法”仅凭少缺陷胜过有深度物理推进的方法。
+遵循 [AGENTS.md 第一性原理](../../../AGENTS.md#principles) 与 [GLOSSARY.md](../../../GLOSSARY.md)。你负责在**各单方法独立评测核验封存之后**，开展同案例匿名横向比较、R11 信息池化发现与校准、跨案例方法级综合分析与动态 BAE 知识候选沉淀（协议 `lca-bench-method/3` · 量表 `lca-method-rubric/3.0`）。比较时坚持按实际物理认识增量与证据边界判断，绝不让“零错误但几乎未推进认识的保守方法”仅凭少缺陷胜过有深度物理推进的方法。
 
 > **先读唯一规范来源**：
 > - 统一量表与科学纪律：[../lca-benchmark/references/rubric.md](../lca-benchmark/references/rubric.md)
@@ -15,7 +15,7 @@ description: 第三层（Layer 3）跨方法匿名比较、R11 信息池化校�
 
 ## 一、准入前提与硬隔离规则
 
-1. **原评先封存、同协议核验（严禁抢跑比较）**：正式批次中，参与比较或综合的每一个单方法版次必须**先完成全部独立 Judge 评审、`bench seal` 与 `bench verify`**，且版本与协议一致，然后方可开展正式跨方法比较（推荐在 `comparison.json` 填写 UTC `compared_at`；`bench verify --kind comparison` 确定性核验 `compared_at` 与 `comparison.manifest.json#/sealed_at` 均不早于任一参与版次的 `sealed_at`）。同案比较须包含同案例下**至少两个不同 Run / 不同封存版次**（严禁自比较）。只接受 `lca-bench-method/2` 的封存包，禁止跨版换分。
+1. **原评先封存、同协议核验（严禁抢跑比较）**：正式批次中，参与比较或综合的每一个单方法版次必须**先完成全部独立 Judge 评审、`bench seal` 与 `bench verify`**，且版本与协议一致，然后方可开展正式跨方法比较（推荐在 `comparison.json` 填写 UTC `compared_at`；`bench verify --kind comparison` 确定性核验 `compared_at` 与 `comparison.manifest.json#/sealed_at` 均不早于任一参与版次的 `sealed_at`）。同案比较须包含同案例下**至少两个不同 Run / 不同封存版次**（严禁自比较）。只接受 `lca-bench-method/3` 的封存包，完整保留历史 `/1` 与 `/2`（13 档）档案，严禁直接换算旧分或跨版混比。
 2. **全程匿名，封存后揭盲**：比较阶段只使用各 Run 的中性匿名代号；跨案例综合仅使用准备者原评封存后从授权映射导出的临时、不可识别的方法分组代号及版次/配置摘要（**严禁凭匿名别名相同推断同法**，亦严禁向原评者开放跨案关联）。真实身份映射表绝不进入比较与综合上下文。
 3. **严禁静默覆盖原评**：R11 池化产生的新证据或校准修订必须另建带父锁关联（`parent_basis_lock_sha256`、`record_kind: "r11_calibrated"`、`parent_edition_id`、`--parent-edition`）的修订版次，完整保留原始单评。`/2` 修订在 `affected_aspects` 中记 `["overall"]`，并在 `rationale` 与 `diff_summary` 中具体指明受影响的能力诊断与发现/主张。
 4. **严禁程序按分差自动判胜**：比较结论完全由 LLM 依据共同科学问题与可核实后果作出；允许相同档位下存在明确科学优势，亦允许不同档位在不同重要问题上各有优势、证据不足或不可比。
@@ -40,21 +40,23 @@ description: 第三层（Layer 3）跨方法匿名比较、R11 信息池化校�
 
 ### 3. 深度对照、R11 校准与 R12 纪律
 - **以共同问题为行深度对照**：逐题对比可达证据、实际利用、关键选择、物理建模与企业共同维护、验证反馈、实际后果与未知。优先报告物理量、可行范围、可成立主张及传播范围的差异，避免编造无量纲百分比优势；承认不同路径的**等价好解法**。识别独有正向贡献与共同盲区（`shared_blind_spots`）。
-- **R11 信息池化与同期证人严审**：
-  - 逐项核实证人原件的发布日期（`witness_published_at ≤ original_info_cutoff` 且 `≤ 原封存时刻`）、访问权限、物理对象匹配度与合理检索条件，并写出具体 `availability_verification_basis`（严禁仅凭布尔值宣称可达）。
-  - 仅当时确证可达且有实质价值的遗漏才触发方法责任复议（亦可经复核维持原分并说明理由）；启动校准修订时在新工作区锁前写入 `evidence/calibration.json`，并在分析与修订中**严格区隔 `information_discovery_use`（遗漏可达证据）与 `epistemic_boundaries_claims`（在既有受限信息下诚实收窄结论）**，绝不捆绑连坐。
+- **R11 信息池化（以查明更多科学事实、发现共同盲区和遗漏证据为主要目的）**：
+  - **首要产出**：汇集所有参与方法找到的公开原件、工艺机理与物理约束，明确写出**① 池化后新查明的科学事实**、**② 所有方法都未覆盖的共同盲区（`shared_blind_spots`）**、**③ 某方已找到但其他方法遗漏的公开证据**（记入 `r11_discoveries`）。**严禁以“挑出多少条错”作为评价或排序方法的标准。**
+  - 若需要核实同期证人以决定是否校准某方法单评，逐项核实发布日期（`witness_published_at ≤ original_info_cutoff` 且 `≤ 原封存时刻`）、访问权限、物理对象匹配度与合理检索条件，并写出具体 `availability_verification_basis`（严禁仅凭布尔值宣称可达）；仅当时确证可达且实质改变核心科学认识的遗漏才触发修订版次，并严格区隔 `information_discovery_use` 与 `epistemic_boundaries_claims`。
   - 事后才公开的资料（`available_in_original_boundary: false`）只更新当前科学认识（BAE），严禁挂接修订版次或倒扣原分。
 - **R12 外生限制对照**：保留双方在 L2 的客观缺口与用途限制，L3 对比面对同一外生库缺口时的识别、求界、替代检验与声明收窄质量。
 
-### 4. 比较结论、封存与汇总出表
-- 允许的比较结论枚举：`method_a_clear_advantage`、`method_a_limited_advantage`、`method_b_clear_advantage`、`method_b_limited_advantage`、`comparable`（须有正向证据证明达到等效约束，同分或均缺证据绝不等于相当）、`mixed_no_unified_ranking`（各有优势且无合理同权依据）、`insufficient_evidence`、`not_comparable`（局部可比部分仍可单列）。
+### 4. 比较结论（不强行排名）、封存与汇总出表
+- 允许的综合比较结论枚举：`method_a_clear_advantage`、`method_a_limited_advantage`、`method_b_clear_advantage`、`method_b_limited_advantage`、`comparable`（须有正向证据证明达到等效约束，同分或均缺证据绝不等于相当）、`mixed_no_unified_ranking`（各有优势且无合理同权依据）、`insufficient_evidence`、`not_comparable`（局部可比部分仍可单列）。
+- 多方法同案比较可在 `comparison.json` 中使用可选 `pairwise_outcomes[]` 记录两两比较结果，显式允许五种非强制结果：**胜（`run_a_better`）、负（`run_b_better`）、实质相当（`substantially_equivalent`）、各有优势（`mixed_strengths`）、证据不足（`insufficient_evidence`）**，**绝不强行制造排名**。
 - 出表前调用 SDK `seal_comparison_bundle` 写入 `comparison.manifest.json` 同版封存，并执行：
   ```sh
   bin/lca-eval bench verify <comparison_dir> --kind comparison --base-dir <清单所在目录>
   bin/lca-eval bench tabulate <editions_manifest.json> --out <tables_out_dir>
   ```
-  - 比较时从两版委托逐维照录共同必答项及可核的别名映射。只有指标开放也要写出自然形成的 `compared_questions`，逐项回指 `comparison.md` 的具体段落。各方自选范围和比较中发现的新问题留在分析里。
-  - `bench tabulate` 先核验各版封存包，将原评与校准版分列、排除 `same_context` 与 `simulation` 进入独立性统计，且不在单 Run 上计算 κ（跨独立案例报告混淆表、精确同档、相邻、跨多档与 `U` 分歧及透明分母）。
+  - 比较报告与 `bench tabulate` 产出的 `benchmark_summary.md` / `benchmark_report.html` 均遵循**科学认识与 R11 发现放正文、五档评分与工程记录放附录**。
+  - **Bradley-Terry 仅为可选探索统计**：默认不计算；仅当研究者显式传入 `--exploratory-bt` 时在附录 C 输出，且附小样本警示，**绝不作为当前两家企业或小样本研究的核心结论**。
+  - `bench tabulate` 先核验各版封存包，将原评与校准版分列、排除 `same_context` 与 `simulation` 进入独立性统计，且不在单 Run 上计算 κ（跨独立案例报告五档线性加权 κ、精确同档、相邻与 `U` 分歧及透明分母）。
 
 ---
 
@@ -64,9 +66,9 @@ description: 第三层（Layer 3）跨方法匿名比较、R11 信息池化校�
 
 综合报告必须交付以下四项核心分析（**明令禁止计算企业均分、跨案平均分或把百个产品当成百次独立试验**）：
 
-1. **企业复杂度分层 × 13 档分布**：
+1. **企业复杂度分层 × 五档分布（放入附录）**：
    - 用可复核的客观事实刻画企业复杂度（工厂层级关系、产品族结构、内部中间品链、共用设施、指标数与轨迹可见度——**严禁按得分高低倒划难度**）。
-   - 按企业并列展示选定同口径原评的 13 档分布、`U`、`N/A`、待裁决及未纳入原因；多 Judge 分歧另列，绝不求平均或默认取严。
+   - 按企业并列展示选定同口径原评的五档（`0–4`）分布、`U`、`N/A`、待裁决及未纳入原因；多 Judge 分歧另列，绝不求平均或默认取严。
 2. **5 项能力定性诊断矩阵**：
    - 按“企业 × 5 项 `capability_diagnostics`”汇总 `solid | bounded_gap | decisive_flaw | U | N/A` 及 `observable_scope`，保留不可观察与无机会单元，严禁转为数字分。
 3. **带严格分母的 `observations` 统计**：

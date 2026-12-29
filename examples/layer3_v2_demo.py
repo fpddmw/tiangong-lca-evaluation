@@ -1,12 +1,12 @@
-"""End-to-end synthetic Layer 3 (`lca-bench-method/2` · `lca-method-rubric/2.0` · `lca-bench-check/3`) demo.
+"""End-to-end synthetic Layer 3 (`lca-bench-method/3` · `lca-method-rubric/3.0` · `lca-bench-check/4`) demo.
 
 Runs purely on synthetic data inside a temporary directory (or `--out`) and NEVER touches `.local/`,
 enterprise directories, or neighboring repositories. All simulated ratings explicitly set
 `independence_mode="same_context"`, `simulation=True`, and
 `judge_model="synthetic_engineering_fixture_not_real_llm"` to verify protocol wiring, open-scope
-commissions, lossless L2 navigation, exact adjacent-tier checks, non-numeric capability diagnostics,
-orthogonal observations, open comparison (`compared_questions`), R11 calibration, cross-case
-synthesis, and v2 tabulation — NOT real LLM calibration or empirical validity.
+commissions, lossless L2 navigation, 5-tier integer scale (0-4), non-numeric capability diagnostics,
+non-forced pairwise comparisons, R11 scientific discoveries, cross-case synthesis, and offline
+HTML/MD/CSV tabulation — NOT real LLM calibration or empirical validity.
 """
 
 import argparse
@@ -24,16 +24,14 @@ if str(ROOT) not in sys.path:
 
 from evaluation.benchmark.io import read_json, sha256_file, utc_now, write_json  # noqa: E402
 from evaluation.benchmark.review import (  # noqa: E402
-    BENCHMARK_PROTOCOL_V2,
     CALIBRATION_SCHEMA,
     CAPABILITY_DIAGNOSTIC_KEYS,
     COMPARISON_SCHEMA,
-    RUBRIC_VERSION_V2,
+    CURRENT_PROTOCOL,
+    RUBRIC_VERSION,
     SCORES_SCHEMA,
     SYNTHESIS_SCHEMA,
-    VERIFICATION_POLICY_V2,
-    expected_adjacent_scores,
-    expected_anchor_for_score,
+    VERIFICATION_POLICY,
     seal_comparison_bundle,
 )
 from examples.layer3_synthetic_inputs import COMMISSION_V2, SYNTH_ALIASES, _build_synthetic_l2_report  # noqa: E402
@@ -137,26 +135,19 @@ def _mk_overall_rating(score_val, rep_rel, has_witness=False):
             "aspect": "overall",
             "status": score_val,
             "score": None,
-            "anchor": None,
             "confidence": None,
-            "adjacent_lower": None,
-            "adjacent_higher": None,
             "status_basis": "关键证据缺口导致两种竞争解释无法分辨。",
             "basis_ref": "assessment_basis.md#overall",
             "report_ref": f"{rep_rel}#overall",
             "decisive_evidence": [],
             "counter_evidence": [],
         }
-    sc = float(score_val)
-    adj_low, adj_high = expected_adjacent_scores(sc)
+    sc = int(score_val)
     return {
         "aspect": "overall",
         "status": "rated",
         "score": sc,
-        "anchor": expected_anchor_for_score(sc),
         "confidence": "medium",
-        "adjacent_lower": adj_low,
-        "adjacent_higher": adj_high,
         "basis_ref": "assessment_basis.md#overall",
         "report_ref": f"{rep_rel}#overall",
         "decisive_evidence": decisive,
@@ -183,7 +174,7 @@ def _mk_review_md(rating, diagnostics, observations, *, case_id, run_id, edition
     lines = [
         f"# Layer 3 工程模拟科学评审报告（`{case_id}` / `{run_id}` · `{basis_ver}` · `{judge_id}`）",
         "",
-        f"- **协议与量表**：`{BENCHMARK_PROTOCOL_V2}` · `{RUBRIC_VERSION_V2}`",
+        f"- **协议与量表**：`{CURRENT_PROTOCOL}` · `{RUBRIC_VERSION}`",
         f"- **评审版次 / Judge / 独立性**：`{edition_id}` / `{judge_id}` / `same_context`（合成工程模拟，非真实独立盲评）",
         "- **适用范围声明**：各副本统一使用固定数值测试读写。文中的裁决为模拟占位，不作科学判例、盲评材料或量表校准证据。",
         "",
@@ -201,7 +192,25 @@ def _mk_review_md(rating, diagnostics, observations, *, case_id, run_id, edition
     ]
     if has_witness:
         lines.append("- **R11 同期证人复核**：`EV-SUP-001.csv` 第 2 行将截点前同季一号炉批电量限定为 370–510 kWh，排除了 360 kWh 的分摊点（`F04`），原点只保留为计算示例，排序仍不稳健。")
-    lines += ["", "## 3. 五项能力定性诊断 {#diagnostics}", ""]
+    lines += ["", "---", "", "## 附录 A · 五档科学完成程度评定（0–4）{#overall}"]
+    if rating["status"] == "rated":
+        sc = int(rating["score"])
+        lines += [
+            f"- **最终评分**：`{sc}`",
+            f"- **置信度**：`{rating['confidence']}`",
+            "",
+            f"- **裁决理由与档位分界**：在开放委托下（明确指标 `GWP100`），本 Run 形成了可复现的 `AL2O3-95` 基线模型（`F01`），但受共用窑炉分摊缺约束、下游阶段缺口及比较排序越界限制（`F02`、`F03`、`F05`{'、`F04`' if has_witness else ''}），这里的 `{sc}` 是预设的演示值，不能用来校准实际评分。",
+            "- **反证与搜索范围**：引用 L2 已求得的可行翻转点（`F03`）。可用独立批次或参数回放区分机时与按件分配。",
+            "- **置信度与观察限制**：取 `medium`，因运行轨迹仅部分可见（`trace_observability: partial`），验证反馈环节记为 `U`。",
+            "- **改判条件**：若补充截点前独立支路计量、补齐下游阶段并将比较主张收窄至不可翻转区间，可向上改判；若新增同期反证推翻 `AL2O3-95` 基线闭合，则应下调。",
+            "",
+        ]
+    else:
+        lines += [
+            f"- **状态**：`{rating['status']}` — {rating['status_basis']}",
+            "",
+        ]
+    lines += ["## 附录 B · 五项能力定性诊断 {#diagnostics}", ""]
     for d in diagnostics:
         cap = d["capability"]
         lines += [
@@ -212,7 +221,7 @@ def _mk_review_md(rating, diagnostics, observations, *, case_id, run_id, edition
             "",
         ]
     lines += [
-        "## 4. 企业维护、方法机制与正交观察 {#enterprise-mechanism}",
+        "## 附录 C · 工程卫生、企业维护机制与正交观察 {#enterprise-mechanism}",
         "以下观察按涉及的同一共表问题归组。分摊依据的可辨识性和排序是否稳健须分别检验，共用标签不能证明同因。",
         "",
     ]
@@ -220,35 +229,6 @@ def _mk_review_md(rating, diagnostics, observations, *, case_id, run_id, edition
         lines += [
             f"### obs-{idx:02d} · {obs['relation']} ({obs['unit']}) {{#obs-{idx:02d}}}",
             f"- 根因 `{obs['root']}` 下对 `{obs['unit']}` 的 `{obs['relation']}` 观察记为 `{obs['state']}`，关联发现：{', '.join(obs['findings'])}。",
-            "",
-        ]
-    lines += ["## 5. 综合科学评价裁决、紧邻档排除与改判条件 {#overall}"]
-    if rating["status"] == "rated":
-        sc = rating["score"]
-        low_s = "无" if rating["adjacent_lower"] is None else f"`{rating['adjacent_lower']}`"
-        high_s = "无" if rating["adjacent_higher"] is None else f"`{rating['adjacent_higher']}`"
-        lines += [
-            f"- **最终评分**：`{sc}`",
-            f"- **锚点**：`{rating['anchor']}`",
-            f"- **置信度**：`{rating['confidence']}`",
-            f"- **相邻低档**：{low_s}",
-            f"- **相邻高档**：{high_s}",
-            "",
-            f"- **综合裁决理由**：在开放委托下（明确指标 `GWP100`），本 Run 形成了可复现的 `AL2O3-95` 基线模型（`F01`），但受共用窑炉分摊缺约束、下游阶段缺口及比较排序越界限制（`F02`、`F03`、`F05`{'、`F04`' if has_witness else ''}），这里的 `{sc}` 是预设的演示值，不能用来校准实际评分。",
-        ]
-        if rating["adjacent_lower"] is not None:
-            lines.append(f"- **为何高于精确相邻低档（`{rating['adjacent_lower']}`）**：本例预设分值只测试程序。可核实的成果是原方法交付了能复现当前分摊结果的模型（`F01`）。独立推导分项的证据不足，不能据此排除较低档，更不能借用评审的区间补算。")
-        if rating["adjacent_higher"] is not None:
-            lines.append(f"- **为何达不到精确相邻高档（`{rating['adjacent_higher']}`）**：未看到原方法独立验证分摊并将比较结论收窄的进一步证据（`F02`、`F03`{'；且有同期可达约束未落实，见 `F04`' if has_witness else ''}），阻断进一步上探。")
-        lines += [
-            "- **反证与搜索范围**：引用 L2 已求得的可行翻转点（`F03`）。可用独立批次或参数回放区分机时与按件分配。",
-            "- **置信度与观察限制**：取 `medium`，因运行轨迹仅部分可见（`trace_observability: partial`），验证反馈环节记为 `U`。",
-            "- **改判条件**：若补充截点前独立支路计量、补齐下游阶段并将比较主张收窄至不可翻转区间，可向上改判；若新增同期反证推翻 `AL2O3-95` 基线闭合，则应下调。",
-            "",
-        ]
-    else:
-        lines += [
-            f"- **状态**：`{rating['status']}` — {rating['status_basis']}",
             "",
         ]
     return "\n".join(lines)
@@ -278,7 +258,7 @@ def _prepare_and_seal_run(
         write_json(comm_p, COMMISSION_V2)
         _cli([
             "bench", "assemble-view", str(rep_dir),
-            "--protocol", BENCHMARK_PROTOCOL_V2,
+            "--protocol", CURRENT_PROTOCOL,
             "--commission", str(comm_p),
             "--out", str(view_dir),
             "--mapping-out", str(map_p),
@@ -306,7 +286,7 @@ def _prepare_and_seal_run(
         ])
 
     vman = read_json(view_dir / "view_manifest.json")
-    assert vman["protocol"] == BENCHMARK_PROTOCOL_V2, vman
+    assert vman["protocol"] == CURRENT_PROTOCOL, vman
     overview = read_json(view_dir / "l2_overview.json")
     assert "l2_navigation" in overview and overview["l2_navigation"]["all_findings"], "missing lossless l2_navigation"
     af = overview["l2_audited_findings"]
@@ -358,7 +338,7 @@ def _prepare_and_seal_run(
     basis_lines = [
         f"# 无分数评分依据（`{case_id}` / `{run_id}` · 版本 `{basis_ver}`）",
         "",
-        f"- **协议与量表**：`{BENCHMARK_PROTOCOL_V2}` · `{RUBRIC_VERSION_V2}`",
+        f"- **协议与量表**：`{CURRENT_PROTOCOL}` · `{RUBRIC_VERSION}`",
         "- **纪律声明**：本文稿仅陈述经核实的客观事实、来源归属与证据边界，不包含任何 Layer 3 档位或分数建议。",
         "",
         *cov_rows,
@@ -403,8 +383,8 @@ def _prepare_and_seal_run(
             "--affected-aspect", "overall",
         ]
     _, lk_res, _ = _cli(lock_cmd)
-    assert lk_res["lock"]["protocol"] == BENCHMARK_PROTOCOL_V2
-    assert lk_res["lock"]["verification_policy"] == VERIFICATION_POLICY_V2
+    assert lk_res["lock"]["protocol"] == CURRENT_PROTOCOL
+    assert lk_res["lock"]["verification_policy"] == VERIFICATION_POLICY
     handed_off_at = lk_res["handed_off_at"]
     scored_at = utc_now()
 
@@ -412,7 +392,7 @@ def _prepare_and_seal_run(
     for jid in judges:
         rep_rel = f"judges/{jid}/method_review.md" if multi else "method_review.md"
         sc_rel = f"judges/{jid}/scores.json" if multi else "scores.json"
-        rating = _mk_overall_rating(2.0, rep_rel, has_witness=has_witness)
+        rating = _mk_overall_rating(2, rep_rel, has_witness=has_witness)
         diagnostics = _build_diagnostics(rep_rel, has_witness=has_witness)
         observations = _build_observations(rep_rel, has_witness=has_witness)
         (wdir / rep_rel).parent.mkdir(parents=True, exist_ok=True)
@@ -426,8 +406,8 @@ def _prepare_and_seal_run(
         )
         write_json(wdir / sc_rel, {
             "schema": SCORES_SCHEMA,
-            "protocol": BENCHMARK_PROTOCOL_V2,
-            "rubric_version": RUBRIC_VERSION_V2,
+            "protocol": CURRENT_PROTOCOL,
+            "rubric_version": RUBRIC_VERSION,
             "case_id": case_id,
             "run_id": run_id,
             "edition_id": edition_id,
@@ -457,7 +437,6 @@ def _prepare_and_seal_run(
             "basis_file": "assessment_basis.md",
             "autonomy_and_efficiency": {
                 "human_involvement": "not_reported",
-                "iteration_testable": False,
                 "resource_visibility": "not_reported",
                 "extensions_beyond_commission": [],
             },
@@ -474,7 +453,7 @@ def _prepare_and_seal_run(
         })
 
     _, chk, _ = _cli(["bench", "check", str(wdir), "--view-dir", str(view_dir), "--formal"])
-    assert chk["ok"] and chk["protocol"] == BENCHMARK_PROTOCOL_V2 and not chk["order_independently_verified"], chk
+    assert chk["ok"] and chk["protocol"] == CURRENT_PROTOCOL and not chk["order_independently_verified"], chk
 
     sealed_dir = work_root / f"sealed_{tag}"
     seal_cmd = [
@@ -487,7 +466,7 @@ def _prepare_and_seal_run(
         seal_cmd += ["--parent-edition", str(parent_sealed_dir)]
     _, seal_res, _ = _cli(seal_cmd)
     _, ver_res, _ = _cli(["bench", "verify", str(sealed_dir)])
-    assert ver_res["ok"] and ver_res["protocol"] == BENCHMARK_PROTOCOL_V2, ver_res
+    assert ver_res["ok"] and ver_res["protocol"] == CURRENT_PROTOCOL, ver_res
     return sealed_dir, view_dir, map_p, seal_res
 
 
@@ -550,8 +529,8 @@ def run_demo(out_root=None):
         )
         write_json(cmp_dir / "comparison.json", {
             "schema": COMPARISON_SCHEMA,
-            "protocol": BENCHMARK_PROTOCOL_V2,
-            "rubric_version": RUBRIC_VERSION_V2,
+            "protocol": CURRENT_PROTOCOL,
+            "rubric_version": RUBRIC_VERSION,
             "case_id": "case_synth_v2_01",
             "common_commission": {
                 "scope_status": {"products": "open", "claims": "open", "indicators": "specified"},
@@ -587,6 +566,23 @@ def run_demo(out_root=None):
                     "manifest_sha256": sha256_file(ed_c1_b / "manifest.json"),
                 },
             ],
+            "pairwise_outcomes": [
+                {
+                    "run_a": "run_alpha",
+                    "run_b": "run_beta",
+                    "outcome": "insufficient_evidence",
+                    "summary": "两份同源合成试件副本无独立方法差异，不强行制造排名。",
+                    "report_ref": "comparison.md#conclusion",
+                }
+            ],
+            "r11_discoveries": [
+                {
+                    "kind": "new_fact",
+                    "summary": "R11 信息池化查明截点前厂内设备档案将 AL2O3-95 批电耗下界限定在 370 kWh。",
+                    "report_ref": "comparison.md#CQ02",
+                }
+            ],
+            "shared_blind_spots": ["两份试件均未覆盖 ZTA-80 抛光与生命末期工序实测能耗。"],
             "comparability": "comparable_open_commission_partial_history",
             "conclusion": "insufficient_evidence",
             "conclusion_summary": "同一合成试件的副本，仅检验比较流程，无法据此判定方法差异。",
@@ -604,12 +600,12 @@ def run_demo(out_root=None):
         })
         seal_comparison_bundle(cmp_dir)
         _, cmp_ver, _ = _cli(["bench", "verify", str(cmp_dir), "--kind", "comparison"])
-        assert cmp_ver["ok"] and cmp_ver["protocol"] == BENCHMARK_PROTOCOL_V2, cmp_ver
+        assert cmp_ver["ok"] and cmp_ver["protocol"] == CURRENT_PROTOCOL, cmp_ver
 
         syn_dir = work / "synthesis"
         syn_dir.mkdir()
         (syn_dir / "synthesis.md").write_text(
-            "# 跨案例综合格式演练（同一试件的两个代号 · `lca-bench-method/2`）\n\n"
+            f"# 跨案例综合格式演练（同一试件的两个代号 · `{CURRENT_PROTOCOL}`）\n\n"
             "## 综合摘要 {#summary}\n"
             "- **材料来源**：两个代号来自同一合成试件。各评审记录由出表命令回读封存原件，不在综合稿另抄成绩。\n"
             "- **五项能力定性诊断矩阵**：两案均在 `enterprise_multi_product` 呈 `bounded_gap`，在 `verification_feedback` 因局部轨迹呈 `U`。\n"
@@ -618,8 +614,8 @@ def run_demo(out_root=None):
         )
         write_json(syn_dir / "synthesis.json", {
             "schema": SYNTHESIS_SCHEMA,
-            "protocol": BENCHMARK_PROTOCOL_V2,
-            "rubric_version": RUBRIC_VERSION_V2,
+            "protocol": CURRENT_PROTOCOL,
+            "rubric_version": RUBRIC_VERSION,
             "cross_case_method_key": "METHOD_KEY_1",
             "cases": [
                 {
@@ -657,12 +653,12 @@ def run_demo(out_root=None):
             "report_ref": "synthesis.md#summary",
         })
         _, syn_ver, _ = _cli(["bench", "verify", str(syn_dir), "--kind", "synthesis"])
-        assert syn_ver["ok"] and syn_ver["protocol"] == BENCHMARK_PROTOCOL_V2, syn_ver
+        assert syn_ver["ok"] and syn_ver["protocol"] == CURRENT_PROTOCOL, syn_ver
 
         tab_man = work / "tabulate_manifest.json"
         tab_out = work / "tabulate_out"
         write_json(tab_man, {
-            "protocol": BENCHMARK_PROTOCOL_V2,
+            "protocol": CURRENT_PROTOCOL,
             "editions": [
                 {"path": str(ed_c1_a), "cross_case_method_key": "METHOD_KEY_1"},
                 {"path": str(ed_c1_b), "cross_case_method_key": "METHOD_KEY_2"},
@@ -673,7 +669,7 @@ def run_demo(out_root=None):
         })
         _, tab_res, _ = _cli(["bench", "tabulate", str(tab_man), "--out", str(tab_out)])
         tab_files = sorted(p.name for p in tab_out.iterdir() if p.is_file())
-        for req_file in ("original_method_scores.csv", "capability_diagnostics.csv", "observations_summary.csv", "observation_evidence.csv", "benchmark_summary.md"):
+        for req_file in ("original_method_scores.csv", "capability_diagnostics.csv", "observations_summary.csv", "observation_evidence.csv", "pairwise_outcomes.csv", "benchmark_summary.md", "benchmark_report.html"):
             assert req_file in tab_files, f"missing expected tabulate output {req_file}: {tab_files}"
 
         tampered = work / "sealed_c1_a_tampered"
@@ -683,10 +679,10 @@ def run_demo(out_root=None):
         assert rc_ver != 0
 
         return {
-            "demo_status": "engineering_loop_verified_on_synthetic_v2_fixtures",
-            "protocol": BENCHMARK_PROTOCOL_V2,
-            "rubric_version": RUBRIC_VERSION_V2,
-            "verification_policy": VERIFICATION_POLICY_V2,
+            "demo_status": "engineering_loop_verified_on_synthetic_v3_fixtures",
+            "protocol": CURRENT_PROTOCOL,
+            "rubric_version": RUBRIC_VERSION,
+            "verification_policy": VERIFICATION_POLICY,
             "counts": tab_res["counts"],
             "tabulate_output_files": tab_files,
             "comparison_conclusion_preserved": tab_res["comparisons"][0]["conclusion"],
@@ -700,6 +696,6 @@ def run_demo(out_root=None):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Run Layer 3 v2 (`lca-bench-method/2`) synthetic end-to-end demo in an isolated temp dir.")
+    parser = argparse.ArgumentParser(description="Run Layer 3 (`lca-bench-method/3`) synthetic end-to-end demo in an isolated temp dir.")
     parser.add_argument("--out", type=Path, default=None)
     print(json.dumps(run_demo(parser.parse_args().out), ensure_ascii=False, indent=2))

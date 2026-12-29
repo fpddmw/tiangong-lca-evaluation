@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from ..locators import clone_or_copy_file, copy_tree_cloned
-from ..versions import CURRENT_PROTOCOL, RUBRIC_VERSION_V2, require_benchmark_compatible_l2, require_current_evaluator
+from ..versions import CURRENT_PROTOCOL, RUBRIC_VERSION, require_benchmark_compatible_l2, require_current_evaluator
 from .io import (
     _extract_ref_path,
     _validate_refs_in_manifest,
@@ -274,7 +274,7 @@ def _extract_l2_tracked_items(record: Dict[str, Any]) -> Dict[str, Any]:
 def _validate_commission(commission: Dict[str, Any]) -> None:
     require(isinstance(commission, dict), "commission must be a JSON object")
     require(commission.get("protocol", CURRENT_PROTOCOL) == CURRENT_PROTOCOL, f"commission protocol must be {CURRENT_PROTOCOL}")
-    require(commission.get("rubric_version", RUBRIC_VERSION_V2) == RUBRIC_VERSION_V2, f"commission rubric_version must be {RUBRIC_VERSION_V2}")
+    require(commission.get("rubric_version", RUBRIC_VERSION) == RUBRIC_VERSION, f"commission rubric_version must be {RUBRIC_VERSION}")
     if "scope_status" not in commission:
         return
     scope_status = commission["scope_status"]

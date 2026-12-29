@@ -2,11 +2,11 @@
 
 EVALUATOR_VERSION = "7.3.0"
 BENCHMARK_COMPATIBLE_L2_VERSIONS = ("7.1.0", "7.2.0", EVALUATOR_VERSION)
-BENCHMARK_VERSION = "9.0.0"
-CURRENT_PROTOCOL = BENCHMARK_PROTOCOL_V2 = "lca-bench-method/2"
-RUBRIC_VERSION_V2 = "lca-method-rubric/2.0"
-VERIFICATION_POLICY_V2 = "lca-bench-check/3"
-REQUIRED_ASPECTS_V2 = ("overall",)
+BENCHMARK_VERSION = "10.0.0"
+CURRENT_PROTOCOL = BENCHMARK_PROTOCOL = "lca-bench-method/3"
+RUBRIC_VERSION = "lca-method-rubric/3.0"
+VERIFICATION_POLICY = "lca-bench-check/4"
+REQUIRED_ASPECTS = ("overall",)
 
 
 def require_current_evaluator(record):
@@ -17,7 +17,7 @@ def require_current_evaluator(record):
 
 
 def require_benchmark_compatible_l2(record):
-    """Allow sealed L3 method/2 views built from compatible L2 v7.1/v7.2 editions."""
+    """Allow sealed L3 views built from compatible L2 v7.1/v7.2/v7.3 editions."""
     version = record.get("evaluator_version")
     if version not in BENCHMARK_COMPATIBLE_L2_VERSIONS:
         raise ValueError(

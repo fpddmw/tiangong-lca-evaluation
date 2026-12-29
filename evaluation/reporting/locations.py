@@ -186,7 +186,7 @@ def _page_shell(title, body, active):
 <header class="topbar">
   <div class="brand">{escape(title)}</div>
   <nav>
-    <a href="../index.html">1. 执行总览与六维画像</a>
+    <a href="../index.html">1. 研究结论与适用范围</a>
     <a href="../aspects.html">2. 六大方面标准审查</a>
     <a href="../decisions.html">3. 决策溯源与附件</a>
     <a href="locations.html" class="{'active' if active == 'loc' else ''}">原件定位</a>

@@ -317,12 +317,11 @@ def render_index_html(bundle, *, table_names=()):
         if chart_axis_name and chart_bars
         else ""
     )
-    charts_section = ""
-    if pef_svg or gaps_svg or recomp_svg:
-        charts_section = (
-            '<div class="card"><h2>可视化总览</h2>'
-            f"{pef_svg}{gaps_svg}{recomp_svg}</div>"
-        )
+    recomp_card = (
+        f'<div class="card"><h2>二、主要产品代表基线复算总览</h2>{recomp_svg}</div>'
+        if recomp_svg
+        else ""
+    )
 
     csv_links = " · ".join(f'<a href="tables/{escape(t)}">{escape(t)}</a>' for t in sorted(table_names))
     backlog_html = (
@@ -339,34 +338,37 @@ def render_index_html(bundle, *, table_names=()):
     body = f"""
     <div class="card">
       <h1>{escape(intake.get('title') or intake['id'])}</h1>
+      {meta_bar}
       <div class="banner {banner_cls}">{escape(banner_txt)}</div>
-      <h2>这份研究能说明什么</h2>
+      <h2>一、这份研究能说明什么</h2>
       {_table(["审计综述", "查看依据"], insights, data_table="insights") if insights else '<p class="muted">尚无审计综述。已有的计算和发现见各方面正文。</p>'}
     </div>
+    {recomp_card}
     <div class="card">
-      <h2>交付和审计情况</h2>
-      {meta_bar}
+      <h2>{"三" if recomp_card else "二"}、交付声明核验与成立边界</h2>
+      <p class="muted">逐条核验生产侧冻结声明原文（Hard Invariant 2）：存在未消除 S3 缺陷、前提/规范/计算冲突、可翻转比较或仅限 scope_only 标准时，严禁判为 met。</p>
+      {claims_block_html}
+    </div>
+    <div class="appendix-divider">附录 · 审计态势、国际/国家标准底账与工程核验记录</div>
+    <div class="card">
+      <h2>附录 A · 交付分母与六大评价方面审计态势</h2>
       {kpis}
       {_table(["代号", "评价方面", "方面态势", "适用权威标准", "审计发现", "未决缺口", "前提/规范/计算冲突"], ap_rows, num_cols=(4, 5), data_table="aspect-profiles")}
     </div>
     <div class="card">
-      <h2>核心表 1 · 产品 × 六大评价方面权威标准画像总表</h2>
+      <h2>附录 B · 产品 × 六大评价方面权威标准画像总表</h2>
       <p class="muted">逐产品与全研究维度直接呈现 Ⅰ–Ⅵ 方面各国际/国家标准原生结果与事实对账条件重算，绝不跨体系换分。</p>
       {_table(["产品/范围", "评价方面", "权威标准", "覆盖状态", "原标准指标", "原标准档位/状态", "条件重算指标", "前提冲突", "规范冲突", "范围限制"], as_rows, num_cols=(7, 8, 9), data_table="aspects-standards")}
+      {pef_svg}
     </div>
-    {charts_section}
     <div class="card">
-      <h2>核心表 2 · 实质缺口与下一版补强清单</h2>
+      <h2>附录 C · 实质缺口与下一版补强清单</h2>
       <div class="banner info">零豁免原则：全部实质缺口均按严重度与贡献占比排序并完整披露；无论根因归属前景取证缺口（foreground_evidence_gap）、前景建模误差（foreground_modeling_error）还是背景库缺口（background_db_gap），均不豁免阻断约束。已同步导出至 <a href="remediation_backlog.json"><strong>remediation_backlog.json</strong></a>。</div>
       {backlog_html}
+      {gaps_svg}
     </div>
     <div class="card">
-      <h2>核心表 3 · 交付声明逐条核验表</h2>
-      <p class="muted">逐条核验生产侧冻结声明原文（Hard Invariant 2）：存在未消除 S3 缺陷、前提/规范/计算冲突、可翻转比较或仅限 scope_only 标准时，严禁判为 met。</p>
-      {claims_block_html}
-    </div>
-    <div class="card">
-      <h2>离线附件与标准化 CSV 底表</h2>
+      <h2>附录 D · 离线附件与标准化 CSV 底表</h2>
       <p><a href="report.md">report.md</a> · <a href="aspects.html">aspects.html</a> · <a href="aspects.md">aspects.md</a> · <a href="decisions.html">decisions.html</a> · <a href="decisions.md">decisions.md</a> · <a href="remediation_backlog.json">remediation_backlog.json</a> · <a href="evidence/locations.html">原件定位页</a> · <a href="evidence/replay.html">历史回放页</a></p>
       <p class="muted">标准化 CSV 底表：{csv_links}</p>
     </div>"""

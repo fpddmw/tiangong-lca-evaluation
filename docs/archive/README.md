@@ -4,6 +4,7 @@
 
 | 要查的内容 | Git 版本 | 可以做什么 |
 |---|---|---|
+| L3 `/2`（13 档量表 `2.0`）历史归档 | 提交 `b07dcd5` | 只读复核既有 `lca-bench-method/2`（`.3/.7` 13 档）封存包、比较包与合表统计；旧分严禁换算至现行五档 `/3` |
 | 本次精简前的完整工作台 | 本地标签 `checkpoint/evaluation-7.2`，提交 `01cf133` | 复核使用旧算子入口的 7.2 研究、历史 `/1` 封存包，查阅早期归档 |
 | L2 的早期版本 | `8678774` 对应 7.1，`e67f5d2` 对应 7.0，`0d92ef9` 对应 v6 | 使用对应版本的 `bin/lca-eval verify` 核验离线报告。v5 设计见 `v5-baseline` |
 | L3 早期实现 | `ffd85ee` 对应 v8，`e358197` 保留 `/1` 的[量表原文](https://github.com/fpddmw/tiangong-lca-evaluation/blob/e3581972b3464613f0291979f28423fe817e669e/.agents/skills/lca-benchmark/references/rubric-v1.0.md)和[合成试评](https://github.com/fpddmw/tiangong-lca-evaluation/tree/e3581972b3464613f0291979f28423fe817e669e/examples/layer3_pilot_experiments) | 按原口径查证。旧分不换算，不混入当前统计 |
