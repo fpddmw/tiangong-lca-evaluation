@@ -1,13 +1,13 @@
 """Pinned, explicitly mapped interchange with frozen release snapshots and TIDAS processes."""
 
-from pathlib import PurePosixPath
+import json
 import re
+from pathlib import Path, PurePosixPath
 
 from .analysis.measure import unique
 from .diagnostics import text
 from .frozen import Snapshot, checked, require, sha
 from .locators import encode
-
 
 COMPARISON_FIELDS = ("comparison_scope", "unit", "relation", "scenario_ids")
 
@@ -15,6 +15,40 @@ COMPARISON_FIELDS = ("comparison_scope", "unit", "relation", "scenario_ids")
 def ident(k):
     require(isinstance(k, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,89}", k), f"invalid id {k}")
     return k
+
+
+def pinned(entry, expected):
+    """Read and digest-verify a pinned production delivery.json (lca-release/1)."""
+    entry = Path(entry).absolute()
+    root = entry.parents[2]
+    require(
+        entry.name == "delivery.json"
+        and entry.parent.parent.name == "releases"
+        and not any(p.is_symlink() for p in (entry.parent, entry.parent.parent, root)),
+        "expected project/releases/version/delivery.json",
+    )
+    d = json.loads(checked(entry, expected))
+    require(d["schema"] == "lca-release/1", "release format")
+    for k in d["lock"]:
+        ident(k)
+    return root, d
+
+
+def _slug(text, fallback="item", limit=45):
+    cleaned = re.sub(r"[^A-Za-z0-9_.-]+", "-", str(text or "")).strip("-._")
+    if not cleaned or not re.match(r"[A-Za-z0-9]", cleaned):
+        cleaned = fallback + ("-" + cleaned if cleaned else "")
+    return cleaned[:limit]
+
+
+def _check_safe_rel_path(rel, label="path"):
+    require(
+        isinstance(rel, str)
+        and rel.strip()
+        and not PurePosixPath(rel).is_absolute()
+        and not any(p.startswith(".") for p in PurePosixPath(rel).parts),
+        f"unsafe {label} {rel!r}",
+    )
 
 
 def digest(data):

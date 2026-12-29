@@ -6,42 +6,36 @@ overwrites legacy studies), never executes delivered scripts or follows symlinks
 isolates production self-evaluations/opinions so data quality assessment stays objective.
 """
 
-from datetime import datetime, timezone
 import json
 import math
 import os
-from pathlib import Path, PurePosixPath
 import re
 import tempfile
 import unicodedata
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path, PurePosixPath
 
 from . import EVALUATOR_VERSION
 from .baseline import resolve_axis_name
 from .config import resolve_projects_root
-from .frozen import Snapshot, checked, infer_actor, is_human_event, require, sha
-from .inputs import COMPARISON_FIELDS, Mapped, digest, evidence_blob, ident, timeline
+from .frozen import Snapshot, checked, require, sha
+from .inputs import (
+    COMPARISON_FIELDS,
+    Mapped,
+    _check_safe_rel_path,
+    _slug,
+    digest,
+    evidence_blob,
+    ident,
+    pinned,
+)
+from .intake_history import load_release_history, read_local_history, save_local_history
 from .locators import read_json, safe_resolve, safe_resolve_dir
 from .materials import classify, is_self_eval_path, role, structured
 from .native import cutoffs, number
 from .standards_eval import ASPECTS_META, load_standards_registry
 from .store import StudyStore, write_immutable_bytes
-
-
-def pinned(entry, expected):
-    """Read and digest-verify a pinned production delivery.json (lca-release/1)."""
-    entry = Path(entry).absolute()
-    root = entry.parents[2]
-    require(
-        entry.name == "delivery.json"
-        and entry.parent.parent.name == "releases"
-        and not any(p.is_symlink() for p in (entry.parent, entry.parent.parent, root)),
-        "expected project/releases/version/delivery.json",
-    )
-    d = json.loads(checked(entry, expected))
-    require(d["schema"] == "lca-release/1", "release format")
-    for k in d["lock"]:
-        ident(k)
-    return root, d
 
 
 def inspect_release(entry, expected):
@@ -178,13 +172,6 @@ def _utc_now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _slug(text, fallback="item", limit=45):
-    cleaned = re.sub(r"[^A-Za-z0-9_.-]+", "-", str(text or "")).strip("-._")
-    if not cleaned or not re.match(r"[A-Za-z0-9]", cleaned):
-        cleaned = fallback + ("-" + cleaned if cleaned else "")
-    return cleaned[:limit]
-
-
 def _check_non_overlap(src_root, dest_path):
     s = Path(src_root).resolve()
     d = Path(dest_path).resolve()
@@ -233,55 +220,6 @@ def latest_version(versions):
         "无法唯一排序版本，请显式指定 --version: " + ", ".join(sorted(versions)),
     )
     return max(versions, key=lambda v: int(v[1:]))
-
-
-def _ordered_versions_up_to(versions, target_ver):
-    """Return (ordered_versions, skipped_unsortable) from earliest up to target_ver."""
-    if re.fullmatch(r"v(0|[1-9][0-9]{0,12})", target_ver):
-        target_num = int(target_ver[1:])
-        numeric = []
-        skipped = []
-        for v in versions:
-            if re.fullmatch(r"v(0|[1-9][0-9]{0,12})", v):
-                if int(v[1:]) <= target_num:
-                    numeric.append(v)
-            else:
-                skipped.append(v)
-        return sorted(numeric, key=lambda v: int(v[1:])), sorted(skipped)
-    return [target_ver], sorted(v for v in versions if v != target_ver)
-
-
-def _natural_label_key(name):
-    return [(0, int(tok), "") if tok.isdigit() else (1, 0, tok.casefold()) for tok in re.split(r"(\d+)", str(name))]
-
-
-def _timestamp_bounds(ts_list):
-    """Return (earliest, latest) comparing timezone-aware ISO timestamps accurately when parseable."""
-    if not ts_list:
-        return None, None
-    parsed = []
-    for raw in ts_list:
-        s = str(raw)
-        try:
-            dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
-            if dt.tzinfo is not None:
-                parsed.append((dt.astimezone(timezone.utc), s))
-                continue
-        except ValueError:
-            pass
-        return min(ts_list), max(ts_list)
-    parsed.sort(key=lambda item: item[0])
-    return parsed[0][1], parsed[-1][1]
-
-
-def _check_safe_rel_path(rel, label="path"):
-    require(
-        isinstance(rel, str)
-        and rel.strip()
-        and not PurePosixPath(rel).is_absolute()
-        and not any(p.startswith(".") for p in PurePosixPath(rel).parts),
-        f"unsafe {label} {rel!r}",
-    )
 
 
 def _make_alias(rel_path, used_lower):
@@ -495,6 +433,49 @@ def _is_eligible_release_evidence_path(path):
     )
 
 
+@contextmanager
+def _stage_study(final_store):
+    """Publish a complete study in one rename. On failure only the temporary staging area is removed."""
+    study_id = final_store.id
+    final_store.base.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=f".stage-{study_id}-", dir=str(final_store.base)) as stage_root:
+        os.chmod(stage_root, 0o700)
+        stage_store = StudyStore(study_id, base=stage_root)
+        stage_store.init_dirs()
+        yield stage_store
+        os.rename(stage_store.path, final_store.path)
+
+
+def _archive_document(store, alias, ext, raw, role, source_path, *, label=None, values=False, checksum=None):
+    filename = alias + ext
+    write_immutable_bytes(raw, store.evidence_dir, filename)
+    doc = dict(alias=alias, file=filename, role=role, sha256=checksum or sha(raw), bytes=len(raw))
+    if label is not None:
+        doc["label"] = label
+    doc.update(source_path=source_path, tidas_process=not values and ext == ".json" and _is_tidas_process(raw))
+    return doc
+
+
+def _model_record(case_id, prepared, result, calc):
+    root_links = [
+        dict(
+            flow_uuid=x["flow"].split("@")[0],
+            flow_version=x["flow"].split("@")[1],
+            amount=x["amount"],
+            direction=x["direction"],
+        )
+        for x in cutoffs(prepared["model"])
+    ]
+    return dict(
+        case=case_id,
+        amount=math.fsum(prepared["numeric"]["y"]),
+        root_unlinked=root_links,
+        cutoff_count=len(prepared["model"]["cutoffs"]),
+        complete=result["completeLciaScores"],
+        scores={v["id"]: v["amount"] for v in calc["items"]},
+    )
+
+
 def intake_release(
     company,
     *,
@@ -567,12 +548,7 @@ def intake_release(
     snaps = {lbl: Snapshot(cfg_stub, lbl) for lbl in d["lock"]}
     rel_info = inspect_release(entry, expected_sha)
 
-    final_store.base.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=f".stage-{study_id}-", dir=str(final_store.base)) as stage_root:
-        os.chmod(stage_root, 0o700)
-        stage_store = StudyStore(study_id, base=stage_root)
-        stage_store.init_dirs()
-
+    with _stage_study(final_store) as stage_store:
         documents = {}
         deferred = []
         tidas_processes = []
@@ -641,17 +617,8 @@ def intake_release(
                     prepared["numeric"]["methodAxes"],
                 )
                 val_raw = evidence_blob(snap, val_path)
-                val_file = val_alias + ".json"
-                write_immutable_bytes(val_raw, stage_store.evidence_dir, val_file)
-                documents[val_alias] = dict(
-                    alias=val_alias,
-                    file=val_file,
-                    role="declaration",
-                    sha256=sha(val_raw),
-                    bytes=len(val_raw),
-                    label=lbl,
-                    source_path=val_path,
-                    tidas_process=False,
+                documents[val_alias] = _archive_document(
+                    stage_store, val_alias, ".json", val_raw, "declaration", val_path, label=lbl, values=True
                 )
 
             dependencies = []
@@ -662,23 +629,6 @@ def intake_release(
                 checked(root / "trajectory" / "_files" / h, h)
                 dependencies.append(h)
 
-            root_links = [
-                dict(
-                    flow_uuid=x["flow"].split("@")[0],
-                    flow_version=x["flow"].split("@")[1],
-                    amount=x["amount"],
-                    direction=x["direction"],
-                )
-                for x in cutoffs(prepared["model"])
-            ]
-            record = dict(
-                case=case_id,
-                amount=math.fsum(prepared["numeric"]["y"]),
-                root_unlinked=root_links,
-                cutoff_count=len(prepared["model"]["cutoffs"]),
-                complete=result["completeLciaScores"],
-                scores={v["id"]: v["amount"] for v in calc["items"]},
-            )
             models.append(
                 dict(
                     case=case_id,
@@ -691,7 +641,7 @@ def intake_release(
                     role=exp.get("role", "baseline"),
                     revision=exp.get("revision", lbl),
                     methods={a["id"]: a["id"] for a in prepared["numeric"]["methodAxes"]},
-                    record=record,
+                    record=_model_record(case_id, prepared, result, calc),
                     declarations=declarations,
                     dependency_hashes=sorted(set(dependencies)),
                     assumption_hashes={
@@ -720,153 +670,27 @@ def intake_release(
                     continue
                 # Digest verification MUST abort intake on any tampering or symlink!
                 raw = evidence_blob(snap, path)
-                require(d["files"][lbl][path] == sha(raw), f"release digest mismatch for {lbl}:{path}")
+                h = sha(raw)
+                require(d["files"][lbl][path] == h, f"release digest mismatch for {lbl}:{path}")
                 doc_role = classify(dict(label=lbl, path=path), raw)
                 if doc_role == "deferred":
                     deferred.append(dict(label=lbl, path=path, reason="production_opinion_isolated"))
                     continue
-                h = sha(raw)
                 if h in seen_sha:
                     documents[seen_sha[h]].setdefault("duplicate_paths", []).append(f"{lbl}:{path}")
                     continue
                 alias = _make_alias(path, used_aliases)
                 ext = PurePosixPath(path).suffix.lower()
-                filename = alias + ext
-                write_immutable_bytes(raw, stage_store.evidence_dir, filename)
-                is_tidas = ext == ".json" and _is_tidas_process(raw)
-                if is_tidas:
-                    tidas_processes.append(alias)
-                documents[alias] = dict(
-                    alias=alias,
-                    file=filename,
-                    role=doc_role,
-                    sha256=h,
-                    bytes=len(raw),
-                    label=lbl,
-                    source_path=path,
-                    tidas_process=is_tidas,
+                documents[alias] = _archive_document(
+                    stage_store, alias, ext, raw, doc_role, path, label=lbl, checksum=h
                 )
+                if documents[alias]["tidas_process"]:
+                    tidas_processes.append(alias)
                 seen_sha[h] = alias
 
-        # 3. Optional isolated read-only longitudinal history packet (earliest registered version -> target version)
-        has_history = False
-        timeline_labels = list(plan.get("timeline", []))
-        history_lock = dict(d["lock"])
-        history_versions = []
-        history_gaps = []
-        if include_history:
-            ordered_vers, skipped_vers = _ordered_versions_up_to(versions, ver)
-            if skipped_vers:
-                history_gaps.append(f"存在非标准版本命名未纳入自动串联：{', '.join(skipped_vers)}。")
-            merged_timeline = []
-            merged_lock = {}
-            label_version_map = {}
-            target_tl_set = set(plan.get("timeline", []))
-            for v_name in ordered_vers:
-                if v_name == ver:
-                    v_d = d
-                    v_tl = list(plan.get("timeline", []))
-                    v_lock = d["lock"]
-                else:
-                    v_entry = proj_root / project_name / "releases" / v_name / "delivery.json"
-                    try:
-                        _, v_d = pinned(v_entry, versions[v_name])
-                        raw_v_tl = v_d.get("plan", {}).get("timeline")
-                        v_tl = list(raw_v_tl or [])
-                        v_lock = v_d.get("lock") or {}
-                        require(isinstance(v_lock, dict), "invalid lock map")
-                    except (ValueError, KeyError, TypeError, OSError) as exc:
-                        history_gaps.append(f"早期版本 {v_name} 交付清单不可用或校验未通过（{exc}），已跳过。")
-                        history_versions.append(dict(version=v_name, timeline=[], status="unavailable", note=str(exc)))
-                        continue
-                if not v_tl:
-                    history_versions.append(dict(version=v_name, timeline=[], status="no_timeline"))
-                    continue
-                loaded_labels = []
-                for lbl in v_tl:
-                    lbl_sha = v_lock.get(lbl)
-                    if not lbl_sha:
-                        if v_name == ver:
-                            require(False, f"missing lock entry for timeline snapshot {lbl}")
-                        history_gaps.append(f"早期版本 {v_name} 快照 {lbl} 缺少指纹锁定，已跳过。")
-                        continue
-                    if v_name != ver and lbl not in target_tl_set and lbl in d["lock"] and d["lock"][lbl] != lbl_sha:
-                        history_gaps.append(f"早期版本 {v_name} 快照 {lbl} 与目标版 {ver} 锁表存在同名指纹冲突，已跳过。")
-                        continue
-                    if lbl in merged_lock:
-                        if merged_lock[lbl] == lbl_sha:
-                            loaded_labels.append(lbl)
-                        elif v_name == ver:
-                            # Target release explicitly locks this label with a newer manifest SHA
-                            history_gaps.append(f"早期快照 {lbl} 指纹与目标版 {ver} 不一致，已改按目标版锁定加载。")
-                            merged_lock[lbl] = lbl_sha
-                            label_version_map[lbl] = ver
-                            if lbl in merged_timeline:
-                                merged_timeline.remove(lbl)
-                            merged_timeline.append(lbl)
-                            loaded_labels.append(lbl)
-                        else:
-                            history_gaps.append(f"早期版本 {v_name} 快照 {lbl} 与前序版本存在指纹冲突，已跳过。")
-                        continue
-                    if v_name != ver:
-                        try:
-                            Snapshot(dict(project=str(root), lock={lbl: lbl_sha}), lbl, timeline=True).timeline_index()
-                        except (ValueError, KeyError, TypeError, OSError) as exc:
-                            history_gaps.append(f"早期版本 {v_name} 轨迹快照 {lbl} 不可读（{exc}），已跳过。")
-                            continue
-                    merged_lock[lbl] = lbl_sha
-                    merged_timeline.append(lbl)
-                    label_version_map.setdefault(lbl, v_name)
-                    loaded_labels.append(lbl)
-                history_versions.append(
-                    dict(
-                        version=v_name,
-                        timeline=loaded_labels,
-                        status="loaded" if loaded_labels else "unavailable",
-                    )
-                )
-            if merged_timeline:
-                # Never overwrite verified earlier timeline locks with unrelated target lock entries
-                history_lock = dict(merged_lock)
-                for k, v in d["lock"].items():
-                    if k not in history_lock:
-                        history_lock[k] = v
-                try:
-                    trace_cfg = dict(
-                        project=str(root),
-                        lock=history_lock,
-                        timeline=merged_timeline,
-                        trace_sources=[],
-                    )
-                    packet = timeline(trace_cfg)
-                    timeline_labels = merged_timeline
-                except ValueError as exc:
-                    # If an earlier version's cross-snapshot version link is corrupt, fall back to target timeline cleanly
-                    if set(merged_timeline) != target_tl_set and plan.get("timeline"):
-                        history_gaps.append(f"早期版本跨快照链接校验未通过（{exc}），已回退仅加载目标版 {ver} 轨迹。")
-                        timeline_labels = list(plan.get("timeline", []))
-                        history_lock = dict(d["lock"])
-                        trace_cfg = dict(
-                            project=str(root),
-                            lock=history_lock,
-                            timeline=timeline_labels,
-                            trace_sources=[],
-                        )
-                        packet = timeline(trace_cfg)
-                    else:
-                        raise
-                for ev_ref, ev in packet.get("events", {}).items():
-                    ev_lbl = ev_ref.rsplit(".e", 1)[0]
-                    if not ev.get("version") and ev_lbl in label_version_map:
-                        ev["version"] = label_version_map[ev_lbl]
-                packet["versions"] = history_versions
-                if history_gaps:
-                    packet["history_gaps"] = history_gaps
-                lim_parts = [p for p in (plan.get("timeline_limitation"), *history_gaps) if p]
-                if lim_parts:
-                    packet["limitation"] = "；".join(lim_parts)
-                stage_store.save_history_packet(packet)
-                has_history = True
+        has_history, timeline_labels, history_lock, history_versions, history_gaps = load_release_history(
+            stage_store, d, proj_root, project_name, versions, root, ver, include_history
+        )
 
         final_indicators = _normalize_indicators(
             indicators if indicators is not None else plan.get("indicators"),
@@ -915,7 +739,6 @@ def intake_release(
             created_at=_utc_now(),
         )
         stage_store.save_intake(intake)
-        os.rename(stage_store.path, final_store.path)
     return intake
 
 
@@ -1038,12 +861,7 @@ def intake_directory(
     ordered_product_ids = [p["id"] for p in products]
     product_ids = set(ordered_product_ids)
 
-    final_store.base.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=f".stage-{study_id}-", dir=str(final_store.base)) as stage_root:
-        os.chmod(stage_root, 0o700)
-        stage_store = StudyStore(study_id, base=stage_root)
-        stage_store.init_dirs()
-
+    with _stage_study(final_store) as stage_store:
         documents = {}
         deferred = []
         tidas_processes = []
@@ -1108,35 +926,10 @@ def intake_directory(
                 used_aliases.add(val_alias.casefold())
                 val_raw = values_path.read_bytes()
                 declarations = _parse_values_declarations(val_raw, val_rel, val_alias, prepared["numeric"]["methodAxes"])
-                val_file = val_alias + ".json"
-                write_immutable_bytes(val_raw, stage_store.evidence_dir, val_file)
-                documents[val_alias] = dict(
-                    alias=val_alias,
-                    file=val_file,
-                    role="declaration",
-                    sha256=sha(val_raw),
-                    bytes=len(val_raw),
-                    source_path=val_rel,
-                    tidas_process=False,
+                documents[val_alias] = _archive_document(
+                    stage_store, val_alias, ".json", val_raw, "declaration", val_rel, values=True
                 )
 
-            root_links = [
-                dict(
-                    flow_uuid=x["flow"].split("@")[0],
-                    flow_version=x["flow"].split("@")[1],
-                    amount=x["amount"],
-                    direction=x["direction"],
-                )
-                for x in cutoffs(prepared["model"])
-            ]
-            record = dict(
-                case=case_id,
-                amount=math.fsum(prepared["numeric"]["y"]),
-                root_unlinked=root_links,
-                cutoff_count=len(prepared["model"]["cutoffs"]),
-                complete=result["completeLciaScores"],
-                scores={v["id"]: v["amount"] for v in calc["items"]},
-            )
             models.append(
                 dict(
                     case=case_id,
@@ -1148,180 +941,13 @@ def intake_directory(
                     role=m.get("role", "baseline"),
                     revision=m.get("revision", ver),
                     methods=m.get("methods") or {a["id"]: a["id"] for a in prepared["numeric"]["methodAxes"]},
-                    record=record,
+                    record=_model_record(case_id, prepared, result, calc),
                     declarations=declarations,
                     input_digests=input_digests,
                 )
             )
 
-        # Optional local history events (supports both legacy single history/events.jsonl and multi-version v1->vN streams)
-        history_files = set()
-        history_events = {}
-        history_statements = {}
-        history_coverage = {}
-        history_versions = []
-        timeline_labels = []
-        raw_hist = manifest.get("history")
-        if raw_hist is not None:
-            require(isinstance(raw_hist, dict), "manifest.history must be a JSON object")
-        else:
-            raw_hist = {}
-
-        def _alloc_hist_label(base_label):
-            cand = ident(base_label)
-            n = 2
-            while cand in history_coverage:
-                cand = ident(f"{base_label}-{n}")
-                n += 1
-            return cand
-
-        def _ingest_local_stream(lbl, ev_path, notes_list=None, ver_tag=None):
-            lbl = ident(lbl)
-            require(lbl not in history_coverage, f"duplicate history version label {lbl}")
-            timeline_labels.append(lbl)
-            count = 0
-            human_count = 0
-            ts_list = []
-            if ev_path is not None:
-                history_files.add(ev_path.resolve())
-                for row_num, line in enumerate(ev_path.read_text(encoding="utf-8-sig").splitlines(), 1):
-                    if not line.strip():
-                        continue
-                    ev = json.loads(line)
-                    require(isinstance(ev, dict), f"history {lbl} line {row_num} must be a JSON object")
-                    ref = f"{lbl}.e{row_num}"
-                    raw_ev_meta = ev.get("evidence")
-                    ev_meta = {}
-                    if isinstance(raw_ev_meta, dict):
-                        for ek in ("action", "status", "exit_code", "output", "command", "path", "targets", "files"):
-                            if ek in raw_ev_meta:
-                                ev_meta[ek] = raw_ev_meta[ek]
-                    elif (ev.get("tool") or ev.get("call")) and ev.get("output"):
-                        ev_meta = {
-                            k: v
-                            for k, v in (
-                                ("action", ev.get("action") or ("solve" if ev.get("tool") in ("solve", "run", "execute") else None)),
-                                ("status", ev.get("status")),
-                                ("exit_code", ev.get("exit_code")),
-                                ("output", ev.get("output")),
-                            )
-                            if v is not None
-                        }
-                    actor = infer_actor(ev)
-                    is_human = is_human_event(ev)
-                    if is_human:
-                        human_count += 1
-                    at_val = ev.get("at")
-                    if at_val:
-                        ts_list.append(str(at_val))
-                    ev_ver = ev.get("version") or ver_tag
-                    history_events[ref] = dict(
-                        row=row_num,
-                        at=at_val,
-                        kind=ev.get("kind") or ev.get("event") or "note",
-                        actor=actor,
-                        human_in_the_loop=is_human,
-                        version=ev_ver,
-                        stage=ev.get("stage"),
-                        session=ev.get("session") or "main",
-                        text=ev.get("text") or "",
-                        tool=ev.get("tool"),
-                        call=ev.get("call"),
-                        turn=ev.get("turn"),
-                        evidence=ev_meta,
-                        source_line=row_num,
-                        duplicates=[],
-                    )
-                    count += 1
-            for j, note in enumerate(notes_list or [], 1):
-                history_statements[f"{lbl}.h{j}"] = (
-                    note if isinstance(note, dict) else dict(topic="note", statement=str(note), claimed_by_author=True)
-                )
-            earliest_at, latest_at = _timestamp_bounds(ts_list)
-            history_coverage[lbl] = dict(
-                type="local_history",
-                version=ver_tag or lbl,
-                recorded_events=count,
-                visible_events=count,
-                human_events=human_count,
-            )
-            history_versions.append(
-                dict(
-                    version=ver_tag or lbl,
-                    timeline=[lbl],
-                    status="loaded",
-                    events=count,
-                    human_events=human_count,
-                    earliest=earliest_at,
-                    latest=latest_at,
-                )
-            )
-
-        raw_versions = raw_hist.get("versions") if include_history else None
-        if not include_history:
-            pass
-        elif raw_versions is not None:
-            require("events" not in raw_hist, "manifest.history cannot specify both versions and events")
-            require(isinstance(raw_versions, list) and raw_versions, "manifest.history.versions must be a non-empty list")
-            for idx_v, vspec in enumerate(raw_versions, 1):
-                require(isinstance(vspec, dict), "each manifest.history.versions entry must be an object")
-                lbl = ident(vspec.get("label") or vspec.get("version") or f"v{idx_v}")
-                v_ev_rel = vspec.get("events")
-                if v_ev_rel is not None:
-                    _check_safe_rel_path(v_ev_rel, "history.versions.events")
-                    require(not is_self_eval_path(v_ev_rel), f"self_eval path rejected in history.versions.events: {v_ev_rel!r}")
-                v_ev_path = safe_resolve(src, v_ev_rel) if v_ev_rel is not None else None
-                v_notes = vspec.get("notes", [])
-                require(isinstance(v_notes, list), f"manifest.history.versions[{lbl}].notes must be a list")
-                require(v_ev_path is not None or bool(v_notes), f"manifest.history.versions[{lbl}] must provide events or notes")
-                _ingest_local_stream(lbl, v_ev_path, v_notes, ver_tag=vspec.get("version") or lbl)
-            if raw_hist.get("notes") is not None:
-                require(isinstance(raw_hist["notes"], list), "manifest.history.notes must be a list")
-                last_lbl = timeline_labels[-1]
-                base_n = sum(1 for k in history_statements if k.startswith(last_lbl + ".h"))
-                for j, note in enumerate(raw_hist["notes"], base_n + 1):
-                    history_statements[f"{last_lbl}.h{j}"] = (
-                        note if isinstance(note, dict) else dict(topic="note", statement=str(note), claimed_by_author=True)
-                    )
-        else:
-            explicit_hist_rel = raw_hist.get("events")
-            sub_event_files = []
-            if explicit_hist_rel is None:
-                for f in all_files:
-                    rp = f.relative_to(src).parts
-                    if is_self_eval_path(f.relative_to(src).as_posix()):
-                        continue
-                    if len(rp) == 3 and rp[0] == "history" and rp[2] == "events.jsonl":
-                        sub_event_files.append((rp[1], f))
-                sub_event_files.sort(key=lambda item: _natural_label_key(item[0]))
-            if sub_event_files:
-                for sub_name, ev_f in sub_event_files:
-                    lbl = _alloc_hist_label(_slug(sub_name, "v", 40))
-                    _ingest_local_stream(lbl, ev_f, ver_tag=sub_name)
-                raw_notes = raw_hist.get("notes", [])
-                require(isinstance(raw_notes, list), "manifest.history.notes must be a list")
-                if (src / "history" / "events.jsonl").exists():
-                    root_ev = safe_resolve(src, "history/events.jsonl")
-                    root_lbl = _alloc_hist_label("h_root" if "h1" in history_coverage else "h1")
-                    _ingest_local_stream(root_lbl, root_ev, notes_list=raw_notes)
-                elif raw_notes:
-                    last_lbl = timeline_labels[-1]
-                    for j, note in enumerate(raw_notes, 1):
-                        history_statements[f"{last_lbl}.h{j}"] = (
-                            note if isinstance(note, dict) else dict(topic="note", statement=str(note), claimed_by_author=True)
-                        )
-            else:
-                hist_path = None
-                if explicit_hist_rel is not None:
-                    _check_safe_rel_path(explicit_hist_rel, "history.events")
-                    require(not is_self_eval_path(explicit_hist_rel), f"self_eval path rejected in history.events: {explicit_hist_rel!r}")
-                    hist_path = safe_resolve(src, explicit_hist_rel)
-                elif (src / "history" / "events.jsonl").exists():
-                    hist_path = safe_resolve(src, "history/events.jsonl")
-                raw_notes = raw_hist.get("notes", [])
-                require(isinstance(raw_notes, list), "manifest.history.notes must be a list")
-                if hist_path is not None or raw_notes:
-                    _ingest_local_stream("h1", hist_path, notes_list=raw_notes, ver_tag=None)
+        packet, history_files, raw_hist, timeline_labels = read_local_history(src, manifest, all_files, include_history)
 
         # Admit evidence documents
         explicit_docs = manifest.get("documents")
@@ -1349,20 +975,9 @@ def intake_directory(
                 used_aliases.add(alias.casefold())
             else:
                 alias = _make_alias(rel, used_aliases)
-            filename = alias + ext
-            write_immutable_bytes(raw, stage_store.evidence_dir, filename)
-            is_tidas = ext == ".json" and _is_tidas_process(raw)
-            if is_tidas:
+            documents[alias] = _archive_document(stage_store, alias, ext, raw, doc_role, rel)
+            if documents[alias]["tidas_process"]:
                 tidas_processes.append(alias)
-            documents[alias] = dict(
-                alias=alias,
-                file=filename,
-                role=doc_role,
-                sha256=sha(raw),
-                bytes=len(raw),
-                source_path=rel,
-                tidas_process=is_tidas,
-            )
 
         if explicit_docs is not None:
             for alias, rel in explicit_docs.items():
@@ -1390,7 +1005,7 @@ def intake_directory(
 
         # Admit non-events text/JSON files inside history/ as SHA-pinned local history handles (for human meeting notes/logs)
         local_hist_exts = {".txt", ".md", ".csv", ".json", ".yaml", ".yml", ".toml"}
-        history_handles = {}
+        history_handles = packet["handles"]
         used_hist_aliases = set(used_aliases)
         for f in (all_files if include_history else []):
             rel_parts = f.relative_to(src).parts
@@ -1424,59 +1039,7 @@ def intake_directory(
                 h_desc["label"] = rel_parts[1]
             history_handles[h_alias] = h_desc
 
-        raw_session_sha = raw_hist.get("raw_session_sha256")
-        if raw_session_sha is not None:
-            if isinstance(raw_session_sha, str):
-                require(
-                    bool(raw_session_sha.strip()),
-                    "manifest.history.raw_session_sha256 must be a non-empty string or non-empty mapping of strings",
-                )
-                raw_session_sha = raw_session_sha.strip()
-            elif isinstance(raw_session_sha, dict):
-                require(
-                    bool(raw_session_sha)
-                    and all(
-                        isinstance(k, str) and bool(k.strip()) and isinstance(v, str) and bool(v.strip())
-                        for k, v in raw_session_sha.items()
-                    ),
-                    "manifest.history.raw_session_sha256 must be a non-empty string or non-empty mapping of strings",
-                )
-                norm_sha_map = {k.strip(): v.strip() for k, v in raw_session_sha.items()}
-                require(
-                    len(norm_sha_map) == len(raw_session_sha),
-                    "duplicate keys in manifest.history.raw_session_sha256",
-                )
-                raw_session_sha = norm_sha_map
-            else:
-                require(
-                    False,
-                    "manifest.history.raw_session_sha256 must be a non-empty string or non-empty mapping of strings",
-                )
-
-        has_history = False
-        if include_history and (history_events or history_statements or history_handles or raw_session_sha):
-            if not history_coverage:
-                timeline_labels = ["h1"]
-                history_coverage = dict(
-                    h1=dict(type="local_history", version=ver, recorded_events=0, visible_events=0, human_events=0)
-                )
-            packet = dict(
-                schema="lca-visible/3",
-                aliases={},
-                coverage=history_coverage,
-                versions=history_versions,
-                events=history_events,
-                statements=history_statements,
-                handles=history_handles,
-                sessions={},
-                changes=[],
-            )
-            if raw_hist.get("limitation"):
-                packet["limitation"] = raw_hist["limitation"]
-            if raw_session_sha is not None:
-                packet["raw_session_sha256"] = raw_session_sha
-            stage_store.save_history_packet(packet)
-            has_history = True
+        has_history = save_local_history(stage_store, packet, raw_hist, timeline_labels, ver, include_history)
 
         final_indicators = _normalize_indicators(
             indicators if indicators is not None else manifest.get("indicators"),
@@ -1518,11 +1081,10 @@ def intake_directory(
             models=models,
             excluded_models=[],
             timeline=timeline_labels if has_history else [],
-            history_versions=history_versions if has_history else [],
+            history_versions=packet["versions"] if has_history else [],
             has_history=has_history,
             protocol=manifest.get("protocol") or dict(absolute_tolerance={}, relative_tolerance=1e-9),
             created_at=_utc_now(),
         )
         stage_store.save_intake(intake)
-        os.rename(stage_store.path, final_store.path)
     return intake
