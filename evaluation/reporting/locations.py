@@ -7,17 +7,7 @@ from urllib.parse import quote
 from ..decisions import open_history
 from ..inputs import digest
 from ..locators import lookup, read_locator
-from ..standards_eval import ASPECTS_ORDER
-
-_NORMATIVE_DEFAULT_ASPECT = {
-    "ISO40": "I_significance",
-    "CFP": "II_completeness",
-    "GBCFP": "II_completeness",
-    "FORMAT": "III_data_quality",
-    "TIDAS": "IV_modelling",
-    "EPD": "VI_enterprise_consistency",
-    "REVIEW": "VI_enterprise_consistency",
-}
+from ..standards_eval import ASPECTS_ORDER, NORMATIVE_DEFAULT_ASPECT
 
 _COVERAGE_DEFAULT_ASPECT = {
     "pef": "III_data_quality",
@@ -130,7 +120,7 @@ def collect_cited_refs(intake, baseline, audit, decisions, scripts):
                     add(r, "../aspects.html", "std-conflicts", f"{fam.upper()} 冲突")
     for st in standards.get("normative", []):
         clauses = st.get("clauses", [])
-        first_aid = clauses[0].get("aspect_id") if clauses else _NORMATIVE_DEFAULT_ASPECT.get(st["code"], "II_completeness")
+        first_aid = clauses[0].get("aspect_id") if clauses else NORMATIVE_DEFAULT_ASPECT.get(st["code"], "II_completeness")
         for r in st.get("authorized_text_refs", []):
             add(r, "../aspects.html", f"aspect-{first_aid}", f"{st['code']} 正文")
         for cl in clauses:

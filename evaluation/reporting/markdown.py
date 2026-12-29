@@ -5,6 +5,9 @@ from ..baseline import resolve_axis_name
 from ..standards_eval import ASPECTS_META, ASPECTS_ORDER
 from .figures import fmt_num
 from .tables import (
+    _aspect_short,
+    _prod_label,
+    normative_entries,
     COVERAGE_LABELS,
     STAGE_LABELS,
     build_aspects_standards_rows,
@@ -25,16 +28,6 @@ from .tables import (
     uncovered_pef_study_products,
 )
 
-_NORMATIVE_DEFAULT_ASPECT = {
-    "ISO40": "I_significance",
-    "CFP": "II_completeness",
-    "GBCFP": "II_completeness",
-    "FORMAT": "III_data_quality",
-    "TIDAS": "IV_modelling",
-    "EPD": "VI_enterprise_consistency",
-    "REVIEW": "VI_enterprise_consistency",
-}
-
 
 def _md_cell(val):
     return str(val if val is not None else "—").replace("\r", " ").replace("\n", " ").replace("|", "\\|")
@@ -50,15 +43,6 @@ def _md_table(headers, rows):
     for r in rows:
         out.append("| " + " | ".join(_md_cell(c) for c in r) + " |")
     return "\n".join(out) + "\n"
-
-
-def _prod_label(pid):
-    return "全研究" if pid == "__study__" else (pid or "全研究")
-
-
-def _aspect_short(aid):
-    m = ASPECTS_META.get(aid)
-    return f"{m['code']}. {m['title']}" if m else str(aid)
 
 
 def _one_line(val):
@@ -295,43 +279,20 @@ def render_aspects_md(bundle):
         refs_s = f"（定位：{', '.join(c['refs'])}）" if c.get("refs") else ""
         return [f"> **{label} 覆盖状态**：{lbl} — {basis}{refs_s}", ""]
 
-    def _normative_rows_for(aid):
-        out = []
-        for s in st.get("normative", []):
-            clauses = [cl for cl in s.get("clauses", []) if cl.get("aspect_id") == aid]
-            if not s.get("clauses"):
-                if _NORMATIVE_DEFAULT_ASPECT.get(s["code"], "II_completeness") == aid:
-                    out.append(
-                        [
-                            s["code"],
-                            s["edition"],
-                            "适用" if s["applicable"] else "不适用",
-                            s["depth"],
-                            "—",
-                            "适用性说明",
-                            "inapplicable" if not s["applicable"] else "unknown",
-                            s.get("applicability_basis") or "—",
-                            "—",
-                            ", ".join(s.get("authorized_text_refs", [])) or "—",
-                        ]
-                    )
-                continue
-            for cl in clauses:
-                out.append(
-                    [
-                        s["code"],
-                        s["edition"],
-                        "适用" if s["applicable"] else "不适用",
-                        s["depth"],
-                        cl["clause"],
-                        cl["topic"],
-                        cl["state"],
-                        cl["basis"],
-                        cl.get("caveat") or "—",
-                        ", ".join([*cl.get("refs", []), *s.get("authorized_text_refs", [])]) or "—",
-                    ]
-                )
-        return out
+    def append_normative(aid):
+        rows = []
+        for s, cl, refs in normative_entries(st, aid):
+            if cl is None:
+                details = ["—", "适用性说明", "unknown" if s["applicable"] else "inapplicable",
+                           s.get("applicability_basis") or "—", "—"]
+            else:
+                details = [cl["clause"], cl["topic"], cl["state"], cl["basis"], cl.get("caveat") or "—"]
+            rows.append([s["code"], s["edition"], "适用" if s["applicable"] else "不适用",
+                         s["depth"], *details, ", ".join(refs) or "—"])
+        if rows:
+            numeral = "ⅠⅡⅢⅣⅤⅥ"[ASPECTS_ORDER.index(aid)]
+            lines.append(f"### 规范与国家标准条款核查（方面 {numeral}）")
+            lines.append(_md_table(["标准", "版本", "适用性", "核查深度", "条款", "主题", "状态", "核查依据", "范围限制", "定位"], rows))
 
     lines = [
         f"# 六大方面国际/国家标准审查正文 · {intake.get('company', '')}",
@@ -376,10 +337,7 @@ def render_aspects_md(bundle):
                 lines.append("### PEF §6.3 热点识别")
                 lines.append(_md_table(["编号", "产品", "EF 版本", "状态", "入选重要类别", "定位"], hs_rows))
 
-            n_rows = _normative_rows_for(aid)
-            if n_rows:
-                lines.append("### 规范与国家标准条款核查（方面 Ⅰ）")
-                lines.append(_md_table(["标准", "版本", "适用性", "核查深度", "条款", "主题", "状态", "核查依据", "范围限制", "定位"], n_rows))
+            append_normative(aid)
 
             lines.append("### 原生矩阵独立复算总账（Mx=f, g=Bx, h=Cg）")
             recomp_items, is_summary, total_rows = select_recomputation_summary(base)
@@ -442,10 +400,7 @@ def render_aspects_md(bundle):
                 lines.append("### US EPA 过程流类型完整性（表 12）")
                 lines.append(_md_table(["过程", "产品", "加权得分 (%)", "完整性 DQI", "状态", "前提状态", "前提冲突数"], epa_p_rows))
 
-            n_rows = _normative_rows_for(aid)
-            if n_rows:
-                lines.append("### 规范与国家标准条款核查（方面 Ⅱ）")
-                lines.append(_md_table(["标准", "版本", "适用性", "核查深度", "条款", "主题", "状态", "核查依据", "范围限制", "定位"], n_rows))
+            append_normative(aid)
 
             if base["products"]["undelivered"] or base["model_failures"] or base.get("excluded_models"):
                 lines.append("### 交付缺口、失败与排除模型")
@@ -636,10 +591,7 @@ def render_aspects_md(bundle):
                 lines.append("### JRC ILCD 数据集质量评级（附录 A 式 3）")
                 lines.append(_md_table(["数据集", "产品", "ILCD DQR", "最弱项", "适用维数", "档位", "档义", "前提状态", "条件重算 DQR"], ilcd_rows))
 
-            n_rows = _normative_rows_for(aid)
-            if n_rows:
-                lines.append("### 规范与国家标准条款核查（方面 Ⅲ）")
-                lines.append(_md_table(["标准", "版本", "适用性", "核查深度", "条款", "主题", "状态", "核查依据", "范围限制", "定位"], n_rows))
+            append_normative(aid)
 
             lines.append("### 原始凭证核实事实台账")
             fact_rows = [
@@ -673,10 +625,7 @@ def render_aspects_md(bundle):
                 lines.append("### EU PEF 循环足迹公式 (CFF)")
                 lines.append(_md_table(["编号", "产品", "材料项", "能量回收项", "处置项", "合计", "单位"], cff_rows))
 
-            n_rows = _normative_rows_for(aid)
-            if n_rows:
-                lines.append("### 规范与国家标准条款核查（方面 Ⅳ）")
-                lines.append(_md_table(["标准", "版本", "适用性", "核查深度", "条款", "主题", "状态", "核查依据", "范围限制", "定位"], n_rows))
+            append_normative(aid)
 
             procs = base.get("processes", [])
             rcs = base.get("reference_conflicts", [])
@@ -727,16 +676,10 @@ def render_aspects_md(bundle):
                 lines.append("### ecoinvent v3 谱系矩阵与对数正态方差（表 10.3–10.5）")
                 lines.append(_md_table(["交换", "产品", "库版本", "交换类型", "附加方差", "总对数方差", "传播状态", "前提状态", "条件重算附加方差"], eco_rows))
 
-            n_rows = _normative_rows_for(aid)
-            if n_rows:
-                lines.append("### 规范与国家标准条款核查（方面 Ⅴ）")
-                lines.append(_md_table(["标准", "版本", "适用性", "核查深度", "条款", "主题", "状态", "核查依据", "范围限制", "定位"], n_rows))
+            append_normative(aid)
 
         elif aid == "VI_enterprise_consistency":
-            n_rows = _normative_rows_for(aid)
-            if n_rows:
-                lines.append("### 规范与国家标准条款核查（方面 Ⅵ）")
-                lines.append(_md_table(["标准", "版本", "适用性", "核查深度", "条款", "主题", "状态", "核查依据", "范围限制", "定位"], n_rows))
+            append_normative(aid)
 
         # Embedded deterministic calculations mapped to this aspect
         if a_calcs:

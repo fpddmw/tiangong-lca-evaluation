@@ -115,7 +115,7 @@ _CARBON_ONLY_RE = re.compile(
     r"6209b35f-9447-40b5-b68c-a1099e3674a0|7fce5b3a-66b8-4ce1-91e8-a925aee1f186)"
 )
 
-_NORMATIVE_CODE_ASPECT = {
+NORMATIVE_DEFAULT_ASPECT = {
     "ISO40": "I_significance",
     "CFP": "II_completeness",
     "GBCFP": "II_completeness",
@@ -160,8 +160,8 @@ def _infer_normative_clause_aspect(code, clause_item):
     if explicit is not None:
         require(explicit in ASPECTS_META, f"invalid normative clause aspect {explicit!r} on {code}")
         return explicit
-    if code in _NORMATIVE_CODE_ASPECT:
-        return _NORMATIVE_CODE_ASPECT[code]
+    if code in NORMATIVE_DEFAULT_ASPECT:
+        return NORMATIVE_DEFAULT_ASPECT[code]
     hay = f"{clause_item.get('clause', '')} {clause_item.get('topic', '')}".casefold()
     if any(k in hay for k in ("分配", "分摊", "多功能", "替代", "回收", "循环", "系统扩展", "allocat", "multifunction", "substitut", "recycl", "cff", "4.3.4", "ch.9", "ch 9", "第9章", "第 9 章")):
         return "IV_modelling"

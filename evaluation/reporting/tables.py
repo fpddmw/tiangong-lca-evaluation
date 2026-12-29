@@ -5,7 +5,7 @@ import re
 
 from .. import EVALUATOR_VERSION
 from ..baseline import resolve_axis_name
-from ..standards_eval import ASPECTS_META, ASPECTS_ORDER, ROOT_CAUSES
+from ..standards_eval import ASPECTS_META, ASPECTS_ORDER, NORMATIVE_DEFAULT_ASPECT, ROOT_CAUSES
 from .figures import fmt_num
 from .locations import is_evidence_ref
 
@@ -104,117 +104,54 @@ _CLAUSE_STATE_RANK = {
 
 _PREMISE_STATE_RANK = {"conflict": 0, "unverified": 1, "no_conflict_found": 2}
 
-_NORMATIVE_DEFAULT_ASPECT = {
-    "ISO40": "I_significance",
-    "CFP": "II_completeness",
-    "GBCFP": "II_completeness",
-    "FORMAT": "III_data_quality",
-    "TIDAS": "IV_modelling",
-    "EPD": "VI_enterprise_consistency",
-    "REVIEW": "VI_enterprise_consistency",
-}
-
-# Exact canonical headers for the 6 standardized flat analysis CSVs
+# The six stable CSV layouts share study identifiers. Only the standards table also carries the branch.
+_STUDY_COLUMNS = ("study_id", "company", "production_version")
 ASPECTS_STANDARDS_HEADERS = [
-    "study_id",
-    "company",
-    "branch",
-    "production_version",
-    "evaluator_version",
-    "product_id",
-    "aspect_id",
-    "standard_code",
-    "coverage_status",
-    "native_metric",
-    "native_band_or_state",
-    "conditional_metric",
-    "premise_conflicts",
-    "normative_conflicts",
-    "scope_caveats",
+    "study_id", "company", "branch", "production_version", "evaluator_version",
+    "product_id", "aspect_id", "standard_code", "coverage_status", "native_metric",
+    "native_band_or_state", "conditional_metric", "premise_conflicts", "normative_conflicts", "scope_caveats",
 ]
-
 RECOMPUTATION_HEADERS = [
-    "study_id",
-    "company",
-    "production_version",
-    "case",
-    "product",
-    "stage",
-    "axis",
-    "axis_name",
-    "method_version",
-    "unit",
-    "net",
-    "positive",
-    "negative_magnitude",
-    "cancellation",
-    "max_scaled_residual",
+    *_STUDY_COLUMNS, "case", "product", "stage", "axis", "axis_name", "method_version", "unit",
+    "net", "positive", "negative_magnitude", "cancellation", "max_scaled_residual",
 ]
-
 GAPS_BACKLOG_HEADERS = [
-    "study_id",
-    "company",
-    "production_version",
-    "evaluator_version",
-    "id",
-    "aspect_id",
-    "standard_refs",
-    "products",
-    "severity",
-    "impact_share_est",
-    "root_cause",
-    "issue_type",
-    "summary",
-    "remediation_action",
-    "refs",
+    *_STUDY_COLUMNS, "evaluator_version", "id", "aspect_id", "standard_refs", "products", "severity",
+    "impact_share_est", "root_cause", "issue_type", "summary", "remediation_action", "refs",
 ]
-
 FACTS_PREMISES_HEADERS = [
-    "study_id",
-    "company",
-    "production_version",
-    "fact_id",
-    "object",
-    "products",
-    "fact_type",
-    "evidence_level_claimed",
-    "root_cause",
-    "premise_conflicts_count",
-    "matched_standards",
-    "refs",
+    *_STUDY_COLUMNS, "fact_id", "object", "products", "fact_type", "evidence_level_claimed",
+    "root_cause", "premise_conflicts_count", "matched_standards", "refs",
 ]
-
 DECLARED_CLAIMS_HEADERS = [
-    "study_id",
-    "company",
-    "production_version",
-    "evaluator_version",
-    "id",
-    "claim_text",
-    "products",
-    "mapped_aspects",
-    "mapped_standards",
-    "status",
-    "conditions",
-    "counterexample",
-    "blockers_count",
-    "source_ref",
+    *_STUDY_COLUMNS, "evaluator_version", "id", "claim_text", "products", "mapped_aspects",
+    "mapped_standards", "status", "conditions", "counterexample", "blockers_count", "source_ref",
+]
+DECISIONS_EFFORT_HEADERS = [
+    *_STUDY_COLUMNS, "chain_id", "topic", "aspect_id", "products", "decision", "implementation_status",
+    "human_interventions", "event_count", "refs",
 ]
 
-DECISIONS_EFFORT_HEADERS = [
-    "study_id",
-    "company",
-    "production_version",
-    "chain_id",
-    "topic",
-    "aspect_id",
-    "products",
-    "decision",
-    "implementation_status",
-    "human_interventions",
-    "event_count",
-    "refs",
-]
+
+def _prod_label(pid):
+    return "全研究" if pid == "__study__" else (pid or "全研究")
+
+
+def _aspect_short(aid):
+    m = ASPECTS_META.get(aid)
+    return f"{m['code']}. {m['title']}" if m else str(aid)
+
+
+def normative_entries(standards, aid):
+    """Keep applicability-only standards visible even if there is no clause text to evaluate."""
+    for standard in standards.get("normative", []):
+        clauses = standard.get("clauses") or []
+        refs = standard.get("authorized_text_refs", [])
+        if not clauses and NORMATIVE_DEFAULT_ASPECT.get(standard["code"], "II_completeness") == aid:
+            yield standard, None, refs
+        for clause in clauses:
+            if clause.get("aspect_id") == aid:
+                yield standard, clause, [*clause.get("refs", []), *refs]
 
 
 def format_aspect_status(status):
@@ -575,11 +512,11 @@ def build_aspects_standards_rows(bundle):
     for ns in st.get("normative", []):
         clauses = ns.get("clauses") or []
         if not clauses:
-            def_aid = _NORMATIVE_DEFAULT_ASPECT.get(ns["code"], "II_completeness")
+            def_aid = NORMATIVE_DEFAULT_ASPECT.get(ns["code"], "II_completeness")
             norm_no_clause[def_aid].append(ns)
             continue
         for cl in clauses:
-            c_aid = cl.get("aspect_id") or _NORMATIVE_DEFAULT_ASPECT.get(ns["code"], "II_completeness")
+            c_aid = cl.get("aspect_id") or NORMATIVE_DEFAULT_ASPECT.get(ns["code"], "II_completeness")
             prods = cl.get("products") or ["__study__"]
             for p in prods:
                 norm_groups[(c_aid, p, ns["code"])].append((ns, cl))

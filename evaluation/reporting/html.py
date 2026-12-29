@@ -16,6 +16,9 @@ from .figures import (
 )
 from .locations import backlog_anchor, ev_anchor, is_evidence_ref, loc_anchor
 from .tables import (
+    _aspect_short,
+    _prod_label,
+    normative_entries,
     COVERAGE_LABELS,
     STAGE_LABELS,
     build_aspect_gaps_breakdown,
@@ -38,16 +41,6 @@ from .tables import (
     stage_coverage_rows,
     uncovered_pef_study_products,
 )
-
-_NORMATIVE_DEFAULT_ASPECT = {
-    "ISO40": "I_significance",
-    "CFP": "II_completeness",
-    "GBCFP": "II_completeness",
-    "FORMAT": "III_data_quality",
-    "TIDAS": "IV_modelling",
-    "EPD": "VI_enterprise_consistency",
-    "REVIEW": "VI_enterprise_consistency",
-}
 
 
 def _shell(title, company, active, body, footer):
@@ -110,15 +103,6 @@ def _table(headers, rows, *, num_cols=(), data_table=None):
         tds = "".join(f'<td class="{"num" if i in num_cols else ""}">{cell}</td>' for i, cell in enumerate(r))
         trs.append(f"<tr>{tds}</tr>")
     return f"<table{attr}><thead><tr>{ths}</tr></thead><tbody>{''.join(trs)}</tbody></table>"
-
-
-def _prod_label(pid):
-    return "全研究" if pid == "__study__" else (pid or "全研究")
-
-
-def _aspect_short(aid):
-    m = ASPECTS_META.get(aid)
-    return f"{m['code']}. {m['title']}" if m else str(aid)
 
 
 def _footer(bundle):
@@ -409,44 +393,27 @@ def render_aspects_html(bundle):
         pills = _ref_pills(c.get("refs"), intake) if c.get("refs") else ""
         return f'<div class="banner {cls}"><strong>{escape(label)} 覆盖状态：{escape(lbl)}</strong> — {escape(basis)}' + (f" {pills}" if pills else "") + "</div>"
 
-    def _normative_block(aid):
-        n_rows = []
-        for s in st.get("normative", []):
-            app_badge = _badge("ok" if s["applicable"] else "inapplicable", "适用" if s["applicable"] else "不适用")
-            auth_pills = _ref_pills(s.get("authorized_text_refs"), intake) if s.get("authorized_text_refs") else ""
-            if not s.get("clauses"):
-                if _NORMATIVE_DEFAULT_ASPECT.get(s["code"], "II_completeness") == aid:
-                    n_rows.append(
-                        [
-                            f"<strong>{escape(s['code'])}</strong> {app_badge}<br><span class='muted'>{escape(s['edition'])}</span>",
-                            _badge(s["depth"], s["depth"]),
-                            "— · 适用性说明",
-                            _badge("inapplicable" if not s["applicable"] else "unknown", "inapplicable" if not s["applicable"] else "unknown"),
-                            escape(s.get("applicability_basis") or "—"),
-                            auth_pills or "—",
-                        ]
-                    )
-                continue
-            for cl in s["clauses"]:
-                if cl.get("aspect_id") != aid:
-                    continue
-                all_refs = [*cl.get("refs", []), *s.get("authorized_text_refs", [])]
-                n_rows.append(
-                    [
-                        f"<strong>{escape(s['code'])}</strong> {app_badge}<br><span class='muted'>{escape(s['edition'])}</span>",
-                        _badge(s["depth"], s["depth"]),
-                        f"<span class='mono'>{escape(cl.get('clause') or '')}</span><br>{escape(cl.get('topic') or '')}",
-                        _badge(cl["state"], cl["state"]),
-                        escape(cl.get("basis") or "") + (f"<br><span class='muted'>{escape(cl.get('caveat') or '')}</span>" if cl.get("caveat") else ""),
-                        _ref_pills(all_refs, intake),
-                    ]
-                )
-        if not n_rows:
-            return ""
-        return (
-            f"<h3>规范与国家标准条款核查（方面 {escape(ASPECTS_META[aid]['code'])}）</h3>"
-            + _table(["标准与版本", "核查深度", "条款与主题", "状态", "核查依据与限制", "定位"], n_rows, data_table=f"normative-{aid}")
-        )
+    def append_normative(parts, aid):
+        rows = []
+        for s, cl, refs in normative_entries(st, aid):
+            badge = _badge("ok" if s["applicable"] else "inapplicable", "适用" if s["applicable"] else "不适用")
+            if cl is None:
+                topic, state = "— · 适用性说明", "unknown" if s["applicable"] else "inapplicable"
+                basis = escape(s.get("applicability_basis") or "—")
+            else:
+                topic = f"<span class='mono'>{escape(cl.get('clause') or '')}</span><br>{escape(cl.get('topic') or '')}"
+                state, basis = cl["state"], escape(cl.get("basis") or "")
+                if cl.get("caveat"):
+                    basis += f"<br><span class='muted'>{escape(cl['caveat'])}</span>"
+            rows.append([
+                f"<strong>{escape(s['code'])}</strong> {badge}<br><span class='muted'>{escape(s['edition'])}</span>",
+                _badge(s["depth"], s["depth"]), topic, _badge(state, state), basis, _ref_pills(refs, intake),
+            ])
+        if rows:
+            parts.append(
+                f"<h3>规范与国家标准条款核查（方面 {escape(ASPECTS_META[aid]['code'])}）</h3>"
+                + _table(["标准与版本", "核查深度", "条款与主题", "状态", "核查依据与限制", "定位"], rows, data_table=f"normative-{aid}")
+            )
 
     toc_links = "".join(
         f'<a href="#aspect-{escape(aid)}">{escape(ASPECTS_META[aid]["code"])}. {escape(ASPECTS_META[aid]["title"])}</a>'
@@ -495,9 +462,7 @@ def render_aspects_html(bundle):
                 ]
                 sec_parts.append("<h3>PEF §6.3 热点识别</h3>" + _table(["编号", "产品", "EF 版本", "状态", "入选重要类别", "定位"], hs_rows, data_table="pef-hotspots"))
 
-            nb = _normative_block(aid)
-            if nb:
-                sec_parts.append(nb)
+            append_normative(sec_parts, aid)
 
             recomp_items, is_summary, total_rows = select_recomputation_summary(base)
             m_rows = [
@@ -566,9 +531,7 @@ def render_aspects_html(bundle):
                 ]
                 sec_parts.append("<h3>US EPA 过程预期流型完整性（表 12）</h3>" + _table(["过程", "产品", "加权得分 (%)", "完整性 DQI", "状态", "前提状态", "冲突数", "定位"], epa_p_rows, num_cols=(2, 6), data_table="epa-processes"))
 
-            nb = _normative_block(aid)
-            if nb:
-                sec_parts.append(nb)
+            append_normative(sec_parts, aid)
 
             gap_rows = []
             for p in base["products"].get("undelivered", []):
@@ -772,9 +735,7 @@ def render_aspects_html(bundle):
                 ]
                 sec_parts.append("<h3>JRC ILCD 数据集评级（附录 A 式 3）</h3>" + _table(["数据集", "产品", "ILCD DQR", "最弱项", "适用维数", "档位与档义", "前提状态", "条件重算 DQR", "定位"], ilcd_rows, num_cols=(2, 3, 4, 7), data_table="ilcd-datasets"))
 
-            nb = _normative_block(aid)
-            if nb:
-                sec_parts.append(nb)
+            append_normative(sec_parts, aid)
 
             fact_rows = [
                 [
@@ -807,9 +768,7 @@ def render_aspects_html(bundle):
                 ]
                 sec_parts.append("<h3>EU PEF 循环足迹公式 (CFF)</h3>" + _table(["编号", "产品", "材料项", "能量回收项", "处置项", "合计", "单位", "定位"], cff_rows, num_cols=(2, 3, 4, 5), data_table="pef-cff"))
 
-            nb = _normative_block(aid)
-            if nb:
-                sec_parts.append(nb)
+            append_normative(sec_parts, aid)
 
             procs = base.get("processes", [])
             rcs = base.get("reference_conflicts", [])
@@ -871,14 +830,10 @@ def render_aspects_html(bundle):
                     )
                 sec_parts.append("<h3>ecoinvent v3 谱系矩阵与对数正态方差（表 10.3–10.5）</h3>" + _table(["交换", "产品", "库版本", "交换类型", "附加方差", "总对数方差", "传播状态", "前提状态", "条件重算附加方差", "定位"], eco_rows, num_cols=(4, 5, 8), data_table="ecoinvent-exchanges"))
 
-            nb = _normative_block(aid)
-            if nb:
-                sec_parts.append(nb)
+            append_normative(sec_parts, aid)
 
         elif aid == "VI_enterprise_consistency":
-            nb = _normative_block(aid)
-            if nb:
-                sec_parts.append(nb)
+            append_normative(sec_parts, aid)
 
         # Embedded deterministic calculations mapped to this aspect
         if a_calcs:
