@@ -11,3 +11,7 @@ __pycache__/
 
 # Historical public report exports live at b07ddbe. Keep existing local copies outside the source tree index.
 /reports/
+
+# Original project specification and checklist are pinned to 84d342e in docs/archive/README.md.
+/docs/reference/企业多产品生命周期数据科学评价方法与指标规范.md
+/docs/reference/requirements.csv
