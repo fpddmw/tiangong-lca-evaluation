@@ -220,6 +220,18 @@ def _missing_lifecycle_by_product(lifecycle_findings):
     return dict(caveats)
 
 
+def _record_premises(out, group, rec, fact_ids):
+    """Keep each standard's own result and index its conflicts against the same product and aspect."""
+    conflicts = rec["premise_conflicts"]
+    ids = sorted(fact_ids)
+    rec.update(matched_fact_ids=ids, matched_facts_count=len(ids), premise_status=_premise_status(conflicts, ids))
+    out[group].append(rec)
+    for conflict in conflicts:
+        out["premise_conflicts"].append(
+            dict(target=rec.get("target", rec["id"]), product=rec["product"], aspect_id=rec["aspect_id"], **conflict)
+        )
+
+
 def _eval_pef(block, by_id, by_object, product_caveats, modeled_axes_by_product=None, single_carbon_scope=False):
     out = dict(
         dnm=None,
@@ -258,14 +270,8 @@ def _eval_pef(block, by_id, by_object, product_caveats, modeled_axes_by_product=
             result=res,
             premise_conflicts=conflicts,
             conditional_result=conditional,
-            matched_fact_ids=matched_fact_ids,
-            matched_facts_count=len(matched_fact_ids),
-            premise_status=_premise_status(conflicts, matched_fact_ids),
         )
-        out["datasets"].append(rec)
-        out["premise_conflicts"].extend(
-            [dict(target=rec["id"], product=rec["product"], aspect_id="III_data_quality", **c) for c in conflicts]
-        )
+        _record_premises(out, "datasets", rec, matched_fact_ids)
     ds_by_id = {ds["id"]: ds for ds in out["datasets"]}
     for item in block.get("study", []):
         entry = deepcopy(item)
@@ -530,14 +536,8 @@ def _eval_epa(block, by_id, by_object):
             result=card_res,
             premise_conflicts=conflicts,
             conditional_result=conditional,
-            matched_fact_ids=sorted(f["id"] for f in matched),
-            matched_facts_count=len(matched),
-            premise_status=_premise_status(conflicts, matched),
         )
-        out["flows"].append(rec)
-        out["premise_conflicts"].extend(
-            [dict(target=rec["target"], product=rec["product"], aspect_id="III_data_quality", **c) for c in conflicts]
-        )
+        _record_premises(out, "flows", rec, (f["id"] for f in matched))
 
     for item in block.get("processes", []):
         rc = _validate_root_cause(item.get("root_cause"), f"epa.process {item.get('id') or item.get('target')}")
@@ -562,14 +562,8 @@ def _eval_epa(block, by_id, by_object):
             refs=item.get("refs") or [],
             result=res,
             premise_conflicts=p_conflicts,
-            matched_fact_ids=sorted(f["id"] for f in matched),
-            matched_facts_count=len(matched),
-            premise_status=_premise_status(p_conflicts, matched),
         )
-        out["processes"].append(rec)
-        out["premise_conflicts"].extend(
-            [dict(target=rec["target"], product=rec["product"], aspect_id="II_completeness", **c) for c in p_conflicts]
-        )
+        _record_premises(out, "processes", rec, (f["id"] for f in matched))
 
     for item in block.get("reviews", []):
         rc = _validate_root_cause(item.get("root_cause"), f"epa.review {item.get('id') or item.get('target')}")
@@ -595,14 +589,8 @@ def _eval_epa(block, by_id, by_object):
             refs=r_in["_refs"],
             result=res,
             premise_conflicts=r_conflicts,
-            matched_fact_ids=sorted(f["id"] for f in matched),
-            matched_facts_count=len(matched),
-            premise_status=_premise_status(r_conflicts, matched),
         )
-        out["reviews"].append(rec)
-        out["premise_conflicts"].extend(
-            [dict(target=rec["target"], product=rec["product"], aspect_id="III_data_quality", **c) for c in r_conflicts]
-        )
+        _record_premises(out, "reviews", rec, (f["id"] for f in matched))
     return out
 
 
@@ -630,14 +618,8 @@ def _eval_ilcd(block, by_id, by_object):
             result=res,
             premise_conflicts=conflicts,
             conditional_result=conditional,
-            matched_fact_ids=sorted(f["id"] for f in matched),
-            matched_facts_count=len(matched),
-            premise_status=_premise_status(conflicts, matched),
         )
-        out["datasets"].append(rec)
-        out["premise_conflicts"].extend(
-            [dict(target=rec["target"], product=rec["product"], aspect_id="III_data_quality", **c) for c in conflicts]
-        )
+        _record_premises(out, "datasets", rec, (f["id"] for f in matched))
     return out
 
 
@@ -676,14 +658,8 @@ def _eval_ecoinvent(block, by_id, by_object):
             result=res,
             premise_conflicts=conflicts,
             conditional_result=conditional,
-            matched_fact_ids=sorted(f["id"] for f in matched),
-            matched_facts_count=len(matched),
-            premise_status=_premise_status(conflicts, matched),
         )
-        out["exchanges"].append(rec)
-        out["premise_conflicts"].extend(
-            [dict(target=rec["target"], product=rec["product"], aspect_id="V_uncertainty", **c) for c in conflicts]
-        )
+        _record_premises(out, "exchanges", rec, (f["id"] for f in matched))
     return out
 
 
