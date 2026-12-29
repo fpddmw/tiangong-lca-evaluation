@@ -289,8 +289,19 @@ class Layer3MethodViewsAcceptanceTest(unittest.TestCase):
             self.assertNotEqual(c_out["model"], "M1")
             with self.assertRaises(ValueError):
                 assemble_method_view(rep_dir, commission={"task_version": "t-unit"}, out_dir=root / "view_unit", mapping_out_path=root / "priv/map_unit.json", identity_tokens=["kg"])
-            extra_f = root / "extra_note.txt"; extra_f.write_text("M1 与 RP02_test 实测 10 m2 耗电 80 kW\n", encoding="utf-8")
-            supplement_method_view(view_dir, mapping_path=map_p, request_id="REQ-RED", requests=[{"authorized": True, "src": extra_f, "label": "note"}])
+            work = root / "review"
+            work.mkdir()
+            note = work / "method_review.md"
+            note.write_text("10 m2, PM1, M10")
+            self.assertTrue(audit_directory_for_identity_leaks(work, mapping_path=map_p)["ok"])
+            for code in ("M1", "M2"):
+                note.write_text(f"Method {code}")
+                self.assertFalse(audit_directory_for_identity_leaks(work, mapping_path=map_p)["ok"])
+            extra_f = root / "extra_note.txt"
+            extra_f.write_text("M1 与 RP02_test 实测 10 m2 耗电 80 kW\n", encoding="utf-8")
+            supplement_method_view(view_dir, mapping_path=map_p, request_id="REQ-RED", extra_identity_tokens=["M5"], requests=[{"authorized": True, "src": extra_f, "label": "note"}])
+            note.write_text("Method M5")
+            self.assertFalse(audit_directory_for_identity_leaks(work, mapping_path=map_p)["ok"])
             sup_txt = (view_dir / "evidence/supplemental/EV-SUP-001.txt").read_text(encoding="utf-8")
             self.assertNotIn("M1", sup_txt); self.assertNotIn("RP02", sup_txt); self.assertIn("10 m2", sup_txt); self.assertIn("80 kW", sup_txt)
 
@@ -459,6 +470,9 @@ class Layer3MethodViewsAcceptanceTest(unittest.TestCase):
             write_json(work / "scores.json", base_score)
             res_ok = audit_directory_for_identity_leaks(work, mapping_path=mp)
             self.assertTrue(res_ok["ok"], res_ok["leaks"])
+
+            write_json(work / "scores.json", {**base_score, "protocol": "lca-bench-method/1"})
+            self.assertFalse(audit_directory_for_identity_leaks(work, mapping_path=mp)["ok"])
 
             # Host path inside judge_model must STILL be caught
             write_json(work / "scores.json", {**base_score, "judge_model": "/Users/alice/deepseek-reasoner"})

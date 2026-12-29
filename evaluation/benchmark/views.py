@@ -489,7 +489,7 @@ def assemble_method_view(
         "real_identity": {
             "company": intake.get("company"), "study_id": intake.get("id"), "production_version": intake.get("version"),
             "l2_report_dir": str(rep_dir.resolve()), "original_l2_manifest_sha256": orig_man_sha,
-            "redacted_identity_tokens": auto_toks + exp_toks, "auto_identity_tokens": auto_toks, "explicit_identity_tokens": exp_toks, "ident_bound_identity_tokens": ib_toks,
+            "auto_identity_tokens": auto_toks, "explicit_identity_tokens": exp_toks, "ident_bound_identity_tokens": ib_toks,
         },
         "unpackaged_documents": private_docs, "evidence_id_map": ev_map, "derived_view_dir": str(out_root.resolve()), "derived_view_manifest_sha256": vman_sha,
     })
@@ -533,8 +533,7 @@ def derive_redacted_view(
     new_method = str(method_alias).strip() if method_alias is not None else old_method
     require(bool(new_case) and bool(new_run) and bool(new_method), "derived case_id, run_id, and method_alias must be non-empty")
 
-    orig_auto, orig_exp = _tokens_from_mapping(mdoc)
-    ib_toks = list((mdoc.get("real_identity") or {}).get("ident_bound_identity_tokens") or [])
+    orig_auto, orig_exp, ib_toks = _tokens_from_mapping(mdoc)
     ib_set = set(ib_toks)
     clean_extra: List[str] = []
     for raw in extra_identity_tokens:
@@ -651,7 +650,6 @@ def derive_redacted_view(
         "auto_identity_tokens": merged_auto,
         "explicit_identity_tokens": merged_exp,
         "ident_bound_identity_tokens": merged_ib,
-        "redacted_identity_tokens": list(dict.fromkeys(merged_auto + merged_exp)),
     })
     new_mdoc.update({
         "case_id": new_case,
@@ -716,8 +714,7 @@ def supplement_method_view(
 def _supplement_stage(vdir, mdoc, request_id, requests, extra_identity_tokens):
     vman_p = vdir / "view_manifest.json"
     vman = read_json(vman_p)
-    auto_toks, exp_toks = _tokens_from_mapping(mdoc, extra_identity_tokens)
-    ib_toks = set((mdoc.get("real_identity") or {}).get("ident_bound_identity_tokens") or [])
+    auto_toks, exp_toks, ib_toks = _tokens_from_mapping(mdoc, extra_identity_tokens)
     anon = _Anonymizer(
         [(t, f"[ANON_SUP_A{i:02d}]", False, t in ib_toks) for i, t in enumerate(auto_toks, 1)]
         + [(t, f"[ANON_SUP_E{i:02d}]", True, False) for i, t in enumerate(exp_toks, 1)],
@@ -787,6 +784,7 @@ def _supplement_stage(vdir, mdoc, request_id, requests, extra_identity_tokens):
     vis["evidence/evidence_index.json"] = _file_entry(ev_idx_p, "evidence/evidence_index.json", provenance="source_document")
     vman.update({"view_revision": int(vman.get("view_revision", 1)) + 1, "updated_at": now, "visible_files": sorted(vis.values(), key=lambda x: x["rel"]), "visible_files_count": len(vis), "unavailable_evidence_requests": unavail})
     write_json(vman_p, vman)
+    mdoc["real_identity"]["explicit_identity_tokens"] = list(dict.fromkeys(exp_toks))
     mdoc.update({"evidence_id_map": ev_map, "derived_view_manifest_sha256": sha256_file(vman_p)})
     return {"view_revision": vman["view_revision"], "added_evidence_ids": added, "unavailable_requests": rejected, "manifest": vman}
 

@@ -9,12 +9,13 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Sequence, Set, Tuple
 
-from .io import check_no_symlink_target, read_json
+from ..versions import CURRENT_PROTOCOL
+from .io import check_no_symlink_target, read_json, require
+from .ratings import SCORES_SCHEMA
 
 _ALWAYS_PROTECTED_UNITS = frozenset({"kg", "g", "t", "l", "h", "s", "co2", "co2e", "ch4", "n2o", "item", "unit", "pef", "epa", "ilcd", "iso", "gb", "gbcfp", "ghg", "epd", "cn", "tidas", "gwp", "gwp100", "ef3.1", "ef3.1-25"})
 _CASE_SENSITIVE_UNITS = frozenset({"m", "m2", "m3", "cm", "mm", "km", "mg", "ml", "tkm", "hr", "min", "kw", "mw", "kwh", "mwh", "mj", "gj", "kj", "j"})
 _UNIT_STANDARD_CASINGS = frozenset({"kW", "MW", "kWh", "MWh", "MJ", "GJ", "kJ", "mL", "L"})
-_CAPABILITY_ANCHOR_IDS = frozenset({"M1", "M2", "M3", "M4", "M5", "M6"})
 _VIEW_STRUCTURAL_TOKENS = frozenset({
     "report", "aspects", "decisions", "overview", "l2_overview", "manifest", "view_manifest",
     "commission", "record", "evidence_index", "remediation_backlog", "products", "models",
@@ -29,13 +30,11 @@ _UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
 _HOST_PATH_RE = re.compile(r"(/(?:Users|home|private/var|var/folders)/[^\s\"'<>|)\]]+|[A-Za-z]:\\[^\s\"'<>|)\]]+)")
 
 
-def _tokens_from_mapping(mdoc: Dict[str, Any], extra: Sequence[str] = ()) -> Tuple[List[str], List[str]]:
+def _tokens_from_mapping(mdoc: Dict[str, Any], extra: Sequence[str] = ()):
     rid = mdoc.get("real_identity") or {}
-    auto_toks = list(rid.get("auto_identity_tokens") or [])
-    exp_toks = list(rid.get("explicit_identity_tokens") or []) + list(extra)
-    if not auto_toks and not exp_toks:
-        exp_toks = list(rid.get("redacted_identity_tokens") or [])
-    return auto_toks, exp_toks
+    auto, explicit, bound = (rid.get(k) for k in ("auto_identity_tokens", "explicit_identity_tokens", "ident_bound_identity_tokens"))
+    require(all(isinstance(tokens, list) for tokens in (auto, explicit, bound)), "incomplete identity mapping")
+    return auto, explicit + list(extra), bound
 
 
 def _is_protected_token(tok: str, *, explicit: bool = False) -> bool:
@@ -109,11 +108,10 @@ def _token_pat(tok: str, *, explicit: bool = False, ident_bound: bool = False) -
 class _Anonymizer:
     """Deterministic redactor & leak scanner for known identity tokens and host paths."""
 
-    def __init__(self, replacements: Sequence[Tuple[Any, ...]], forbidden: Sequence[Tuple[Any, ...]]) -> None:
+    def __init__(self, replacements: Sequence[Tuple[str, str, bool, bool]], forbidden: Sequence[Tuple[str, bool, bool]]) -> None:
         seen_p: Set[Tuple[str, bool, bool]] = set()
         self._pairs: List[Tuple[str, re.Pattern[str]]] = []
-        norm_repls = [(r[0], r[1], bool(r[2]), bool(r[3]) if len(r) > 3 else False) for r in replacements]
-        for raw, repl, exp, ib in sorted(norm_repls, key=lambda kv: (len(str(kv[0])), kv[2]), reverse=True):
+        for raw, repl, exp, ib in sorted(replacements, key=lambda kv: (len(str(kv[0])), kv[2]), reverse=True):
             t = str(raw or "").strip()
             if t and not _is_protected_token(t, explicit=exp):
                 key = (t if t.lower() in _CASE_SENSITIVE_UNITS else t.lower(), exp, ib)
@@ -122,8 +120,7 @@ class _Anonymizer:
                     self._pairs.append((repl, _token_pat(t, explicit=exp, ident_bound=ib)))
         seen_f: Set[Tuple[str, bool, bool]] = set()
         self._forbidden: List[Tuple[int, re.Pattern[str]]] = []
-        norm_forb = [(f[0], bool(f[1]), bool(f[2]) if len(f) > 2 else False) for f in forbidden]
-        for raw, exp, ib in sorted(((str(x or "").strip(), e, b) for x, e, b in norm_forb), key=lambda kv: len(kv[0]), reverse=True):
+        for raw, exp, ib in sorted(((str(x or "").strip(), e, b) for x, e, b in forbidden), key=lambda kv: len(kv[0]), reverse=True):
             if raw and not _is_protected_token(raw, explicit=exp):
                 key = (raw if raw.lower() in _CASE_SENSITIVE_UNITS else raw.lower(), exp, ib)
                 if key not in seen_f:
@@ -181,7 +178,8 @@ class _Anonymizer:
                         sdoc = json.loads(raw_text)
                     except ValueError:
                         sdoc = None
-                    if isinstance(sdoc, dict) and sdoc.get("schema") == "lca-bench-scores/1" and isinstance(sdoc.get("judge_model"), str):
+                    if (isinstance(sdoc, dict) and sdoc.get("schema") == SCORES_SCHEMA
+                            and sdoc.get("protocol") == CURRENT_PROTOCOL and isinstance(sdoc.get("judge_model"), str)):
                         if _HOST_PATH_RE.search(sdoc["judge_model"]):
                             hits.append(-1)
                         without_jm = {k: v for k, v in sdoc.items() if k != "judge_model"}
@@ -225,21 +223,14 @@ def _check_preservation(orig_rec: Dict[str, Any], anon_rec: Dict[str, Any], orig
 
 
 def audit_directory_for_identity_leaks(
-    target_dir: Path, *, mapping_path: Path, layer3_capability_mode: bool = True, extra_identity_tokens: Sequence[str] = ()
+    target_dir: Path, *, mapping_path: Path, extra_identity_tokens: Sequence[str] = ()
 ) -> Dict[str, Any]:
     tdir, mp = Path(target_dir), Path(mapping_path)
     check_no_symlink_target(tdir)
-    mdoc = read_json(mp)
-    auto_toks, exp_toks = _tokens_from_mapping(mdoc, extra_identity_tokens)
-    ib_toks = set((mdoc.get("real_identity") or {}).get("ident_bound_identity_tokens") or [])
-    forb, cap_warnings = [(t, False, t in ib_toks) for t in auto_toks], []
-    for t in exp_toks:
-        if layer3_capability_mode and str(t).strip().upper() in _CAPABILITY_ANCHOR_IDS:
-            cap_warnings.append(str(t).strip())
-        else:
-            forb.append((t, True))
+    auto, explicit, bound = _tokens_from_mapping(read_json(mp), extra_identity_tokens)
+    forb = [(t, False, t in bound) for t in auto] + [(t, True, False) for t in explicit]
     leaks = _Anonymizer([], forb).scan_dir(tdir, [mp.name, str(mp.resolve())], exempt_score_judge_model=True)
-    return {"ok": not leaks, "leaks": leaks, "capability_namespace_warnings": sorted(set(cap_warnings))}
+    return {"ok": not leaks, "leaks": leaks}
 
 
 def _scrub_json_strings(obj: Any, scrub_fn: Any) -> Any:
