@@ -1,7 +1,0 @@
-﻿id,product,dqr,band,band_label,unconditional_eligible,scope_caveats,premise_conflicts,conditional_dqr
-study-prod-a,prod-a-neg9r28,,,,false,3,2,
-study-prod-d,prod-d-neg21c20,1.25,1,Excellent (≤1.5),false,3,13,1.7499800662611475
-study-prod-e,prod-e-deg21c20,1.8299733637608393,2,Very good (1.5–2.0],false,3,0,
-study-prod-f,prod-f-fixorigin,1.25,1,Excellent (≤1.5),false,3,7,1.75
-study-prod-g,prod-g-elementa,1.464318585935432,1,Excellent (≤1.5),false,3,7,1.821439528645144
-study-sys-s,sys-s-pv-plant-1kwh,1.443722916516761,1,Excellent (≤1.5),false,3,5,1.79625727686269

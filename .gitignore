@@ -8,3 +8,6 @@ __pycache__/
 .env*
 !.env.example
 .secrets/
+
+# Historical public report exports live at b07ddbe. Keep existing local copies outside the source tree index.
+/reports/

@@ -1,9 +1,0 @@
-﻿id,product,target,card_source,reliability,temporal,geographic,technological,collection,premise_status,premise_conflicts,conditional_reliability,conditional_changes
-epa_sj24_elec_a,product-a,a3_songjiang_2024_elec,verified_calculation,2,1,1,1,1,no_conflict_found,0,,
-epa_fg_a3_elec_copy,product-f,a3_fg_2021_copied_2024,unverified_calculation,3,2,1,2,1,no_conflict_found,0,,
-epa_wuhan_e_steam,product-e,a3_wuhan_2025_steam_power,unverified_calculation,3,1,1,3,2,no_conflict_found,0,,
-epa_sj22_h_hw,product-h,a3_songjiang_2022_hw,unverified_calculation,3,1,1,4,1,no_conflict_found,0,,
-epa_upstream_steel_7e52,product-a,upstream_7e5282a4_alloy_steel,documented_estimate,4,1,1,3,3,no_conflict_found,0,,
-epa_upstream_copper_ore,product-a,upstream_copper_in_ground,undocumented_estimate,5,1,2,5,5,conflict,1,,R:5→—
-epa_b6_a_it_loss,product-a,b6_a_to_e_epd_loss,verified_calculation,2,1,1,2,1,no_conflict_found,0,,
-epa_b6_h_gb20052_loss,product-h,b6_fgh_gb20052_scenario,documented_estimate,4,1,2,3,3,no_conflict_found,0,,

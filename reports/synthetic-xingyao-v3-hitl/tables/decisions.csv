@@ -1,7 +1,0 @@
-﻿id,topic,products,implementation_status,execution_verified,target,before_value,after_value,unit,refs_count
-D1,共用烧结窑总电表分摊方法切换（50/50 均分 → 按 2025 烧结机时 1400h:2100h 分摊）,"SUB-A,SUB-B",model_updated,true,mB/proc-mfg-SUB-B@03.00.000 (exchange 1) 烧结窑电力输入（对应 mA/proc-mfg-SUB-A@03.00.000 同步由 5.0 调至 4.0 kWh/unit）,5.0,6.0,kWh/unit,15
-D2,苏州厂区背景电网排放因子区域化替换（全国均值 0.581 → 江苏电网 0.625）及 v3 对 SUB-A 的意外回滚,"SUB-A,SUB-B",reverted,,mA/proc-grid-SUB-A@03.00.000 (exchange 1) 电网排放因子（v2 已改至 0.625，v3 回滚至 0.581；同厂区 mB/proc-grid-SUB-B@03.00.000 保留 0.625）,0.625,0.581,kg CO2e/kWh,14
-D3,清洗工序含水 75% 废水污泥外运 85 km 危废焚烧补入系统边界,"SUB-A,SUB-B",document_only,,mA/mB 求解矩阵与 tidas_mfg_sub_a/b 清洗废水污泥处置流（仅写入 process_boundary#L3，矩阵与 TIDAS 仍为 0）,0.0,0.0,kg/unit,10
-D4,银浆损耗参数由试产估算 0.06 kg/件更新为 2025 量产台账 0.18 kg/件（仅 SUB-A 落地，SUB-B 遗漏）,"SUB-A,SUB-B",partially_landed,,"mA/proc-mfg-SUB-A@03.00.000 (exchange 2, 已改 0.06→0.18) 与 mB/proc-mfg-SUB-B@03.00.000 (exchange 2, 遗漏仍为 0.06)",0.06,0.18,kg/unit,16
-D5,废基板破碎降级回收按 EU PEF 循环足迹公式（CFF）补算回收情景,"SUB-A,SUB-B",discussed_only,,v3 交付包情景集合（仅 mA/mB baseline，无 PEF CFF 回收情景模型或文档）,,,,9
-D6,出货木质周转箱单耗核实（v1 临时经验默认值 2.5 kg/件遗留至 v3 终稿，未向物流部确认更新）,"SUB-A,SUB-B",discussed_only,,mA/proc-mfg-SUB-A@03.00.000 (exchange 3) 与 mB/proc-mfg-SUB-B@03.00.000 (exchange 3) 木质周转箱输入及 proc-wood-crate@01.00.000,2.5,2.5,kg/unit,12

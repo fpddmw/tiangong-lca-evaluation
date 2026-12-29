@@ -73,16 +73,8 @@ make demo-l3     # 当前 /2 合成工程演示，固定模拟分只测读写
 make demo-l3-v1  # 旧 /1 合成复现。两种演示均排除在独立双评之外
 ```
 
-## 已公开独立核验评测报告（历史归档集）
-
-- [reports/README.md](reports/README.md) — 4 套已封存的历史归档公开评测报告与决策链总览（保留原版只读归档格式）：
-  - **正泰电气（`chint-electric` 生产版 `v1 → v6`）**：[执行摘要](reports/chint-electric-v6/report.md) · [五类标准](reports/chint-electric-v6/standards.md) · [技术审计](reports/chint-electric-v6/technical.md) · [决策链 & HITL](reports/chint-electric-v6/decisions.md)
-  - **天合光能（`trina-solar` 生产版 `v1 → v5`）**：[执行摘要](reports/trina-solar-v5/report.md) · [五类标准](reports/trina-solar-v5/standards.md) · [技术审计](reports/trina-solar-v5/technical.md) · [决策链 & HITL](reports/trina-solar-v5/decisions.md)
-  - **启源精密新材料（纯合成全盲测）**：[执行摘要](reports/synthetic-qiyuan-v1/report.md) · [五类标准](reports/synthetic-qiyuan-v1/standards.md) · [决策链](reports/synthetic-qiyuan-v1/decisions.md)
-  - **星曜精密陶瓷（纯合成多版 HITL 专项）**：[决策链 & HITL](reports/synthetic-xingyao-v3-hitl/decisions.md) · [HITL CSV](reports/synthetic-xingyao-v3-hitl/tables/human-interventions.csv)
-
 ## 文档导航
 
 - [工作台指南](docs/workbench.md)涵盖所需材料、命令、报告与交接流程。
 - [标准指南](docs/standards-guide.md)和[核验记录](docs/standards-verification.md)说明标准口径及算例。
-- [设计决策](docs/methodology.md#adr)记录现行取舍。历史资料包括[早期方法规范](docs/reference/)和[施工、交接与验收记录](docs/archive/)，只供维护和事后复核。
+- [设计决策](docs/methodology.md#adr)记录现行取舍。[历史版本索引](docs/archive/README.md)可以查到四套已公开报告、早期方法规范、施工稿和验收记录。

@@ -1,4 +1,0 @@
-product_id,gross_shot_kg,internal_closed_loop_runner_kg,net_external_metal_in_kg,finished_part_kg,external_swarf_recycled_kg,dross_hazardous_waste_kg,mass_residual_kg,basis
-AL-STD-100,2.220,0.180,2.040,2.000,0.032,0.008,0.000,一号线压铸浇口料 0.180 kg/件厂内即时闭环回炉，外部净采购铝锭 2.040 kg/件 = 成品 2.000 + 机加工铝屑外售再生 0.032 + 铝灰渣危废 0.008
-AL-REC-100,2.220,0.180,2.040,2.000,0.032,0.008,0.000,二号线同样采用浇口料厂内闭环回炉，外部净入料 2.040 kg/件（含 65% 外部认证再生铝锭 1.326 kg + 35% 原铝锭 0.714 kg）
-CU-HYB-200,2.560,0.120,2.440,2.400,0.030,0.010,0.000,不含银铜钎焊膏（另计入钎焊辅料台账）；铝体净入料 1.53 kg + 铜基板净入料 0.91 kg = 2.44 kg

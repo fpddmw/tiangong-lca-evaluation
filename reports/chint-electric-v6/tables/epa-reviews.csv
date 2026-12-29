@@ -1,3 +1,0 @@
-﻿id,product,target,dqi,types,independent_types,premise_status,premise_conflicts
-epa_rev_r8_tidas_package,,chint_r8_tidas_101_models,5,,,unverified,0
-epa_rev_underlying_epds,,underlying_epd_and_ghg_sources,1,third_party_epd_verification;third_party_ghg_inventory_verification,third_party_epd_verification;third_party_ghg_inventory_verification,unverified,0

@@ -1,8 +1,0 @@
-﻿id,product,database_version,additional_variance,log_variance,propagated,premise_status,premise_conflicts,conditional_additional_variance
-eco-cell-elec,prod-d-neg21c20,ecoinvent v3 (2013 Table 10.3-10.5),0.0001,0.0007,false,conflict,1,0.0021
-eco-cell-chem,prod-d-neg21c20,ecoinvent v3 (2013 Table 10.3-10.5),0.0001,0.0007,false,conflict,1,0.0021
-eco-mod-elec,prod-a-neg9r28,ecoinvent v3 (2013 Table 10.3-10.5),0.0001,0.0007,false,conflict,1,0.0021
-eco-bg-ag-paste,prod-a-neg9r28,ecoinvent v3 (2013 Table 10.3-10.5),0.010825,0.011425,false,conflict,1,0.016825
-eco-fixorigin-steel,prod-f-fixorigin,ecoinvent v3 (2013 Table 10.3-10.5),0.0001,0.0007,false,conflict,2,0.0161
-eco-bess-use,prod-g-elementa,ecoinvent v3 (2013 Table 10.3-10.5),0.0001,0.0007,false,conflict,1,0.0021
-eco-plant-cement,sys-s-pv-plant-1kwh,ecoinvent v3 (2013 Table 10.3-10.5),0.0001,0.0007,false,conflict,1,0.0021

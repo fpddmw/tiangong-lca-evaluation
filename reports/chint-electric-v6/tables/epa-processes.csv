@@ -1,3 +1,0 @@
-﻿id,product,target,score,dqi,state,premise_status,premise_conflicts
-epa_proc_a_a1a3,product-a,process-a-a1a3,68.48484848484848,2,computed,no_conflict_found,0
-epa_proc_h_c1c4,product-h,process-h-c1c4,60.0,2,computed,no_conflict_found,0

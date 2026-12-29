@@ -1,3 +1,0 @@
-﻿id,product,target,score,dqi,state,premise_status,premise_conflicts
-epa-proc-p3-cell,prod-d-neg21c20,P3_Cell_TOPCon_Trina,90.0,1,computed,unverified,0
-epa-proc-bg-lci,prod-a-neg9r28,bg-elem-completeness,49.78260869565217,3,computed,no_conflict_found,0

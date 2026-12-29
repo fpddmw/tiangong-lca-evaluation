@@ -1,6 +1,0 @@
-﻿id,product,dqr,weakest,applicable,band,premise_status,premise_conflicts,conditional_dqr
-ilcd-al-std-mfg,AL-STD-100,3.0,4,6,basic,no_conflict_found,0,
-ilcd-al-rec-mfg,AL-REC-100,2.8,4,6,basic,no_conflict_found,0,
-ilcd-cu-hyb-mfg,CU-HYB-200,3.1,4,6,estimate,no_conflict_found,0,
-ilcd-upstream-al-primary,,2.5,3,6,basic,no_conflict_found,0,
-ilcd-upstream-cu-sheet,CU-HYB-200,3.2,4,6,estimate,no_conflict_found,0,

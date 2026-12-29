@@ -1,6 +1,0 @@
-flow_id,product_id,declared_source_type,data_year,geo_scope,tech_match,notes
-al-std-electricity,AL-STD-100,verified_measure,2025,CN-JS,exact,一号线生产电表 2025 年度实测用电数据
-al-rec-electricity,AL-REC-100,verified_measure,2025,CN-JS,exact,二号线独立校验电表 M-L2-02 季度读数与电费单核对闭环
-cu-hyb-brazing-paste,CU-HYB-200,verified_measure,2025,CN-JS,exact,CU-HYB-200 钎焊车间银铜钎焊膏工艺单实测消耗
-upstream-al-primary,ALL,secondary_database,2022,CN,mix,采用 CLCD/ecoinvent 3.9.1 中国原铝平均数据集（2022 基准年），无供应商专属 EPD
-upstream-cu-sheet,CU-HYB-200,secondary_database,2022,GLO,partial,采用 ecoinvent 3.9.1 全球平均铜板数据集，未取得铜板供应商实测数据

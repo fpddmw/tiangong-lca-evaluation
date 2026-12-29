@@ -1,9 +1,0 @@
-﻿id,product,path,route,dqr,band,band_label,premise_status,premise_conflicts,conditional_dqr
-ds-p3-cell-topcon,prod-d-neg21c20,company,1,1.25,1,Excellent (≤1.5),conflict,11,1.75
-ds-p3-cell-perc,prod-e-deg21c20,company,1,1.8299733637608393,2,Very good (1.5–2.0],no_conflict_found,0,
-ds-p4-mod-a,prod-a-neg9r28,company,1,1.25,1,Excellent (≤1.5),conflict,2,1.7498808939117803
-ds-p4-mod-d,prod-d-neg21c20,company,1,1.25,1,Excellent (≤1.5),conflict,2,1.749884747884475
-ds-p1-fixorigin,prod-f-fixorigin,company,1,1.25,1,Excellent (≤1.5),conflict,7,1.75
-ds-p1-bess-core,prod-g-elementa,company,1,1.464318585935432,1,Excellent (≤1.5),conflict,7,1.821439528645144
-ds-p1-plant,sys-s-pv-plant-1kwh,company,1,1.443722916516761,1,Excellent (≤1.5),conflict,5,1.79625727686269
-ds-bg-ag-paste,prod-a-neg9r28,secondary,3,,,,no_conflict_found,0,
