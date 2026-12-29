@@ -15,7 +15,7 @@ description: 第三层（Layer 3）跨方法匿名比较、R11 信息池化校�
 
 ## 一、准入前提与硬隔离规则
 
-1. **原评先封存、同协议核验（严禁抢跑比较）**：正式批次中，参与比较或综合的每一个单方法版次必须**先完成全部独立 Judge 评审、`bench seal` 与 `bench verify`**，且版本与协议一致，然后方可开展正式跨方法比较（推荐在 `comparison.json` 填写 UTC `compared_at`；`bench verify --kind comparison` 确定性核验 `compared_at` 与 `comparison.manifest.json#/sealed_at` 均不早于任一参与版次的 `sealed_at`）。同案比较须包含同案例下**至少两个不同 Run / 不同封存版次**（严禁自比较）。严禁混用 `/1` 与 `/2` 封存包、跨协议换算或把旧版 `records` 混入新表（旧版 v8 复现仅走显式 `bench legacy-tabulate`）。
+1. **原评先封存、同协议核验（严禁抢跑比较）**：正式批次中，参与比较或综合的每一个单方法版次必须**先完成全部独立 Judge 评审、`bench seal` 与 `bench verify`**，且版本与协议一致，然后方可开展正式跨方法比较（推荐在 `comparison.json` 填写 UTC `compared_at`；`bench verify --kind comparison` 确定性核验 `compared_at` 与 `comparison.manifest.json#/sealed_at` 均不早于任一参与版次的 `sealed_at`）。同案比较须包含同案例下**至少两个不同 Run / 不同封存版次**（严禁自比较）。只接受 `lca-bench-method/2` 的封存包，禁止跨版换分。
 2. **全程匿名，封存后揭盲**：比较阶段只使用各 Run 的中性匿名代号；跨案例综合仅使用准备者原评封存后从授权映射导出的临时、不可识别的方法分组代号及版次/配置摘要（**严禁凭匿名别名相同推断同法**，亦严禁向原评者开放跨案关联）。真实身份映射表绝不进入比较与综合上下文。
 3. **严禁静默覆盖原评**：R11 池化产生的新证据或校准修订必须另建带父锁关联（`parent_basis_lock_sha256`、`record_kind: "r11_calibrated"`、`parent_edition_id`、`--parent-edition`）的修订版次，完整保留原始单评。`/2` 修订在 `affected_aspects` 中记 `["overall"]`，并在 `rationale` 与 `diff_summary` 中具体指明受影响的能力诊断与发现/主张。
 4. **严禁程序按分差自动判胜**：比较结论完全由 LLM 依据共同科学问题与可核实后果作出；允许相同档位下存在明确科学优势，亦允许不同档位在不同重要问题上各有优势、证据不足或不可比。
@@ -54,7 +54,7 @@ description: 第三层（Layer 3）跨方法匿名比较、R11 信息池化校�
   bin/lca-eval bench tabulate <editions_manifest.json> --out <tables_out_dir>
   ```
   - 比较时从两版委托逐维照录共同必答项及可核的别名映射。只有指标开放也要写出自然形成的 `compared_questions`，逐项回指 `comparison.md` 的具体段落。各方自选范围和比较中发现的新问题留在分析里。
-  - `bench tabulate` 拒绝覆盖非空目录、拒绝混表（`/1` 与 `/2` 或旧版 `records`）、将原评与校准版分列、排除 `same_context` 与 `simulation` 进入独立性统计，且不在单 Run 上计算 κ（跨独立案例报告混淆表、精确同档、相邻、跨多档与 `U` 分歧及透明分母）。
+  - `bench tabulate` 先核验各版封存包，将原评与校准版分列、排除 `same_context` 与 `simulation` 进入独立性统计，且不在单 Run 上计算 κ（跨独立案例报告混淆表、精确同档、相邻、跨多档与 `U` 分歧及透明分母）。
 
 ---
 

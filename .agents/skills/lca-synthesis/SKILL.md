@@ -18,7 +18,7 @@ description: 方面 Ⅵ（VI_enterprise_consistency · 企业多产品一致性�
    - `power`：核对厂月外购电、自发电、线损与加权排放因子。
    - `rights`：核查跨厂/跨产品绿电与绿证权益凭证，防止同一市场化权益被多产品重复宣称（检出 `conflict: true` 必须阻断相关主张 `met`）。
    - `gases`：按国内碳足迹指南 / ISO 14067 / GB/T 24067-2024 核对化石源、生物源与土地利用变化温室气体分项。
-   - `benchmark` / `compare`：与外部文献或同行 EPD/PCR 对标前，先执行功能、边界、方法、时期、地域、单位、分配规则七项可比性门控；审查是否具备 ISO 14071 独立批判性审查记录及资格披露。
+   - `benchmark`：与外部文献或同行 EPD/PCR 对标前，先执行功能、边界、方法、时期、地域、单位、分配规则七项可比性门控；审查是否具备 ISO 14071 独立批判性审查记录及资格披露。
 3. **生产自声明主张（`declared_claims`）总账汇编与硬门控核验**：
    - 核对 `intake.json` 中全部冻结 `declared_claims` 均已在 `evaluation.declared_claims` 中逐条作答（`claim_text` 一字不改、覆盖产品无遗漏、比较方向未反转）。
    - 每条主张均须绑定非空 `mapped_aspects`（Ⅰ–Ⅵ）与 `mapped_standards`，并按硬不变量 2 给出客观状态（`met` / `conditional` / `not_met` / `refuted` / `unknown` / `scope_only` / `undelivered`）；所有映射标准仅为 `scope_only` 时严禁判 `met`。
@@ -32,4 +32,4 @@ description: 方面 Ⅵ（VI_enterprise_consistency · 企业多产品一致性�
 - `power`：厂月电力平衡、损耗与加权因子
 - `rights`：跨厂绿电/权益凭证防重复分配
 - `gases`：化石/生物源/土地利用变化温室气体分项对账
-- `benchmark`：七项可比性门控的外部 EPD/文献对标（兼容简单数值对照入口 `compare`）
+- `benchmark`：七项可比性门控的外部 EPD/文献对标

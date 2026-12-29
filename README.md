@@ -4,7 +4,7 @@
 
 | 层 | 解决的问题 | 从哪里开始 |
 |---|---|---|
-| L1 计算与证据 | 原表、物理约束和模型计算能支持什么？ | 只读接收，独立复算，按需选用 39 个算子或自编验证脚本 |
+| L1 计算与证据 | 原表、物理约束和模型计算能支持什么？ | 只读接收，独立复算，按需选用 35 个算子或自编验证脚本 |
 | L2 成果质量 | 哪些认识成立，在什么条件下可用？ | 独立审计单份交付，查六方面和五类标准。另一路独立整理当时的决策 |
 | L3 方法研究 | 原方法自己解决了什么？换一种方法有何差异？ | 合并两路记录、回查原件，独立评审。各版封存后先遮分比较 |
 
@@ -14,13 +14,15 @@
 
 - 同一套评测适用于人或 AI 的交付。接收生产冻结发布或本地目录，自动隔离自评和可执行代码。保留未交付产品与原始主张。
 - L2 独立核对事实与标准前提，复算原模型并验证声明，报告可反向回读。客观缺口仍保留，方法责任另查。
-- L3 v9 使用 `lca-bench-method/2`，由研究者和独立评委判断贡献，程序不推分。旧版仅分域只读。真实任务中的稳定性仍需验证。
+- L3 由研究者和独立评委判断贡献。程序负责核验和出表。真实任务中的稳定性仍需验证。
 - 主持人按[科学试评手册](docs/layer3-scientific-pilot.md)分发材料。手册含对照条件，禁止发给盲评者。
+
+**当前只维护一套版本。** L2 使用 `7.2.0`，L3 使用 `9.0.0`、协议 `lca-bench-method/2` 和量表 2.0。旧结果请按[历史版本索引](docs/archive/README.md)取出当时的代码和依赖，在独立目录里复核。
 
 ## 快速上手
 
 ```bash
-# 查看全部权威标准注册表、六大评价方面与 39 个纯 LCA 算子
+# 查看全部权威标准注册表、六大评价方面与 35 个纯 LCA 算子
 bin/lca-eval standards
 
 # 1. 接收本地冻结数据集目录（或用 --company 接收生产冻结发布）
@@ -35,13 +37,13 @@ bin/lca-eval check demo-v1 --eval evaluation.json --decisions decisions.json --s
 # 4. 生成 3 册统一离线报告 + remediation_backlog.json + 6 张标准 CSV 并自动完成反向核验
 bin/lca-eval report demo-v1
 
-# 5. 独立二次核验报告包 / 对照两个版本（区分生产版与评测器版）/ 只读查看旧版归档
+# 5. 核验报告、对比同一评测口径下的两次交付、查看研究快照
 bin/lca-eval verify .local/studies/demo-v1/report/<edition>
 bin/lca-eval diff demo-v1 demo-v2
-bin/lca-eval archive <v7-or-legacy-v6-v5-study>
+bin/lca-eval archive demo-v1
 
-# 6. Layer-3 方法评价工程底座 (`bin/lca-eval bench` · 现支持 lca-bench-method/2，保留 /1 与 legacy_v8 分域兼容)
-bin/lca-eval bench assemble-view <l2_report_dir> --protocol lca-bench-method/2 --commission commission.json --out anon_view/ --mapping-out priv/mapping.json --redact <method_id>
+# 6. 组装匿名视图，开展方法研究
+bin/lca-eval bench assemble-view <l2_report_dir> --commission commission.json --out anon_view/ --mapping-out priv/mapping.json --redact <method_id>
 # 如需二次脱敏或重编代号（自动重算全量摘要并校验科学保真）：
 bin/lca-eval bench redact-view anon_view/ --mapping priv/mapping.json --out anon_view_v2/ --mapping-out priv/mapping_v2.json --redact <extra_token>
 # 研究者先通读匿名委托与无损 L2 导航，交付 work_dir/research.md 与无分数的 assessment_basis.md（#overall 四小节 + 单源 #coverage）
@@ -51,10 +53,9 @@ bin/lca-eval bench check work_dir/ --view-dir anon_view/ --formal
 bin/lca-eval bench seal work_dir/ --view-dir anon_view/ --out sealed_edition/
 bin/lca-eval bench verify sealed_edition/
 bin/lca-eval bench tabulate editions_manifest.json --out bench_tables/
-# 自选 Layer 1 独立复算工具 & 显式旧版 v8 只读复现（严禁与 /2 或 /1 混表）
+# 按需做独立复算和联动检查
 bin/lca-eval bench drivers model_a/prepared.json --prepared-b model_b/prepared.json --claim-kind abs_delta --reflexivity
 bin/lca-eval bench collateral-diff before_scores.json after_scores.json --claimed-model M1 --claimed-axis <uuid>
-bin/lca-eval bench legacy-tabulate v8_records.json --out legacy_v8_tables/
 ```
 
 ## 离线交付物速览
@@ -67,10 +68,9 @@ bin/lca-eval bench legacy-tabulate v8_records.json --out legacy_v8_tables/
 
 ```bash
 make check    # 编译检查 + 标准注册表与纯算子自检
-make test     # 运行完整自动化测试套件（含 L1/L2 硬不变量与 L3 A1–C6 工程验收测试）
+make test     # 运行 L1、L2、L3 自动化测试
 make demo     # 运行 Layer 2 合成多产品端到端演示（覆盖目录模式与发布模式）
-make demo-l3     # 当前 /2 合成工程演示，固定模拟分只测读写
-make demo-l3-v1  # 旧 /1 合成复现。两种演示均排除在独立双评之外
+make demo-l3  # 运行方法评审、比较与出表的合成演示，模拟评分不进入独立评审统计
 ```
 
 ## 文档导航

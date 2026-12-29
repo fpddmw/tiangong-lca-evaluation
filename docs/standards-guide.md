@@ -47,7 +47,7 @@
 - **反掩饰约束**：若原件事实核实存在缺失（`missing`）或活跃限制，严禁用 `0`（不适用）将其踢出分母，程序自动标前提冲突并给出条件重算。
 
 ### 5. ecoinvent v3 谱系矩阵与不确定性（§10.1–2 表 10.3–10.5 → 方面 Ⅴ）
-- 按可靠性、完整性、时间、地域、技术 5 维（1–5）计算对数正态附加方差与总对数方差（`pedigree` / `pedigree-uncertainty`）；严禁对 `reference_product` 叠加谱系或对 `already_included` 维度双计；遵循表 10.4 脚注 6（`verified_calculation` + `independent_verified: true` 可评可靠性 1 分）。
+- 按可靠性、完整性、时间、地域、技术 5 维（1–5）计算对数正态附加方差与总对数方差（`pedigree-uncertainty`）；严禁对 `reference_product` 叠加谱系或对 `already_included` 维度双计；遵循表 10.4 脚注 6（`verified_calculation` + `independent_verified: true` 可评可靠性 1 分）。
 - 强制登记 `propagated: true/false`（该方差是否已接入全模型不确定性传播）；未传播项自动进入 `remediation_backlog.json`。
 
 ---

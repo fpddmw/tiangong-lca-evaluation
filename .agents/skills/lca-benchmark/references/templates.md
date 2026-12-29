@@ -2,7 +2,7 @@
 
 **核心原则：科学内容只写一次，按稳定 ID 与显式锚点引用。** 正文允许自然段落、表格、公式与专题分析；结构化 JSON 仅承担定位、绑定、校验与统计职能，不复制大段散文，亦不以词数阈值或关键词正则替代同行评审。
 
-> **协议与版本分派**：本模板服务 `protocol: "lca-bench-method/2"`、`rubric_version: "lca-method-rubric/2.0"`、检查策略 `lca-bench-check/3`；外层容器沿用统一 schema 标识（`lca-bench-scores/1`、`lca-bench-comparison/1`、`lca-bench-calibration/1`、`lca-bench-synthesis/1`、`lca-bench-bae-candidate/1`）并由 `protocol` 严格分派 `/1` 与 `/2` 校验逻辑。旧版 `lca-bench-method/1` + [rubric-v1.0.md](rubric-v1.0.md) 封存包保持只读兼容，严禁新旧混表或跨口径换算。
+> 此模板使用 `lca-bench-method/2`、`lca-method-rubric/2.0` 与 `lca-bench-check/3`。`protocol` 指明评审规则，`schema` 标记文件格式。两者分别编号。
 
 ---
 
@@ -408,7 +408,7 @@
 
 ### 3. 跨案例方法级综合（`synthesis.md` + `synthesis.json`）
 
-- 须覆盖至少 2 个不同已核验案例并绑定全部 `edition_refs`；严禁计算企业均分或混合 `/1` 与 `/2` 版次。
+- 至少覆盖两个不同的已核验案例，绑定全部 `edition_refs`。只接受现行协议下的封存版次，不计算企业均分。
 
 ```json
 {

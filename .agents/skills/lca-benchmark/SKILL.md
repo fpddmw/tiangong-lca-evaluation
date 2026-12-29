@@ -8,7 +8,7 @@ description: 第三层（Layer 3）LCA 方法评价主入口与单方法自主�
 从真实委托、同版 L2 成果和独立决策记录出发，查清原方法自己弄明白了什么，哪些选择改变了结果，哪些认识仍有条件。写到普通读者能用原件和计算复核。协议 `lca-bench-method/2`，核验策略 `lca-bench-check/3`。
 
 > **角色与阅读顺序**　准备者按下列规范组包。研究者先读匿名委托与同版 L2，按自己的问题调查。得到初步解释后再用量表复查遗漏、用模板整理，首次调查无须逐栏作答。独立评分者按 Judge Skill 取材。
-> - 统一量表与科学纪律：[references/rubric.md](references/rubric.md)（旧版 `/1` 归档见 [references/rubric-v1.0.md](references/rubric-v1.0.md)）
+> - 统一量表与科学纪律见 [references/rubric.md](references/rubric.md)。
 > - 统一 Schema 与文稿模板：[references/templates.md](references/templates.md)
 
 ---
@@ -31,7 +31,6 @@ description: 第三层（Layer 3）LCA 方法评价主入口与单方法自主�
 2. **核验并组装只读匿名视图**（严禁覆盖非空研究目录与映射文件）：
    ```sh
    bin/lca-eval bench assemble-view <l2_report_dir> \
-     --protocol lca-bench-method/2 \
      --commission <commission.json> \
      --out <anonymous_view_dir> \
      --mapping-out <privileged_mapping.json> \

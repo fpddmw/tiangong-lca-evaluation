@@ -1,0 +1,1 @@
+旧量表已移至 [Git 原文](https://github.com/fpddmw/tiangong-lca-evaluation/blob/e3581972b3464613f0291979f28423fe817e669e/.agents/skills/lca-benchmark/references/rubric-v1.0.md)。此链接仅供事后复核，现行评审使用[量表 2.0](rubric.md)。

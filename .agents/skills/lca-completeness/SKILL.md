@@ -27,5 +27,5 @@ description: 方面 Ⅱ（II_completeness · 系统边界、完整性与物理�
 - `balance`：质量/元素/能量/水量守恒残差区间
 - `graph-check`：技术系统连接与可达性检查
 - `omission-impact`：遗漏项影响占比上下界
-- `cutoff-details`：PEF 3% 双分母截断核查（含分项明细与单位校验；兼容旧入口 `cutoff`）
+- `cutoff-details`：PEF 3% 双分母截断核查（含分项明细与单位校验）
 - `epa-completeness`：US EPA 表 12 过程预期流型完整性

@@ -28,7 +28,7 @@ description: 方面 Ⅴ（V_uncertainty · 不确定性、敏感性与结论稳�
    - 使用 `morris` 与 `sensitivity` 识别主导不确定性来源，将高敏感参数直接回链至 `remediation_backlog.json` 作为下一版本优先补测对象。
 
 ## 对应纯算子 (`bin/lca-eval calc`)
-- `pedigree-uncertainty`：ecoinvent v3 交换流对数正态完整参数（基础+谱系；兼容子入口 `pedigree`）
+- `pedigree-uncertainty`：ecoinvent v3 交换流对数正态完整参数（基础+谱系）
 - `monte-carlo`：技术矩阵级配对蒙特卡洛传播（`Mx=f` 重解）
 - `simulate`：显式参数公式配对模拟传播（非矩阵）
 - `scenarios`：多情景差值区间与方向稳健性

@@ -32,8 +32,8 @@ description: 评价工作台主会话入口（v7）。当用户要求评价某�
 5. **渲染 3 册统一离线报告、整改清单与 6 张标准 CSV 并独立回读核验**
    - `bin/lca-eval report <study>`：输出 3 册统一报告（`index.html`/`report.md`、`aspects.html`/`aspects.md`、`decisions.html`/`decisions.md`）、面向下一轮生产迭代的 `remediation_backlog.json` 及 6 张标准化分析 CSV（`tables/*.csv`），自动调用 `verify` 完成硬不变量 3 独立反向回读核验并封存 `manifest.json`。
    - 二次抽检：`bin/lca-eval verify <report_dir>`
-   - 版本对照（清晰区分 `production_version` 与 `evaluator_version` 变化）：`bin/lca-eval diff <before_study> <after_study>`
-   - 只读查看 v7 研究或旧版 v6/v5 历史归档：`bin/lca-eval archive <study>`
+   - 用 `bin/lca-eval diff <before_study> <after_study>` 比较两次交付。两次研究都须使用现行评测器。
+   - 用 `bin/lca-eval archive <study>` 查看现行研究的快照和报告。复核其他评测器的结果时，按[历史版本索引](../../../docs/archive/README.md)取出对应 Git 版本，在独立目录中只读查阅获准原件。
 
 ## 交付红线
 - 不得宣称第三方合规认证或正式对外签发，报告结论仅代表客观技术评测意见。
