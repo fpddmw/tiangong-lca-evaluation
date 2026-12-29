@@ -1,7 +1,7 @@
 """Offline evidence locator index (evidence/locations.html) and history replay (evidence/replay.html) for v7 3-book reports."""
 
-from html import escape
 import json
+from html import escape
 from urllib.parse import quote
 
 from ..decisions import open_history

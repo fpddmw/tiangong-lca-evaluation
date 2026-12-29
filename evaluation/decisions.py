@@ -6,12 +6,12 @@ Zero causal-attribution scoring or VI17-26 bureaucracy — focused strictly on c
 readable, verifiable modeling decisions with instant jump-back to original sources.
 """
 
+import json
+import re
 from collections import defaultdict
 from datetime import datetime, timezone
 from difflib import unified_diff
-import json
 from pathlib import PurePosixPath
-import re
 
 from .frozen import Snapshot, checked, infer_actor, is_human_event, require, sha
 from .locators import lookup, safe_resolve

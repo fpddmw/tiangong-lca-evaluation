@@ -1,6 +1,5 @@
 """Unit tests for Layer-1 thin deterministic domain-plugin hooks (`drivers.py`, `collateral.py`)."""
 
-import math
 import unittest
 
 from evaluation.benchmark.collateral import collateral_diff, detect_ref_swaps_without_value_change

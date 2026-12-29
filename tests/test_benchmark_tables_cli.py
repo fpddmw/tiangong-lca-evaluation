@@ -1,11 +1,11 @@
 """Tests for 0-1 Benchmark Scoring Matrix (`tables.py`) and thin `bin/lca-eval bench` CLI."""
 
 import json
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 from evaluation.benchmark.io_compat import write_json
 from evaluation.benchmark.tables import aggregate_benchmark_tables, score_sq_record

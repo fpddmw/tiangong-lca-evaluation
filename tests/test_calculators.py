@@ -8,12 +8,21 @@ and opinion/self-assessment isolation.
 
 import json
 import math
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 from evaluation import native
 from evaluation.analysis import CALCULATORS, COMPAT_CALCULATORS, calculator, list_calculators
-from evaluation.analysis.diagnostic import aggregation, categories, chain, convergence, cycles, paths, stability, stages
+from evaluation.analysis.diagnostic import (
+    aggregation,
+    categories,
+    chain,
+    convergence,
+    cycles,
+    paths,
+    stability,
+    stages,
+)
 from evaluation.materials import classify
 
 METHODS_DIR = Path(__file__).resolve().parent.parent / "examples" / "methods"

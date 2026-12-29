@@ -11,8 +11,8 @@ Implements the `collateral_diff(v1, v2)` domain-plugin hook:
 Strictly deterministic facts: zero subjective verdicts.
 """
 
-from collections import defaultdict
 import math
+from collections import defaultdict
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
 from ..native import reference

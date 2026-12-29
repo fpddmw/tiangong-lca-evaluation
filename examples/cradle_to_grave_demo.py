@@ -16,10 +16,10 @@ and NEVER touches `.local/studies/` or any neighboring repository.
 
 import argparse
 import json
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BIN = ROOT / "bin" / "lca-eval"

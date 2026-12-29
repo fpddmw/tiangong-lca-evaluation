@@ -8,24 +8,31 @@ handoff, multi-judge pairing, R11 calibration, and tamper rejection — NOT real
 
 import argparse
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BIN = ROOT / "bin" / "lca-eval"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from evaluation.benchmark.io_compat import utc_now, read_json, sha256_file, write_json  # noqa: E402
+from evaluation.benchmark.io_compat import read_json, sha256_file, utc_now, write_json  # noqa: E402
 from evaluation.benchmark.review import (  # noqa: E402
-    BAE_CANDIDATE_SCHEMA, BENCHMARK_PROTOCOL, CALIBRATION_SCHEMA, COMPARISON_SCHEMA,
-    REQUIRED_ASPECTS, RUBRIC_VERSION, SCORES_SCHEMA, SYNTHESIS_SCHEMA,
-    expected_anchor_for_score, seal_comparison_bundle,
+    BAE_CANDIDATE_SCHEMA,
+    BENCHMARK_PROTOCOL,
+    CALIBRATION_SCHEMA,
+    COMPARISON_SCHEMA,
+    REQUIRED_ASPECTS,
+    RUBRIC_VERSION,
+    SCORES_SCHEMA,
+    SYNTHESIS_SCHEMA,
+    expected_anchor_for_score,
+    seal_comparison_bundle,
 )
-from examples.layer3_synthetic_inputs import _build_synthetic_l2_report, COMMISSION, SYNTH_ALIASES  # noqa: E402
+from examples.layer3_synthetic_inputs import COMMISSION, SYNTH_ALIASES, _build_synthetic_l2_report  # noqa: E402
 
 _WITNESS = {
     "witness_source": "evidence/supplemental/EV-SUP-001.csv",

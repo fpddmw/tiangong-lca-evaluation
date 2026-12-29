@@ -1,7 +1,7 @@
 """Clean, self-contained inline SVG charts for publication-grade v7 offline LCA reports."""
 
-from html import escape
 import math
+from html import escape
 
 
 def fmt_num(val, digits=4):

@@ -8,8 +8,8 @@ and cross-scenario UUID pairing / uncertainty drift).
 Strictly zero subjective verdicts: outputs exact numerical & structural facts only.
 """
 
-from collections import defaultdict
 import math
+from collections import defaultdict
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np

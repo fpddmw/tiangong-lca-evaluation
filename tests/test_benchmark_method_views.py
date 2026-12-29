@@ -2,19 +2,33 @@
 
 import csv
 import os
-from pathlib import Path
 import re
 import tempfile
 import unittest
+from pathlib import Path
 
 from evaluation.benchmark.io_compat import read_json, sha256_file, write_json
 from evaluation.benchmark.views import (
-    BLIND_DECISION_LOCK_SCHEMA, BLIND_DECISION_VIEW_SCHEMA, METHOD_VIEW_SCHEMA, PRIVILEGED_MAPPING_SCHEMA,
-    assemble_method_view, audit_directory_for_identity_leaks, build_blind_decision_view,
-    derive_redacted_view, lock_blind_decision_record, revoke_anonymized_view,
-    supplement_method_view, verify_blind_decision_lock, verify_view_files_on_disk,
+    BLIND_DECISION_LOCK_SCHEMA,
+    BLIND_DECISION_VIEW_SCHEMA,
+    METHOD_VIEW_SCHEMA,
+    PRIVILEGED_MAPPING_SCHEMA,
+    assemble_method_view,
+    audit_directory_for_identity_leaks,
+    build_blind_decision_view,
+    derive_redacted_view,
+    lock_blind_decision_record,
+    revoke_anonymized_view,
+    supplement_method_view,
+    verify_blind_decision_lock,
+    verify_view_files_on_disk,
 )
-from examples.layer3_synthetic_inputs import COMMISSION, COMMISSION_V2, SYNTH_ALIASES, _build_synthetic_l2_report
+from examples.layer3_synthetic_inputs import (
+    COMMISSION,
+    COMMISSION_V2,
+    SYNTH_ALIASES,
+    _build_synthetic_l2_report,
+)
 
 
 class Layer3MethodViewsAcceptanceTest(unittest.TestCase):

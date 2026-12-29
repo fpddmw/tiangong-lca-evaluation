@@ -2,10 +2,10 @@
 
 import json
 import os
-from pathlib import Path
 import stat
 import tempfile
 import unittest
+from pathlib import Path
 
 from evaluation.benchmark.io_compat import resolve_portable_path, sha256_file, write_json
 from evaluation.benchmark.views import (
