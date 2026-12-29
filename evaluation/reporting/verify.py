@@ -24,17 +24,16 @@ from .. import EVALUATOR_VERSION
 from ..audit_check import CLAIM_STATUSES, _build_remediation_backlog, _claim_blockers, _norm_text
 from ..frozen import sha
 from ..inputs import COMPARISON_FIELDS, digest
-from ..standards_eval import (
-    ASPECTS_ORDER,
+from ..premises import (
     FACT_TO_ECO_RELIABILITY,
     _fact_years,
     _index_facts,
     _matched_facts,
     _reconcile_epa_flow,
     _reconcile_ilcd,
-    load_standards_registry,
     reconcile_fact_evidence_levels,
 )
+from ..standards_eval import ASPECTS_ORDER, load_standards_registry
 from ..versions import PRE_72_EVALUATORS as _PRE_72
 from .locations import collect_cited_doc_aliases, collect_cited_refs
 from .tables import build_aspects_standards_rows
