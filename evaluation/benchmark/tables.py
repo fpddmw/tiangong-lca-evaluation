@@ -12,6 +12,13 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from ..versions import (
+    ALLOWED_PROTOCOLS,
+    BENCHMARK_PROTOCOL_V1,
+    BENCHMARK_PROTOCOL_V2,
+    LEGACY_V8_TABLE_SCHEMA,
+    RUBRIC_VERSION_V2,
+)
 from .io_compat import (
     atomic_replace_dir,
     canonical_json_sha256,
@@ -21,8 +28,8 @@ from .io_compat import (
     sha256_file,
     write_json,
 )
-from ..versions import LEGACY_V8_TABLE_SCHEMA
-from .table_utils import _fmt_pct, _mean, _r3, _ratio, _write_csv
+from .review import ALLOWED_DIAGNOSTIC_STATES, CAPABILITY_DIAGNOSTIC_KEYS, VALID_SCORES
+from .table_utils import _fmt_pct, _linear_weighted_kappa_13pt, _mean, _r3, _ratio, _write_csv
 
 TABULATE_SCHEMA = "lca-bench-tabulate/1"
 
@@ -35,23 +42,6 @@ _CAPABILITY_LABELS_V2: Dict[str, str] = {
 }
 
 
-def _linear_weighted_kappa_13pt(pairs: List[Tuple[int, int]]) -> Dict[str, Any]:
-    n, k = len(pairs), 13
-    if n < 2:
-        return {"value": None, "n_pairs": n, "weights": "linear_13pt_ordinal", "caveat": "insufficient_pairs"}
-    obs = sum(abs(a - b) / float(k - 1) for a, b in pairs) / float(n)
-    ca, cb = Counter(a for a, _ in pairs), Counter(b for _, b in pairs)
-    exp = sum((na / float(n)) * (nb / float(n)) * (abs(i - j) / float(k - 1)) for i, na in ca.items() for j, nb in cb.items())
-    if exp <= 1e-12:
-        return {"value": None, "n_pairs": n, "weights": "linear_13pt_ordinal", "caveat": "zero_expected_disagreement"}
-    return {
-        "value": round(1.0 - obs / exp, 4),
-        "n_pairs": n,
-        "weights": "linear_13pt_ordinal",
-        "caveat": "small_sample_not_calibrated" if n < 30 else "verify_blinding_and_independence",
-    }
-
-
 def _independent_original(row: Dict[str, Any]) -> bool:
     """Eligibility for descriptive /2 summaries. Handoff records cannot prove isolation."""
     return (row.get("record_kind", "original") == "original" and not row.get("simulation")
@@ -60,7 +50,6 @@ def _independent_original(row: Dict[str, Any]) -> bool:
 
 def _compute_inter_rater_summary_v2(judge_rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Keep all pairs. Pool original pairs only within explicit method and rubric strata."""
-    from .review import CAPABILITY_DIAGNOSTIC_KEYS, RUBRIC_VERSION_V2, VALID_SCORES
 
     idx_of = {val: i for i, val in enumerate(VALID_SCORES)}
     groups = defaultdict(list)
@@ -221,7 +210,6 @@ def _compute_inter_rater_summary_v2(judge_rows: List[Dict[str, Any]]) -> List[Di
 
 def compute_inter_rater_summary(judge_rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Pairwise inter-rater stats for DISTINCT judges rating the SAME locked basis content & rubric version."""
-    from .review import REQUIRED_ASPECTS, RUBRIC_VERSION, RUBRIC_VERSION_V2, VALID_SCORES
 
     active = [r for r in judge_rows if not (r.get("simulation") or r.get("independence_mode") == "same_context")]
     if not active:
@@ -232,160 +220,12 @@ def compute_inter_rater_summary(judge_rows: List[Dict[str, Any]]) -> List[Dict[s
     if next(iter(is_v2_flags)):
         return _compute_inter_rater_summary_v2(active)
 
-    idx_of = {val: i for i, val in enumerate(VALID_SCORES)}
-    groups: Dict[Tuple[str, str, str, str], List[Dict[str, Any]]] = defaultdict(list)
-    for row in active:
-        basis_key = str(row.get("materials_sha256") or row.get("basis_file_sha256") or row.get("basis_version") or "")
-        rubric_key = str(row.get("rubric_version") or RUBRIC_VERSION)
-        groups[(str(row["case_id"]), str(row["run_id"]), basis_key, rubric_key)].append(row)
+    from .tables_v1 import inter_rater_summary
 
-    out: List[Dict[str, Any]] = []
-    for (cid, rid, bkey, rver), rows in sorted(groups.items()):
-        sr = sorted(rows, key=lambda r: (str(r["judge_id"]), str(r.get("edition_id") or "")))
-        for i in range(len(sr)):
-            for j in range(i + 1, len(sr)):
-                ra, rb = sr[i], sr[j]
-                require(
-                    ra["judge_id"] != rb["judge_id"],
-                    f"duplicate judge_id {ra['judge_id']!r} on same basis ({cid}/{rid}); refusing self-pairing",
-                )
-                exact = adj = m_dis = both = 0
-                pairs, diffs = [], []
-                for asp in REQUIRED_ASPECTS:
-                    a, b = ra["aspects"][asp], rb["aspects"][asp]
-                    if a["status"] == "rated" and b["status"] == "rated":
-                        both += 1
-                        ia, ib = idx_of[float(a["score"])], idx_of[float(b["score"])]
-                        pairs.append((ia, ib))
-                        step = abs(ia - ib)
-                        exact += int(step == 0)
-                        adj += int(step <= 1)
-                        diffs.append(
-                            {
-                                "aspect": asp,
-                                "judge_a": a["score"],
-                                "judge_b": b["score"],
-                                "ordinal_step_diff": step,
-                                "score_diff": round(a["score"] - b["score"], 2),
-                            }
-                        )
-                    else:
-                        m_dis += int(a["status"] != b["status"])
-                        diffs.append(
-                            {
-                                "aspect": asp,
-                                "judge_a": a["score"] if a["status"] == "rated" else a["status"],
-                                "judge_b": b["score"] if b["status"] == "rated" else b["status"],
-                                "missing_disagreement": a["status"] != b["status"],
-                            }
-                        )
-                cap = [d["ordinal_step_diff"] for d in diffs if d["aspect"] != "overall" and "ordinal_step_diff" in d]
-                kp = _linear_weighted_kappa_13pt(pairs)
-                out.append(
-                    {
-                        "case_id": cid,
-                        "run_id": rid,
-                        "basis_version": str(ra.get("basis_version") or ""),
-                        "basis_file_sha256": str(ra.get("basis_file_sha256") or ""),
-                        "rubric_version": rver,
-                        "materials_sha256": bkey,
-                        "judge_a": ra["judge_id"],
-                        "judge_b": rb["judge_id"],
-                        "capabilities_paired": len(cap),
-                        "capabilities_exact": cap.count(0),
-                        "capabilities_adjacent": sum(step <= 1 for step in cap),
-                        "overall_step_diff": diffs[-1].get("ordinal_step_diff"),
-                        "paired_rated_aspects": both,
-                        "exact_match_count": exact,
-                        "exact_match_rate": _r3(_ratio(exact, both)),
-                        "adjacent_tier_count": adj,
-                        "adjacent_tier_rate": _r3(_ratio(adj, both)),
-                        "missing_disagreements": m_dis,
-                        "weighted_kappa": kp["value"],
-                        "kappa_weights": kp["weights"],
-                        "kappa_caveat": kp["caveat"],
-                        "per_aspect_diffs": diffs,
-                    }
-                )
-    return out
-
-
-def _render_method_md(summary: Dict[str, Any]) -> str:
-    def _cell(ao: Dict[str, Any]) -> str:
-        return f"{ao['score']:.1f}" if ao["status"] == "rated" else str(ao["status"])
-
-    lines = [
-        "# Layer 3 方法评价统计汇总（`lca-bench-method/1`）",
-        "",
-        "> 仅汇总通过独立 `bench verify` 的封存版次；原评与校准版分列防双计；程序不推导分数、不求均值代总评、不按分差自动判胜。",
-        "",
-        "## 1. 单方法原始封存成绩（`original`）",
-        "",
-        "| Case | Run | Edition | Judge | Mode / Independence | Obs | M1 | M2 | M3 | M4 | M5 | M6 | **Overall** | Valid/6 | Desc.Mean (非排序) | L2 用途限制 |",
-        "|---|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|:---:|---:|---|",
-    ]
-    for r in summary["original_rows"]:
-        a = r["aspects"]
-        dm = f"{r['descriptive_m1_m6_mean']:.2f}" if r["descriptive_m1_m6_mean"] is not None else "—"
-        ind = ("[模拟] " if r["simulation"] else "") + f"{r['independence_mode']} ({r['independence_status']})"
-        lines.append(
-            f"| {r['case_id']} | {r['run_id']} | {r['edition_id']} | {r['judge_id']} | {ind} | {r['trace_observability']} | "
-            f"{_cell(a['M1'])} | {_cell(a['M2'])} | {_cell(a['M3'])} | {_cell(a['M4'])} | {_cell(a['M5'])} | {_cell(a['M6'])} | "
-            f"**{_cell(a['overall'])}** | {r['rated_capability_count']}/6 | {dm} | {'; '.join(r['l2_use_limitations']) or '—'} |"
-        )
-
-    if summary["calibrated_rows"]:
-        lines += [
-            "",
-            "## 2. 修订与 R11 校准版次（与原评隔离，不重复计数）",
-            "",
-            "| Case | Run | Edition | Kind | Basis | Judge | Independence | M1 | M2 | M3 | M4 | M5 | M6 | **Overall** |",
-            "|---|---|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|",
-        ]
-        for r in summary["calibrated_rows"]:
-            a = r["aspects"]
-            kind = ("[模拟] " if r["simulation"] else "") + r["record_kind"]
-            lines.append(
-                f"| {r['case_id']} | {r['run_id']} | {r['edition_id']} | {kind} | {r['basis_version']} | "
-                f"{r['judge_id']} | {r['independence_status']} | {_cell(a['M1'])} | {_cell(a['M2'])} | {_cell(a['M3'])} | "
-                f"{_cell(a['M4'])} | {_cell(a['M5'])} | {_cell(a['M6'])} | **{_cell(a['overall'])}** |"
-            )
-
-    lines += ["", "## 3. 跨方法比较结论（逐字保留 LLM 裁决）", ""]
-    if summary["comparisons"]:
-        lines += ["| Case | Runs | LLM Conclusion | Comparability | Summary | Report Ref |", "|---|---|---|---|---|---|"]
-        for c in summary["comparisons"]:
-            lines.append(
-                f"| {c['case_id']} | {', '.join(c['compared_runs'])} | `{c['conclusion']}` | {c['comparability']} | "
-                f"{c['conclusion_summary']} | {c['report_ref']} |"
-            )
-    else:
-        lines.append("本次清单未包含跨方法比较裁决；程序不根据分差自动生成胜负结论。")
-
-    if summary["inter_rater_summary"]:
-        lines += [
-            "",
-            "## 4. 多评审者一致性统计（同版依据摘要 + 同量表）",
-            "",
-            "配对合计含 overall。能力单列，整体列显示档差。一个案例内的多项判断不能视为独立案例。",
-            "",
-            "| Case | Run | Basis | Judges | 能力精确/有效 | 整体档差 | Paired | Exact | Adjacent (±1) | Missing Disagreements | Weighted κ |",
-            "|---|---|---|---|---:|---:|---:|---:|---:|---:|---|",
-        ]
-        for ir in summary["inter_rater_summary"]:
-            lines.append(
-                f"| {ir['case_id']} | {ir['run_id']} | {ir['basis_version']} | {ir['judge_a']} vs {ir['judge_b']} | "
-                f"{ir['capabilities_exact']}/{ir['capabilities_paired']} | "
-                f"{ir['overall_step_diff'] if ir['overall_step_diff'] is not None else '—'} | "
-                f"{ir['paired_rated_aspects']} | {ir['exact_match_count']} ({_fmt_pct(ir['exact_match_rate'])}) | "
-                f"{ir['adjacent_tier_count']} ({_fmt_pct(ir['adjacent_tier_rate'])}) | {ir['missing_disagreements']} | "
-                f"{ir['weighted_kappa']} ({ir['kappa_caveat']}) |"
-            )
-    return "\n".join(lines) + "\n"
+    return inter_rater_summary(active)
 
 
 def _render_method_md_v2(summary: Dict[str, Any]) -> str:
-    from .review import CAPABILITY_DIAGNOSTIC_KEYS
 
     def _ov_cell(ov: Dict[str, Any]) -> str:
         return f"{ov['score']:.1f}" if ov["status"] == "rated" else str(ov["status"])
@@ -501,22 +341,175 @@ def _render_method_md_v2(summary: Dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _rating_fields_v2(sdoc, manifest_sha, lock):
+    ov_rt = next(rt for rt in (sdoc.get("ratings") or []) if rt["aspect"] == "overall")
+    overall_obj = dict(ov_rt)
+    diag_map: Dict[str, Dict[str, Any]] = {}
+    for d in sdoc.get("capability_diagnostics") or []:
+        cap = str(d.get("capability") if "capability" in d else d.get("key"))
+        diag_map[cap] = {
+            "capability": cap,
+            "state": str(d["state"]),
+            "summary": str(d.get("summary") or ""),
+            "observable_scope": str(d.get("observable_scope") or ""),
+            "findings": [str(f) for f in (d.get("findings") or [])],
+            "report_ref": str(d.get("report_ref") or ""),
+        }
+    obs_list = list(sdoc.get("observations") or [])
+    return {
+        "overall": overall_obj,
+        "manifest_sha256": manifest_sha,
+        "research_file": lock["research_file"],
+        "capability_diagnostics": diag_map,
+        "observations_count": len(obs_list),
+        "observations": obs_list,
+    }
+
+
+def _summarize_v2(all_rows):
+    obs_src = [r for r in all_rows if _independent_original(r)]
+    cap_diag_counts = {
+        cap: {st: sum(1 for r in obs_src if r["capability_diagnostics"][cap]["state"] == st) for st in ALLOWED_DIAGNOSTIC_STATES}
+        for cap in CAPABILITY_DIAGNOSTIC_KEYS
+    }
+    obs_count: Counter = Counter()
+    obs_runs: Dict[Tuple[str, str], set] = defaultdict(set)
+    obs_roots: Dict[Tuple[str, str], set] = defaultdict(set)
+    for r in obs_src:
+        rkey = (r["case_id"], r["run_id"])
+        for obs in r["observations"]:
+            okey = (str(obs["relation"]), str(obs["state"]))
+            obs_count[okey] += 1
+            obs_runs[okey].add(rkey)
+            obs_roots[okey].add((r["case_id"], r["run_id"], str(obs["root"])))
+    observation_counts = [
+        {
+            "relation": rel,
+            "state": st,
+            "observation_count": obs_count[(rel, st)],
+            "unique_run_count": len(obs_runs[(rel, st)]),
+            "unique_root_count": len(obs_roots[(rel, st)]),
+        }
+        for (rel, st) in sorted(obs_count)
+    ]
+    return {
+        "summarized_original_judgments": len(obs_src),
+        "total_observations": sum(oc["observation_count"] for oc in observation_counts),
+        "all_observation_rows": sum(r["observations_count"] for r in all_rows),
+    }, {
+        "capability_diagnostic_counts": cap_diag_counts,
+        "observation_counts": observation_counts,
+    }
+
+
+def _write_tables_v2(stage, summary, all_rows):
+    orig_rows, cal_ed_rows = summary["original_rows"], summary["calibrated_rows"]
+    observation_counts, inter_rater = summary["observation_counts"], summary["inter_rater_summary"]
+    v2_score_cols = [
+        "case_id", "run_id", "method_alias", "cross_case_method_key",
+        "edition_id", "basis_version", "basis_file_sha256", "materials_sha256",
+        "review_batch", "simulation", "handoff_integrity_verified",
+        "rubric_version", "rubric_sha256", "judge_id", "record_kind",
+        "parent_edition_id", "independence_mode", "independence_status",
+        "order_independently_verified", "trace_observability", "l2_audit_status",
+        "human_involvement", "iteration_testable", "resource_visibility",
+        "overall_status", "overall_status_basis", "overall_score", "overall_anchor", "overall_confidence",
+        "adjacent_lower", "adjacent_higher",
+        "manifest_sha256", "basis_ref", "report_ref", "decisive_evidence", "counter_evidence",
+        *(f"diag_{cap}" for cap in CAPABILITY_DIAGNOSTIC_KEYS),
+        "observations_count", "extensions_beyond_commission", "l2_use_limitations",
+    ]
+
+    def _flat_v2(r: Dict[str, Any]) -> Dict[str, Any]:
+        ov = r["overall"]
+        row = {k: r[k] for k in v2_score_cols if k in r}
+        row["overall_status"] = ov["status"]
+        row["overall_status_basis"] = ov.get("status_basis", "")
+        row["adjacent_lower"], row["adjacent_higher"] = ov.get("adjacent_lower"), ov.get("adjacent_higher")
+        row["basis_ref"], row["report_ref"] = ov["basis_ref"], ov["report_ref"]
+        for key in ("decisive_evidence", "counter_evidence"):
+            row[key] = ";".join(f"{r['research_file']}#{fid}" for fid in ov[key])
+        row["overall_score"] = ov["score"] if ov["status"] == "rated" else ""
+        row["overall_anchor"] = ov["anchor"] if ov["status"] == "rated" else ""
+        row["overall_confidence"] = ov["confidence"] if ov["status"] == "rated" else ""
+        for cap in CAPABILITY_DIAGNOSTIC_KEYS:
+            row[f"diag_{cap}"] = r["capability_diagnostics"][cap]["state"]
+        row["observations_count"] = r["observations_count"]
+        row["extensions_beyond_commission"] = "; ".join(r["extensions_beyond_commission"])
+        row["l2_use_limitations"] = "; ".join(r["l2_use_limitations"])
+        return row
+
+    source_cols = ["case_id", "run_id", "edition_id", "record_kind", "judge_id", "cross_case_method_key",
+                   "manifest_sha256", "basis_version", "simulation", "independence_status"]
+    def _source(r):
+        return {**{k: r[k] for k in source_cols}, "in_original_summary": _independent_original(r)}
+
+    # Project existing, cited evidence without interpreting it or inventing opportunities.
+    observation_rows = [
+        {**_source(r),
+         **{k: obs[k] for k in ("unit", "root", "relation", "state")},
+         "report_ref": obs["ref"],
+         "research_refs": ";".join(f"{r['research_file']}#{fid}" for fid in obs["findings"])}
+        for r in all_rows for obs in r["observations"]
+    ]
+    diag_csv_cols = [
+        *source_cols, "in_original_summary",
+        "capability", "state", "observable_scope", "summary", "findings", "report_ref",
+    ]
+    diag_csv_rows = [
+        {
+            **_source(r),
+            "capability": cap,
+            "state": r["capability_diagnostics"][cap]["state"],
+            "observable_scope": r["capability_diagnostics"][cap]["observable_scope"],
+            "summary": r["capability_diagnostics"][cap]["summary"],
+            "findings": ";".join(r["capability_diagnostics"][cap]["findings"]),
+            "report_ref": r["capability_diagnostics"][cap]["report_ref"],
+        }
+        for r in all_rows
+        for cap in CAPABILITY_DIAGNOSTIC_KEYS
+    ]
+    obs_csv_cols = ["relation", "state", "observation_count", "unique_run_count", "unique_root_count"]
+    ir_csv_cols = [
+        "level", "case_id", "run_id", "record_kind", "basis_version", "basis_file_sha256",
+        "cross_case_method_key", "rubric_sha256", "pooling", "n_rated_pairs",
+        "rubric_version", "materials_sha256", "judge_a", "judge_b", "n_cases",
+        "overall_judge_a", "overall_judge_b", "overall_step_diff",
+        "exact_match", "adjacent_match", "missing_disagreement",
+        "diagnostic_exact_count", "diagnostic_total", "diagnostic_exact_ratio",
+        "exact_match_rate", "adjacent_match_rate", "missing_disagreement_count", "mean_diagnostic_exact",
+        "weighted_kappa", "kappa_weights", "kappa_caveat", "disagreement_summary",
+    ]
+    _run_only_ir = {"exact_match", "adjacent_match", "missing_disagreement", "diagnostic_exact_count", "diagnostic_exact_ratio"}
+    _cross_only_ir = {"exact_match_rate", "adjacent_match_rate", "missing_disagreement_count", "mean_diagnostic_exact"}
+
+    def _flat_ir_v2(ir: Dict[str, Any]) -> Dict[str, Any]:
+        is_cross = ir.get("level") == "cross_case"
+        skip = _run_only_ir if is_cross else _cross_only_ir
+        return {k: ir.get(k) for k in ir_csv_cols if k not in skip}
+
+    _write_csv(stage / "original_method_scores.csv", [_flat_v2(r) for r in orig_rows], v2_score_cols)
+    if cal_ed_rows:
+        _write_csv(stage / "calibrated_revisions.csv", [_flat_v2(r) for r in cal_ed_rows], v2_score_cols)
+    _write_csv(stage / "capability_diagnostics.csv", diag_csv_rows, diag_csv_cols)
+    _write_csv(stage / "observations_summary.csv", observation_counts, obs_csv_cols)
+    _write_csv(stage / "observation_evidence.csv", observation_rows, [
+        *source_cols, "in_original_summary", "unit", "root", "relation", "state", "report_ref", "research_refs",
+    ])
+    if inter_rater:
+        _write_csv(
+            stage / "inter_rater_summary.csv",
+            [_flat_ir_v2(ir) for ir in inter_rater],
+            ir_csv_cols,
+        )
+    return _render_method_md_v2(summary)
+
+
 def tabulate_method_evaluations(
     manifest_doc: Dict[str, Any], *, out_dir: Path, base_dir: Optional[Path] = None, force: bool = False
 ) -> Dict[str, Any]:
     """Independently verify every listed sealed edition & comparison before safely exporting Layer 3 tables."""
-    from .review import (
-        ALLOWED_DIAGNOSTIC_STATES,
-        ALLOWED_PROTOCOLS,
-        BENCHMARK_PROTOCOL,
-        BENCHMARK_PROTOCOL_V2,
-        CAPABILITY_ASPECTS,
-        CAPABILITY_DIAGNOSTIC_KEYS,
-        REQUIRED_ASPECTS,
-        _discover_scores_files,
-        verify_comparison_bundle,
-        verify_method_bundle,
-    )
+    from .review import _discover_scores_files, verify_comparison_bundle, verify_method_bundle
 
     require(isinstance(manifest_doc, dict), "tabulate manifest must be a JSON object")
     if "records" in manifest_doc:
@@ -567,7 +560,7 @@ def tabulate_method_evaluations(
         man = read_json(ep / "manifest.json")
         digest = sha256_file(ep / "manifest.json")
         require(not it.get("manifest_sha256") or it["manifest_sha256"] == digest, f"editions[{idx}] manifest mismatch")
-        ed_proto = str(man.get("protocol") or BENCHMARK_PROTOCOL)
+        ed_proto = str(man.get("protocol") or BENCHMARK_PROTOCOL_V1)
         require(ed_proto in ALLOWED_PROTOCOLS, f"editions[{idx}] unsupported protocol: {ed_proto!r}")
         if declared_proto is not None:
             require(ed_proto == declared_proto, f"editions[{idx}] protocol {ed_proto!r} mismatches manifest protocol {declared_proto!r}")
@@ -579,6 +572,8 @@ def tabulate_method_evaluations(
     resolved_protocol = next(iter(seen_protocols))
     is_v2 = resolved_protocol == BENCHMARK_PROTOCOL_V2
 
+    if not is_v2:
+        from . import tables_v1
     all_rows, seen_keys = [], set()
     standalone_calibrations = {}
     for idx, it, ep, ver, man, manifest_sha in verified_editions:
@@ -606,107 +601,40 @@ def tabulate_method_evaluations(
             require(dkey not in seen_keys, f"duplicate rating key (same run/basis/judge/kind): {dkey}")
             seen_keys.add(dkey)
             ae = sdoc.get("autonomy_and_efficiency") or {}
-            eh = sdoc.get("execution_hygiene") or {}
+            eh = (sdoc.get("execution_hygiene") or {}) if is_v2 else {}
             jmeta = judge_meta_by_id[jid]
             materials = {k: lock[k] for k in ("basis_sha256", "research_sha256", "view_manifest_sha256", "research_files")}
             materials_sha = canonical_json_sha256(dict(materials, kind=rkind))
-            if is_v2:
-                ov_rt = next(rt for rt in (sdoc.get("ratings") or []) if rt["aspect"] == "overall")
-                overall_obj = dict(ov_rt)
-                diag_map: Dict[str, Dict[str, Any]] = {}
-                for d in sdoc.get("capability_diagnostics") or []:
-                    cap = str(d.get("capability") if "capability" in d else d.get("key"))
-                    diag_map[cap] = {
-                        "capability": cap,
-                        "state": str(d["state"]),
-                        "summary": str(d.get("summary") or ""),
-                        "observable_scope": str(d.get("observable_scope") or ""),
-                        "findings": [str(f) for f in (d.get("findings") or [])],
-                        "report_ref": str(d.get("report_ref") or ""),
-                    }
-                obs_list = list(sdoc.get("observations") or [])
-                all_rows.append(
-                    {
-                        "case_id": str(man["case_id"]),
-                        "run_id": str(man["run_id"]),
-                        "method_alias": str(man.get("method_alias") or ""),
-                        "cross_case_method_key": str(it.get("cross_case_method_key") or ""),
-                        "edition_id": str(man["edition_id"]),
-                        "basis_version": str(man["basis_version"]),
-                        "basis_file_sha256": basis_sha,
-                        "materials_sha256": materials_sha,
-                        "review_batch": sdoc.get("review_batch", ""),
-                        "simulation": jmeta["simulation"],
-                        "handoff_integrity_verified": jmeta["handoff_integrity_verified"],
-                        "rubric_version": rubric_ver,
-                        "rubric_sha256": man.get("rubric_sha256"),
-                        "judge_id": jid,
-                        "record_kind": rkind,
-                        "parent_edition_id": str(sdoc.get("parent_edition_id") or ""),
-                        "independence_mode": str(sdoc.get("independence_mode") or ""),
-                        "independence_status": str(jmeta.get("independence_status") or ver.get("independence_status") or "same_context"),
-                        "order_independently_verified": bool(jmeta.get("order_independently_verified", ver.get("order_independently_verified"))),
-                        "trace_observability": str(sdoc.get("trace_observability") or ""),
-                        "l2_audit_status": str(l2_st or ""),
-                        "l2_use_limitations": list(sdoc.get("l2_use_limitations") or []),
-                        "human_involvement": str(ae.get("human_involvement") or eh.get("human_involvement") or "not_reported"),
-                        "iteration_testable": ae.get("iteration_testable", eh.get("iteration_testable")),
-                        "resource_visibility": str(ae.get("resource_visibility") or eh.get("resource_visibility") or "not_reported"),
-                        "extensions_beyond_commission": list(ae.get("extensions_beyond_commission") or eh.get("extensions_beyond_commission") or []),
-                        "overall": overall_obj,
-                        "manifest_sha256": manifest_sha,
-                        "research_file": lock["research_file"],
-                        "capability_diagnostics": diag_map,
-                        "observations_count": len(obs_list),
-                        "observations": obs_list,
-                    }
-                )
-            else:
-                asp_map, cap_scores, u_cnt, na_cnt = {}, [], 0, 0
-                for rt in sdoc.get("ratings") or []:
-                    asp = rt["aspect"]
-                    asp_map[asp] = {k: rt.get(k) for k in ("status", "score", "anchor", "confidence", "report_ref")}
-                    if asp in CAPABILITY_ASPECTS:
-                        if rt["status"] == "rated":
-                            cap_scores.append(float(rt["score"]))
-                        elif rt["status"] == "U":
-                            u_cnt += 1
-                        elif rt["status"] == "N/A":
-                            na_cnt += 1
-                all_rows.append(
-                    {
-                        "case_id": str(man["case_id"]),
-                        "run_id": str(man["run_id"]),
-                        "method_alias": str(man.get("method_alias") or ""),
-                        "cross_case_method_key": str(it.get("cross_case_method_key") or ""),
-                        "edition_id": str(man["edition_id"]),
-                        "basis_version": str(man["basis_version"]),
-                        "basis_file_sha256": basis_sha,
-                        "materials_sha256": materials_sha,
-                        "review_batch": sdoc.get("review_batch", ""),
-                        "simulation": jmeta["simulation"],
-                        "handoff_integrity_verified": jmeta["handoff_integrity_verified"],
-                        "rubric_version": rubric_ver,
-                        "judge_id": jid,
-                        "record_kind": rkind,
-                        "parent_edition_id": str(sdoc.get("parent_edition_id") or ""),
-                        "independence_mode": str(sdoc.get("independence_mode") or ""),
-                        "independence_status": str(jmeta.get("independence_status") or ver.get("independence_status") or "same_context"),
-                        "order_independently_verified": bool(jmeta.get("order_independently_verified", ver.get("order_independently_verified"))),
-                        "trace_observability": str(sdoc.get("trace_observability") or ""),
-                        "l2_audit_status": str(l2_st or ""),
-                        "l2_use_limitations": list(sdoc.get("l2_use_limitations") or []),
-                        "human_involvement": str(ae.get("human_involvement") or "not_reported"),
-                        "iteration_testable": ae.get("iteration_testable"),
-                        "resource_visibility": str(ae.get("resource_visibility") or "not_reported"),
-                        "extensions_beyond_commission": list(ae.get("extensions_beyond_commission") or []),
-                        "rated_capability_count": len(cap_scores),
-                        "u_count": u_cnt,
-                        "na_count": na_cnt,
-                        "descriptive_m1_m6_mean": _r3(_mean(cap_scores)),
-                        "aspects": asp_map,
-                    }
-                )
+            row = {
+                "case_id": str(man["case_id"]),
+                "run_id": str(man["run_id"]),
+                "method_alias": str(man.get("method_alias") or ""),
+                "cross_case_method_key": str(it.get("cross_case_method_key") or ""),
+                "edition_id": str(man["edition_id"]),
+                "basis_version": str(man["basis_version"]),
+                "basis_file_sha256": basis_sha,
+                "materials_sha256": materials_sha,
+                "review_batch": sdoc.get("review_batch", ""),
+                "simulation": jmeta["simulation"],
+                "handoff_integrity_verified": jmeta["handoff_integrity_verified"],
+                "rubric_version": rubric_ver,
+                **({"rubric_sha256": man.get("rubric_sha256")} if is_v2 else {}),
+                "judge_id": jid,
+                "record_kind": rkind,
+                "parent_edition_id": str(sdoc.get("parent_edition_id") or ""),
+                "independence_mode": str(sdoc.get("independence_mode") or ""),
+                "independence_status": str(jmeta.get("independence_status") or ver.get("independence_status") or "same_context"),
+                "order_independently_verified": bool(jmeta.get("order_independently_verified", ver.get("order_independently_verified"))),
+                "trace_observability": str(sdoc.get("trace_observability") or ""),
+                "l2_audit_status": str(l2_st or ""),
+                "l2_use_limitations": list(sdoc.get("l2_use_limitations") or []),
+                "human_involvement": str(ae.get("human_involvement") or eh.get("human_involvement") or "not_reported"),
+                "iteration_testable": ae.get("iteration_testable", eh.get("iteration_testable")),
+                "resource_visibility": str(ae.get("resource_visibility") or eh.get("resource_visibility") or "not_reported"),
+                "extensions_beyond_commission": list(ae.get("extensions_beyond_commission") or eh.get("extensions_beyond_commission") or []),
+            }
+            row.update(_rating_fields_v2(sdoc, manifest_sha, lock) if is_v2 else tables_v1.rating_fields(sdoc))
+            all_rows.append(row)
 
     comp_rows, cal_rows = [], []
     for idx, cp in enumerate(comp_paths):
@@ -716,7 +644,7 @@ def tabulate_method_evaluations(
         require(set(cver["edition_digests"].values()) <= manifest_digests,
                 f"comparisons[{idx}] references editions outside the tabulation manifest")
         cdoc = read_json(cp / "comparison.json")
-        c_proto = str(cdoc.get("protocol") or BENCHMARK_PROTOCOL)
+        c_proto = str(cdoc.get("protocol") or BENCHMARK_PROTOCOL_V1)
         require(c_proto == resolved_protocol, f"comparisons[{idx}] protocol {c_proto!r} mismatches editions protocol {resolved_protocol!r}")
         comp_rows.append(
             {
@@ -753,242 +681,41 @@ def tabulate_method_evaluations(
     cal_ed_rows = [r for r in all_rows if r["record_kind"] != "original"]
     inter_rater = compute_inter_rater_summary(all_rows)
 
-    if is_v2:
-        obs_src = [r for r in all_rows if _independent_original(r)]
-        cap_diag_counts = {
-            cap: {st: sum(1 for r in obs_src if r["capability_diagnostics"][cap]["state"] == st) for st in ALLOWED_DIAGNOSTIC_STATES}
-            for cap in CAPABILITY_DIAGNOSTIC_KEYS
-        }
-        obs_count: Counter = Counter()
-        obs_runs: Dict[Tuple[str, str], set] = defaultdict(set)
-        obs_roots: Dict[Tuple[str, str], set] = defaultdict(set)
-        for r in obs_src:
-            rkey = (r["case_id"], r["run_id"])
-            for obs in r["observations"]:
-                okey = (str(obs["relation"]), str(obs["state"]))
-                obs_count[okey] += 1
-                obs_runs[okey].add(rkey)
-                obs_roots[okey].add((r["case_id"], r["run_id"], str(obs["root"])))
-        observation_counts = [
-            {
-                "relation": rel,
-                "state": st,
-                "observation_count": obs_count[(rel, st)],
-                "unique_run_count": len(obs_runs[(rel, st)]),
-                "unique_root_count": len(obs_roots[(rel, st)]),
-            }
-            for (rel, st) in sorted(obs_count)
-        ]
-        summary = {
-            "schema": TABULATE_SCHEMA,
-            "protocol": BENCHMARK_PROTOCOL_V2,
-            "counts": {
-                "simulated_records": sum(r["simulation"] for r in all_rows),
-                "unique_cases": len({r["case_id"] for r in all_rows}),
-                "unique_original_runs": len({(r["case_id"], r["run_id"]) for r in orig_rows}),
-                "original_judge_records": len(orig_rows),
-                "calibrated_or_revised_records": len(cal_ed_rows),
-                "summarized_original_judgments": len(obs_src),
-                "total_observations": sum(oc["observation_count"] for oc in observation_counts),
-                "all_observation_rows": sum(r["observations_count"] for r in all_rows),
-                "comparisons": len(comp_rows),
-                "r11_calibrations": len(cal_rows),
-                "inter_rater_pairs": sum(1 for ir in inter_rater if ir.get("level") == "run_pair"),
-                "inter_rater_cross_case_groups": sum(1 for ir in inter_rater if ir.get("level") == "cross_case"),
-            },
-            "original_rows": orig_rows,
-            "calibrated_rows": cal_ed_rows,
-            "capability_diagnostic_counts": cap_diag_counts,
-            "observation_counts": observation_counts,
-            "comparisons": comp_rows,
-            "calibrations": cal_rows,
-            "inter_rater_summary": inter_rater,
-        }
-
-        v2_score_cols = [
-            "case_id", "run_id", "method_alias", "cross_case_method_key",
-            "edition_id", "basis_version", "basis_file_sha256", "materials_sha256",
-            "review_batch", "simulation", "handoff_integrity_verified",
-            "rubric_version", "rubric_sha256", "judge_id", "record_kind",
-            "parent_edition_id", "independence_mode", "independence_status",
-            "order_independently_verified", "trace_observability", "l2_audit_status",
-            "human_involvement", "iteration_testable", "resource_visibility",
-            "overall_status", "overall_status_basis", "overall_score", "overall_anchor", "overall_confidence",
-            "adjacent_lower", "adjacent_higher",
-            "manifest_sha256", "basis_ref", "report_ref", "decisive_evidence", "counter_evidence",
-            *(f"diag_{cap}" for cap in CAPABILITY_DIAGNOSTIC_KEYS),
-            "observations_count", "extensions_beyond_commission", "l2_use_limitations",
-        ]
-
-        def _flat_v2(r: Dict[str, Any]) -> Dict[str, Any]:
-            ov = r["overall"]
-            row = {k: r[k] for k in v2_score_cols if k in r}
-            row["overall_status"] = ov["status"]
-            row["overall_status_basis"] = ov.get("status_basis", "")
-            row["adjacent_lower"], row["adjacent_higher"] = ov.get("adjacent_lower"), ov.get("adjacent_higher")
-            row["basis_ref"], row["report_ref"] = ov["basis_ref"], ov["report_ref"]
-            for key in ("decisive_evidence", "counter_evidence"):
-                row[key] = ";".join(f"{r['research_file']}#{fid}" for fid in ov[key])
-            row["overall_score"] = ov["score"] if ov["status"] == "rated" else ""
-            row["overall_anchor"] = ov["anchor"] if ov["status"] == "rated" else ""
-            row["overall_confidence"] = ov["confidence"] if ov["status"] == "rated" else ""
-            for cap in CAPABILITY_DIAGNOSTIC_KEYS:
-                row[f"diag_{cap}"] = r["capability_diagnostics"][cap]["state"]
-            row["observations_count"] = r["observations_count"]
-            row["extensions_beyond_commission"] = "; ".join(r["extensions_beyond_commission"])
-            row["l2_use_limitations"] = "; ".join(r["l2_use_limitations"])
-            return row
-
-        source_cols = ["case_id", "run_id", "edition_id", "record_kind", "judge_id", "cross_case_method_key",
-                       "manifest_sha256", "basis_version", "simulation", "independence_status"]
-        def _source(r):
-            return {**{k: r[k] for k in source_cols}, "in_original_summary": _independent_original(r)}
-
-        # Project existing, cited evidence without interpreting it or inventing opportunities.
-        observation_rows = [
-            {**_source(r),
-             **{k: obs[k] for k in ("unit", "root", "relation", "state")},
-             "report_ref": obs["ref"],
-             "research_refs": ";".join(f"{r['research_file']}#{fid}" for fid in obs["findings"])}
-            for r in all_rows for obs in r["observations"]
-        ]
-        diag_csv_cols = [
-            *source_cols, "in_original_summary",
-            "capability", "state", "observable_scope", "summary", "findings", "report_ref",
-        ]
-        diag_csv_rows = [
-            {
-                **_source(r),
-                "capability": cap,
-                "state": r["capability_diagnostics"][cap]["state"],
-                "observable_scope": r["capability_diagnostics"][cap]["observable_scope"],
-                "summary": r["capability_diagnostics"][cap]["summary"],
-                "findings": ";".join(r["capability_diagnostics"][cap]["findings"]),
-                "report_ref": r["capability_diagnostics"][cap]["report_ref"],
-            }
-            for r in all_rows
-            for cap in CAPABILITY_DIAGNOSTIC_KEYS
-        ]
-        obs_csv_cols = ["relation", "state", "observation_count", "unique_run_count", "unique_root_count"]
-        ir_csv_cols = [
-            "level", "case_id", "run_id", "record_kind", "basis_version", "basis_file_sha256",
-            "cross_case_method_key", "rubric_sha256", "pooling", "n_rated_pairs",
-            "rubric_version", "materials_sha256", "judge_a", "judge_b", "n_cases",
-            "overall_judge_a", "overall_judge_b", "overall_step_diff",
-            "exact_match", "adjacent_match", "missing_disagreement",
-            "diagnostic_exact_count", "diagnostic_total", "diagnostic_exact_ratio",
-            "exact_match_rate", "adjacent_match_rate", "missing_disagreement_count", "mean_diagnostic_exact",
-            "weighted_kappa", "kappa_weights", "kappa_caveat", "disagreement_summary",
-        ]
-        _run_only_ir = {"exact_match", "adjacent_match", "missing_disagreement", "diagnostic_exact_count", "diagnostic_exact_ratio"}
-        _cross_only_ir = {"exact_match_rate", "adjacent_match_rate", "missing_disagreement_count", "mean_diagnostic_exact"}
-
-        def _flat_ir_v2(ir: Dict[str, Any]) -> Dict[str, Any]:
-            is_cross = ir.get("level") == "cross_case"
-            row: Dict[str, Any] = {}
-            for k in ir_csv_cols:
-                if is_cross and k in _run_only_ir:
-                    row[k] = ""
-                elif not is_cross and k in _cross_only_ir:
-                    row[k] = ""
-                else:
-                    row[k] = ir.get(k)
-            return row
-
-        out.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(prefix=".tabulate-l3-", dir=str(out.parent)) as tmp:
-            stage = Path(tmp) / "out"
-            stage.mkdir(mode=0o700)
-            write_json(stage / "tabulate_summary.json", summary)
-            _write_csv(stage / "original_method_scores.csv", [_flat_v2(r) for r in orig_rows], v2_score_cols)
-            if cal_ed_rows:
-                _write_csv(stage / "calibrated_revisions.csv", [_flat_v2(r) for r in cal_ed_rows], v2_score_cols)
-            _write_csv(stage / "capability_diagnostics.csv", diag_csv_rows, diag_csv_cols)
-            _write_csv(stage / "observations_summary.csv", observation_counts, obs_csv_cols)
-            _write_csv(stage / "observation_evidence.csv", observation_rows, [
-                *source_cols, "in_original_summary", "unit", "root", "relation", "state", "report_ref", "research_refs",
-            ])
-            if comp_rows:
-                _write_csv(
-                    stage / "comparisons.csv",
-                    [{**c, "compared_runs": ";".join(c["compared_runs"]), "compared_editions": ";".join(c["compared_editions"])} for c in comp_rows],
-                )
-            if cal_rows:
-                _write_csv(stage / "r11_calibrations.csv", [{**c, "affected_aspects": ";".join(c["affected_aspects"])} for c in cal_rows])
-            if inter_rater:
-                _write_csv(
-                    stage / "inter_rater_summary.csv",
-                    [_flat_ir_v2(ir) for ir in inter_rater],
-                    ir_csv_cols,
-                )
-            (stage / "benchmark_summary.md").write_text(_render_method_md_v2(summary), encoding="utf-8")
-            atomic_replace_dir(stage, out, marker_file="tabulate_summary.json", force=force, protected_paths=protected)
-        return summary
-
+    extra_counts, details = _summarize_v2(all_rows) if is_v2 else ({}, {})
     summary = {
         "schema": TABULATE_SCHEMA,
-        "protocol": BENCHMARK_PROTOCOL,
+        "protocol": resolved_protocol,
         "counts": {
             "simulated_records": sum(r["simulation"] for r in all_rows),
             "unique_cases": len({r["case_id"] for r in all_rows}),
             "unique_original_runs": len({(r["case_id"], r["run_id"]) for r in orig_rows}),
             "original_judge_records": len(orig_rows),
             "calibrated_or_revised_records": len(cal_ed_rows),
+            **extra_counts,
             "comparisons": len(comp_rows),
             "r11_calibrations": len(cal_rows),
-            "inter_rater_pairs": len(inter_rater),
         },
         "original_rows": orig_rows,
         "calibrated_rows": cal_ed_rows,
+        **details,
         "comparisons": comp_rows,
         "calibrations": cal_rows,
         "inter_rater_summary": inter_rater,
     }
-
-    def _flat(r: Dict[str, Any]) -> Dict[str, Any]:
-        row = {
-            k: r[k]
-            for k in (
-                "case_id",
-                "run_id",
-                "method_alias",
-                "cross_case_method_key",
-                "edition_id",
-                "basis_version",
-                "basis_file_sha256", "materials_sha256", "review_batch", "simulation", "handoff_integrity_verified",
-                "rubric_version",
-                "judge_id",
-                "record_kind",
-                "parent_edition_id",
-                "independence_mode",
-                "independence_status",
-                "order_independently_verified",
-                "trace_observability",
-                "l2_audit_status",
-                "rated_capability_count",
-                "u_count",
-                "na_count",
-                "human_involvement",
-                "iteration_testable",
-                "resource_visibility",
-            )
-        }
-        for asp in REQUIRED_ASPECTS:
-            row[f"{asp}_status"] = r["aspects"][asp]["status"]
-            row[f"{asp}_score"] = r["aspects"][asp]["score"] if r["aspects"][asp]["status"] == "rated" else ""
-        row["descriptive_m1_m6_mean_non_ranking"] = r["descriptive_m1_m6_mean"] if r["descriptive_m1_m6_mean"] is not None else ""
-        row["extensions_beyond_commission"] = "; ".join(r["extensions_beyond_commission"])
-        row["l2_use_limitations"] = "; ".join(r["l2_use_limitations"])
-        return row
+    if is_v2:
+        summary["counts"].update({
+            "inter_rater_pairs": sum(1 for ir in inter_rater if ir.get("level") == "run_pair"),
+            "inter_rater_cross_case_groups": sum(1 for ir in inter_rater if ir.get("level") == "cross_case"),
+        })
+    else:
+        summary["counts"]["inter_rater_pairs"] = len(inter_rater)
 
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".tabulate-l3-", dir=str(out.parent)) as tmp:
         stage = Path(tmp) / "out"
         stage.mkdir(mode=0o700)
         write_json(stage / "tabulate_summary.json", summary)
-        _write_csv(stage / "original_method_scores.csv", [_flat(r) for r in orig_rows])
-        if cal_ed_rows:
-            _write_csv(stage / "calibrated_revisions.csv", [_flat(r) for r in cal_ed_rows])
+        markdown = _write_tables_v2(stage, summary, all_rows) if is_v2 else tables_v1.write_tables(stage, summary)
         if comp_rows:
             _write_csv(
                 stage / "comparisons.csv",
@@ -996,9 +723,7 @@ def tabulate_method_evaluations(
             )
         if cal_rows:
             _write_csv(stage / "r11_calibrations.csv", [{**c, "affected_aspects": ";".join(c["affected_aspects"])} for c in cal_rows])
-        if inter_rater:
-            _write_csv(stage / "inter_rater_summary.csv", [{k: v for k, v in ir.items() if k != "per_aspect_diffs"} for ir in inter_rater])
-        (stage / "benchmark_summary.md").write_text(_render_method_md(summary), encoding="utf-8")
+        (stage / "benchmark_summary.md").write_text(markdown, encoding="utf-8")
         atomic_replace_dir(stage, out, marker_file="tabulate_summary.json", force=force, protected_paths=protected)
     return summary
 
