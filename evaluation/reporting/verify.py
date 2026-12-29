@@ -21,7 +21,8 @@ import os
 from pathlib import Path
 
 from .. import EVALUATOR_VERSION
-from ..audit_check import CLAIM_STATUSES, _build_remediation_backlog, _claim_blockers, _norm_text
+from ..audit_summary import _build_remediation_backlog
+from ..claims import CLAIM_STATUSES, _claim_blockers, _norm_text
 from ..frozen import sha
 from ..inputs import COMPARISON_FIELDS, digest
 from ..premises import (

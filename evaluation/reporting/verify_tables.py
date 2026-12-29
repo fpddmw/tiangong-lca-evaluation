@@ -8,8 +8,8 @@ from fractions import Fraction
 from pathlib import Path
 
 from ..analysis import data_quality as dq
-from ..audit_check import CLAIM_STATUSES
 from ..baseline import resolve_axis_name
+from ..claims import CLAIM_STATUSES
 from ..standards_eval import ASPECTS_ORDER
 from .tables import (
     ASPECTS_STANDARDS_HEADERS,
