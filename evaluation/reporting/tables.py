@@ -1,11 +1,11 @@
 """Shared v7 labels, formatters, aspect/standard projection helpers, and standardized CSV table builders."""
 
-from collections import Counter, defaultdict
 import re
+from collections import Counter, defaultdict
 
-from .. import EVALUATOR_VERSION
 from ..baseline import resolve_axis_name
 from ..standards_eval import ASPECTS_META, ASPECTS_ORDER, NORMATIVE_DEFAULT_ASPECT, ROOT_CAUSES
+from ..versions import EVALUATOR_VERSION
 from .figures import fmt_num
 from .locations import is_evidence_ref
 

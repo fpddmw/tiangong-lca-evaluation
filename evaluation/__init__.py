@@ -1,7 +1,5 @@
 """Subject-neutral LCA data quality evaluation (v7.2) & Layer-3 method evaluation workbench (v9)."""
 
-from .versions import BENCHMARK_PROTOCOL, BENCHMARK_VERSION, CURRENT_PROTOCOL, EVALUATOR_VERSION
-
 from .analysis import CALCULATORS, calculator, list_calculators
 from .audit_check import check_evaluation
 from .baseline import run_baseline
@@ -18,6 +16,7 @@ from .standards_eval import (
     load_standards_registry,
 )
 from .store import StudyStore, archive_view
+from .versions import BENCHMARK_PROTOCOL, BENCHMARK_VERSION, CURRENT_PROTOCOL, EVALUATOR_VERSION
 
 __all__ = [
     "ASPECTS_META",

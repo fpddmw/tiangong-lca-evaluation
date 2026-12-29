@@ -15,7 +15,6 @@ Validates the v7 evaluation.json (`lca-eval/7`) contract:
 
 import math
 
-from . import EVALUATOR_VERSION
 from .analysis import CALCULATORS, calculator
 from .audit_summary import FINDING_STATUSES, _build_remediation_backlog, build_aspect_profiles
 from .audit_summary import SEVERITY_RANK as SEVERITY_RANK
@@ -33,6 +32,7 @@ from .locators import lookup
 from .native import number
 from .standards_eval import ASPECTS_META, ASPECTS_ORDER, ROOT_CAUSES, evaluate_standards, infer_tool_aspect
 from .units import ALLOWED_ERRORS
+from .versions import EVALUATOR_VERSION
 
 LIFECYCLE_STAGES = {
     "raw_materials",

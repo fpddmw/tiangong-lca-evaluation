@@ -20,7 +20,6 @@ import json
 import os
 from pathlib import Path
 
-from .. import EVALUATOR_VERSION
 from ..audit_summary import _build_remediation_backlog
 from ..claims import CLAIM_STATUSES, _claim_blockers, _norm_text
 from ..frozen import sha
@@ -35,7 +34,7 @@ from ..premises import (
     reconcile_fact_evidence_levels,
 )
 from ..standards_eval import ASPECTS_ORDER, load_standards_registry
-from ..versions import PRE_72_EVALUATORS as _PRE_72
+from ..versions import EVALUATOR_VERSION, PRE_72_EVALUATORS
 from .locations import collect_cited_doc_aliases, collect_cited_refs
 from .tables import build_aspects_standards_rows
 from .verify_books import LEGACY_VERDICT_PHRASES as LEGACY_VERDICT_PHRASES
@@ -262,7 +261,7 @@ def _reverify_hard_invariant_2(record, audit, st, errors):
     findings = audit.get("findings", [])
     calcs = audit.get("calculations", {})
     facts = audit.get("facts", [])
-    legacy = audit.get("evaluator_version") in _PRE_72
+    legacy = audit.get("evaluator_version") in PRE_72_EVALUATORS
     claims = audit.get("declared_claims", [])
     cdenom = audit.get("claims_denominator", {})
 

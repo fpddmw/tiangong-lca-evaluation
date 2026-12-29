@@ -3,7 +3,6 @@
 Shared cleanly by human researchers, independent scripts, and AI agents.
 """
 
-from . import EVALUATOR_VERSION
 from .analysis import calculator, list_calculators
 from .audit_check import check_evaluation
 from .baseline import run_baseline
@@ -12,6 +11,7 @@ from .diff import compare_studies
 from .locators import lookup
 from .standards_eval import ASPECTS_META, ASPECTS_ORDER, ROOT_CAUSES, load_standards_registry
 from .store import StudyStore, archive_view
+from .versions import EVALUATOR_VERSION
 
 
 class StudyWorkbench:

@@ -16,7 +16,6 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
-from . import EVALUATOR_VERSION
 from .baseline import resolve_axis_name
 from .config import resolve_projects_root
 from .frozen import Snapshot, checked, require, sha
@@ -36,6 +35,7 @@ from .materials import classify, is_self_eval_path, role, structured
 from .native import cutoffs, number
 from .standards_eval import ASPECTS_META, load_standards_registry
 from .store import StudyStore, write_immutable_bytes
+from .versions import EVALUATOR_VERSION
 
 
 def inspect_release(entry, expected):

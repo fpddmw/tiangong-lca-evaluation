@@ -14,13 +14,12 @@ Commands:
 """
 
 import argparse
-from difflib import unified_diff
 import json
 import os
-from pathlib import Path
 import sys
+from difflib import unified_diff
+from pathlib import Path
 
-from . import EVALUATOR_VERSION
 from .analysis import CALCULATORS, COMPAT_CALCULATORS, calculator
 from .audit_check import check_evaluation
 from .baseline import run_baseline
@@ -31,6 +30,7 @@ from .locators import encode, read_json
 from .sdk import open_study
 from .standards_eval import ASPECTS_META, ROOT_CAUSES, load_standards_registry
 from .store import StudyStore, archive_view
+from .versions import EVALUATOR_VERSION
 
 
 def _emit(obj):

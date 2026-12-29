@@ -1,16 +1,14 @@
 """Publication-grade v7 3-book Markdown report renderer (report.md, aspects.md, decisions.md)."""
 
-from .. import EVALUATOR_VERSION
 from ..baseline import resolve_axis_name
 from ..standards_eval import ASPECTS_META, ASPECTS_ORDER
+from ..versions import EVALUATOR_VERSION
 from .figures import fmt_num
 from .tables import (
-    _aspect_short,
-    _prod_label,
-    normative_entries,
-    report_draft_reasons,
     COVERAGE_LABELS,
     STAGE_LABELS,
+    _aspect_short,
+    _prod_label,
     build_aspects_standards_rows,
     format_aspect_status,
     format_background_db,
@@ -24,6 +22,8 @@ from .tables import (
     format_premise_label,
     format_root_cause,
     infer_decision_aspect,
+    normative_entries,
+    report_draft_reasons,
     select_recomputation_summary,
     stage_coverage_rows,
     uncovered_pef_study_products,

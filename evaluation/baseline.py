@@ -7,18 +7,18 @@ adjustments, inventories TIDAS processes and structural references, and computes
 delivery denominators.
 """
 
-from collections import defaultdict
 import json
 import math
+from collections import defaultdict
 from pathlib import Path
 
-from . import EVALUATOR_VERSION
 from .analysis.measure import close_enough, contribution
 from .frozen import Snapshot, checked, require, sha
 from .inputs import Mapped, read_process
 from .locators import read_json, read_locator, safe_resolve
 from .native import native, number
 from .units import ALLOWED_ERRORS
+from .versions import EVALUATOR_VERSION
 
 # Standard EU JRC EF 3.1 ILCD LCIA method UUID -> human-readable category name.
 # Used as a deterministic label fallback when prepared.json / calc_lcia.json only carries raw method UUIDs.

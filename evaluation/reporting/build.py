@@ -4,20 +4,25 @@ manifest.json atomically with 0600 permissions, and runs independent verificatio
 """
 
 import csv
-from datetime import datetime, timezone
 import io
 import os
-from pathlib import Path
 import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
 
-from .. import EVALUATOR_VERSION
 from ..audit_check import check_evaluation
 from ..decisions import check_decisions
 from ..frozen import require, sha
 from ..inputs import digest
 from ..locators import encode, safe_resolve
+from ..versions import EVALUATOR_VERSION
 from .html import render_aspects_html, render_decisions_html, render_index_html
-from .locations import collect_cited_doc_aliases, collect_cited_refs, render_locations_html, render_replay_html
+from .locations import (
+    collect_cited_doc_aliases,
+    collect_cited_refs,
+    render_locations_html,
+    render_replay_html,
+)
 from .markdown import render_aspects_md, render_decisions_md, render_report_md
 from .tables import build_all_csv_tables
 from .verify import verify_report

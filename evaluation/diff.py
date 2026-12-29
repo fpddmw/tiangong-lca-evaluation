@@ -5,13 +5,13 @@ evidence documents, compares models with unit/demand/version guards, and diffs
 6-aspect profiles (I–VI), standard summaries, remediation backlogs, and declared claims.
 """
 
-from collections import defaultdict
 import math
+from collections import defaultdict
 
-from . import EVALUATOR_VERSION
 from .audit_check import check_evaluation
 from .standards_eval import ASPECTS_ORDER
 from .store import StudyStore
+from .versions import EVALUATOR_VERSION
 
 
 def _model_keys(models_dict):
