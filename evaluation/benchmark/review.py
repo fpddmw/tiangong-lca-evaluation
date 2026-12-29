@@ -16,6 +16,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
+from ..versions import (  # noqa: F401  -- public review SDK names
+    ALLOWED_PROTOCOLS, BENCHMARK_PROTOCOL, BENCHMARK_PROTOCOL_V2, CAPABILITY_ASPECTS,
+    REQUIRED_ASPECTS, REQUIRED_ASPECTS_V2, RUBRIC_VERSION, RUBRIC_VERSION_V2,
+    VERIFICATION_POLICY, VERIFICATION_POLICY_V2, protocol_spec as _protocol_spec,
+)
 from .io_compat import (
     atomic_replace_dir,
     canonical_json_sha256,
@@ -32,12 +37,6 @@ from .io_compat import (
 )
 from .views import _HOST_PATH_RE, ALLOWED_SCOPE_STATUSES, METHOD_VIEW_SCHEMA, verify_view_files_on_disk
 
-BENCHMARK_PROTOCOL = "lca-bench-method/1"
-BENCHMARK_PROTOCOL_V2 = "lca-bench-method/2"
-ALLOWED_PROTOCOLS: Tuple[str, ...] = (BENCHMARK_PROTOCOL, BENCHMARK_PROTOCOL_V2)
-RUBRIC_VERSION = "lca-method-rubric/1.0"
-RUBRIC_VERSION_V2 = "lca-method-rubric/2.0"
-
 BASIS_LOCK_SCHEMA = "lca-bench-basis-lock/1"
 JUDGE_HANDOFF_SCHEMA = "lca-bench-judge-handoff/1"
 SCORES_SCHEMA = "lca-bench-scores/1"
@@ -48,9 +47,6 @@ CALIBRATION_SCHEMA = "lca-bench-calibration/1"
 SYNTHESIS_SCHEMA = "lca-bench-synthesis/1"
 BAE_CANDIDATE_SCHEMA = "lca-bench-bae-candidate/1"
 
-REQUIRED_ASPECTS: Tuple[str, ...] = ("M1", "M2", "M3", "M4", "M5", "M6", "overall")
-REQUIRED_ASPECTS_V2: Tuple[str, ...] = ("overall",)
-CAPABILITY_ASPECTS: Tuple[str, ...] = ("M1", "M2", "M3", "M4", "M5", "M6")
 CAPABILITY_DIAGNOSTIC_KEYS: Tuple[str, ...] = (
     "information_discovery_use",
     "physical_modeling_linking",
@@ -155,17 +151,7 @@ def _try_ts(raw: Any, errors: List[Dict[str, str]], code: str, loc: str) -> Opti
         return None
 
 
-VERIFICATION_POLICY = "lca-bench-check/2"
-VERIFICATION_POLICY_V2 = "lca-bench-check/3"
 _DEFAULT_RUBRIC_PATH = Path(__file__).resolve().parents[2] / ".agents" / "skills" / "lca-benchmark" / "references" / "rubric.md"
-
-
-def _protocol_spec(protocol: str) -> Tuple[str, str, Tuple[str, ...]]:
-    if protocol == BENCHMARK_PROTOCOL:
-        return RUBRIC_VERSION, VERIFICATION_POLICY, REQUIRED_ASPECTS
-    if protocol == BENCHMARK_PROTOCOL_V2:
-        return RUBRIC_VERSION_V2, VERIFICATION_POLICY_V2, REQUIRED_ASPECTS_V2
-    raise ValueError(f"unsupported protocol: {protocol!r}")
 
 
 def _dict_contains_key(obj: Any, key: str) -> bool:
@@ -955,7 +941,7 @@ def check_method_evaluation(work_dir: Path, *, view_dir: Optional[Path] = None, 
     lock_proto = str(lock.get("protocol") or BENCHMARK_PROTOCOL)
     if lock_proto not in ALLOWED_PROTOCOLS:
         _err(errors, "invalid_protocol", "evidence/basis.lock.json", f"unsupported protocol: {lock_proto!r}")
-        exp_rubric, exp_policy, req_aspects = RUBRIC_VERSION, VERIFICATION_POLICY, REQUIRED_ASPECTS
+        exp_rubric, exp_policy, req_aspects = _protocol_spec(BENCHMARK_PROTOCOL)
     else:
         exp_rubric, exp_policy, req_aspects = _protocol_spec(lock_proto)
     if lock.get("verification_policy") != exp_policy:

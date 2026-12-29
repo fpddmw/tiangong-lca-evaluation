@@ -88,6 +88,19 @@ def _mk_ex_post(
 
 
 class BenchmarkTablesAndCLITest(unittest.TestCase):
+    def test_current_cli_loads_v8_only_when_requested(self) -> None:
+        subprocess.run([sys.executable, "-c", """
+import sys
+import evaluation.benchmark.cli
+import evaluation.benchmark as bench
+assert bench.CURRENT_PROTOCOL == "lca-bench-method/2"
+assert bench.BENCHMARK_PROTOCOL == "lca-bench-method/1"
+assert "evaluation.benchmark.legacy_v8" not in sys.modules
+from evaluation.benchmark.tables import score_ex_ante
+assert score_ex_ante is bench.legacy_v8.score_ex_ante is bench.score_ex_ante
+assert bench.views.build_ex_ante_view is bench.build_ex_ante_view
+"""], check=True)
+
     def test_0_to_1_scoring_dedup_equivalent_covered_and_pairwise(self) -> None:
         # Method A: strong one-shot equivalent_covered (no rework needed -> 1.0 on decision!)
         rec_a = score_sq_record(

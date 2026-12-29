@@ -5,7 +5,6 @@ v8 state-to-0-1 score maps or automatic pairwise winner logic.
 """
 
 from collections import Counter, defaultdict
-import csv
 from datetime import datetime
 import json
 import os
@@ -16,7 +15,11 @@ import stat
 import tempfile
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
+from ..versions import LEGACY_V8_TABLE_SCHEMA
+from .table_utils import _fmt_pct, _mean, _r3, _ratio, _write_csv
 from .io_compat import (
+    _extract_ref_path,
+    _validate_refs_in_manifest,
     atomic_replace_dir,
     canonical_json_sha256,
     check_no_symlink_target,
@@ -153,19 +156,6 @@ def _check_jsonl_file_within_cutoff(path: Path, cutoff_dt: datetime, label: str)
                         ev_dt <= cutoff_dt,
                         f"post-cutoff event rejected in Ex-Ante {label}#L{idx}: {val} > {cutoff_dt.isoformat()}",
                     )
-
-
-def _extract_ref_path(ref: str) -> str:
-    base = ref.strip().split("#", 1)[0].split(" (", 1)[0].strip()
-    return base.lstrip("./")
-
-
-def _validate_refs_in_manifest(refs: List[str], visible_rels: Set[str], label: str) -> None:
-    for r in refs:
-        require(isinstance(r, str) and bool(r.strip()), f"{label}: empty ref")
-        rp = _extract_ref_path(r)
-        matched = rp in visible_rels or any(v.startswith(rp.rstrip("/") + "/") for v in visible_rels)
-        require(matched, f"{label}: cited ref not found in view_manifest: {r!r}")
 
 
 def _non_empty_text_or_list(val: Any) -> bool:
@@ -599,8 +589,6 @@ def verify_ex_post_record(
 # Legacy v8 0-1 Scoring Matrix & Table Helpers
 # -----------------------------------------------------------------------------
 
-LEGACY_V8_TABLE_SCHEMA = "lca-bench-tables/2"
-
 CLAIM_STATE_SCORE: Dict[str, Optional[float]] = {
     "target_aligned": 1.0,
     "appropriately_bounded": 0.75,
@@ -631,42 +619,12 @@ RETENTION_SCORE: Dict[str, Optional[float]] = {
 }
 
 
-def _mean(vals: Iterable[Optional[float]]) -> Optional[float]:
-    nums = [float(v) for v in vals if v is not None]
-    return (sum(nums) / len(nums)) if nums else None
-
-
-def _r3(val: Optional[float]) -> Optional[float]:
-    return round(val, 3) if val is not None else None
-
-
-def _ratio(num: int, den: int) -> Optional[float]:
-    return (float(num) / float(den)) if den > 0 else None
-
-
-def _write_csv(path: Path, rows: List[Dict[str, Any]]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if not rows:
-        path.write_text("", encoding="utf-8")
-        return
-    cols = list(rows[0].keys())
-    with path.open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=cols)
-        w.writeheader()
-        for r in rows:
-            w.writerow({k: ("" if r.get(k) is None else r.get(k)) for k in cols})
-
-
 def _fmt(v: Any) -> str:
     if v is None:
         return "—"
     if isinstance(v, float):
         return f"{v:.2f}"
     return str(v)
-
-
-def _fmt_pct(v: Optional[float]) -> str:
-    return "—" if v is None else f"{v * 100.0:.0f}%"
 
 
 def score_ex_ante(ex_ante: Dict[str, Any]) -> Dict[str, Any]:

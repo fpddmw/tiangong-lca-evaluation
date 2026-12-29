@@ -7,11 +7,10 @@ and NEVER decides cross-method winners by score diff.
 Legacy v8 0-1 table helpers are isolated in `.legacy_v8` and re-exported here for explicit backward compatibility.
 """
 
-import csv
 import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from .io_compat import (
     atomic_replace_dir,
@@ -22,27 +21,8 @@ from .io_compat import (
     sha256_file,
     write_json,
 )
-from .legacy_v8 import (  # noqa: F401  # explicit backward-compatible re-exports
-    CLAIM_STATE_SCORE,
-    COLLATERAL_SAFETY_SCORE,
-    EX_ANTE_SCORE,
-    GAIN_SCORE,
-    LEGACY_V8_TABLE_SCHEMA,
-    RETENTION_SCORE,
-    _fmt_pct,
-    _mean,
-    _r3,
-    _ratio,
-    _write_csv,
-    aggregate_benchmark_tables,
-    export_benchmark_tables,
-    inspect_legacy_v8_table,
-    render_summary_markdown,
-    score_data_quality,
-    score_ex_ante,
-    score_ex_post,
-    score_sq_record,
-)
+from ..versions import LEGACY_V8_TABLE_SCHEMA
+from .table_utils import _fmt_pct, _mean, _r3, _ratio, _write_csv
 
 TABULATE_SCHEMA = "lca-bench-tabulate/1"
 
@@ -53,15 +33,6 @@ _CAPABILITY_LABELS_V2: Dict[str, str] = {
     "verification_feedback": "验证反馈与纠偏",
     "epistemic_boundaries_claims": "认知边界与主张",
 }
-
-
-def _write_csv_schema(path: Path, rows: List[Dict[str, Any]], fieldnames: Sequence[str]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(fieldnames))
-        w.writeheader()
-        for r in rows:
-            w.writerow({k: ("" if r.get(k) is None else r.get(k)) for k in fieldnames})
 
 
 def _linear_weighted_kappa_13pt(pairs: List[Tuple[int, int]]) -> Dict[str, Any]:
@@ -929,12 +900,12 @@ def tabulate_method_evaluations(
             stage = Path(tmp) / "out"
             stage.mkdir(mode=0o700)
             write_json(stage / "tabulate_summary.json", summary)
-            _write_csv_schema(stage / "original_method_scores.csv", [_flat_v2(r) for r in orig_rows], v2_score_cols)
+            _write_csv(stage / "original_method_scores.csv", [_flat_v2(r) for r in orig_rows], v2_score_cols)
             if cal_ed_rows:
-                _write_csv_schema(stage / "calibrated_revisions.csv", [_flat_v2(r) for r in cal_ed_rows], v2_score_cols)
-            _write_csv_schema(stage / "capability_diagnostics.csv", diag_csv_rows, diag_csv_cols)
-            _write_csv_schema(stage / "observations_summary.csv", observation_counts, obs_csv_cols)
-            _write_csv_schema(stage / "observation_evidence.csv", observation_rows, [
+                _write_csv(stage / "calibrated_revisions.csv", [_flat_v2(r) for r in cal_ed_rows], v2_score_cols)
+            _write_csv(stage / "capability_diagnostics.csv", diag_csv_rows, diag_csv_cols)
+            _write_csv(stage / "observations_summary.csv", observation_counts, obs_csv_cols)
+            _write_csv(stage / "observation_evidence.csv", observation_rows, [
                 *source_cols, "in_original_summary", "unit", "root", "relation", "state", "report_ref", "research_refs",
             ])
             if comp_rows:
@@ -945,7 +916,7 @@ def tabulate_method_evaluations(
             if cal_rows:
                 _write_csv(stage / "r11_calibrations.csv", [{**c, "affected_aspects": ";".join(c["affected_aspects"])} for c in cal_rows])
             if inter_rater:
-                _write_csv_schema(
+                _write_csv(
                     stage / "inter_rater_summary.csv",
                     [_flat_ir_v2(ir) for ir in inter_rater],
                     ir_csv_cols,
@@ -1030,3 +1001,19 @@ def tabulate_method_evaluations(
         (stage / "benchmark_summary.md").write_text(_render_method_md(summary), encoding="utf-8")
         atomic_replace_dir(stage, out, marker_file="tabulate_summary.json", force=force, protected_paths=protected)
     return summary
+
+
+# Resolve historical SDK imports only on explicit access.
+_V8_EXPORTS = (
+    "CLAIM_STATE_SCORE", "COLLATERAL_SAFETY_SCORE", "EX_ANTE_SCORE", "GAIN_SCORE", "RETENTION_SCORE",
+    "aggregate_benchmark_tables", "export_benchmark_tables", "inspect_legacy_v8_table",
+    "render_summary_markdown", "score_data_quality", "score_ex_ante", "score_ex_post", "score_sq_record",
+)
+__all__ = [k for k in globals() if not k.startswith("_")] + list(_V8_EXPORTS)
+
+
+def __getattr__(name):
+    if name in _V8_EXPORTS:
+        from . import legacy_v8
+        return getattr(legacy_v8, name)
+    raise AttributeError(name)

@@ -604,3 +604,16 @@ def run_enterprise_scripts_compat(
         "failed": sum(1 for r in results if r["status"] == "failed"),
         "results": results,
     }
+
+
+def _extract_ref_path(ref: str) -> str:
+    base = ref.strip().split("#", 1)[0].split(" (", 1)[0].strip()
+    return base.lstrip("./")
+
+
+def _validate_refs_in_manifest(refs: List[str], visible_rels: Set[str], label: str) -> None:
+    for r in refs:
+        require(isinstance(r, str) and bool(r.strip()), f"{label}: empty ref")
+        rp = _extract_ref_path(r)
+        matched = rp in visible_rels or any(v.startswith(rp.rstrip("/") + "/") for v in visible_rels)
+        require(matched, f"{label}: cited ref not found in view_manifest: {r!r}")
