@@ -1,6 +1,7 @@
 """Versions written to artifacts. A schema identifies the file format, not the scoring protocol."""
 
 EVALUATOR_VERSION = "7.2.0"
+PRE_72_EVALUATORS = ("7.0.0", "7.1.0")
 BENCHMARK_VERSION = "9.0.0"
 LEGACY_BENCHMARK_VERSION = "8.0.0"
 LEGACY_V8_TABLE_SCHEMA = "lca-bench-tables/2"
